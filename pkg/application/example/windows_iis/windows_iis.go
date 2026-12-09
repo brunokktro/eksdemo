@@ -47,6 +47,8 @@ spec:
     matchLabels:
       app.kubernetes.io/name: windows-iis
   replicas: {{ .Replicas }}
+  # Windows images are large; the first pull on a new node can take longer than the 10 minute default.
+  progressDeadlineSeconds: 1800
   template:
     metadata:
       labels:
