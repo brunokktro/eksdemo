@@ -59,7 +59,7 @@ func (m *CheckResourceManager) Create(options resource.Options) error {
 
 	_, err = client.Resource(providerConfig).List(context.Background(), metav1.ListOptions{})
 	if err != nil {
-		return fmt.Errorf(m.Message)
+		return fmt.Errorf("%s", m.Message)
 	}
 
 	fmt.Printf("%q found\n", m.Name)
