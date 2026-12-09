@@ -70,14 +70,12 @@ kind: Service
 metadata:
   namespace: {{ .Namespace }}
   name: windows-iis
-  annotations:
-    {{- .ServiceAnnotations | nindent 4 }}
 spec:
   ports:
     - port: 80
       targetPort: 80
       protocol: TCP
-  type: {{ .ServiceType }}
+  type: ClusterIP
   selector:
     app.kubernetes.io/name: windows-iis
 {{- if .IngressHost }}
