@@ -50,9 +50,8 @@ The first pod start takes several minutes, because the Windows Server Core image
 kubectl -n windows-iis port-forward svc/windows-iis 8080:80
 ```
 
-Browse to `http://localhost:8080` to see the IIS welcome page. To expose it through an Application Load Balancer
-instead, install the AWS Load Balancer Controller and pass `--ingress-host`, as in the
-[Game 2048 tutorial](install-game-2048.md).
+Browse to `http://localhost:8080` to see the IIS welcome page. The Service is `ClusterIP`, so nothing is exposed
+outside the cluster.
 
 ## Clean up
 

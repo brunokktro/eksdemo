@@ -15,9 +15,7 @@ type WindowsIISOptions struct {
 func newOptions() (options *WindowsIISOptions, flags cmd.Flags) {
 	options = &WindowsIISOptions{
 		ApplicationOptions: application.ApplicationOptions{
-			// ClusterIP by default: reach it with kubectl port-forward, or pass --ingress-host for an ALB.
-			ExposeIngressOnly: true,
-			Namespace:         "windows-iis",
+			Namespace: "windows-iis",
 			DefaultVersion: &application.LatestPrevious{
 				Latest:   "latest",
 				Previous: "latest",

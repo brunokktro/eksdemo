@@ -78,33 +78,4 @@ spec:
   type: ClusterIP
   selector:
     app.kubernetes.io/name: windows-iis
-{{- if .IngressHost }}
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  namespace: {{ .Namespace }}
-  name: windows-iis
-  annotations:
-   {{- .IngressAnnotations | nindent 4 }}
-spec:
-  ingressClassName: {{ .IngressClass }}
-  rules:
-    - host: {{ .IngressHost }}
-      http:
-        paths:
-        - path: /
-          pathType: Prefix
-          backend:
-            service:
-              name: windows-iis
-              port:
-                number: 80
-  tls:
-  - hosts:
-    - {{ .IngressHost }}
-  {{- if ne .IngressClass "alb" }}
-    secretName: windows-iis-tls
-  {{- end }}
-{{- end }}
 `
