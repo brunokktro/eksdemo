@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Generate the README architecture figures as draw.io XML (Blog Figure profile).
+
+    python3 docs/architecture/build_figures.py          # writes the .drawio sources
+    drawio -x -f png --width 1400 -o docs/images/<name>.png docs/architecture/<name>.drawio
+
+The .drawio files are the editable source; regenerate the PNGs after any change.
+"""
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+OUT = Path(__file__).parent
+
+ICON = ("sketch=0;outlineConnect=0;fontColor=#16191F;fillColor={fill};strokeColor=#ffffff;dashed=0;"
+        "verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;"
+        "aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.{icon};fontFamily=Helvetica;")
+GROUP = ("outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle={bold};"
+         "shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.{gr};strokeColor={stroke};fillColor=none;"
+         "verticalAlign=top;align=left;spacingLeft=30;fontColor={stroke};dashed={dashed};container=0;fontFamily=Helvetica;")
+BOX = ("rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor={fill};strokeColor={stroke};fontColor=#232F3E;"
+       "fontSize=11;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;fontFamily=Helvetica;dashed={dashed};")
+TEXT = "text;html=1;align={align};verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize={size};fontColor={color};fontStyle={bold};"
+EDGE = ("edgeStyle={style};html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor={color};dashed={dashed};"
+        "fontSize=10;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;")
+
+
+def num(n):
+    return ('<span style="display:inline-block;box-sizing:border-box;width:19px;height:19px;border-radius:50%;'
+            'text-align:center;line-height:19px;font-size:11px;font-weight:bold;vertical-align:middle;'
+            f'background:#FF9900;color:#232F3E;">{n}</span>&nbsp;')
+
+
+class Fig:
+    def __init__(self, name, w, h):
+        self.name, self.w, self.h, self.cells, self.i = name, w, h, [], 2
+
+    def _id(self):
+        self.i += 1
+        return f"c{self.i}"
+
+    def v(self, value, style, x, y, w, h):
+        cid = self._id()
+        self.cells.append(f'<mxCell id="{cid}" value="{escape(value, {chr(34): "&quot;"})}" style="{style}" vertex="1" parent="1">'
+                          f'<mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
+        return cid
+
+    def e(self, src, dst, label="", color="#232F3E", dashed=0, style="none", pts=None, ex=None, en=None):
+        cid = self._id()
+        st = EDGE.format(style=style, color=color, dashed=dashed)
+        if ex:
+            st += f"exitX={ex[0]};exitY={ex[1]};exitDx=0;exitDy=0;"
+        if en:
+            st += f"entryX={en[0]};entryY={en[1]};entryDx=0;entryDy=0;"
+        arr = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in (pts or []))
+        geo = f'<mxGeometry relative="1" as="geometry">{"<Array as=" + chr(34) + "points" + chr(34) + ">" + arr + "</Array>" if arr else ""}</mxGeometry>'
+        self.cells.append(f'<mxCell id="{cid}" value="{escape(label, {chr(34): "&quot;"})}" style="{st}" edge="1" parent="1" '
+                          f'source="{src}" target="{dst}">{geo}</mxCell>')
+        return cid
+
+    def save(self):
+        xml = (f'<mxfile host="build_figures.py"><diagram name="{self.name}" id="{self.name}">'
+               f'<mxGraphModel dx="{self.w}" dy="{self.h}" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" '
+               f'arrows="1" fold="1" page="1" pageScale="1" pageWidth="{self.w}" pageHeight="{self.h}" background="#FFFFFF" math="0" shadow="0">'
+               '<root><mxCell id="0"/><mxCell id="1" parent="0"/>' + "".join(self.cells) +
+               '</root></mxGraphModel></diagram></mxfile>')
+        (OUT / f"{self.name}.drawio").write_text(xml)
+
+
+def figure_how_it_works():
+    f = Fig("eksdemo-how-it-works", 1160, 700)
+    f.v("How <b>eksdemo</b> builds a demo", TEXT.format(align="left", size=18, color="#232F3E", bold=1), 20, 10, 700, 30)
+    f.v("One CLI drives eksctl, an embedded Helm and the AWS SDK. Every step is visible with --dry-run.",
+        TEXT.format(align="left", size=12, color="#545B64", bold=0), 20, 40, 900, 22)
+
+    # workstation
+    f.v("Your workstation (or CloudShell)", BOX.format(fill="#F2F3F3", stroke="#545B64", dashed=0), 20, 80, 300, 450)
+    cli = f.v(num(1) + "<b>eksdemo</b> CLI<br>create / install / get / delete",
+              BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 45, 120, 250, 60)
+    eksctl = f.v(num(2) + "<b>eksctl</b><br>cluster and node groups", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 220, 250, 55)
+    helm = f.v(num(3) + "<b>Helm</b> (embedded library)<br>every catalog app", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 315, 250, 55)
+    sdk = f.v(num(4) + "<b>AWS SDK for Go</b><br>IAM, SQS, ACM, Route 53, get commands",
+              BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 410, 250, 70)
+    f.e(cli, eksctl, ex=(0.5, 1), en=(0.5, 0))
+    f.e(eksctl, helm, ex=(0.5, 1), en=(0.5, 0))
+    f.e(helm, sdk, ex=(0.5, 1), en=(0.5, 0))
+
+    # AWS side
+    f.v("AWS account", GROUP.format(gr="group_account", stroke="#E7157B", dashed=0, bold=1), 380, 80, 760, 450)
+    f.v("Region", GROUP.format(gr="group_region", stroke="#00A4A6", dashed=1, bold=0), 400, 115, 720, 400)
+    cfn = f.v("AWS CloudFormation<br>stacks made by eksctl", ICON.format(fill="#E7157B", icon="cloudformation"), 440, 212, 70, 70)
+    iam = f.v("IAM roles<br>(Pod Identity / IRSA)", ICON.format(fill="#DD344C", icon="identity_and_access_management"), 440, 410, 70, 70)
+    f.v("VPC (192.168.0.0/16)", GROUP.format(gr="group_vpc2", stroke="#8C4FFF", dashed=0, bold=0), 580, 150, 520, 345)
+    eks = f.v("Amazon EKS<br>control plane", ICON.format(fill="#ED7100", icon="eks"), 620, 212, 70, 70)
+    ec2 = f.v("Managed node group<br>AL2023 nodes", ICON.format(fill="#ED7100", icon="ec2"), 620, 380, 70, 70)
+    apps = f.v("<b>Catalog apps</b><br>Karpenter, AWS LB Controller,<br>ExternalDNS, Argo CD,<br>kube-prometheus, Istio ...",
+               BOX.format(fill="#FFF8EF", stroke="#FF9900", dashed=0), 790, 200, 280, 100)
+    elb = f.v("Load balancer<br>for the demo app", ICON.format(fill="#8C4FFF", icon="elastic_load_balancing"), 900, 380, 70, 70)
+
+    f.e(eksctl, cfn, "", ex=(1, 0.5), en=(0, 0.5))
+    f.e(cfn, eks, ex=(1, 0.5), en=(0, 0.5))
+    f.e(eks, ec2, ex=(0.5, 1), en=(0.5, 0))
+    f.e(helm, apps, ex=(1, 0.5), en=(0, 0.5), style="orthogonalEdgeStyle", pts=[(740, 342), (740, 250)], color="#147EBA")
+    f.e(sdk, iam, ex=(1, 0.5), en=(0, 0.5))
+    f.e(apps, elb, ex=(0.5, 1), en=(0.5, 0), dashed=1)
+
+    # legend
+    f.v("<b>How it works</b><br>"
+        + num(1) + "One command per step, the same verbs as kubectl (create, install, get, delete).<br>"
+        + num(2) + "Clusters and node groups are rendered as an eksctl ClusterConfig and applied with eksctl.<br>"
+        + num(3) + "Apps install through Helm, with their IAM role and AWS dependencies created first.<br>"
+        + num(4) + "Dependencies such as IAM roles, SQS queues and certificates use the AWS SDK directly.<br>"
+        + "Solid dark arrow: provisioning. Solid blue arrow: Helm install. Dashed arrow: created by the app at runtime.",
+        BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 20, 545, 1120, 140)
+    f.save()
+
+
+def figure_lifecycle():
+    f = Fig("eksdemo-demo-lifecycle", 1160, 470)
+    f.v("Ephemeral demos instead of long-lived lab accounts", TEXT.format(align="left", size=18, color="#232F3E", bold=1), 20, 10, 900, 30)
+    f.v("Build the demo right before the session, tear it down right after. The account keeps nothing that bills by the hour.",
+        TEXT.format(align="left", size=12, color="#545B64", bold=0), 20, 40, 1100, 22)
+    steps = [
+        ("1", "Create", "eksdemo create cluster demo<br>slowest step, run it before the session", "#FFFFFF"),
+        ("2", "Install", "eksdemo install karpenter -c demo<br>one command per app", "#FFFFFF"),
+        ("3", "Present", "eksdemo get nodes / pods / alb<br>live, no console tabs", "#FFF8EF"),
+        ("4", "Delete", "eksdemo delete cluster demo<br>stacks, roles, LBs removed", "#FFFFFF"),
+    ]
+    ids = []
+    for k, (n, title, body, fill) in enumerate(steps):
+        x = 30 + k * 280
+        ids.append(f.v(num(n) + f"<b>{title}</b><br>{body}", BOX.format(fill=fill, stroke="#FF9900", dashed=0), x, 90, 240, 90))
+    for a, b in zip(ids, ids[1:]):
+        f.e(a, b, ex=(1, 0.5), en=(0, 0.5))
+    f.v("Long-lived lab account (avoid)", BOX.format(fill="#F2F3F3", stroke="#545B64", dashed=1), 30, 220, 520, 150)
+    f.v("&#10007;&nbsp; Clusters, NAT gateways and load balancers bill 24x7<br>"
+        "&#10007;&nbsp; Add-ons and AMIs drift out of date, findings pile up<br>"
+        "&#10007;&nbsp; Security scanners keep flagging stale images and hosts<br>"
+        "&#10007;&nbsp; Nobody remembers which demo owns which resource",
+        TEXT.format(align="left", size=11, color="#232F3E", bold=0), 50, 255, 490, 100)
+    f.v("Ephemeral demo with eksdemo (prefer)", BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 590, 220, 540, 150)
+    f.v("&#10003;&nbsp; Cost only while the session runs<br>"
+        "&#10003;&nbsp; Always the current EKS version, AMI and add-ons<br>"
+        "&#10003;&nbsp; No resource lives long enough to collect findings<br>"
+        "&#10003;&nbsp; The command history is the runbook: repeatable by anyone",
+        TEXT.format(align="left", size=11, color="#232F3E", bold=0), 610, 255, 510, 100)
+    f.v("Cross mark: drawback. Check mark: benefit. Dashed border: the pattern to move away from.",
+        TEXT.format(align="left", size=11, color="#545B64", bold=0), 30, 390, 1100, 22)
+    f.save()
+
+
+if __name__ == "__main__":
+    figure_how_it_works()
+    figure_lifecycle()
+    print("wrote", sorted(p.name for p in OUT.glob("*.drawio")))

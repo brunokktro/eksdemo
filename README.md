@@ -1,6 +1,8 @@
 # `eksdemo` - kubectl-like CLI for Amazon EKS
 
-[![Go Report Card](https://goreportcard.com/badge/github.com/awslabs/eksdemo)](https://goreportcard.com/report/github.com/awslabs/eksdemo)
+> **About this fork.** This is a maintained fork of [awslabs/eksdemo](https://github.com/awslabs/eksdemo), kept current for live EKS demos.
+> Upstream has had no feature commit since February 2025 (last release v0.18.2), while EKS moved to Kubernetes 1.37
+> and stopped publishing Amazon Linux 2 AMIs after 1.32. See [What changed in this fork](#what-changed-in-this-fork).
 
 The easy button for learning, testing, and demoing Amazon EKS:
 * Install complex applications and dependencies with a single command
@@ -10,7 +12,13 @@ The easy button for learning, testing, and demoing Amazon EKS:
 
 > Note: `eksdemo` is in beta and is intended for demo and test environments only.
 
+![Architecture of eksdemo: the CLI on your workstation drives eksctl, an embedded Helm library and the AWS SDK; eksctl creates CloudFormation stacks that build the EKS control plane and a managed node group inside a VPC, Helm installs catalog apps such as Karpenter and the AWS Load Balancer Controller, and the SDK creates IAM roles and other dependencies.](docs/images/eksdemo-how-it-works.png)
+
+*Figure 1: How eksdemo builds a demo. Source: [`docs/architecture/eksdemo-how-it-works.drawio`](docs/architecture/eksdemo-how-it-works.drawio).*
+
 ## Table of Contents
+- [What changed in this fork](#what-changed-in-this-fork)
+- [Demo recipes](#demo-recipes)
 - [Why `eksdemo`?](#why-eksdemo)
   - [No Magic](#no-magic)
   - [`eksdemo` vs EKS Blueprints](#eksdemo-vs-eks-blueprints)
@@ -31,6 +39,52 @@ The easy button for learning, testing, and demoing Amazon EKS:
 - [Support \& Feedback](#support--feedback)
 - [Security](#security)
 - [License](#license)
+
+## What changed in this fork
+
+| Area | Upstream v0.18.2 | This fork |
+|---|---|---|
+| Default Kubernetes version | 1.32 (extended support since March 2026) | **1.35** |
+| `--version` choices | 1.24 to 1.32 | **1.32 to 1.37**, the versions EKS supports today |
+| Default node OS | Amazon Linux 2 | **Amazon Linux 2023** |
+| Amazon Linux 2 on 1.33+ | AMI lookup fails with an SSM `ParameterNotFound` | Clear error that tells you to use `--os AmazonLinux2023` |
+| `--os` choices | AL2, AL2023, Bottlerocket, Ubuntu 20.04, Ubuntu 18.04 | AL2023, Bottlerocket, **Ubuntu 24.04, Ubuntu 22.04**, AL2 (1.32 only) |
+| Cluster Autoscaler image map | up to 1.32 | up to **1.37** |
+| CI | Go 1.21 pinned, below `go.mod` (1.24) | Go version read from `go.mod`, Dependabot for Go modules and Actions |
+| Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
+
+**Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. `docs/CATALOG-STATUS.md` lists every
+chart that is behind upstream. Bump charts one app at a time and test the install, because `values` keys change between
+major versions.
+
+### Build this fork
+
+This fork has no Homebrew tap or release binaries yet. Build it with Go (version from `go.mod`) and keep `eksctl` 0.205.0 or later on your path:
+
+```bash
+git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo
+make build            # writes ./eksdemo
+./eksdemo version
+```
+
+## Demo recipes
+
+Short, repeatable demos. Each one starts and ends with an empty account. Add `--dry-run` to any command to see every step first.
+
+![Demo lifecycle: create the cluster, install the apps, present with get commands, then delete the cluster; compared with a long-lived lab account that bills every hour and drifts out of date.](docs/images/eksdemo-demo-lifecycle.png)
+
+*Figure 2: Ephemeral demos instead of long-lived lab accounts. Source: [`docs/architecture/eksdemo-demo-lifecycle.drawio`](docs/architecture/eksdemo-demo-lifecycle.drawio).*
+
+| Demo | Commands |
+|---|---|
+| Karpenter scaling | `eksdemo create cluster demo` then `eksdemo install karpenter -c demo` and `eksdemo install eks-node-viewer -c demo` |
+| ALB ingress with a sample app | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo` |
+| Observability | `eksdemo install kube-prometheus-stack -c demo` (see [tutorial](docs/install-kube-prometheus.md)) |
+| GitOps | `eksdemo install argo-cd -c demo` |
+| Graviton nodes | `eksdemo create cluster demo -i m7g.large` (the AL2023 arm64 AMI is resolved automatically) |
+| Clean up | `eksdemo delete cluster demo` |
+
+Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.
 
 ## Why `eksdemo`?
 While creating an EKS cluster is fairly easy thanks to [`eksctl`](https://eksctl.io/), manually installing and configuring applications on EKS is complex, time consuming and error-prone. One of the most powerful feature of `eksdemo` is its extensive application catalog. An application can be installed (including dependencies) with a single command.

@@ -42,7 +42,12 @@ func NewApp() *application.Application {
 			DefaultVersion: &application.KubernetesVersionDependent{
 				LatestChart: "9.46.0",
 				Latest: map[string]string{
-					"1.32": "v1.32.0",
+					"1.37": "v1.37.0",
+					"1.36": "v1.36.2",
+					"1.35": "v1.35.3",
+					"1.34": "v1.34.6",
+					"1.33": "v1.33.6",
+					"1.32": "v1.32.7",
 					"1.31": "v1.31.0",
 					"1.30": "v1.30.2",
 					"1.29": "v1.29.4",
@@ -54,6 +59,11 @@ func NewApp() *application.Application {
 				},
 				PreviousChart: "9.42.0",
 				Previous: map[string]string{
+					"1.36": "v1.36.1",
+					"1.35": "v1.35.2",
+					"1.34": "v1.34.5",
+					"1.33": "v1.33.5",
+					"1.32": "v1.32.6",
 					"1.31": "v1.31.0",
 					"1.30": "v1.30.1",
 					"1.29": "v1.29.3",

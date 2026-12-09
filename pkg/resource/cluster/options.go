@@ -57,7 +57,7 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 	options := &ClusterOptions{
 		CommonOptions: resource.CommonOptions{
 			ClusterFlagDisabled: true,
-			KubernetesVersion:   "1.32",
+			KubernetesVersion:   "1.35",
 		},
 
 		HostnameType:     string(types.HostnameTypeResourceName),
@@ -90,7 +90,7 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 				Description: "Kubernetes version",
 				Shorthand:   "v",
 			},
-			Choices: []string{"1.32", "1.31", "1.30", "1.29", "1.28", "1.27", "1.26", "1.25", "1.24"},
+			Choices: []string{"1.37", "1.36", "1.35", "1.34", "1.33", "1.32"},
 			Option:  &options.KubernetesVersion,
 		},
 		&cmd.BoolFlag{

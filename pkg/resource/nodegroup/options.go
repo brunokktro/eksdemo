@@ -3,6 +3,7 @@ package nodegroup
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
@@ -31,6 +32,11 @@ const eksOptimized2023GpuAmiPath = "/aws/service/eks/optimized-ami/%s/amazon-lin
 
 // /aws/service/eks/optimized-ami/<eks-version>/amazon-linux-2023/arm64/standard/recommended/image_id
 const eksOptimized2023ArmAmiPath = "/aws/service/eks/optimized-ami/%s/amazon-linux-2023/arm64/standard/recommended/image_id"
+
+// supportedOperatingSystems are the eksctl amiFamily values this fork exposes.
+// AmazonLinux2 is kept for clusters on Kubernetes 1.32 or older: AWS stopped
+// publishing the EKS optimized AL2 AMI after 1.32 (no SSM parameter exists for 1.33+).
+var supportedOperatingSystems = []string{"AmazonLinux2023", "Bottlerocket", "Ubuntu2404", "Ubuntu2204", "AmazonLinux2"}
 
 type NodegroupOptions struct {
 	*resource.CommonOptions
@@ -73,7 +79,7 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 		DesiredCapacity: 1,
 		MinSize:         0,
 		MaxSize:         10,
-		OperatingSystem: "AmazonLinux2",
+		OperatingSystem: "AmazonLinux2023",
 		SpotvCPUs:       2,
 		SpotMemory:      4,
 		VolumeSize:      80,
@@ -178,26 +184,17 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 				Name:        "os",
 				Description: "Operating System",
 				Validate: func(cmd *cobra.Command, args []string) error {
-					if strings.EqualFold(options.OperatingSystem, "AmazonLinux2") {
-						options.OperatingSystem = "AmazonLinux2"
-					}
-					if strings.EqualFold(options.OperatingSystem, "AmazonLinux2023") {
-						options.OperatingSystem = "AmazonLinux2023"
-					}
-					if strings.EqualFold(options.OperatingSystem, "Bottlerocket") {
-						options.OperatingSystem = "Bottlerocket"
-					}
-					if strings.EqualFold(options.OperatingSystem, "Ubuntu2004") {
-						options.OperatingSystem = "Ubuntu2004"
-					}
-					if strings.EqualFold(options.OperatingSystem, "Ubuntu1804") {
-						options.OperatingSystem = "Ubuntu1804"
+					for _, osName := range supportedOperatingSystems {
+						if strings.EqualFold(options.OperatingSystem, osName) {
+							options.OperatingSystem = osName
+							return nil
+						}
 					}
 					return nil
 				},
 			},
 			Option:  &options.OperatingSystem,
-			Choices: []string{"AmazonLinux2", "AmazonLinux2023", "Bottlerocket", "Ubuntu2004", "Ubuntu1804"},
+			Choices: supportedOperatingSystems,
 		},
 		&cmd.BoolFlag{
 			CommandFlag: cmd.CommandFlag{
@@ -278,6 +275,10 @@ func (o *NodegroupOptions) PreCreate() error {
 		o.Taints = append(o.Taints, Taint{Key: "nvidia.com/gpu", Effect: "NoSchedule"})
 	}
 
+	if o.OperatingSystem == "AmazonLinux2" && kubernetesMinorAtLeast(o.KubernetesVersion, 33) {
+		return fmt.Errorf("AmazonLinux2 has no EKS optimized AMI for Kubernetes %s; use --os AmazonLinux2023", o.KubernetesVersion)
+	}
+
 	// AMI Lookup is currently only for Amazon Linux 2 / Amazon Linux 2023 EKS Optimized AMI
 	// and clusters that aren't fully private
 	if !strings.HasPrefix(o.OperatingSystem, "AmazonLinux") || o.IsClusterPrivate {
@@ -347,4 +348,14 @@ func (o *NodegroupOptions) PreCreate() error {
 
 func (o *NodegroupOptions) SetName(name string) {
 	o.NodegroupName = name
+}
+
+// kubernetesMinorAtLeast reports whether a "1.NN" version string has a minor of at least wantMinor.
+func kubernetesMinorAtLeast(version string, wantMinor int) bool {
+	parts := strings.Split(version, ".")
+	if len(parts) < 2 {
+		return false
+	}
+	minor, err := strconv.Atoi(parts[1])
+	return err == nil && minor >= wantMinor
 }
