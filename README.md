@@ -51,6 +51,8 @@ The easy button for learning, testing, and demoing Amazon EKS:
 | `--os` choices | AL2, AL2023, Bottlerocket, Ubuntu 20.04, Ubuntu 18.04 | AL2023, Bottlerocket, **Ubuntu 24.04, Ubuntu 22.04**, AL2 (1.32 only) |
 | Cluster Autoscaler image map | up to 1.32 | up to **1.37** |
 | CI | Go 1.21 pinned, below `go.mod` (1.24) | Go version read from `go.mod`, Dependabot for Go modules and Actions |
+| Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
+| EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
 **Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. `docs/CATALOG-STATUS.md` lists every
@@ -82,6 +84,8 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Observability | `eksdemo install kube-prometheus-stack -c demo` (see [tutorial](docs/install-kube-prometheus.md)) |
 | GitOps | `eksdemo install argo-cd -c demo` |
 | Graviton nodes | `eksdemo create cluster demo -i m7g.large` (the AL2023 arm64 AMI is resolved automatically) |
+| Windows containers | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) |
+| EKS Hybrid Nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) |
 | Clean up | `eksdemo delete cluster demo` |
 
 Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.
@@ -440,6 +444,8 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Install Kube Prometheus Stack using Amazon Managed Prometheus](/docs/install-kube-prometheus.md)
 * [Install Amazon VPC Lattice (Gateway API) Controller](/docs/install-vpc-lattice-controller.md)
 * [Install HashiCorp Consul Application with Consul self-signed TLS](/docs/install-hashicorp-consul.md)
+* [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)
+* [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
 
 ## Support & Feedback
 

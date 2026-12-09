@@ -79,6 +79,19 @@ kubernetesNetworkConfig:
 privateCluster:
   enabled: true
 {{- end }}
+{{- if .HybridNodeCIDRs }}
+
+remoteNetworkConfig:
+{{- if .HybridGatewayID }}
+  vpcGatewayID: {{ .HybridGatewayID }}
+{{- end }}
+  remoteNodeNetworks:
+  - cidrs: [{{ range $i, $cidr := .HybridNodeCIDRs }}{{ if $i }}, {{ end }}{{ $cidr | printf "%q" }}{{ end }}]
+{{- if .HybridPodCIDRs }}
+  remotePodNetworks:
+  - cidrs: [{{ range $i, $cidr := .HybridPodCIDRs }}{{ if $i }}, {{ end }}{{ $cidr | printf "%q" }}{{ end }}]
+{{- end }}
+{{- end }}
 {{- if .KMSKeyArn }}
 
 secretsEncryption:

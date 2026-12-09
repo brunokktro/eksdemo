@@ -35,6 +35,9 @@ type ClusterOptions struct {
 	DisableNetworkPolicy bool
 	Fargate              bool
 	HostnameType         string
+	HybridGatewayID      string
+	HybridNodeCIDRs      []string
+	HybridPodCIDRs       []string
 	IPv6                 bool
 	KMSKeyAlias          string
 	KMSKeyArn            string
@@ -197,6 +200,27 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 		},
 		&cmd.StringSliceFlag{
 			CommandFlag: cmd.CommandFlag{
+				Name:        "hybrid-node-cidrs",
+				Description: "on-premises node CIDRs; enables EKS Hybrid Nodes (remoteNetworkConfig)",
+			},
+			Option: &options.HybridNodeCIDRs,
+		},
+		&cmd.StringSliceFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "hybrid-pod-cidrs",
+				Description: "on-premises pod CIDRs for EKS Hybrid Nodes (requires --hybrid-node-cidrs)",
+			},
+			Option: &options.HybridPodCIDRs,
+		},
+		&cmd.StringFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "hybrid-gateway",
+				Description: "transit gateway (tgw-...) or virtual private gateway (vgw-...) to attach to the VPC for EKS Hybrid Nodes",
+			},
+			Option: &options.HybridGatewayID,
+		},
+		&cmd.StringSliceFlag{
+			CommandFlag: cmd.CommandFlag{
 				Name:        "addons",
 				Description: "list of addons to use. examples: metrics-server,eks-pod-identity-agent,aws-ebs-csi-driver",
 			},
@@ -230,6 +254,15 @@ func (o *ClusterOptions) PreCreate() error {
 
 	o.NodegroupOptions.IsClusterPrivate = o.Private
 	o.NodegroupOptions.KubernetesVersion = o.KubernetesVersion
+
+	if o.NodegroupOptions.IsWindows() {
+		return fmt.Errorf("a cluster needs Linux nodes to run CoreDNS; create it with a Linux --os, then add Windows nodes with: "+
+			"eksdemo create nodegroup windows -c %s --os %s", o.ClusterName, o.NodegroupOptions.OperatingSystem)
+	}
+
+	if err := o.validateHybrid(); err != nil {
+		return err
+	}
 
 	// For apps we want to pre-create IRSA for, find the IRSA dependency
 	for _, app := range o.appsForIrsa {
@@ -281,4 +314,47 @@ func (o *ClusterOptions) PreDelete() error {
 
 func (o *ClusterOptions) SetName(name string) {
 	o.ClusterName = name
+}
+
+// validateHybrid checks the EKS Hybrid Nodes flags before eksctl is invoked.
+// EKS requires the remote node and pod networks to be IPv4 CIDRs that do not overlap the VPC CIDR.
+func (o *ClusterOptions) validateHybrid() error {
+	if len(o.HybridNodeCIDRs) == 0 {
+		if len(o.HybridPodCIDRs) > 0 || o.HybridGatewayID != "" {
+			return fmt.Errorf("--hybrid-pod-cidrs and --hybrid-gateway require --hybrid-node-cidrs")
+		}
+		return nil
+	}
+
+	if o.IPv6 || o.Private {
+		return fmt.Errorf("EKS Hybrid Nodes can't be combined with --ipv6 or --private")
+	}
+
+	if o.HybridGatewayID != "" && !strings.HasPrefix(o.HybridGatewayID, "tgw-") && !strings.HasPrefix(o.HybridGatewayID, "vgw-") {
+		return fmt.Errorf("--hybrid-gateway must be a transit gateway (tgw-...) or virtual private gateway (vgw-...) ID")
+	}
+
+	_, vpcNet, err := net.ParseCIDR(o.VpcCidr)
+	if err != nil {
+		return fmt.Errorf("invalid VPC CIDR %q: %w", o.VpcCidr, err)
+	}
+
+	var remote []*net.IPNet
+	for _, cidr := range append(append([]string{}, o.HybridNodeCIDRs...), o.HybridPodCIDRs...) {
+		ip, ipNet, err := net.ParseCIDR(cidr)
+		if err != nil || ip.To4() == nil {
+			return fmt.Errorf("%q is not a valid IPv4 CIDR", cidr)
+		}
+		if vpcNet.Contains(ipNet.IP) || ipNet.Contains(vpcNet.IP) {
+			return fmt.Errorf("hybrid CIDR %s overlaps the VPC CIDR %s", cidr, o.VpcCidr)
+		}
+		for _, other := range remote {
+			if other.Contains(ipNet.IP) || ipNet.Contains(other.IP) {
+				return fmt.Errorf("hybrid CIDR %s overlaps %s", cidr, other.String())
+			}
+		}
+		remote = append(remote, ipNet)
+	}
+
+	return nil
 }

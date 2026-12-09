@@ -10,6 +10,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/application/example/kube_ops_view"
 	"github.com/awslabs/eksdemo/pkg/application/example/podinfo"
 	"github.com/awslabs/eksdemo/pkg/application/example/sparkpi"
+	"github.com/awslabs/eksdemo/pkg/application/example/windows_iis"
 	"github.com/awslabs/eksdemo/pkg/application/example/wordpress"
 	"github.com/spf13/cobra"
 )
@@ -60,6 +61,7 @@ func init() {
 		kube_ops_view.NewApp,
 		podinfo.NewApp,
 		sparkpi.NewApp,
+		windows_iis.NewApp,
 		wordpress.NewApp,
 	}
 }

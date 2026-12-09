@@ -36,7 +36,16 @@ const eksOptimized2023ArmAmiPath = "/aws/service/eks/optimized-ami/%s/amazon-lin
 // supportedOperatingSystems are the eksctl amiFamily values this fork exposes.
 // AmazonLinux2 is kept for clusters on Kubernetes 1.32 or older: AWS stopped
 // publishing the EKS optimized AL2 AMI after 1.32 (no SSM parameter exists for 1.33+).
-var supportedOperatingSystems = []string{"AmazonLinux2023", "Bottlerocket", "Ubuntu2404", "Ubuntu2204", "AmazonLinux2"}
+var supportedOperatingSystems = []string{
+	"AmazonLinux2023", "Bottlerocket", "Ubuntu2404", "Ubuntu2204", "AmazonLinux2",
+	"WindowsServer2022FullContainer", "WindowsServer2022CoreContainer",
+	"WindowsServer2025FullContainer", "WindowsServer2025CoreContainer",
+}
+
+// IsWindows reports whether the node group runs a Windows Server AMI family.
+func (o *NodegroupOptions) IsWindows() bool {
+	return strings.HasPrefix(o.OperatingSystem, "Windows")
+}
 
 type NodegroupOptions struct {
 	*resource.CommonOptions
@@ -265,6 +274,10 @@ func (o *NodegroupOptions) PreCreate() error {
 		strings.HasSuffix(instType, "gen"):
 
 		isGraviton = true
+	}
+
+	if o.IsWindows() && (isGraviton || isNeuron) {
+		return fmt.Errorf("%s needs an x86_64 instance type; %q is not supported", o.OperatingSystem, o.InstanceType)
 	}
 
 	if isNeuron && !o.NoTaints {
