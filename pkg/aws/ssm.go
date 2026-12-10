@@ -115,6 +115,21 @@ func (c *SSMClient) GetParameter(name string) (*types.Parameter, error) {
 	return out.Parameter, nil
 }
 
+// GetParameterWithDecryption returns a parameter with its value decrypted. It also reads an
+// AWS Secrets Manager secret when name is "/aws/reference/secretsmanager/<secret name>".
+func (c *SSMClient) GetParameterWithDecryption(name string) (*types.Parameter, error) {
+	out, err := c.Client.GetParameter(context.Background(), &ssm.GetParameterInput{
+		Name:           aws.String(name),
+		WithDecryption: aws.Bool(true),
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Parameter, nil
+}
+
 func (c *SSMClient) GetParametersByPath(path string) ([]types.Parameter, error) {
 	parameters := []types.Parameter{}
 	pageNum := 0

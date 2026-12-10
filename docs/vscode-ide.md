@@ -1,0 +1,111 @@
+# VS Code IDE for EKS demos
+
+A VS Code in the browser, ready for a demo: dark theme, no welcome page or pop-ups, and `kubectl`, `eksctl`,
+`helm`, `k9s` and `eksdemo` already installed. It runs on its own EC2 instance, so it keeps working while you
+break and repair the cluster you are demonstrating.
+
+```
+eksdemo create vscode demo-ide --cluster demo
+eksdemo connect vscode demo-ide
+```
+
+## How it works
+
+* **One CloudFormation stack.** `eksdemo create vscode NAME` creates the stack `eksdemo-vscode-NAME` from
+  [`pkg/resource/vscode/vscode-server.yaml`](../pkg/resource/vscode/vscode-server.yaml): an EC2 instance, its IAM
+  role, a security group and a generated password in AWS Secrets Manager.
+* **No AMI to maintain.** The instance starts from the latest Amazon Linux 2023 AMI and installs everything at first
+  boot (UserData). Tool versions are pinned in the template and every download is checked against its SHA-256.
+  The stack only reports `CREATE_COMPLETE` after the IDE answers its health check, so a failed install fails the
+  stack with the failing step as the reason.
+* **No inbound access.** The security group has no inbound rule and VS Code listens on the loopback interface only.
+  `eksdemo connect vscode NAME` opens an AWS Systems Manager port forwarding session and prints the URL and password.
+* **Stops when idle.** After 2 hours without a browser connected the instance stops itself. The disk is kept, and
+  `eksdemo connect vscode NAME` starts it again. Change it with `--idle-timeout`, or disable it with `--idle-timeout 0`.
+
+## What you need
+
+* The [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)
+  is **not** required for `eksdemo connect vscode`, the port forwarding client is built in.
+* A subnet with outbound internet access. Without `--subnet-id`, `eksdemo` picks a public subnet of the cluster VPC
+  when you use `--cluster`, or of the default VPC when you do not.
+* With `--cluster`: a cluster whose authentication mode includes the EKS API (`API` or `API_AND_CONFIG_MAP`), which
+  is the default for clusters created by `eksdemo create cluster`.
+
+## Steps
+
+1. Create the IDE. It takes about 8 minutes, most of it building `eksdemo` from source.
+
+```
+eksdemo create vscode demo-ide --cluster demo
+```
+
+With `--cluster`, the IDE role gets cluster admin through an EKS access entry and the kubeconfig is ready, so
+`kubectl get nodes` works in the first terminal you open. Without it you get the same IDE with no cluster access.
+
+2. Connect. Keep this command running while you use the IDE.
+
+```
+eksdemo connect vscode demo-ide
+```
+
+Open the URL it prints (`http://localhost:8080`) and enter the password it prints. Use `--local-port` if 8080 is
+taken on your machine.
+
+3. Delete it when the demo ends.
+
+```
+eksdemo delete vscode demo-ide
+```
+
+## AWS permissions inside the IDE
+
+By default the instance role only allows Systems Manager access and, with `--cluster`, Kubernetes access to that
+cluster. The AWS CLI and `eksdemo` commands that call AWS APIs need more. `eksdemo` creates clusters, IAM roles and
+load balancers, so in a disposable demo account the practical choice is:
+
+```
+eksdemo create vscode demo-ide --cluster demo --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+```
+
+Anyone who can start a Systems Manager session on the instance can use that role. Use it in demo accounts, not in
+accounts with production workloads.
+
+## Options
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--cluster`, `-c` | none | Cluster the IDE gets admin access and a kubeconfig for |
+| `--instance-type`, `-i` | `t3.large` | x86_64 instance type with at least 8 GiB of memory |
+| `--volume-size` | `40` | Root volume size in GiB |
+| `--subnet-id` | picked for you | Subnet with outbound internet access |
+| `--idle-timeout` | `2h` | Stop the instance after this long without a browser connected, `0` disables it |
+| `--policy-arn` | none | Managed policy attached to the instance role |
+| `--eksdemo-ref` | `main` | Branch or tag of `eksdemo` built inside the IDE |
+| `--dry-run` | | Print the stack name and parameters without creating anything |
+
+## Use the template without eksdemo
+
+The template has no `eksdemo` placeholders. Deploy it with the AWS CLI or the console:
+
+```
+aws cloudformation deploy --stack-name eksdemo-vscode-demo-ide \
+  --template-file pkg/resource/vscode/vscode-server.yaml --capabilities CAPABILITY_IAM \
+  --parameter-overrides VpcId=vpc-... SubnetId=subnet-... ClusterName=demo
+```
+
+The stack outputs `OpenTunnel` and `GetPassword` are the two commands to connect with the AWS CLI. This path does
+need the Session Manager plugin.
+
+## Troubleshooting
+
+* **The stack fails with "bootstrap failed at line ...".** The reason names the command that failed. The full log is
+  `/var/log/eksdemo-vscode.log` on the instance, but a failed stack rolls back and removes the instance. To keep it
+  for inspection, deploy the template yourself with `--disable-rollback`.
+* **The stack fails with "Failed to receive 1 resource signal(s)".** The instance could not reach the internet.
+  Use a subnet with a NAT gateway or one that assigns public IP addresses.
+* **`kubectl` answers "Unauthorized" or cannot reach the server.** Check that the IDE was created with `--cluster`
+  and that the cluster API endpoint is reachable from the IDE subnet. A private-only endpoint needs the IDE in the
+  cluster VPC and the cluster security group allowing HTTPS from the IDE security group.
+* **Updating the tools.** Delete and create the IDE again. The pinned versions live in the `Parameters` section of
+  the template, each next to its SHA-256.

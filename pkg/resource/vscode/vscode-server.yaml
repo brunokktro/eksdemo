@@ -1,0 +1,339 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Browser VS Code (code-server) for Amazon EKS demos: dark theme, no pop-ups, kubectl, eksctl,
+  Helm, k9s and eksdemo preinstalled. No inbound rule: reach it through AWS Systems Manager
+  port forwarding. Everything is installed by UserData, so there is no AMI to maintain.
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC for the instance.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subnet with outbound internet access (NAT gateway or public IP). No inbound access is needed.
+  InstanceType:
+    Type: String
+    Default: t3.large
+    Description: x86_64 instance type. Building eksdemo from source needs at least 8 GiB of memory.
+  VolumeSize:
+    Type: Number
+    Default: 40
+    MinValue: 20
+  ClusterName:
+    Type: String
+    Default: ""
+    Description: >-
+      Optional Amazon EKS cluster in this Region. The IDE gets cluster admin through an EKS access
+      entry and a ready kubeconfig. The cluster authentication mode must include the EKS API.
+  IdleTimeoutMinutes:
+    Type: Number
+    Default: 120
+    MinValue: 0
+    Description: >-
+      Stops (does not terminate) the instance after this many minutes without a browser connected.
+      0 disables it. Start the instance again to resume, the disk is kept.
+  AdditionalPolicyArn:
+    Type: String
+    Default: ""
+    Description: >-
+      Optional managed policy for the instance role. Empty means Systems Manager access only.
+      eksdemo creates clusters, IAM roles and load balancers, so running it from this IDE needs
+      broad permissions, for example arn:aws:iam::aws:policy/AdministratorAccess.
+  EksdemoRepo:
+    Type: String
+    Default: https://github.com/brunokktro/eksdemo.git
+  EksdemoRef:
+    Type: String
+    Default: main
+    Description: Branch or tag of eksdemo to build from source.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Always resolves to the current Amazon Linux 2023 AMI.
+  # Tool versions and SHA-256 checksums. Update both together.
+  CodeServerVersion: {Type: String, Default: "4.149.1"}
+  CodeServerSha256: {Type: String, Default: eb18011d0d554d441cba8a522c600dd5ebf3c345aa7827813ae732e315ce4fe1}
+  KubectlVersion: {Type: String, Default: v1.35.12}
+  KubectlSha256: {Type: String, Default: 8f92535a14b567adbda5b48f8192105ad42f53027d9b5f9edb869451809917e6}
+  EksctlVersion: {Type: String, Default: v0.234.0}
+  EksctlSha256: {Type: String, Default: d79a3fb8f60031685b685718d4fcf7ca11cc55f1eb35e441c95a8f4c57c8dae2}
+  HelmVersion: {Type: String, Default: v4.3.3}
+  HelmSha256: {Type: String, Default: 6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656}
+  K9sVersion: {Type: String, Default: v0.60.0}
+  K9sSha256: {Type: String, Default: 5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d}
+
+Conditions:
+  HasAdditionalPolicy: !Not [!Equals [!Ref AdditionalPolicyArn, ""]]
+  HasCluster: !Not [!Equals [!Ref ClusterName, ""]]
+
+Resources:
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: eksdemo VS Code IDE. No inbound rules, access is through Systems Manager.
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS to AWS APIs and package sources}
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP to package mirrors}
+
+  Password:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Password of the eksdemo VS Code IDE
+      GenerateSecretString: {PasswordLength: 32, ExcludePunctuation: true}
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - !If [HasAdditionalPolicy, !Ref AdditionalPolicyArn, !Ref "AWS::NoValue"]
+      Policies:
+        - PolicyName: read-ide-password
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Effect: Allow, Action: secretsmanager:GetSecretValue, Resource: !Ref Password}
+              - !If
+                - HasCluster
+                - Effect: Allow
+                  Action: eks:DescribeCluster
+                  Resource: !Sub arn:${AWS::Partition}:eks:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}
+                - !Ref AWS::NoValue
+
+  ClusterAccess:
+    Type: AWS::EKS::AccessEntry
+    Condition: HasCluster
+    Properties:
+      ClusterName: !Ref ClusterName
+      PrincipalArn: !GetAtt Role.Arn
+      AccessPolicies:
+        - PolicyArn: !Sub arn:${AWS::Partition}:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy
+          AccessScope: {Type: cluster}
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Role]
+
+  # The bootstrap reports its result here. A wait condition is used instead of a creation policy
+  # because it shows the failure reason in the stack events.
+  BootstrapHandle:
+    Type: AWS::CloudFormation::WaitConditionHandle
+
+  Bootstrap:
+    Type: AWS::CloudFormation::WaitCondition
+    DependsOn: Instance
+    Properties:
+      Handle: !Ref BootstrapHandle
+      Timeout: "1800"
+      Count: 1
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref SecurityGroup]
+      IamInstanceProfile: !Ref InstanceProfile
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: !Ref VolumeSize, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags:
+        - {Key: Name, Value: !Sub "${AWS::StackName}"}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          # Bootstrap of the eksdemo VS Code IDE. Log: /var/log/eksdemo-vscode.log
+          # Any failed step ends the stack creation with the failing command as the reason.
+          exec > >(tee -a /var/log/eksdemo-vscode.log) 2>&1
+          set -Eeuo pipefail
+          export HOME=/root
+          signal() { /opt/aws/bin/cfn-signal -e "$1" -r "$2" '${BootstrapHandle}' || true; }
+          trap 'signal 1 "bootstrap failed at line $LINENO: $BASH_COMMAND (full log in /var/log/eksdemo-vscode.log)"' ERR
+
+          # Work on disk: /tmp is a memory-backed file system on Amazon Linux 2023.
+          WORK=$(mktemp -d /var/tmp/eksdemo-ide.XXXXXX)
+
+          IDE_USER=ec2-user
+          IDE_HOME=/home/$IDE_USER
+          BIN=/usr/local/bin
+
+          # fetch URL SHA256 DEST: download and refuse a file that does not match its checksum
+          fetch() {
+            curl -fsSL --retry 5 --retry-delay 3 -o "$3" "$1"
+            echo "$2  $3" | sha256sum -c -
+          }
+
+          echo "== packages"
+          dnf install -y -q git golang tar gzip jq bash-completion
+
+          echo "== kubectl ${KubectlVersion}"
+          fetch https://dl.k8s.io/release/${KubectlVersion}/bin/linux/amd64/kubectl ${KubectlSha256} $BIN/kubectl
+          chmod 0755 $BIN/kubectl
+
+          echo "== eksctl ${EksctlVersion}"
+          fetch https://github.com/eksctl-io/eksctl/releases/download/${EksctlVersion}/eksctl_Linux_amd64.tar.gz ${EksctlSha256} $WORK/eksctl.tgz
+          tar -xzf $WORK/eksctl.tgz -C $BIN eksctl
+
+          echo "== helm ${HelmVersion}"
+          fetch https://get.helm.sh/helm-${HelmVersion}-linux-amd64.tar.gz ${HelmSha256} $WORK/helm.tgz
+          tar -xzf $WORK/helm.tgz -C $WORK linux-amd64/helm && install -m 0755 $WORK/linux-amd64/helm $BIN/helm
+
+          echo "== k9s ${K9sVersion}"
+          fetch https://github.com/derailed/k9s/releases/download/${K9sVersion}/k9s_Linux_amd64.tar.gz ${K9sSha256} $WORK/k9s.tgz
+          tar -xzf $WORK/k9s.tgz -C $BIN k9s
+
+          echo "== code-server ${CodeServerVersion}"
+          fetch https://github.com/coder/code-server/releases/download/v${CodeServerVersion}/code-server-${CodeServerVersion}-amd64.rpm ${CodeServerSha256} $WORK/code-server.rpm
+          dnf install -y -q $WORK/code-server.rpm
+
+          echo "== eksdemo from source (${EksdemoRef})"
+          git clone -q --depth 1 -b ${EksdemoRef} ${EksdemoRepo} $WORK/eksdemo
+          export GOPATH=$WORK/gopath GOCACHE=$WORK/gocache GOTMPDIR=$WORK GOFLAGS=-buildvcs=false CGO_ENABLED=0
+          # The Go package of Amazon Linux fetches modules straight from their repositories (GOPROXY=direct).
+          # Use the Go defaults instead: one dependency only exists in the module proxy, and the proxy is faster.
+          export GOPROXY=https://proxy.golang.org,direct GOSUMDB=sum.golang.org
+          cd $WORK/eksdemo
+          COMMIT=$(git rev-parse --short HEAD)
+          PKG=$(go list -m)/pkg/version
+          go build -ldflags "-s -w -X $PKG.version=${EksdemoRef}-$COMMIT -X $PKG.commit=$COMMIT" -o $BIN/eksdemo .
+          cd /
+          # The Go module cache is read-only, make it writable before removing it.
+          chmod -R u+w $WORK && rm -rf $WORK
+
+          echo "== VS Code settings: dark theme, no welcome page, no update or trust prompts"
+          install -d -o $IDE_USER -g $IDE_USER $IDE_HOME/.config/code-server $IDE_HOME/.local/share/code-server/User $IDE_HOME/demo
+          PASSWORD=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Password} --query SecretString --output text)
+          cat > $IDE_HOME/.config/code-server/config.yaml <<EOF
+          bind-addr: 127.0.0.1:8080
+          auth: password
+          password: "$PASSWORD"
+          cert: false
+          disable-telemetry: true
+          disable-update-check: true
+          disable-workspace-trust: true
+          disable-getting-started-override: true
+          EOF
+          chmod 0600 $IDE_HOME/.config/code-server/config.yaml
+          cat > $IDE_HOME/.local/share/code-server/User/settings.json <<'EOF'
+          {
+            "workbench.colorTheme": "Default Dark Modern",
+            "workbench.startupEditor": "none",
+            "workbench.tips.enabled": false,
+            "workbench.welcomePage.walkthroughs.openOnInstall": false,
+            "security.workspace.trust.enabled": false,
+            "telemetry.telemetryLevel": "off",
+            "redhat.telemetry.enabled": false,
+            "update.mode": "none",
+            "update.showReleaseNotes": false,
+            "extensions.autoCheckUpdates": false,
+            "extensions.autoUpdate": false,
+            "extensions.ignoreRecommendations": true,
+            "git.openRepositoryInParentFolders": "never",
+            "chat.commandCenter.enabled": false,
+            "window.commandCenter": false,
+            "editor.fontSize": 14,
+            "terminal.integrated.fontSize": 14,
+            "terminal.integrated.defaultProfile.linux": "bash",
+            "terminal.integrated.cwd": "/home/ec2-user/demo"
+          }
+          EOF
+
+          echo "== shell: completions and a short alias"
+          cat > /etc/profile.d/eksdemo-ide.sh <<'EOF'
+          export AWS_REGION=${AWS::Region} AWS_DEFAULT_REGION=${AWS::Region}
+          if [ -n "$BASH_VERSION" ] && [ -n "$PS1" ]; then
+            source <(kubectl completion bash); alias k=kubectl; complete -o default -F __start_kubectl k
+            source <(eksctl completion bash); source <(helm completion bash); source <(eksdemo completion bash)
+          fi
+          EOF
+          chown -R $IDE_USER:$IDE_USER $IDE_HOME/.config $IDE_HOME/.local $IDE_HOME/demo
+
+          if [ -n "${ClusterName}" ]; then
+            echo "== kubeconfig for cluster ${ClusterName}"
+            sudo -u $IDE_USER -H aws eks update-kubeconfig --region ${AWS::Region} --name "${ClusterName}"
+          fi
+
+          echo "== VS Code extensions (from Open VSX)"
+          for ext in ms-kubernetes-tools.vscode-kubernetes-tools redhat.vscode-yaml; do
+            sudo -u $IDE_USER -H code-server --install-extension $ext
+          done
+
+          echo "== start and health check"
+          systemctl enable --now code-server@$IDE_USER
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null http://127.0.0.1:8080/healthz && break
+            sleep 2
+          done
+          curl -fs -o /dev/null http://127.0.0.1:8080/healthz
+          for tool in "kubectl version --client" "eksctl version" "helm version --short" "k9s version --short" "eksdemo version"; do
+            $tool
+          done
+
+          if [ ${IdleTimeoutMinutes} -gt 0 ]; then
+            echo "== stop the instance after ${IdleTimeoutMinutes} idle minutes"
+            # code-server touches this heartbeat file about once a minute while a browser is connected.
+            cat > $BIN/eksdemo-ide-idle <<'EOF'
+          #!/bin/bash
+          # The idle time counts from the first check after each boot, so the time spent installing
+          # the tools or starting the instance is not idle time. /run is emptied on every boot.
+          marker=/run/eksdemo-ide-idle
+          [ -e $marker ] || { touch $marker; exit 0; }
+          last=$(stat -c %Y $marker)
+          used=$(stat -c %Y /home/ec2-user/.local/share/code-server/heartbeat 2>/dev/null || echo 0)
+          [ "$used" -gt "$last" ] && last=$used
+          idle=$(( ($(date +%s) - last) / 60 ))
+          if [ "$idle" -ge ${IdleTimeoutMinutes} ]; then
+            logger -t eksdemo-ide "idle for $idle minutes, stopping the instance"
+            systemctl poweroff
+          fi
+          EOF
+            chmod 0755 $BIN/eksdemo-ide-idle
+            cat > /etc/systemd/system/eksdemo-ide-idle.service <<'EOF'
+          [Unit]
+          Description=Stop the eksdemo VS Code IDE when idle
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/bin/eksdemo-ide-idle
+          EOF
+            cat > /etc/systemd/system/eksdemo-ide-idle.timer <<'EOF'
+          [Unit]
+          Description=Check every 5 minutes whether the eksdemo VS Code IDE is idle
+          [Timer]
+          OnBootSec=2min
+          OnUnitActiveSec=5min
+          [Install]
+          WantedBy=timers.target
+          EOF
+            systemctl daemon-reload
+            systemctl enable --now eksdemo-ide-idle.timer
+          fi
+
+          trap - ERR
+          signal 0 "eksdemo VS Code IDE is ready"
+          echo "== done"
+
+Outputs:
+  InstanceId:
+    Value: !Ref Instance
+  PasswordSecretArn:
+    Value: !Ref Password
+  OpenTunnel:
+    Description: Run this on your machine, then browse to http://localhost:8080
+    Value: !Sub >-
+      aws ssm start-session --region ${AWS::Region} --target ${Instance}
+      --document-name AWS-StartPortForwardingSession
+      --parameters portNumber=8080,localPortNumber=8080
+  GetPassword:
+    Description: Prints the IDE password
+    Value: !Sub >-
+      aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Password}
+      --query SecretString --output text

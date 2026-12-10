@@ -19,6 +19,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/resource/security_group"
 	"github.com/awslabs/eksdemo/pkg/resource/target_group"
 	"github.com/awslabs/eksdemo/pkg/resource/volume"
+	"github.com/awslabs/eksdemo/pkg/resource/vscode"
 	"github.com/spf13/cobra"
 )
 
@@ -53,6 +54,7 @@ func NewDeleteCmd() *cobra.Command {
 	cmd.AddCommand(security_group.NewResource().NewDeleteCmd())
 	cmd.AddCommand(target_group.NewResource().NewDeleteCmd())
 	cmd.AddCommand(volume.NewResource().NewDeleteCmd())
+	cmd.AddCommand(vscode.NewResource().NewDeleteCmd())
 
 	return cmd
 }

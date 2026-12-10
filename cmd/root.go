@@ -47,6 +47,7 @@ func init() {
 
 	rootCmd.AddCommand(
 		newCmdCompletion(rootCmd),
+		newCmdConnect(),
 		create.NewCreateCmd(),
 		del.NewDeleteCmd(),
 		get.NewGetCmd(),

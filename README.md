@@ -53,6 +53,7 @@ The easy button for learning, testing, and demoing Amazon EKS:
 | CI | Go 1.21 pinned, below `go.mod` (1.24) | Go version read from `go.mod`, Dependabot for Go modules and Actions |
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
+| Browser IDE | instructions for AWS Cloud9, which no longer accepts new customers | `eksdemo create vscode`: VS Code in the browser with the Kubernetes tools preinstalled, no inbound access, stops when idle ([tutorial](docs/vscode-ide.md)) |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
 **Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. `docs/CATALOG-STATUS.md` lists every
@@ -86,7 +87,8 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Graviton nodes | `eksdemo create cluster demo -i m7g.large` (the AL2023 arm64 AMI is resolved automatically) |
 | Windows containers | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) |
 | EKS Hybrid Nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) |
-| Clean up | `eksdemo delete cluster demo` |
+| Browser IDE for the demo | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) |
+| Clean up | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` |
 
 Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.
 
@@ -415,6 +417,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Install Ingress NGINX](/docs/install-ingress-nginx.md)
 * [Install cert-manager](/docs/install-cert-manager.md)
 * [Install EBS CSI Driver](/docs/install-ebs-csi-driver.md)
+* [Create a VS Code IDE in the browser for your demo](/docs/vscode-ide.md)
 
 ### Advanced
 * [Install Karpenter autoscaler and test node provisioning and consolidation](/docs/install-karpenter.md)

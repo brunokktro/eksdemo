@@ -735,6 +735,15 @@ func (c *EC2Client) RunInstances(ami, instType, keyName, name, subnetID, volName
 	return c.Client.RunInstances(context.Background(), input)
 }
 
+// Starts an Amazon EBS-backed instance that you've previously stopped.
+func (c *EC2Client) StartInstances(id string) error {
+	_, err := c.Client.StartInstances(context.Background(), &ec2.StartInstancesInput{
+		InstanceIds: []string{id},
+	})
+
+	return err
+}
+
 // Shuts down the specified instances.
 // This operation is idempotent; if you terminate an instance more than once, each call succeeds.
 func (c *EC2Client) TerminateInstances(id string) error {

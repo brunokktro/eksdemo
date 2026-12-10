@@ -16,6 +16,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/resource/organization"
 	"github.com/awslabs/eksdemo/pkg/resource/ssm/session"
 	"github.com/awslabs/eksdemo/pkg/resource/target_group"
+	"github.com/awslabs/eksdemo/pkg/resource/vscode"
 	"github.com/spf13/cobra"
 )
 
@@ -62,6 +63,7 @@ func NewCreateCmd() *cobra.Command {
 	cmd.AddCommand(NewCreateAliasCmds(otelCollectors, "otel-")...)
 	cmd.AddCommand(session.NewResource().NewCreateCmd())
 	cmd.AddCommand(target_group.NewResource().NewCreateCmd())
+	cmd.AddCommand(vscode.NewResource().NewCreateCmd())
 
 	return cmd
 }
