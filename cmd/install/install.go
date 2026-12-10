@@ -19,6 +19,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/application/k8sgpt"
 	"github.com/awslabs/eksdemo/pkg/application/karpenter"
 	"github.com/awslabs/eksdemo/pkg/application/keycloak_amg"
+	"github.com/awslabs/eksdemo/pkg/application/kro"
 	"github.com/awslabs/eksdemo/pkg/application/kube_state_metrics"
 	"github.com/awslabs/eksdemo/pkg/application/metrics_server"
 	"github.com/awslabs/eksdemo/pkg/application/prometheus_node_exporter"
@@ -77,6 +78,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(k8sgpt.NewApp().NewInstallCmd())
 	cmd.AddCommand(karpenter.NewApp().NewInstallCmd())
 	cmd.AddCommand(keycloak_amg.NewApp().NewInstallCmd())
+	cmd.AddCommand(kro.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallKubePrometheusCmd())
 	cmd.AddCommand(NewInstallAliasCmds(kubePrometheusApps, "kube-prometheus-")...)
 	cmd.AddCommand(NewInstallAliasCmds(kubePrometheusApps, "kprom-")...)

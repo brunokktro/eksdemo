@@ -7,6 +7,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/application/example/game_2048"
 	"github.com/awslabs/eksdemo/pkg/application/example/ghost"
 	"github.com/awslabs/eksdemo/pkg/application/example/inflate"
+	"github.com/awslabs/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/awslabs/eksdemo/pkg/application/example/kube_ops_view"
 	"github.com/awslabs/eksdemo/pkg/application/example/podinfo"
 	"github.com/awslabs/eksdemo/pkg/application/example/sparkpi"
@@ -58,6 +59,7 @@ func init() {
 		game_2048.NewApp,
 		ghost.New,
 		inflate.NewApp,
+		kro_webapp.NewApp,
 		kube_ops_view.NewApp,
 		podinfo.NewApp,
 		sparkpi.NewApp,

@@ -148,7 +148,50 @@ def figure_lifecycle():
     f.save()
 
 
+def figure_kro_ack():
+    f = Fig("eksdemo-kro-ack", 1160, 600)
+    f.v("Platform demo: one API in front of Kubernetes and AWS resources", TEXT.format(align="left", size=18, color="#232F3E", bold=1), 20, 10, 900, 30)
+    f.v("The platform team writes one definition. Developers ask for a WebApp and never touch what is behind it.",
+        TEXT.format(align="left", size=12, color="#545B64", bold=0), 20, 40, 1100, 22)
+
+    f.v("People", BOX.format(fill="#F2F3F3", stroke="#545B64", dashed=0), 20, 80, 250, 360)
+    plat = f.v(num(1) + "<b>Platform team</b><br>ResourceGraphDefinition<br>(eksdemo install example-kro-webapp)",
+               BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 40, 120, 210, 80)
+    dev = f.v(num(2) + "<b>Developer</b><br>kind: WebApp<br>replicas, image, bucket.enabled",
+              BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 40, 300, 210, 80)
+
+    f.v("AWS account", GROUP.format(gr="group_account", stroke="#E7157B", dashed=0, bold=1), 310, 80, 830, 360)
+    f.v("Amazon EKS cluster", GROUP.format(gr="group_eks_cluster", stroke="#ED7100", dashed=0, bold=0), 330, 115, 590, 305)
+    kro = f.v(num(3) + "<b>kro</b><br>registers the WebApp kind and<br>creates resources in dependency order",
+              BOX.format(fill="#FFF8EF", stroke="#FF9900", dashed=0), 350, 215, 220, 80)
+    dep = f.v("<b>Deployment</b><br>the web pods", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 620, 150, 130, 50)
+    svc = f.v("<b>Service</b><br>ClusterIP", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 620, 230, 130, 50)
+    bkt = f.v("<b>Bucket</b> (ACK)<br>only when requested", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=1), 620, 320, 130, 55)
+    ack = f.v(num(4) + "<b>ACK S3</b><br>controller", BOX.format(fill="#FFF8EF", stroke="#FF9900", dashed=0), 790, 320, 110, 55)
+    s3 = f.v("Amazon S3<br>bucket", ICON.format(fill="#7AA116", icon="s3"), 1010, 312, 70, 70)
+    iam = f.v("IAM role of<br>the controller", ICON.format(fill="#DD344C", icon="identity_and_access_management"), 1010, 150, 70, 70)
+
+    f.e(plat, kro, ex=(1, 0.5), en=(0.25, 0), style="orthogonalEdgeStyle")
+    f.e(dev, kro, ex=(1, 0.5), en=(0.25, 1), style="orthogonalEdgeStyle", color="#147EBA")
+    f.e(kro, dep, ex=(1, 0.25), en=(0, 0.5))
+    f.e(kro, svc, ex=(1, 0.5), en=(0, 0.5))
+    f.e(kro, bkt, ex=(1, 0.75), en=(0, 0.5), dashed=1)
+    f.e(bkt, ack, ex=(1, 0.5), en=(0, 0.5), dashed=1)
+    f.e(ack, s3, ex=(1, 0.5), en=(0, 0.5), dashed=1)
+    f.e(ack, iam, ex=(0.5, 0), en=(0, 0.5), style="orthogonalEdgeStyle", color="#545B64")
+
+    f.v("<b>How it works</b><br>"
+        + num(1) + "The platform team installs one ResourceGraphDefinition. It is the contract and the implementation.<br>"
+        + num(2) + "A developer applies a WebApp with the few fields the contract exposes.<br>"
+        + num(3) + "kro creates the Deployment and the Service, and the Bucket only when bucket.enabled is true.<br>"
+        + num(4) + "The ACK S3 controller turns the Bucket object into a real Amazon S3 bucket, using its IAM role.<br>"
+        + "Solid dark arrow: always created. Blue arrow: the developer request. Dashed arrow and border: only when a bucket is requested. Gray arrow: uses.",
+        BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 20, 455, 1120, 135)
+    f.save()
+
+
 if __name__ == "__main__":
     figure_how_it_works()
     figure_lifecycle()
+    figure_kro_ack()
     print("wrote", sorted(p.name for p in OUT.glob("*.drawio")))
