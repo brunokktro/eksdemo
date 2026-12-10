@@ -17,6 +17,7 @@ type IngressOptions struct {
 	IngressOnly        bool
 	NginxBasicAuthPass string
 	NLB                bool
+	Public             bool
 	TargetType         string
 
 	ingressTemplate template.Template
@@ -48,7 +49,7 @@ func (o *IngressOptions) NewIngressFlags() cmd.Flags {
 		ingressHostDesc += "hostname for Ingress with TLS"
 		targetTypeDesc += "target type when deploying ALB Ingress"
 	} else {
-		ingressHostDesc += "hostname for Ingress with TLS (default is Service of type LoadBalancer)"
+		ingressHostDesc += "hostname for Ingress with TLS (default is Service of type ClusterIP)"
 		targetTypeDesc += "target type when deploying NLB or ALB Ingress"
 	}
 
@@ -110,7 +111,7 @@ func (o *IngressOptions) NewIngressFlags() cmd.Flags {
 		serviceFlag := &cmd.BoolFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "nlb",
-				Description: "use NLB instead of CLB (when not using Ingress)",
+				Description: "expose with an internet-facing NLB (when not using Ingress)",
 				Validate: func(cmd *cobra.Command, args []string) error {
 					if o.NLB && o.IngressHost != "" {
 						return fmt.Errorf("%q flag cannot be used with %q flag", "nlb", "ingress-host")
@@ -121,7 +122,21 @@ func (o *IngressOptions) NewIngressFlags() cmd.Flags {
 			Option: &o.NLB,
 		}
 
-		ingressFlags = append(ingressFlags, serviceFlag)
+		publicFlag := &cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "public",
+				Description: "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+				Validate: func(cmd *cobra.Command, args []string) error {
+					if o.Public && o.IngressHost != "" {
+						return fmt.Errorf("%q flag cannot be used with %q flag", "public", "ingress-host")
+					}
+					return nil
+				},
+			},
+			Option: &o.Public,
+		}
+
+		ingressFlags = append(ingressFlags, serviceFlag, publicFlag)
 	}
 
 	return ingressFlags
@@ -135,19 +150,21 @@ func (o *IngressOptions) PostInstallResources(name string) []*resource.Resource 
 }
 
 func (o *IngressOptions) ServiceAnnotations() (string, error) {
-	if o.IngressHost != "" {
+	if o.ServiceType() == "ClusterIP" {
 		return "{}", nil
 	}
 
 	return o.serviceTemplate.Render(o)
 }
 
+// ServiceType is ClusterIP unless the user asks for an internet-facing load balancer with the
+// "public" or "nlb" flag. An Ingress, requested with "ingress-host", always fronts a ClusterIP Service.
 func (o *IngressOptions) ServiceType() string {
-	if o.IngressHost != "" {
-		return `ClusterIP`
-	} else {
+	if o.IngressHost == "" && (o.Public || o.NLB) {
 		return `LoadBalancer`
 	}
+
+	return `ClusterIP`
 }
 
 const ingressAnnotationsTemplate = `
