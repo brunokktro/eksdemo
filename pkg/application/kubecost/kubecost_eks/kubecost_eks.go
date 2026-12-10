@@ -9,9 +9,9 @@ import (
 
 // Docs:    https://docs.aws.amazon.com/eks/latest/userguide/cost-monitoring.html
 // Docs:    https://guide.kubecost.com/
-// Helm:    https://github.com/kubecost/cost-analyzer-helm-chart/tree/develop/cost-analyzer
-// Values:  https://github.com/kubecost/cost-analyzer-helm-chart/blob/develop/cost-analyzer/values.yaml
-// Values:  https://github.com/kubecost/cost-analyzer-helm-chart/blob/develop/cost-analyzer/values-eks-cost-monitoring.yaml
+// Helm:    https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer
+// Values:  https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values.yaml
+// Values:  https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-eks-cost-monitoring.yaml
 // Repo:    https://gallery.ecr.aws/kubecost/cost-model
 // Repo:    https://gallery.ecr.aws/kubecost/frontend
 // Repo:    https://gallery.ecr.aws/kubecost/prometheus

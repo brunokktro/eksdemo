@@ -13,7 +13,7 @@ Note: The VPC Lattice Controller is also refered to as the AWS Gateway API Contr
 1. [Prerequisites](#prerequisites)
 2. [Install VPC Lattice (Gateway API) Controller](#install-amazon-vpc-lattice-gateway-api-controller)
 3. [Verify the Default VPC Lattice Service Network](#verify-the-default-vpc-lattice-service-network)
-4. [Create a VPC Lattice Service Network](#create-a-vpc-lattice-service-network)
+4. [Verify the Default VPC Lattice Service Network](#verify-the-default-vpc-lattice-service-network)
 5. [Create a VPC Lattice Service](#create-a-vpc-lattice-service)
 6. [Test the VPC Lattice Service](#test-the-vpc-lattice-service)
 

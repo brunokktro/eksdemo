@@ -148,4 +148,4 @@ When ExternalDNS is deployed on AWS, it will query Route 53 for a list of Hosted
 +----------+-------------------------------------------------+------------+
 ```
 
-Notice that IAM Roles have been created for Cluster Autoscaler and Karpenter even though they haven’t been installed. See [Create an Amazon EKS Cluster with Bottlerocket Nodes](#create-an-amazon-eks-cluster-with-bottlerocket-nodes) for more detail on this and how to disable this feature.
+Notice that IAM Roles have been created for Cluster Autoscaler and Karpenter even though they haven’t been installed. See [Create an Amazon EKS Cluster with Bottlerocket Nodes](/docs/create-cluster.md) for more detail on this and how to disable this feature.

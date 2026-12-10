@@ -1,5 +1,9 @@
 # Install EKS optimized Kubecost using Amazon Managed Prometheus
 
+> **Version note.** This tutorial and the `kubecost-*` applications install Kubecost 1.103 (2023), from the
+> `cost-analyzer` chart. Kubecost 3 moved to a new chart with a different layout and a different Amazon Managed
+> Prometheus integration, and `eksdemo` does not install it yet. The steps below were not rerun on Kubernetes 1.35.
+
 Kubecost helps customers monitor and manage Kubernetes spend. `eksdemo` supports 3 different install options for Kubecost:
 
 1. `kubecost-vendor` — Vendor distribution of Kubecost
@@ -53,7 +57,7 @@ Flags:
       --dry-run                  don't install, just print out all installation steps
   -h, --help                     help for kubecost-eks-amp
       --ingress-class string     name of IngressClass (default "alb")
-  -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type LoadBalancer)
+  -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string         namespace to install (default "kubecost")
   -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
       --nlb                      use NLB instead of CLB (when not using Ingress)
@@ -75,9 +79,9 @@ There are three flags used for the install that aren't Kubecost specific:
 * `--ingress-host` — This flag is used to specify the fully qualified domain name for the application. It's used as the host component in the Ingress definition. This tutorial will use **`kubecost.<example.com>`**
 * `--nginx-pass` — This flag configures HTTP basic authentication and used to specify the password for the `admin` user.
 
-The `eksdemo` install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section [Integrating with Amazon EKS cost monitoring](https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html). The documentation uses two custom values files in the [Kubecost Helm Chart Repository](https://github.com/kubecost/cost-analyzer-helm-chart/tree/develop/cost-analyzer):
-* [values-eks-cost-monitoring.yaml](https://github.com/kubecost/cost-analyzer-helm-chart/blob/develop/cost-analyzer/values-eks-cost-monitoring.yaml)
-* [values-amp.yaml](https://github.com/kubecost/cost-analyzer-helm-chart/blob/develop/cost-analyzer/values-amp.yaml)
+The `eksdemo` install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section [Integrating with Amazon EKS cost monitoring](https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html). The documentation uses two custom values files in the [Kubecost Helm Chart Repository](https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer):
+* [values-eks-cost-monitoring.yaml](https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-eks-cost-monitoring.yaml)
+* [values-amp.yaml](https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-amp.yaml)
 
 Let's explore the dry run output with the `--dry-run` flag. The syntax for the command with all the options is: **`eksdemo install kubecost-eks-amp -c <cluster-name> --node-exporter --ingress-host kubecost.<example.com> --ingress-class=nginx --nginx-pass <your-password> --dry-run`**.
 

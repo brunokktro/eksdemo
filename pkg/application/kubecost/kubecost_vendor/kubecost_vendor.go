@@ -8,7 +8,7 @@ import (
 )
 
 // Docs:    https://guide.kubecost.com/
-// Helm:    https://github.com/kubecost/cost-analyzer-helm-chart/tree/develop/cost-analyzer
+// Helm:    https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer
 // Repo:    gcr.io/kubecost1/cost-model
 // Version: Latest is Chart/App 1.103.3 (as of 5/24/23)
 
