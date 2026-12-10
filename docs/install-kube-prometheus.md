@@ -300,7 +300,7 @@ Open your web browser and enter `https://kprom.<example.com>` (**replace `<examp
 
 ![Kube Prometheus Dashboard](/docs/images/kube-prometheus.png "Kube Prometheus Dashboard")
 
-NOTE: It’s possible you may have to wait for DNS to propagate. The time depends on your local ISP and operating system. If you get a DNS resolution error, you can wait and try again later. Or if you’d like to troubleshoot a bit further, A2 Hosting has a Knowledge base article [How to test DNS with dig and nslookup](https://www.a2hosting.com/kb/getting-started-guide/internet-and-networking/troubleshooting-dns-with-dig-and-nslookup).
+NOTE: It’s possible you may have to wait for DNS to propagate. The time depends on your local ISP and operating system. If you get a DNS resolution error, you can wait and try again later. Or if you’d like to troubleshoot a bit further, see [Checking DNS responses from Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-test.html).
 
 ## (Optional) Inspect Kube Prometheus Stack IAM Roles
 
@@ -402,7 +402,7 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
 
 ## (Optional) Install Karpenter Dashboards
 
-`eksdemo` make it easy to add [Karpenter Dashboards](https://karpenter.sh/docs/getting-started/getting-started-with-eksctl/#add-optional-monitoring-with-grafana) to the Kube Prometheus Stack install with a single command that will:
+`eksdemo` make it easy to add [Karpenter Dashboards](https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/) to the Kube Prometheus Stack install with a single command that will:
 * Create the Karpenter `ServiceMonitor` which instructs Prometheus to scrape Karpenter metrics
 * Add the Karpenter Dashboards to the Kube Prometheus Grafana instance:
     * Karpenter Capacity Dashboard

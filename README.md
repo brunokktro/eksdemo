@@ -27,7 +27,6 @@ The easy button for learning, testing, and demoing Amazon EKS:
   - [Install using Homebrew](#install-using-homebrew)
   - [Troubleshoot Homebrew Install](#troubleshoot-homebrew-install)
   - [Install on AWS CloudShell](#install-on-aws-cloudshell)
-  - [Install on AWS Cloud9](#install-on-aws-cloud9)
   - [Install Manually](#install-manually)
   - [Set the AWS Region](#set-the-aws-region)
   - [Validate Install](#validate-install)
@@ -36,6 +35,7 @@ The easy button for learning, testing, and demoing Amazon EKS:
 - [Tutorials](#tutorials)
   - [Basics](#basics)
   - [Advanced](#advanced)
+- [Workshops and learning resources](#workshops-and-learning-resources)
 - [Support \& Feedback](#support--feedback)
 - [Security](#security)
 - [License](#license)
@@ -91,7 +91,7 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.
 
 ## Why `eksdemo`?
-While creating an EKS cluster is fairly easy thanks to [`eksctl`](https://eksctl.io/), manually installing and configuring applications on EKS is complex, time consuming and error-prone. One of the most powerful feature of `eksdemo` is its extensive application catalog. An application can be installed (including dependencies) with a single command.
+While creating an EKS cluster is fairly easy thanks to [`eksctl`](https://docs.aws.amazon.com/eks/latest/eksctl/what-is-eksctl.html), manually installing and configuring applications on EKS is complex, time consuming and error-prone. One of the most powerful feature of `eksdemo` is its extensive application catalog. An application can be installed (including dependencies) with a single command.
 
 For example, the command: **`eksdemo install karpenter -c <cluster-name>`** will:
 1. Create the EC2 Spot Service Linked Role (if it doesn't already exist)
@@ -125,11 +125,13 @@ Used to get up and running quickly | Used to drive standards and communicate vet
 
 ## Install `eksdemo`
 
+> The commands in this section install the upstream release (v0.18.2), which does not include the changes in this fork.
+> Until this fork publishes its own releases, [build it from source](#build-this-fork).
+
 `eksdemo` is a Golang binary and releases include support for Mac, Linux and Windows running on x86 or arm64. There are a number of ways you can install:
 
 * [Install using Homebrew](#install-using-homebrew) — Install locally for Mac and Linux users.
 * [Install on AWS CloudShell](#install-on-aws-cloudshell) — Easiest way to use `eksdemo`.
-* [Install on AWS Cloud9](#install-on-aws-cloud9) — Install into your Cloud9 instance.
 * [Install Manually](#install-manually) — This method is required for Windows users.
 
 ### Prerequisites
@@ -165,7 +167,7 @@ brew install eksdemo
 AWS CloudShell environments are mostly ephemeral and software you install is lost the next time you reconnect. There is [persistent storage available](https://docs.aws.amazon.com/cloudshell/latest/userguide/limits.html#persistent-storage-limitations) in the home directory that is retained for 120 days after the end of your last session. Use the following commands to install `eksdemo` on AWS CloudShell:
 
 ```
-curl -s -L "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz" | tar xz -C /tmp
+curl -s -L "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz" | tar xz -C /tmp
 curl -s -L "https://github.com/awslabs/eksdemo/releases/latest/download/eksdemo_Linux_x86_64.tar.gz" | tar xz -C /tmp
 mkdir -p ~/.local/bin && mv /tmp/eksctl ~/.local/bin && mv /tmp/eksdemo ~/.local/bin
 ```
@@ -183,30 +185,6 @@ mkdir -p ~/.bashrc.d
 cp /usr/share/bash-completion/bash_completion ~/.bashrc.d/
 echo '. <(eksdemo completion bash)' >> ~/.bashrc
 source ~/.bashrc
-```
-
-### Install on AWS Cloud9
-
-To install on Cloud9, you will need to install Homebrew first. In the Cloud9 terminal, run the following commands:
-
-```
-CI=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-(echo; echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"') >> ~/.bashrc
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-brew install aws/tap/eksdemo
-```
-
-To configure Bash completion, run the following commands and then start a new terminal:
-```
-cat >> ~/.bashrc << \EOF
-if type brew &>/dev/null
-then
-  for COMPLETION in "$(brew --prefix)/etc/bash_completion.d/"*
-  do
-    [[ -r "${COMPLETION}" ]] && source "${COMPLETION}"
-  done
-fi
-EOF
 ```
 
 ### Install Manually
@@ -447,9 +425,39 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)
 * [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
 
+## Workshops and learning resources
+
+### Workshops by the maintainers
+
+A demo shows one idea in a few minutes. These self-paced workshops, published in the AWS workshop catalog, go deeper.
+You run them in your own AWS account.
+
+| Workshop | What it covers |
+|---|---|
+| [Platform Engineering Foundations on AWS](https://catalog.workshops.aws/psp-platform-foundations) | Platform engineering foundations on Amazon EKS |
+| [Amazon EKS Hybrid Nodes: On-Premises Resilience and GPU Cloud Bursting](https://catalog.workshops.aws/eks-hybrid-resilience) | Keeping on-premises workloads running through a network disconnection, and bursting GPU workloads to the cloud with EKS Hybrid Nodes |
+| [Modernizing Kubernetes Platforms on Amazon EKS with AWS Transform custom and Kiro](https://catalog.workshops.aws/modernize-eks-transform) | Modernizing Kubernetes platforms on Amazon EKS with AWS Transform custom and Kiro |
+
+Find more public workshops in the [AWS Builder Center workshop catalog](https://builder.aws.com/build/workshops).
+
+### Documentation
+
+* [Amazon EKS Best Practices Guide](https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html)
+* [Amazon EKS Workshop](https://www.eksworkshop.com/)
+* [EKS Auto Mode](https://docs.aws.amazon.com/eks/latest/userguide/automode.html)
+* [EKS Capabilities: managed Argo CD, ACK and kro](https://docs.aws.amazon.com/eks/latest/userguide/capabilities.html)
+* [EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html)
+* [Amazon EKS add-ons](https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html)
+* [EKS Hybrid Nodes](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html)
+* [eksctl](https://docs.aws.amazon.com/eks/latest/eksctl/what-is-eksctl.html), [Karpenter](https://karpenter.sh/docs/), [kro](https://kro.run/docs/overview/) and [AWS Controllers for Kubernetes (ACK)](https://aws-controllers-k8s.github.io/community/docs/community/overview/)
+
 ## Support & Feedback
 
-This project is maintained by AWS Solution Architects. It is not part of an AWS service and support is provided best-effort by the maintainers. To post feedback, submit feature ideas, or report bugs, please use the [Issues](https://github.com/awslabs/eksdemo/issues) section of this repo. If you are interested in contributing, please see the [Contribution guide](CONTRIBUTING.md).
+The original `eksdemo` was created and maintained by AWS Solutions Architects at [awslabs/eksdemo](https://github.com/awslabs/eksdemo).
+This fork is maintained by the community. It is not an AWS service or an official AWS project, and support is best-effort.
+
+Everyone is welcome to contribute: report a bug, propose an app for the catalog, update a chart version or improve a tutorial.
+Open an [issue](https://github.com/brunokktro/eksdemo/issues) or a pull request, and see the [Contribution guide](CONTRIBUTING.md).
 
 ## Security
 
