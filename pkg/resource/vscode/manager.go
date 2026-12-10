@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	// The instance signals CloudFormation when its bootstrap ends. The template allows 30 minutes.
+	// The instance reports to a CloudFormation wait condition when its bootstrap ends. The template allows 30 minutes.
 	createTimeout = 35 * time.Minute
 	// Port code-server listens on, bound to the loopback interface of the instance.
 	remotePort = 8080
@@ -95,7 +95,7 @@ func (m *Manager) Create(o resource.Options) error {
 	}
 
 	fmt.Printf("Creating VS Code IDE %q in subnet %s (%s)\n", name, params["SubnetId"], awssdk.ToString(subnet.AvailabilityZone))
-	fmt.Printf("The instance installs its tools on first boot, this takes about 8 minutes...")
+	fmt.Printf("The instance installs its tools on first boot, this takes about 13 minutes...")
 
 	err = m.cloudformationClient.CreateStackWithTimeout(stackName, Template, params,
 		[]cfntypes.Capability{cfntypes.CapabilityCapabilityIam}, createTimeout)

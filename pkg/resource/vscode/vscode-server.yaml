@@ -239,6 +239,8 @@ Resources:
             "extensions.ignoreRecommendations": true,
             "git.openRepositoryInParentFolders": "never",
             "chat.commandCenter.enabled": false,
+            "chat.disableAIFeatures": true,
+            "workbench.secondarySideBar.defaultVisibility": "hidden",
             "window.commandCenter": false,
             "editor.fontSize": 14,
             "terminal.integrated.fontSize": 14,

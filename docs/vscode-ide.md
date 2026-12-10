@@ -1,7 +1,7 @@
 # VS Code IDE for EKS demos
 
 A VS Code in the browser, ready for a demo: dark theme, no welcome page or pop-ups, and `kubectl`, `eksctl`,
-`helm`, `k9s` and `eksdemo` already installed. It runs on its own EC2 instance, so it keeps working while you
+`helm`, `k9s` and `eksdemo` already installed, and the AI chat panel turned off. It runs on its own EC2 instance, so it keeps working while you
 break and repair the cluster you are demonstrating.
 
 ```
@@ -34,7 +34,7 @@ eksdemo connect vscode demo-ide
 
 ## Steps
 
-1. Create the IDE. It takes about 8 minutes, most of it building `eksdemo` from source.
+1. Create the IDE. It takes about 13 minutes, 7 of them building `eksdemo` from source on the instance.
 
 ```
 eksdemo create vscode demo-ide --cluster demo
@@ -101,9 +101,9 @@ need the Session Manager plugin.
 
 * **The stack fails with "bootstrap failed at line ...".** The reason names the command that failed. The full log is
   `/var/log/eksdemo-vscode.log` on the instance, but a failed stack rolls back and removes the instance. To keep it
-  for inspection, deploy the template yourself with `--disable-rollback`.
-* **The stack fails with "Failed to receive 1 resource signal(s)".** The instance could not reach the internet.
-  Use a subnet with a NAT gateway or one that assigns public IP addresses.
+  for inspection, deploy the template yourself with `aws cloudformation create-stack --disable-rollback`.
+* **The stack fails with "WaitCondition timed out".** The instance never reported back, usually because it could
+  not reach the internet. Use a subnet with a NAT gateway or one that assigns public IP addresses.
 * **`kubectl` answers "Unauthorized" or cannot reach the server.** Check that the IDE was created with `--cluster`
   and that the cluster API endpoint is reachable from the IDE subnet. A private-only endpoint needs the IDE in the
   cluster VPC and the cluster security group allowing HTTPS from the IDE security group.
