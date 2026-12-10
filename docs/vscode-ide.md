@@ -52,10 +52,12 @@ eksdemo connect vscode demo-ide
 Open the URL it prints (`http://localhost:8080`) and enter the password it prints. Use `--local-port` if 8080 is
 taken on your machine.
 
-3. Delete it when the demo ends.
+3. Delete it when the demo ends, before you delete the cluster. An IDE created with `--cluster` lives in the
+   cluster VPC, and the VPC cannot be deleted while the IDE is there.
 
 ```
 eksdemo delete vscode demo-ide
+eksdemo delete cluster demo
 ```
 
 ## AWS permissions inside the IDE
