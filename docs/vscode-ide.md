@@ -19,7 +19,10 @@ eksdemo connect vscode demo-ide
   The stack only reports `CREATE_COMPLETE` after the IDE answers its health check, so a failed install fails the
   stack with the failing step as the reason.
 * **No inbound access.** The security group has no inbound rule and VS Code listens on the loopback interface only.
-  `eksdemo connect vscode NAME` opens an AWS Systems Manager port forwarding session and prints the URL and password.
+  `eksdemo connect vscode NAME` opens an AWS Systems Manager port forwarding session and prints a URL that
+  signs you in.
+* **No login page.** The URL carries the password as `?tkn=...`. The IDE answers with the session cookie and a
+  redirect that takes the password out of the address bar. A wrong or missing token gets the login page.
 * **Stops when idle.** After 2 hours without a browser connected the instance stops itself. The disk is kept, and
   `eksdemo connect vscode NAME` starts it again. Change it with `--idle-timeout`, or disable it with `--idle-timeout 0`.
 
@@ -49,8 +52,12 @@ With `--cluster`, the IDE role gets cluster admin through an EKS access entry an
 eksdemo connect vscode demo-ide
 ```
 
-Open the URL it prints (`http://localhost:8080`) and enter the password it prints. Use `--local-port` if 8080 is
-taken on your machine.
+Open the URL it prints, which looks like `http://localhost:8080/?folder=/home/ec2-user/demo&tkn=...`. It opens
+the IDE directly, with no login page. Use `--local-port` if 8080 is taken on your machine.
+
+The URL contains the password, so it stays in the terminal and in the browser history. It only works while the
+tunnel is open, and opening the tunnel needs AWS credentials allowed to start a Systems Manager session on the
+instance. Avoid running `eksdemo connect vscode` on a shared screen.
 
 3. Delete it when the demo ends, before you delete the cluster. An IDE created with `--cluster` lives in the
    cluster VPC, and the VPC cannot be deleted while the IDE is there.
@@ -96,8 +103,9 @@ aws cloudformation deploy --stack-name eksdemo-vscode-demo-ide \
   --parameter-overrides VpcId=vpc-... SubnetId=subnet-... ClusterName=demo
 ```
 
-The stack outputs `OpenTunnel` and `GetPassword` are the two commands to connect with the AWS CLI. This path does
-need the Session Manager plugin.
+The stack outputs `OpenTunnel` and `GetPassword` are the two commands to connect with the AWS CLI. Then browse to
+`http://localhost:8080/?tkn=PASSWORD`, or to `http://localhost:8080` and type the password. This path does need the
+Session Manager plugin.
 
 ## Troubleshooting
 

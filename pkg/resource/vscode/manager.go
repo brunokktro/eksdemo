@@ -2,6 +2,7 @@ package vscode
 
 import (
 	"fmt"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,8 +22,10 @@ import (
 const (
 	// The instance reports to a CloudFormation wait condition when its bootstrap ends. The template allows 30 minutes.
 	createTimeout = 35 * time.Minute
-	// Port code-server listens on, bound to the loopback interface of the instance.
+	// Port the IDE listens on, bound to the loopback interface of the instance.
 	remotePort = 8080
+	// Folder the IDE opens, the same one its terminal starts in.
+	ideFolder = "/home/ec2-user/demo"
 	// Time allowed for a stopped instance to start and register with Systems Manager.
 	startTimeout = 5 * time.Minute
 
@@ -175,9 +178,8 @@ func (m *Manager) Connect(name string, localPort int) error {
 		return fmt.Errorf("failed to read the IDE password: %w", aws.FormatErrorAsMessageOnly(err))
 	}
 
-	fmt.Printf("VS Code IDE %q\n", name)
-	fmt.Printf("  URL:      http://localhost:%d\n", localPort)
-	fmt.Printf("  Password: %s\n", awssdk.ToString(password.Value))
+	fmt.Printf("VS Code IDE %q, open this URL (it signs you in, the password is the tkn value):\n", name)
+	fmt.Printf("  %s\n", ideURL(localPort, awssdk.ToString(password.Value)))
 	fmt.Println("Press Ctrl+C to close the tunnel.")
 
 	return (&session.Manager{}).Create(&session.SessionOptions{
@@ -332,6 +334,16 @@ func (m *Manager) ssmOnline(instanceID string) (bool, error) {
 	}
 
 	return len(nodes) > 0 && nodes[0].PingStatus == ssmtypes.PingStatusOnline, nil
+}
+
+// ideURL returns the local URL of the IDE with the password as the tkn query parameter.
+// The IDE answers a matching tkn with the session cookie, so there is no login page.
+func ideURL(localPort int, password string) string {
+	query := url.Values{}
+	query.Set("folder", ideFolder)
+	query.Set("tkn", password)
+
+	return fmt.Sprintf("http://localhost:%d/?%s", localPort, query.Encode())
 }
 
 // StackName returns the CloudFormation stack name of the IDE with the given name.

@@ -153,6 +153,25 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+func TestIdeURL(t *testing.T) {
+	tests := []struct {
+		port     int
+		password string
+		want     string
+	}{
+		{port: 8080, password: "AbC123", want: "http://localhost:8080/?folder=%2Fhome%2Fec2-user%2Fdemo&tkn=AbC123"},
+		{port: 18081, password: "x", want: "http://localhost:18081/?folder=%2Fhome%2Fec2-user%2Fdemo&tkn=x"},
+		// A password with reserved characters must not break the query string.
+		{port: 8080, password: "a&b=c d", want: "http://localhost:8080/?folder=%2Fhome%2Fec2-user%2Fdemo&tkn=a%26b%3Dc+d"},
+	}
+
+	for _, tt := range tests {
+		if got := ideURL(tt.port, tt.password); got != tt.want {
+			t.Errorf("ideURL(%d, %q) = %q, want %q", tt.port, tt.password, got, tt.want)
+		}
+	}
+}
+
 func TestStackName(t *testing.T) {
 	if got, want := StackName("demo"), "eksdemo-vscode-demo"; got != want {
 		t.Errorf("StackName() = %q, want %q", got, want)

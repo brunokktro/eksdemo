@@ -2,7 +2,8 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   Browser VS Code (code-server) for Amazon EKS demos: dark theme, no pop-ups, kubectl, eksctl,
   Helm, k9s and eksdemo preinstalled. No inbound rule: reach it through AWS Systems Manager
-  port forwarding. Everything is installed by UserData, so there is no AMI to maintain.
+  port forwarding, with the password in the URL so there is no login page. Everything is
+  installed by UserData, so there is no AMI to maintain.
 
 Parameters:
   VpcId:
@@ -173,7 +174,7 @@ Resources:
           }
 
           echo "== packages"
-          dnf install -y -q git golang tar gzip jq bash-completion
+          dnf install -y -q git golang tar gzip jq bash-completion nginx
 
           echo "== kubectl ${KubectlVersion}"
           fetch https://dl.k8s.io/release/${KubectlVersion}/bin/linux/amd64/kubectl ${KubectlSha256} $BIN/kubectl
@@ -212,10 +213,13 @@ Resources:
           echo "== VS Code settings: dark theme, no welcome page, no update or trust prompts"
           install -d -o $IDE_USER -g $IDE_USER $IDE_HOME/.config/code-server $IDE_HOME/.local/share/code-server/User $IDE_HOME/demo
           PASSWORD=$(aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Password} --query SecretString --output text)
+          # A SHA-256 hashed password makes the session cookie equal to the hash, which lets the
+          # proxy below sign the browser in from the URL. The login page still takes the password.
+          PASSWORD_SHA=$(printf '%s' "$PASSWORD" | sha256sum | cut -d' ' -f1)
           cat > $IDE_HOME/.config/code-server/config.yaml <<EOF
-          bind-addr: 127.0.0.1:8080
+          bind-addr: 127.0.0.1:8081
           auth: password
-          password: "$PASSWORD"
+          hashed-password: "$PASSWORD_SHA"
           cert: false
           disable-telemetry: true
           disable-update-check: true
@@ -269,13 +273,61 @@ Resources:
             sudo -u $IDE_USER -H code-server --install-extension $ext
           done
 
+          echo "== proxy: sign in from the URL, http://localhost:8080/?tkn=PASSWORD"
+          # nginx listens on the loopback interface only. A request with the right ?tkn= gets the session
+          # cookie and a redirect that drops the token from the address bar. Anything else goes to
+          # code-server, which shows its login page. No access log: the query string carries the password.
+          cat > /etc/nginx/nginx.conf <<EOF
+          user nginx;
+          worker_processes 1;
+          error_log /var/log/nginx/error.log;
+          pid /run/nginx.pid;
+          events { worker_connections 256; }
+          http {
+              access_log off;
+              map \$arg_tkn \$tkn_cookie { default ""; "$PASSWORD" "$PASSWORD_SHA"; }
+              map \$arg_folder \$folder_qs { default ""; "~^(.+)" "?folder=\$1"; }
+              map \$http_upgrade \$connection_upgrade { default upgrade; "" close; }
+              server {
+                  listen 127.0.0.1:8080;
+                  absolute_redirect off;
+                  client_max_body_size 0;
+                  location / {
+                      if (\$tkn_cookie != "") {
+                          add_header Set-Cookie "code-server-session=\$tkn_cookie; Path=/; HttpOnly; SameSite=Lax";
+                          return 302 "/\$folder_qs";
+                      }
+                      proxy_pass http://127.0.0.1:8081;
+                      proxy_http_version 1.1;
+                      # Keep the port in Host: code-server compares it with the Origin of WebSocket requests.
+                      proxy_set_header Host \$http_host;
+                      proxy_set_header Upgrade \$http_upgrade;
+                      proxy_set_header Connection \$connection_upgrade;
+                      proxy_buffering off;
+                      proxy_read_timeout 1h;
+                  }
+              }
+          }
+          EOF
+          chmod 0600 /etc/nginx/nginx.conf
+          # Only needed where SELinux is enforcing: let nginx connect to code-server.
+          if [ "$(getenforce 2>/dev/null)" = "Enforcing" ]; then setsebool -P httpd_can_network_connect on; fi
+          nginx -t -q
+
           echo "== start and health check"
-          systemctl enable --now code-server@$IDE_USER
+          systemctl enable --now code-server@$IDE_USER nginx
           for i in $(seq 1 30); do
             curl -fs -o /dev/null http://127.0.0.1:8080/healthz && break
             sleep 2
           done
           curl -fs -o /dev/null http://127.0.0.1:8080/healthz
+          # The token in the URL must end on the IDE, and a wrong token on the login page.
+          JAR=$(mktemp)
+          signed_in=$(curl -fsL -c $JAR -b $JAR -o /dev/null -w '%{url_effective}' "http://127.0.0.1:8080/?tkn=$PASSWORD")
+          refused=$(curl -fsL -o /dev/null -w '%{url_effective}' "http://127.0.0.1:8080/?tkn=wrong")
+          rm -f $JAR
+          case "$signed_in" in */login*) echo "the URL token did not sign in"; false;; esac
+          case "$refused" in */login*) ;; *) echo "a wrong URL token was not sent to the login page"; false;; esac
           for tool in "kubectl version --client" "eksctl version" "helm version --short" "k9s version --short" "eksdemo version"; do
             $tool
           done
@@ -329,13 +381,13 @@ Outputs:
   PasswordSecretArn:
     Value: !Ref Password
   OpenTunnel:
-    Description: Run this on your machine, then browse to http://localhost:8080
+    Description: Run this on your machine, then browse to http://localhost:8080/?tkn=PASSWORD
     Value: !Sub >-
       aws ssm start-session --region ${AWS::Region} --target ${Instance}
       --document-name AWS-StartPortForwardingSession
       --parameters portNumber=8080,localPortNumber=8080
   GetPassword:
-    Description: Prints the IDE password
+    Description: Prints the IDE password, which is also the tkn value of the URL
     Value: !Sub >-
       aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id ${Password}
       --query SecretString --output text

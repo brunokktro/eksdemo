@@ -24,7 +24,7 @@ func newCmdConnectVscode() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:     "vscode NAME",
-		Short:   "Open a tunnel to a VS Code IDE and print its URL and password",
+		Short:   "Open a tunnel to a VS Code IDE and print the URL that signs you in",
 		Long:    "Open an AWS Systems Manager port forwarding session to a VS Code IDE created with \"eksdemo create vscode\".\nA stopped IDE is started first. The tunnel stays open until you press Ctrl+C.",
 		Aliases: []string{"ide"},
 		Args:    cobra.ExactArgs(1),
