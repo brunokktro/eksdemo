@@ -17,8 +17,8 @@ func newOptions() (options *Game2048Options, flags cmd.Flags) {
 			ExposeIngressAndLoadBalancer: true,
 			Namespace:                    "game-2048",
 			DefaultVersion: &application.LatestPrevious{
-				Latest:   "latest",
-				Previous: "latest",
+				Latest:   "stable",
+				Previous: "stable",
 			},
 			DisableServiceAccountFlag: true,
 		},
