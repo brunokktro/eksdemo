@@ -80,6 +80,13 @@ load balancers, so in a disposable demo account the practical choice is:
 eksdemo create vscode demo-ide --cluster demo --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
 ```
 
+To only look at things, a read-only policy is enough. With it the `eksdemo get` commands and `eks-node-viewer`
+work in the IDE terminal, and nothing can be created or deleted from there:
+
+```
+eksdemo create vscode demo-ide --cluster demo --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess
+```
+
 Anyone who can start a Systems Manager session on the instance can use that role. Use it in demo accounts, not in
 accounts with production workloads.
 
