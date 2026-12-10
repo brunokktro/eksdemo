@@ -15,7 +15,7 @@ import (
 // GitHub:  https://github.com/awslabs/karpenter
 // Helm:    https://github.com/awslabs/karpenter/tree/main/charts/karpenter
 // Repo:    https://gallery.ecr.aws/karpenter/controller
-// Version: Latest is v1.0.5 (as of 10/2/24)
+// Version: Latest is v1.15.4 (as of 12/10/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()
@@ -163,6 +163,7 @@ Statement:
   - arn:{{ .Partition }}:ec2:{{ .Region }}:*:launch-template/*
   Action:
   - ec2:TerminateInstances
+  - ec2:RebootInstances
   - ec2:DeleteLaunchTemplate
   Condition:
     StringEquals:
@@ -173,11 +174,14 @@ Statement:
   Effect: Allow
   Resource: "*"
   Action:
+  - ec2:DescribeCapacityReservations
   - ec2:DescribeImages
   - ec2:DescribeInstances
+  - ec2:DescribeInstanceStatus
   - ec2:DescribeInstanceTypeOfferings
   - ec2:DescribeInstanceTypes
   - ec2:DescribeLaunchTemplates
+  - ec2:DescribePlacementGroups
   - ec2:DescribeSecurityGroups
   - ec2:DescribeSpotPriceHistory
   - ec2:DescribeSubnets
@@ -254,6 +258,17 @@ Statement:
   Effect: Allow
   Resource: arn:{{ .Partition }}:iam::{{ .Account }}:instance-profile/*
   Action: iam:GetInstanceProfile
+- Sid: AllowUnscopedInstanceProfileListAction
+  Effect: Allow
+  Resource: "*"
+  Action: iam:ListInstanceProfiles
+- Sid: AllowZonalShiftStatusReadOnly
+  Effect: Allow
+  Resource: "*"
+  Action: arc-zonal-shift:GetManagedResource
+  Condition:
+    StringEquals:
+      arc-zonal-shift:ResourceIdentifier: arn:{{ .Partition }}:eks:{{ .Region }}:{{ .Account }}:cluster/{{ .ClusterName }}
 - Sid: AllowAPIServerEndpointDiscovery
   Effect: Allow
   Resource: arn:{{ .Partition }}:eks:{{ .Region }}:{{ .Account }}:cluster/{{ .ClusterName }}
