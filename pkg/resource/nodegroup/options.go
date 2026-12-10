@@ -403,14 +403,11 @@ func (o *NodegroupOptions) enableWindowsIPAM() error {
 		return fmt.Errorf("failed to describe the %s add-on: %w", addonName, err)
 	}
 
-	config := map[string]interface{}{}
-	if values := awssdk.ToString(addon.ConfigurationValues); values != "" {
-		if err := yaml.Unmarshal([]byte(values), &config); err != nil {
-			return fmt.Errorf("failed to parse the %s add-on configuration: %w", addonName, err)
-		}
+	values, enabled, err := windowsIPAMConfig(awssdk.ToString(addon.ConfigurationValues))
+	if err != nil {
+		return fmt.Errorf("failed to parse the %s add-on configuration: %w", addonName, err)
 	}
-
-	if config["enableWindowsIpam"] == "true" {
+	if enabled {
 		return nil
 	}
 
@@ -419,28 +416,85 @@ func (o *NodegroupOptions) enableWindowsIPAM() error {
 		return nil
 	}
 
-	config["enableWindowsIpam"] = "true"
-	values, err := json.Marshal(config)
-	if err != nil {
-		return err
-	}
-
 	fmt.Printf("Enabling Windows IP address management in the %s add-on...\n", addonName)
-	if err := eksClient.UpdateAddonConfiguration(o.ClusterName, addonName, string(values)); err != nil {
+	updateID, err := eksClient.UpdateAddonConfiguration(o.ClusterName, addonName, values)
+	if err != nil {
 		return fmt.Errorf("failed to enable Windows IPAM in the %s add-on: %w", addonName, err)
 	}
 
+	// Follow this update, not the add-on status: the add-on still reports ACTIVE for a
+	// moment after the update is accepted, which would end the wait before the change is applied.
 	for i := 0; i < 60; i++ {
 		time.Sleep(5 * time.Second)
 
-		addon, err := eksClient.DescribeAddon(o.ClusterName, addonName)
+		update, err := eksClient.DescribeAddonUpdate(o.ClusterName, addonName, updateID)
 		if err != nil {
-			return fmt.Errorf("failed to describe the %s add-on: %w", addonName, err)
+			return fmt.Errorf("failed to describe update %s of the %s add-on: %w", updateID, addonName, err)
 		}
-		if addon.Status == ekstypes.AddonStatusActive {
-			return nil
+
+		switch update.Status {
+		case ekstypes.UpdateStatusSuccessful:
+			return o.verifyWindowsIPAM(eksClient, addonName)
+		case ekstypes.UpdateStatusFailed, ekstypes.UpdateStatusCancelled:
+			return fmt.Errorf("update %s of the %s add-on ended as %s%s", updateID, addonName, update.Status, updateErrors(update.Errors))
 		}
 	}
 
-	return fmt.Errorf("timed out waiting for the %s add-on to become active", addonName)
+	return fmt.Errorf("timed out waiting for update %s of the %s add-on", updateID, addonName)
+}
+
+// verifyWindowsIPAM reads the add-on back and confirms the setting is there.
+func (o *NodegroupOptions) verifyWindowsIPAM(eksClient *aws.EKSClient, addonName string) error {
+	addon, err := eksClient.DescribeAddon(o.ClusterName, addonName)
+	if err != nil {
+		return fmt.Errorf("failed to describe the %s add-on: %w", addonName, err)
+	}
+
+	_, enabled, err := windowsIPAMConfig(awssdk.ToString(addon.ConfigurationValues))
+	if err != nil {
+		return fmt.Errorf("failed to parse the %s add-on configuration: %w", addonName, err)
+	}
+	if !enabled {
+		return fmt.Errorf("the %s add-on update succeeded but enableWindowsIpam is still not \"true\"", addonName)
+	}
+
+	return nil
+}
+
+// windowsIPAMConfig returns the add-on configuration values, as JSON, with Windows IPAM enabled
+// and every other value kept. It also reports whether Windows IPAM was already enabled.
+// The current values can be JSON or YAML, or empty.
+func windowsIPAMConfig(current string) (values string, enabled bool, err error) {
+	config := map[string]interface{}{}
+	if strings.TrimSpace(current) != "" {
+		if err := yaml.Unmarshal([]byte(current), &config); err != nil {
+			return "", false, err
+		}
+	}
+
+	// The add-on schema declares a string, but accept a boolean written by hand.
+	if v := config["enableWindowsIpam"]; v == "true" || v == true {
+		return current, true, nil
+	}
+
+	config["enableWindowsIpam"] = "true"
+	out, err := json.Marshal(config)
+	if err != nil {
+		return "", false, err
+	}
+
+	return string(out), false, nil
+}
+
+func updateErrors(details []ekstypes.ErrorDetail) string {
+	if len(details) == 0 {
+		return ""
+	}
+
+	messages := make([]string, 0, len(details))
+	for _, d := range details {
+		messages = append(messages, fmt.Sprintf("%s: %s", d.ErrorCode, awssdk.ToString(d.ErrorMessage)))
+	}
+
+	return ": " + strings.Join(messages, "; ")
 }

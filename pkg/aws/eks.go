@@ -2,6 +2,7 @@ package aws
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eks"
@@ -219,13 +220,34 @@ func (c *EKSClient) UpdateNodegroupConfig(clusterName, nodegroupName string, des
 }
 
 // UpdateAddonConfiguration replaces the configuration values of an EKS managed add-on.
-func (c *EKSClient) UpdateAddonConfiguration(clusterName, addonName, configurationValues string) error {
-	_, err := c.Client.UpdateAddon(context.Background(), &eks.UpdateAddonInput{
+// It returns the ID of the update, to follow with DescribeAddonUpdate.
+func (c *EKSClient) UpdateAddonConfiguration(clusterName, addonName, configurationValues string) (string, error) {
+	out, err := c.Client.UpdateAddon(context.Background(), &eks.UpdateAddonInput{
 		AddonName:           aws.String(addonName),
 		ClusterName:         aws.String(clusterName),
 		ConfigurationValues: aws.String(configurationValues),
 		ResolveConflicts:    types.ResolveConflictsOverwrite,
 	})
+	if err != nil {
+		return "", err
+	}
+	if out.Update == nil {
+		return "", fmt.Errorf("the update of add-on %q returned no update ID", addonName)
+	}
 
-	return err
+	return aws.ToString(out.Update.Id), nil
+}
+
+// DescribeAddonUpdate returns one update of an EKS managed add-on.
+func (c *EKSClient) DescribeAddonUpdate(clusterName, addonName, updateID string) (*types.Update, error) {
+	out, err := c.Client.DescribeUpdate(context.Background(), &eks.DescribeUpdateInput{
+		AddonName: aws.String(addonName),
+		Name:      aws.String(clusterName),
+		UpdateId:  aws.String(updateID),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Update, nil
 }
