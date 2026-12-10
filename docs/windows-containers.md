@@ -7,8 +7,9 @@ components, a Windows node group, and an IIS sample app that only schedules on W
 
 * A cluster always needs Linux nodes. CoreDNS and the other system pods do not run on Windows, so
   `eksdemo create cluster` refuses a Windows `--os` and tells you to add the Windows nodes afterwards.
-* `eksctl` enables Windows IP address management on the VPC CNI when the first Windows node group is created.
-  There is nothing to install.
+* Windows pods get their IP address from the VPC CNI, which needs Windows IP address management turned on.
+  `eksdemo create nodegroup` sets `enableWindowsIpam` in the `vpc-cni` add-on configuration before it creates a
+  Windows node group. Without it, Windows pods stay in `ContainerCreating` with `FailedCreatePodSandBox`.
 * The container image must match the Windows Server version of the node. `example-windows-iis` selects nodes by
   OS and Windows build and uses the matching image tag.
 * Windows node groups need an x86_64 instance type. Graviton instance types are rejected.

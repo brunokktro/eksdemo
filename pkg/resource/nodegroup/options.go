@@ -2,17 +2,22 @@ package nodegroup
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/awslabs/eksdemo/pkg/aws"
 	"github.com/awslabs/eksdemo/pkg/cmd"
 	"github.com/awslabs/eksdemo/pkg/resource"
 	"github.com/spf13/cobra"
+	"sigs.k8s.io/yaml"
 )
 
 // /aws/service/eks/optimized-ami/<eks-version>/amazon-linux-2/recommended/image_id
@@ -280,6 +285,12 @@ func (o *NodegroupOptions) PreCreate() error {
 		return fmt.Errorf("%s needs an x86_64 instance type; %q is not supported", o.OperatingSystem, o.InstanceType)
 	}
 
+	if o.IsWindows() {
+		if err := o.enableWindowsIPAM(); err != nil {
+			return err
+		}
+	}
+
 	if isNeuron && !o.NoTaints {
 		o.Taints = append(o.Taints, Taint{Key: "aws.amazon.com/neuron", Effect: "NoSchedule"})
 	}
@@ -371,4 +382,65 @@ func kubernetesMinorAtLeast(version string, wantMinor int) bool {
 	}
 	minor, err := strconv.Atoi(parts[1])
 	return err == nil && minor >= wantMinor
+}
+
+// enableWindowsIPAM turns on Windows IP address management in the vpc-cni EKS add-on.
+// eksctl patches the amazon-vpc-cni ConfigMap when it creates a Windows node group, but a managed
+// add-on owns that ConfigMap and keeps "enable-windows-ipam" at "false". Without it, Windows pods
+// stay in ContainerCreating with FailedCreatePodSandBox because no IP address can be assigned.
+func (o *NodegroupOptions) enableWindowsIPAM() error {
+	const addonName = "vpc-cni"
+
+	eksClient := aws.NewEKSClient()
+
+	addon, err := eksClient.DescribeAddon(o.ClusterName, addonName)
+	if err != nil {
+		var notFound *ekstypes.ResourceNotFoundException
+		if errors.As(err, &notFound) {
+			// Self-managed VPC CNI: the ConfigMap patch made by eksctl is enough.
+			return nil
+		}
+		return fmt.Errorf("failed to describe the %s add-on: %w", addonName, err)
+	}
+
+	config := map[string]interface{}{}
+	if values := awssdk.ToString(addon.ConfigurationValues); values != "" {
+		if err := yaml.Unmarshal([]byte(values), &config); err != nil {
+			return fmt.Errorf("failed to parse the %s add-on configuration: %w", addonName, err)
+		}
+	}
+
+	if config["enableWindowsIpam"] == "true" {
+		return nil
+	}
+
+	if o.DryRun {
+		fmt.Printf("Dry run: would set enableWindowsIpam=\"true\" in the %s add-on configuration\n", addonName)
+		return nil
+	}
+
+	config["enableWindowsIpam"] = "true"
+	values, err := json.Marshal(config)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Enabling Windows IP address management in the %s add-on...\n", addonName)
+	if err := eksClient.UpdateAddonConfiguration(o.ClusterName, addonName, string(values)); err != nil {
+		return fmt.Errorf("failed to enable Windows IPAM in the %s add-on: %w", addonName, err)
+	}
+
+	for i := 0; i < 60; i++ {
+		time.Sleep(5 * time.Second)
+
+		addon, err := eksClient.DescribeAddon(o.ClusterName, addonName)
+		if err != nil {
+			return fmt.Errorf("failed to describe the %s add-on: %w", addonName, err)
+		}
+		if addon.Status == ekstypes.AddonStatusActive {
+			return nil
+		}
+	}
+
+	return fmt.Errorf("timed out waiting for the %s add-on to become active", addonName)
 }

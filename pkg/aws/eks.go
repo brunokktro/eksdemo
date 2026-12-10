@@ -217,3 +217,15 @@ func (c *EKSClient) UpdateNodegroupConfig(clusterName, nodegroupName string, des
 
 	return err
 }
+
+// UpdateAddonConfiguration replaces the configuration values of an EKS managed add-on.
+func (c *EKSClient) UpdateAddonConfiguration(clusterName, addonName, configurationValues string) error {
+	_, err := c.Client.UpdateAddon(context.Background(), &eks.UpdateAddonInput{
+		AddonName:           aws.String(addonName),
+		ClusterName:         aws.String(clusterName),
+		ConfigurationValues: aws.String(configurationValues),
+		ResolveConflicts:    types.ResolveConflictsOverwrite,
+	})
+
+	return err
+}
