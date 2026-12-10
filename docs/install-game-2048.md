@@ -37,21 +37,22 @@ Flags:
       --dry-run                don't install, just print out all installation steps
   -h, --help                   help for example-game-2048
       --ingress-class string   name of IngressClass (default "alb")
-  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type LoadBalancer)
+  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string       namespace to install (default "game-2048")
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                    use NLB instead of CLB (when not using Ingress)
+      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --replicas int           number of replicas for the deployment (default 1)
       --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-      --use-previous           use previous working chart/app versions (""/"latest")
-  -v, --version string         application version (default "latest")
+      --use-previous           use previous working chart/app versions (""/"stable")
+  -v, --version string         application version (default "stable")
 
 Global Flags:
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```
 
-You’ll notice above there is an optional `--ingress-host` flag with a `-I` shorthand version of the flag. For this application and others that have external access, `eksdemo` defaults to using a Service of type `LoadBalancer` without any encryption (HTTPS). If you have a Hosted Zone configured in Route 53, you will include the Ingress Host flag with the fully qualified domain name for the application, like `-I game2048.example.com`.
+You’ll notice above there is an optional `--ingress-host` flag with a `-I` shorthand version of the flag. For this application and others that have external access, `eksdemo` defaults to a Service of type `ClusterIP`, which is not reachable from outside the cluster. If you have a Hosted Zone configured in Route 53, you will include the Ingress Host flag with the fully qualified domain name for the application, like `-I game2048.example.com`.
 
 Since Game 2048 is included in the EKS documentation as a manifest file, let’s use the the `--dry-run` flag to understand how the application will be installed. **Replace `example.com` with your Hosted Zone.**
 
@@ -207,16 +208,19 @@ Tips:
 
 If you don’t have a Hosted Zone or want to deploy the Game 2048 example application unencrypted over HTTP, you can run the command without the `--ingress-host` flag or `-I` shorthand flag: **`eksdemo install example-game-2048 -c blue`**
 
-By default, the application will deployed with a Service of type `LoadBalancer`, which will deploy a Classic Load Balancer (CLB). There are a number of flags that allow you to choose more options:
+By default, the application is deployed with a Service of type `ClusterIP` and nothing is exposed to the internet. Reach it from your machine with **`kubectl -n game-2048 port-forward service/service-2048 8080:80`** and browse to `http://localhost:8080`. There are a number of flags that allow you to choose more options:
 
 ```
 Flags:
       --ingress-class string   name of IngressClass (default "alb")
-  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type LoadBalancer)
+  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                    use NLB instead of CLB (when not using Ingress)
+      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
 ```
+
+To expose the application unencrypted to the internet with a Classic Load Balancer (CLB), add the `--public` flag: **`eksdemo install example-game-2048 -c blue --public`**
 
 To expose the application unencrypted as a Service using an NLB in Instance mode, the command is:
 **`eksdemo install example-game-2048 -c blue --nlb --target-type instance`**

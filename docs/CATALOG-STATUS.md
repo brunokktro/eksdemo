@@ -1,10 +1,14 @@
 # Catalog status
 
-Generated 2026-12-09 by `python3 scripts/check-chart-pins.py --json`. Regenerate it before every release of the fork.
+Generated 2026-12-10 by `python3 scripts/check-chart-pins.py --json`. Regenerate it before every release of the fork.
 
-- **63** chart pins in `pkg/application`
-- **44** of the 44 resolvable pins are behind upstream (24 by a major version)
-- **14** use OCI registries (Karpenter, ACK controllers) and are not checked by the script; verify them with `helm show chart oci://...`
+- **64** chart pins in `pkg/application`
+- **45** of the 45 resolvable pins are behind upstream
+- **15** use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with `helm show chart oci://...`
+
+A chart behind upstream is not necessarily broken. [`VALIDATED-DEMOS.md`](VALIDATED-DEMOS.md) lists the applications that
+were run on a Kubernetes 1.35 cluster with the pinned versions, among them `aws/lbc` 1.9.0, `argo/cd` 7.5.2 and
+`kube_prometheus/kube_prometheus_stack` 51.2.0. Karpenter is pinned to 1.15.4, the current version on 2026-12-10.
 
 A chart bump is never only a version change: `values` keys move between majors. Bump one app at a time, install it on a scratch cluster, and keep `Latest` (the app version) in sync with the chart.
 

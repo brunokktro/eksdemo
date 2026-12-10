@@ -1,0 +1,70 @@
+# Validated demos
+
+What was run on a real cluster, what was checked, and what was not run. "Validated" here means the commands
+were executed and an observable result was checked, for example an HTTP response or a node becoming Ready.
+An install that only finishes without error does not count.
+
+## Environment of the last run
+
+| | |
+|---|---|
+| Date | 2026-12-10 |
+| Region | us-east-1 |
+| Kubernetes | 1.35 (platform version eks.29), created with `eksdemo create cluster` |
+| Nodes | 3 x t3.large, Amazon Linux 2023, plus the nodes added during the run |
+| `eksdemo` | this fork, built from the commits of 2026-12-10 |
+
+## Validated
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `create cluster` | Kubernetes 1.35, AL2023 | 3 nodes Ready in about 17 minutes |
+| `install karpenter` | Karpenter 1.15.4 | Controller running. `example-inflate --replicas 12` made Karpenter add a node (Spot) and all 12 pods ran. Removing the workload removed the NodeClaim |
+| `install aws-lb-controller` | chart 1.9.0, controller v2.9.0 | Controller running. It provisioned the NLB of the next row |
+| `install example-game-2048` | NGINX stable, game at a pinned commit | Default: Service type `ClusterIP`, HTTP 200 through `kubectl port-forward`, the game plays in a browser. With `--nlb`: an internet-facing NLB answered HTTP 200. With `--public`: Service type `LoadBalancer`, and the internet-facing load balancer answered HTTP 200. Uninstall removed the load balancers |
+| `install kube-prometheus-stack -P ...` | chart 51.2.0 | All pods running. Grafana `/api/health` and Prometheus `/-/ready` answered 200 through port-forward. Services are `ClusterIP` |
+| `install argo-cd -P ...` | chart 7.5.2, Argo CD v2.12.3 | All pods running. The server answered 200 on `/healthz` over HTTPS through port-forward. Service is `ClusterIP` |
+| `create nodegroup graviton -i m7g.large` | AL2023 arm64 | arm64 node Ready |
+| `install kro` | kro v0.10.0 | Controller running |
+| `install ack-s3-controller` | chart 1.0.16 | Controller running, with its IAM role for service accounts |
+| `install example-kro-webapp` | | The `ResourceGraphDefinition` became Active. A `WebApp` without a bucket got 2 replicas and answered HTTP 200, and no bucket was created. A `WebApp` with `bucket.enabled: true` got an S3 bucket. Deleting both removed the Deployments and the bucket |
+| `create vscode -c ... --policy-arn ...` | code-server 4.149.1 and the tools pinned in the template | Stack complete in about 13 minutes. `kubectl get nodes` and `eksdemo get cluster` worked in the IDE terminal. Dark theme, no notification, no dialog. The welcome banner prints in an interactive shell and nothing prints in a non-interactive one |
+| `connect vscode` | | The printed URL opened the IDE with no login page and the password left the address bar. A wrong or missing token got the login page. A stopped IDE was started by `connect` |
+| IDE idle stop | | The instance stopped itself after the idle timeout with no browser connected |
+| `create nodegroup windows` and `install example-windows-iis` | Windows Server 2022 | Windows node Ready, `enableWindowsIpam` set in the `vpc-cni` add-on, IIS answered HTTP 200 inside the pod |
+| `create cluster --hybrid-node-cidrs ...` | | The cluster reports the remote node and pod networks, and the IAM role for hybrid nodes exists. No on-premises node was joined |
+| `delete vscode`, `delete cluster` | | No cluster and no CloudFormation stack left |
+
+## Found and fixed by this run
+
+Running the recipes found defects that reading the code did not:
+
+* **`example-game-2048` could not start.** Its image is no longer published. Fixed by serving the open source
+  game with the official NGINX image.
+* **`install karpenter` failed on 1.33 and later.** The default node class was Amazon Linux 2, which has no EKS
+  optimized AMI for those versions. Fixed with an Amazon Linux 2023 default and Karpenter 1.15.4.
+* **A binary built with a plain `go build` could not create IAM roles for service accounts or node groups.** The
+  version was empty and it is used as a tag value. Fixed: such a build reports the version `dev`.
+* **Two recipes in the README were wrong.** `kube-prometheus-stack` and `argo-cd` need the `-P` password flag,
+  and `eks-node-viewer` is a separate tool, not an `eksdemo` application.
+
+## Not validated
+
+* **The rest of the catalog.** Only the applications above were run on 1.35. [`CATALOG-STATUS.md`](CATALOG-STATUS.md)
+  lists every chart that is behind its upstream version.
+* **Kubecost.** The three `kubecost-*` applications install Kubecost 1.103 and were not run. See the note in
+  [`install-kubecost.md`](install-kubecost.md).
+* **Ingress with a hostname.** `--ingress-host` needs a Route 53 hosted zone and a certificate. The code path did
+  not change in this fork, and it was not run.
+* **An ALB.** The AWS Load Balancer Controller was validated with an NLB, not with an Ingress.
+* **Private cluster endpoints with the IDE.** The IDE was only tested against a public endpoint.
+* **Regions other than us-east-1, and Kubernetes versions other than 1.35.**
+
+## How to run it again
+
+1. `eksdemo create cluster demo`
+2. Run the commands of the table in [Demo recipes](../README.md#demo-recipes) and check each result as described above.
+3. `python3 scripts/check-images.py`, `python3 scripts/check-chart-pins.py` and `python3 scripts/check-links.py`
+4. `eksdemo delete cluster demo`, then confirm that no CloudFormation stack with the cluster name is left.
+
+Update the date, the versions and the results in this file after each run.

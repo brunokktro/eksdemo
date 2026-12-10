@@ -12,16 +12,18 @@ The easy button for learning, testing, and demoing Amazon EKS:
 
 > Note: `eksdemo` is in beta and is intended for demo and test environments only.
 
-![Architecture of eksdemo: the CLI on your workstation drives eksctl, an embedded Helm library and the AWS SDK; eksctl creates CloudFormation stacks that build the EKS control plane and a managed node group inside a VPC, Helm installs catalog apps such as Karpenter and the AWS Load Balancer Controller, and the SDK creates IAM roles and other dependencies.](docs/images/eksdemo-how-it-works.png)
+![The eksdemo browser IDE: VS Code in dark mode with a terminal that opens on an "EKS Demos" banner, the cluster in use and the preinstalled tools, followed by the output of kubectl get nodes and eksdemo get cluster.](docs/images/ide-welcome.png)
 
-*Figure 1: How eksdemo builds a demo. Source: [`docs/architecture/eksdemo-how-it-works.drawio`](docs/architecture/eksdemo-how-it-works.drawio).*
+*A demo environment in two commands: `eksdemo create cluster demo` and `eksdemo create vscode demo-ide -c demo`. The IDE opens signed in, in dark mode, with the Kubernetes tools installed. More in [Screenshots](#screenshots).*
 
 ## Table of Contents
+- [Quick start](#quick-start)
 - [What changed in this fork](#what-changed-in-this-fork)
 - [Demo recipes](#demo-recipes)
 - [Why `eksdemo`?](#why-eksdemo)
   - [No Magic](#no-magic)
   - [`eksdemo` vs EKS Blueprints](#eksdemo-vs-eks-blueprints)
+- [Screenshots](#screenshots)
 - [Install `eksdemo`](#install-eksdemo)
   - [Prerequisites](#prerequisites)
   - [Install using Homebrew](#install-using-homebrew)
@@ -40,6 +42,22 @@ The easy button for learning, testing, and demoing Amazon EKS:
 - [Security](#security)
 - [License](#license)
 
+## Quick start
+
+```bash
+git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo && make build
+export AWS_REGION=us-east-1
+
+./eksdemo create cluster demo                            # about 17 minutes
+./eksdemo install karpenter -c demo                      # IAM roles, SQS queue, Helm chart, default NodePool
+./eksdemo install example-inflate -c demo --replicas 12  # more pods than the nodes can hold
+kubectl get nodeclaims                                   # Karpenter adds a node in about a minute
+./eksdemo delete cluster demo
+```
+
+You need Go (the version in `go.mod`), `eksctl` 0.205.0 or later, `kubectl` and AWS credentials with administrator
+access to a demo account. Add `--dry-run` to any command to see every step before it runs.
+
 ## What changed in this fork
 
 | Area | Upstream v0.18.2 | This fork |
@@ -54,15 +72,22 @@ The easy button for learning, testing, and demoing Amazon EKS:
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
 | Browser IDE | instructions for AWS Cloud9, which no longer accepts new customers | `eksdemo create vscode`: VS Code in the browser with the Kubernetes tools preinstalled, no inbound access, stops when idle ([tutorial](docs/vscode-ide.md)) |
-| Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
+| Karpenter | 1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later | **1.15.4**, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation |
+| Exposure of apps | internet-facing load balancer by default | **`ClusterIP` by default**, reached with `kubectl port-forward`. `--public`, `--nlb` or `--ingress-host` expose an app on purpose |
+| 2048 sample | its image is no longer published, the pod stays in `ImagePullBackOff` | the open source game on the official NGINX image, also on Graviton |
+| Platform demo | not in the catalog | `kro` and `example-kro-webapp`: your own API on top of Kubernetes and ACK resources ([tutorial](docs/platform-demo-kro-ack.md)) |
+| Build | needs a Go module proxy that still caches a dependency whose repository is gone | the dependency is kept in `third_party/`, the build also works with `GOPROXY=direct` |
+| Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py), [`scripts/check-images.py`](scripts/check-images.py), [`scripts/check-links.py`](scripts/check-links.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
-**Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. `docs/CATALOG-STATUS.md` lists every
-chart that is behind upstream. Bump charts one app at a time and test the install, because `values` keys change between
-major versions.
+**Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md)
+lists every chart that is behind upstream, and [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md) lists what was run on a real
+Kubernetes 1.35 cluster and what was not. Bump charts one app at a time and test the install, because `values` keys change
+between major versions.
 
 ### Build this fork
 
-This fork has no Homebrew tap or release binaries yet. Build it with Go (version from `go.mod`) and keep `eksctl` 0.205.0 or later on your path:
+This fork has no Homebrew tap or release binaries yet. Build it with Go (version from `go.mod`) and keep `eksctl` 0.205.0 or later on your path.
+`make build` stamps the version and commit into the binary. A plain `go build` also works and reports the version `dev`.
 
 ```bash
 git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo
@@ -76,23 +101,33 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 
 ![Demo lifecycle: create the cluster, install the apps, present with get commands, then delete the cluster; compared with a long-lived lab account that bills every hour and drifts out of date.](docs/images/eksdemo-demo-lifecycle.png)
 
-*Figure 2: Ephemeral demos instead of long-lived lab accounts. Source: [`docs/architecture/eksdemo-demo-lifecycle.drawio`](docs/architecture/eksdemo-demo-lifecycle.drawio).*
+*Ephemeral demos instead of long-lived lab accounts. Source: [`docs/architecture/eksdemo-demo-lifecycle.drawio`](docs/architecture/eksdemo-demo-lifecycle.drawio).*
 
-| Demo | Commands |
-|---|---|
-| Karpenter scaling | `eksdemo create cluster demo` then `eksdemo install karpenter -c demo` and `eksdemo install eks-node-viewer -c demo` |
-| ALB ingress with a sample app | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo` |
-| Observability | `eksdemo install kube-prometheus-stack -c demo` (see [tutorial](docs/install-kube-prometheus.md)) |
-| GitOps | `eksdemo install argo-cd -c demo` |
-| Graviton nodes | `eksdemo create cluster demo -i m7g.large` (the AL2023 arm64 AMI is resolved automatically) |
-| Windows containers | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) |
-| EKS Hybrid Nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) |
-| Browser IDE for the demo | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) |
-| Clean up | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` |
+| Demo | Commands | Run on 1.35 |
+|---|---|---|
+| Karpenter scaling | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
+| Sample app without a public URL | `eksdemo install example-game-2048 -c demo` then `kubectl -n game-2048 port-forward service/service-2048 8080:80` | Yes |
+| Sample app behind a load balancer | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo --nlb` ([tutorial](docs/install-game-2048.md) for an ALB with TLS) | Yes |
+| Observability | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
+| GitOps | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
+| Graviton nodes | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
+| Windows containers | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
+| EKS Hybrid Nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
+| Your own API with kro and ACK | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
+| Browser IDE for the demo | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
+| Clean up | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
+
+"Run on 1.35" means the commands were executed on a real cluster and the result was checked, not only installed.
+The details, versions and dates are in [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md).
 
 Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.
 
 ## Why `eksdemo`?
+
+![Architecture of eksdemo: the CLI on your workstation drives eksctl, an embedded Helm library and the AWS SDK; eksctl creates CloudFormation stacks that build the EKS control plane and a managed node group inside a VPC, Helm installs catalog apps such as Karpenter and the AWS Load Balancer Controller, and the SDK creates IAM roles and other dependencies.](docs/images/eksdemo-how-it-works.png)
+
+*How eksdemo builds a demo. Source: [`docs/architecture/eksdemo-how-it-works.drawio`](docs/architecture/eksdemo-how-it-works.drawio).*
+
 While creating an EKS cluster is fairly easy thanks to [`eksctl`](https://docs.aws.amazon.com/eks/latest/eksctl/what-is-eksctl.html), manually installing and configuring applications on EKS is complex, time consuming and error-prone. One of the most powerful feature of `eksdemo` is its extensive application catalog. An application can be installed (including dependencies) with a single command.
 
 For example, the command: **`eksdemo install karpenter -c <cluster-name>`** will:
@@ -125,6 +160,26 @@ Kubectl-like CLI installs apps with single command | Infrastructure as Code (IaC
 Imperative tooling is great for iterative testing | Declarative IaC tooling is not designed for iterative testing
 Used to get up and running quickly | Used to drive standards and communicate vetted architecture patterns  for utilizing EKS within customer organizations
 
+## Screenshots
+
+All taken from a real cluster created with the commands on this page.
+
+**Karpenter at work.** `eks-node-viewer` in the IDE terminal while `example-inflate` asks for more capacity.
+
+![eks-node-viewer in the IDE terminal listing the nodes of the cluster with their CPU usage bars, instance types and prices, including a node added by Karpenter.](docs/images/ide-node-viewer.png)
+
+**Cluster at a glance.** `k9s` runs in the same terminal.
+
+![k9s in the IDE terminal listing the pods of all namespaces with their status.](docs/images/ide-k9s.png)
+
+**Your own API.** A `WebApp` kind built with kro: two instances, their Deployments and Services, and the S3 bucket that ACK created for the one that asked for it.
+
+![The IDE terminal showing kubectl get for the ResourceGraphDefinition, two WebApp instances, their Deployments and Services, and one ACK Bucket.](docs/images/ide-kro.png)
+
+**The sample app.** `example-game-2048`, reached through `kubectl port-forward`.
+
+![The 2048 game in a browser at localhost.](docs/images/game-2048.png)
+
 ## Install `eksdemo`
 
 > The commands in this section install the upstream release (v0.18.2), which does not include the changes in this fork.
@@ -132,16 +187,16 @@ Used to get up and running quickly | Used to drive standards and communicate vet
 
 `eksdemo` is a Golang binary and releases include support for Mac, Linux and Windows running on x86 or arm64. There are a number of ways you can install:
 
-* [Install using Homebrew](#install-using-homebrew) — Install locally for Mac and Linux users.
-* [Install on AWS CloudShell](#install-on-aws-cloudshell) — Easiest way to use `eksdemo`.
-* [Install Manually](#install-manually) — This method is required for Windows users.
+* [Install using Homebrew](#install-using-homebrew) - Install locally for Mac and Linux users.
+* [Install on AWS CloudShell](#install-on-aws-cloudshell) - Easiest way to use `eksdemo`.
+* [Install Manually](#install-manually) - This method is required for Windows users.
 
 ### Prerequisites
 
 1. AWS Account with Administrator access
 2. Route53 Public Hosted Zone (Optional but strongly recommended)
     1. You can update the domain registration of your existing domain (using any domain registrar) to [change the name servers for the domain to use the four Route 53 name servers](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/migrate-dns-domain-inactive.html#migrate-dns-update-domain-inactive). 
-    2. You can still use `eksdemo` if you don’t have a Route53 Hosted Zone. Most applications that explose an Ingress resource default to deploying a Service of type LoadBalancer if you don't use the `--ingress-host` flag and your connection to the application will be unencrypted.
+    2. You can still use `eksdemo` if you don’t have a Route53 Hosted Zone. Most applications that expose an Ingress resource default to a Service of type ClusterIP, reached with `kubectl port-forward`, if you don't use the `--ingress-host` flag and your connection to the application will be unencrypted.
 
 
 ### Install using Homebrew
@@ -206,19 +261,18 @@ To validate installation you can run the **`eksdemo version`** command and confi
 
 ```
 » eksdemo version
-eksdemo: version.Info{Version:"0.17.0", Date:"2024-11-11T03:14:58Z", Commit:"13e0e01"}
+eksdemo: version.Info{Version:"fork-5d50cb0", Date:"", Commit:"5d50cb0"}
 ```
 
 To validate the AWS region is set, you can run **`eksdemo get cluster`** which will list running EKS clusters in the default region. If you don’t have any EKS clusters in the region, you will get the response: `No resources found.`
 
 ```
 » eksdemo get cluster
-+------------+--------+---------+---------+----------+----------+
-|    Age     | Status | Cluster | Version | Platform | Endpoint |
-+------------+--------+---------+---------+----------+----------+
-| 3 weeks    | ACTIVE | green   |    1.27 | eks.23   | Public   |
-| 20 minutes | ACTIVE | *blue   |    1.31 | eks.2    | Public   |
-+------------+--------+---------+---------+----------+----------+
++------------+--------+--------------+---------+----------+----------+
+|    Age     | Status |   Cluster    | Version | Platform | Endpoint |
++------------+--------+--------------+---------+----------+----------+
+| 43 minutes | ACTIVE | *demo        |    1.35 | eks.29   | Public   |
++------------+--------+--------------+---------+----------+----------+
 * Indicates current context in local kubeconfig
 ```
 
@@ -232,177 +286,179 @@ To install applications under a group, you can use either a space or a hyphen. F
 
 The application catalog includes:
 
-* `ack` — AWS Controllers for Kubernetes (ACK)
-    * `apigatewayv2-controller` — ACK API Gateway v2 Controller
-    * `ec2-controller` — ACK EC2 Controller
-    * `ecr-controller` — ACK ECR Controller
-    * `efs-controller` — ACK EFS Controller
-    * `eks-controller` — ACK EKS Controller
-    * `iam-controller` — ACK IAM Controller
-    * `prometheusservice-controller` — ACK Prometheus Service Controller
-    * `rds-controller` — ACK RDS Controller
-    * `s3-controller` — ACK S3 Controller
-* `adot-operator` — AWS Distro for OpenTelemetry (ADOT) Operator
-* `argo` — Get stuff done with Kubernetes!
-    * `cd` — Declarative continuous deployment for Kubernetes
-    * `workflows` — Workflow engine for Kubernetes
-    * `workflows-cognito` — Workflow engine for Kubernetes using Cognito for authentication
-* `autoscaling` — Kubernetes Autoscaling Applications
-    * `cluster-autoscaler` — Kubernetes Cluster Autoscaler
-    * `keda` — Kubernetes-based Event Driven Autoscaling
-    * `vpa` — Vertical Pod Autoscaler
-* `aws-fluent-bit` — AWS Fluent Bit
-* `aws-lb-controller` — AWS Load Balancer Controller
-* `cert-manager` — Cloud Native Certificate Management
-* `cilium` — eBPF-based Networking, Observability, Security
-* `consul` — HashiCorp Consul Service-Mesh
-* `container-insights` — CloudWatch Container Insights
-    * `adot-collector` — Container Insights ADOT Collector Metrics
-    * `cloudwatch-agent` — Container Insights CloudWatch Agent Metrics
-    * `fluent-bit` — Container Insights Fluent Bit Logs
-    * `prometheus` — CloudWatch Container Insights monitoring for Prometheus
+* `ack` - AWS Controllers for Kubernetes (ACK)
+    * `apigatewayv2-controller` - ACK API Gateway v2 Controller
+    * `ec2-controller` - ACK EC2 Controller
+    * `ecr-controller` - ACK ECR Controller
+    * `efs-controller` - ACK EFS Controller
+    * `eks-controller` - ACK EKS Controller
+    * `iam-controller` - ACK IAM Controller
+    * `prometheusservice-controller` - ACK Prometheus Service Controller
+    * `rds-controller` - ACK RDS Controller
+    * `s3-controller` - ACK S3 Controller
+* `adot-operator` - AWS Distro for OpenTelemetry (ADOT) Operator
+* `argo` - Get stuff done with Kubernetes!
+    * `cd` - Declarative continuous deployment for Kubernetes
+    * `workflows` - Workflow engine for Kubernetes
+    * `workflows-cognito` - Workflow engine for Kubernetes using Cognito for authentication
+* `autoscaling` - Kubernetes Autoscaling Applications
+    * `cluster-autoscaler` - Kubernetes Cluster Autoscaler
+    * `keda` - Kubernetes-based Event Driven Autoscaling
+    * `vpa` - Vertical Pod Autoscaler
+* `aws-fluent-bit` - AWS Fluent Bit
+* `aws-lb-controller` - AWS Load Balancer Controller
+* `cert-manager` - Cloud Native Certificate Management
+* `cilium` - eBPF-based Networking, Observability, Security
+* `consul` - HashiCorp Consul Service-Mesh
+* `container-insights` - CloudWatch Container Insights
+    * `adot-collector` - Container Insights ADOT Collector Metrics
+    * `cloudwatch-agent` - Container Insights CloudWatch Agent Metrics
+    * `fluent-bit` - Container Insights Fluent Bit Logs
+    * `prometheus` - CloudWatch Container Insights monitoring for Prometheus
 * `core-dump-handler` - Automatically saves core dumps to S3
-* `crossplane` — The Cloud Native Control Plane
-    * `core` — Crossplane Core Components
-    * `ec2-provider` — Crossplane EC2 Provider
-    * `iam-provider` — Crossplane IAM Provider
-    * `s3-provider` — Crossplane S3 Provider
-* `example` — Example Applications
-    * `ascp` — Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
-    * `eks-workshop` — EKS Workshop Example Microservices
-    * `game-2048` — Example Game 2048
-    * `ghost` — Turn your audience into a business
-    * `inflate` — Example App to Demonstrate Autoscaling
-    * `kube-ops-view` — Kubernetes Operational View
-    * `podinfo` — Go app w/microservices best practices
-    * `spark-pi` — Apache Spark SparkPi Example
-    * `wordpress` — WordPress Blog
-* `external-dns` — ExternalDNS
-* `falco` — Cloud Native Runtime Security
-* `flux` — GitOps family of projects
-    * `controllers` — Flux Controllers
-    * `sync` — Flux GitRepository to sync with
-* `goldilocks` — Get your resource requests "Just Right"
-* `harbor` — Cloud Native Registry
-* `headlamp` — An easy-to-use and extensible Kubernetes web UI
-* `ingress` — Ingress Controllers
-    * `contour` — Ingress Controller using Envoy proxy
-    * `emissary` — Open Source API Gateway from Ambassador
-    * `nginx` — Ingress NGINX Controller
-* `istio` — Istio Service Mesh
-    * `base` — Istio Base (includes CRDs)
-    * `istiod` — Istio Control Plane
-* `k8sgpt-operator` — K8sGPT Operator
-* `karpenter` — Karpenter Node Autoscaling
-* `keycloak-amg` — Keycloak SAML iDP for Amazon Managed Grafana
-* `kube-prometheus` — End-to-end Cluster Monitoring with Prometheus
-    * `karpenter-dashboards` — Karpenter Dashboards and ServiceMonitor
-    * `stack` — Kube Prometheus Stack
-    * `stack-amp` — Kube Prometheus Stack using Amazon Managed Prometheus
-* `kube-state-metrics` — Kube State Metrics
-* `kubecost` — Visibility Into Kubernetes Spend
-    * `eks` — EKS optimized bundle of Kubecost
-    * `eks-amp` — EKS optimized Kubecost using Amazon Managed Prometheus
-    * `vendor` — Vendor distribution of Kubecost
-* `metrics-server` — Kubernetes Metric Server
-* `neuron` — AWS Neuron for Inferentia and Trainium Support
-    * `neuron-device-plugin` — Neuron SDK Device Plugin
-* `policy` — Kubernetes Policy Controllers
-    * `kyverno` — Kubernetes Native Policy Management
-    * `opa-gatekeeper` — Policy Controller for Kubernetes
-* `prometheus-node-exporter` — Prometheus Node Exporter
-* `secrets` — Secrets Management Solutions for Kubernetes
-    * `store-csi-driver` — Integrates secrets stores with K8s via a CSI volume
-    * `store-csi-driver-provider-aws` — AWS Secrets Manager and Config Provider for Secret Store CSI Driver
-* `spark-operator` — Kubeflow Spark Operator
-* `storage` — Kubernetes Storage Solutions
-    * `ebs-csi` — Amazon EBS CSI driver
-    * `efs-csi` — Amazon EFS CSI driver
-    * `fsx-lustre-csi` — Amazon FSx for Lustre CSI Driver
-    * `openebs` — Kubernetes storage simplified
-* `vault` — HashiCorp Vault Secrets and Encryption Management System
-* `velero` — Backup and Migrate Kubernetes Applications
-* `vpc-lattice-controller` — Amazon VPC Lattice (Gateway API) Controller
+* `crossplane` - The Cloud Native Control Plane
+    * `core` - Crossplane Core Components
+    * `ec2-provider` - Crossplane EC2 Provider
+    * `iam-provider` - Crossplane IAM Provider
+    * `s3-provider` - Crossplane S3 Provider
+* `example` - Example Applications
+    * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
+    * `eks-workshop` - EKS Workshop Example Microservices
+    * `game-2048` - Example Game 2048
+    * `ghost` - Turn your audience into a business
+    * `inflate` - Example App to Demonstrate Autoscaling
+    * `kro-webapp` - WebApp API built with kro: Deployment, Service and an optional S3 bucket through ACK
+    * `kube-ops-view` - Kubernetes Operational View
+    * `podinfo` - Go app w/microservices best practices
+    * `spark-pi` - Apache Spark SparkPi Example
+    * `wordpress` - WordPress Blog
+* `external-dns` - ExternalDNS
+* `falco` - Cloud Native Runtime Security
+* `flux` - GitOps family of projects
+    * `controllers` - Flux Controllers
+    * `sync` - Flux GitRepository to sync with
+* `goldilocks` - Get your resource requests "Just Right"
+* `harbor` - Cloud Native Registry
+* `headlamp` - An easy-to-use and extensible Kubernetes web UI
+* `ingress` - Ingress Controllers
+    * `contour` - Ingress Controller using Envoy proxy
+    * `emissary` - Open Source API Gateway from Ambassador
+    * `nginx` - Ingress NGINX Controller
+* `istio` - Istio Service Mesh
+    * `base` - Istio Base (includes CRDs)
+    * `istiod` - Istio Control Plane
+* `k8sgpt-operator` - K8sGPT Operator
+* `karpenter` - Karpenter Node Autoscaling
+* `keycloak-amg` - Keycloak SAML iDP for Amazon Managed Grafana
+* `kro` - Kube Resource Orchestrator (kro)
+* `kube-prometheus` - End-to-end Cluster Monitoring with Prometheus
+    * `karpenter-dashboards` - Karpenter Dashboards and ServiceMonitor
+    * `stack` - Kube Prometheus Stack
+    * `stack-amp` - Kube Prometheus Stack using Amazon Managed Prometheus
+* `kube-state-metrics` - Kube State Metrics
+* `kubecost` - Visibility Into Kubernetes Spend
+    * `eks` - EKS optimized bundle of Kubecost
+    * `eks-amp` - EKS optimized Kubecost using Amazon Managed Prometheus
+    * `vendor` - Vendor distribution of Kubecost
+* `metrics-server` - Kubernetes Metric Server
+* `neuron` - AWS Neuron for Inferentia and Trainium Support
+    * `neuron-device-plugin` - Neuron SDK Device Plugin
+* `policy` - Kubernetes Policy Controllers
+    * `kyverno` - Kubernetes Native Policy Management
+    * `opa-gatekeeper` - Policy Controller for Kubernetes
+* `prometheus-node-exporter` - Prometheus Node Exporter
+* `secrets` - Secrets Management Solutions for Kubernetes
+    * `store-csi-driver` - Integrates secrets stores with K8s via a CSI volume
+    * `store-csi-driver-provider-aws` - AWS Secrets Manager and Config Provider for Secret Store CSI Driver
+* `spark-operator` - Kubeflow Spark Operator
+* `storage` - Kubernetes Storage Solutions
+    * `ebs-csi` - Amazon EBS CSI driver
+    * `efs-csi` - Amazon EFS CSI driver
+    * `fsx-lustre-csi` - Amazon FSx for Lustre CSI Driver
+    * `openebs` - Kubernetes storage simplified
+* `vault` - HashiCorp Vault Secrets and Encryption Management System
+* `velero` - Backup and Migrate Kubernetes Applications
+* `vpc-lattice-controller` - Amazon VPC Lattice (Gateway API) Controller
 
 ## Kubectl-like get commands
 `eksdemo` makes it easy to view AWS resources from the command line with commands that are very similar to how `kubectl get` works. Output defaults to a table, but raw AWS API output can be viewed with `-o yaml` and `-o json` flag options.
 
 Almost all of the command have shorthand alaises to make it easier to type. For example, `get ec2` is an alias for `get ec2-instance`. You can find the aliases using the help command, `eksdemo get ec2-instance -h`.
 
-* `access-entry` — EKS Access Entry
-* `acm-certificate` — ACM Cerificate
-* `addon` — EKS Managed Addon
-* `addon-versions` — EKS Managed Addon Versions
-* `alarm` — CloudWatch Alarm
-* `amg-workspace` — Amazon Managed Grafana Workspace
-* `ami` — Amazon Machine Image (AMI)
-* `amp-rule` — Amazon Managed Prometheus Rule Namespace
-* `amp-workspace` — Amazon Managed Prometheus Workspace
-* `application` — Installed Applications
-* `auto-scaling-group` — Auto Scaling Group
-* `availability-zone` — Availability Zone
-* `cloudformation-stack` — CloudFormation Stack
-* `cloudtrail-event` — CloudTrail Event History
-* `cloudtrail-trail` — CloudTrail Trail
-* `cluster` — EKS Cluster
-* `cognito` — Amazon Cognito Resources
-    * `app-client` — Cognito User Pool App Client
-    * `domain` — Cognito User Pool Domain
-    * `user-pool` — Cognito User Pool
-* `dns-record` — Route53 Resource Record Set
-* `ec2-instance` — EC2 Instance
-* `ecr-repository` — ECR Repository
-* `efs-filesystem` — EFS File Systems
-* `elastic-ip` — Elastic IP Address
-* `event-rule` — EventBridge Rule
-* `fargate-profile` — EKS Fargate Profile
-* `hosted-zone` — Route53 Hosted Zone
-* `iam-oidc` — IAM OIDC Identity Provider
-* `iam-policy` — IAM Policy
-* `iam-role` — IAM Role
-* `internet-gateway` — Internet Gateway
-* `kms-key` — KMS Key
-* `listener` — Load Balancer Listener
-* `listener-rule` — Load Balancer Listener Rule
-* `load-balancer` — Elastic Load Balancer
-* `log-event` — CloudWatch Log Events
-* `log-group` — CloudWatch Log Group
-* `log-stream` — CloudWatch Log Stream
-* `logs-insights` — CloudWatch Logs Insights
-    * `query` —  Logs Insights Query History
-    * `results` —  Logs Insights Query Results
-    * `stats` —  Logs Insights Query Statistics
-* `metric` — CloudWatch Metric
-* `nat-gateway` — NAT Gateway
-* `network-acl` — Network ACL
-* `network-acl-rule` — Network ACL
-* `network-interface` — Elastic Network Interface
-* `node` — Kubernetes Node
-* `nodegroup` — EKS Managed Nodegroup
-* `organization` — AWS Organization
-* `prefix-list` — Managed Prefix List
-* `route-table` — Route Table
-* `s3-bucket` — Amazon S3 Bucket
-* `sagemaker` — Amazon SageMaker Resources
-    * `domain` — SageMaker Domain
-    * `user-profile` — SageMaker User Profile
-* `security-group` — Security Group
-* `security-group-rule` — Security Group Rule
-* `sqs-queue` — SQS Queue
-* `ssm-node` — SSM Managed Node
-* `ssm-parameter` — SSM Parameter
-* `ssm-session` — SSM Session
-* `subnet` — VPC Subnet
-* `target-group` — Target Group
-* `target-health` — Target Health
-* `volume` — EBS Volume
-* `vpc` — Virtual Private Cloud
-* `vpc-endpoint` — VPC Endpoint
-* `vpc-lattice` — VPC Lattice Resources
-    * `service` —  VPC Lattice Service
-    * `service-network` —  VPC Lattice Service Network
-    * `target-group` —  VPC Lattice Target Group
-* `vpc-summary` — VPC Summary
+* `access-entry` - EKS Access Entry
+* `acm-certificate` - ACM Cerificate
+* `addon` - EKS Managed Addon
+* `addon-versions` - EKS Managed Addon Versions
+* `alarm` - CloudWatch Alarm
+* `amg-workspace` - Amazon Managed Grafana Workspace
+* `ami` - Amazon Machine Image (AMI)
+* `amp-rule` - Amazon Managed Prometheus Rule Namespace
+* `amp-workspace` - Amazon Managed Prometheus Workspace
+* `application` - Installed Applications
+* `auto-scaling-group` - Auto Scaling Group
+* `availability-zone` - Availability Zone
+* `cloudformation-stack` - CloudFormation Stack
+* `cloudtrail-event` - CloudTrail Event History
+* `cloudtrail-trail` - CloudTrail Trail
+* `cluster` - EKS Cluster
+* `cognito` - Amazon Cognito Resources
+    * `app-client` - Cognito User Pool App Client
+    * `domain` - Cognito User Pool Domain
+    * `user-pool` - Cognito User Pool
+* `dns-record` - Route53 Resource Record Set
+* `ec2-instance` - EC2 Instance
+* `ecr-repository` - ECR Repository
+* `efs-filesystem` - EFS File Systems
+* `elastic-ip` - Elastic IP Address
+* `event-rule` - EventBridge Rule
+* `fargate-profile` - EKS Fargate Profile
+* `hosted-zone` - Route53 Hosted Zone
+* `iam-oidc` - IAM OIDC Identity Provider
+* `iam-policy` - IAM Policy
+* `iam-role` - IAM Role
+* `internet-gateway` - Internet Gateway
+* `kms-key` - KMS Key
+* `listener` - Load Balancer Listener
+* `listener-rule` - Load Balancer Listener Rule
+* `load-balancer` - Elastic Load Balancer
+* `log-event` - CloudWatch Log Events
+* `log-group` - CloudWatch Log Group
+* `log-stream` - CloudWatch Log Stream
+* `logs-insights` - CloudWatch Logs Insights
+    * `query` -  Logs Insights Query History
+    * `results` -  Logs Insights Query Results
+    * `stats` -  Logs Insights Query Statistics
+* `metric` - CloudWatch Metric
+* `nat-gateway` - NAT Gateway
+* `network-acl` - Network ACL
+* `network-acl-rule` - Network ACL
+* `network-interface` - Elastic Network Interface
+* `node` - Kubernetes Node
+* `nodegroup` - EKS Managed Nodegroup
+* `organization` - AWS Organization
+* `prefix-list` - Managed Prefix List
+* `route-table` - Route Table
+* `s3-bucket` - Amazon S3 Bucket
+* `sagemaker` - Amazon SageMaker Resources
+    * `domain` - SageMaker Domain
+    * `user-profile` - SageMaker User Profile
+* `security-group` - Security Group
+* `security-group-rule` - Security Group Rule
+* `sqs-queue` - SQS Queue
+* `ssm-node` - SSM Managed Node
+* `ssm-parameter` - SSM Parameter
+* `ssm-session` - SSM Session
+* `subnet` - VPC Subnet
+* `target-group` - Target Group
+* `target-health` - Target Health
+* `volume` - EBS Volume
+* `vpc` - Virtual Private Cloud
+* `vpc-endpoint` - VPC Endpoint
+* `vpc-lattice` - VPC Lattice Resources
+    * `service` -  VPC Lattice Service
+    * `service-network` -  VPC Lattice Service Network
+    * `target-group` -  VPC Lattice Target Group
+* `vpc-summary` - VPC Summary
 
 ## Tutorials
 
@@ -427,6 +483,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Install HashiCorp Consul Application with Consul self-signed TLS](/docs/install-hashicorp-consul.md)
 * [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)
 * [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
+* [Platform demo: your own API with kro and ACK](/docs/platform-demo-kro-ack.md)
 
 ## Workshops and learning resources
 

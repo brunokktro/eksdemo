@@ -1,7 +1,10 @@
 # VS Code IDE for EKS demos
 
-A VS Code in the browser, ready for a demo: dark theme, no welcome page or pop-ups, and `kubectl`, `eksctl`,
-`helm`, `k9s` and `eksdemo` already installed, and the AI chat panel turned off. It runs on its own EC2 instance, so it keeps working while you
+A VS Code in the browser, ready for a demo: dark theme, no welcome page or pop-ups, the AI chat panel turned off,
+and `kubectl`, `eksctl`, `helm`, `k9s`, `eks-node-viewer` and `eksdemo` already installed. The terminal opens on a
+banner that shows the cluster in use.
+
+![The IDE with a terminal that opens on the EKS Demos banner, the cluster name and the tools, followed by kubectl get nodes and eksdemo get cluster.](images/ide-welcome.png) It runs on its own EC2 instance, so it keeps working while you
 break and repair the cluster you are demonstrating.
 
 ```

@@ -45,8 +45,8 @@ Usage:
   eksdemo install karpenter [flags]
 
 Flags:
-  -a, --ami-family string          node class AMI family (default "AL2")
-      --chart-version string       chart version (default "1.0.0")
+  -a, --ami-family string          node class AMI family (default "AL2023")
+      --chart-version string       chart version (default "1.15.4")
   -c, --cluster string             cluster to install application (required)
       --consolidate-after string   time after a pod is scheduled/removed before considering the node consolidatable (default "1m")
       --dry-run                    don't install, just print out all installation steps
@@ -57,8 +57,8 @@ Flags:
       --replicas int               number of replicas for the controller deployment (default 1)
       --service-account string     service account name (default "karpenter")
       --set strings                set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-      --use-previous               use previous working chart/app versions ("1.0.0"/"1.0.0")
-  -v, --version string             application version (default "1.0.0")
+      --use-previous               use previous working chart/app versions ("1.0.5"/"1.0.5")
+  -v, --version string             application version (default "1.15.4")
 ```
 
 The Karpenter specific flags are:
@@ -87,8 +87,8 @@ Creating 5 dependencies for karpenter
 <snip>
 Helm Installer Dry Run:
 +---------------------+------------------------------------------+
-| Application Version | 1.0.0                                    |
-| Chart Version       | 1.0.0                                    |
+| Application Version | 1.15.4                                    |
+| Chart Version       | 1.15.4                                    |
 | Chart Repository    | oci://public.ecr.aws/karpenter/karpenter |
 | Chart Name          | karpenter                                |
 | Release Name        | karpenter                                |
@@ -105,7 +105,7 @@ serviceAccount:
 replicas: 1
 controller:
   image:
-    tag: 1.0.0
+    tag: 1.15.4
   resources:
     requests:
       cpu: "1"
@@ -162,7 +162,7 @@ kind: EC2NodeClass
 metadata:
   name: default
 spec:
-  amiFamily: AL2
+  amiFamily: AL2023
   role: KarpenterNodeRole-blue
   subnetSelectorTerms:
     - tags:
@@ -182,7 +182,7 @@ Now, install Karpenter.
 » eksdemo install karpenter -c <cluster-name>
 Creating 5 dependencies for karpenter
 <snip>
-Downloading Chart: oci://public.ecr.aws/karpenter/karpenter:1.0.0
+Downloading Chart: oci://public.ecr.aws/karpenter/karpenter:1.15.4
 Helm installing...
 2024/08/17 17:45:41 creating 1 resource(s)
 2024/08/17 17:45:42 creating 1 resource(s)
@@ -194,7 +194,7 @@ Helm installing...
 2024/08/17 17:45:47 beginning wait for 16 resources with timeout of 5m0s
 <snip>
 2024/08/17 17:46:02 beginning wait for 1 resources to be deleted with timeout of 5m0s
-Using chart version "1.0.0", installed "karpenter" version "1.0.0" in namespace "karpenter"
+Using chart version "1.15.4", installed "karpenter" version "1.15.4" in namespace "karpenter"
 Creating 1 post-install resources for karpenter
 Creating post-install resource: karpenter-default-nodepool
 Creating NodePool "default"

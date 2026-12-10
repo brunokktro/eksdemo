@@ -61,7 +61,7 @@ Flags:
   -P, --grafana-pass string    grafana admin password (required)
   -h, --help                   help for kube-prometheus-stack-amp
       --ingress-class string   name of IngressClass (default "alb")
-  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type LoadBalancer)
+  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string       namespace to install (default "monitoring")
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
       --nlb                    use NLB instead of CLB (when not using Ingress)
