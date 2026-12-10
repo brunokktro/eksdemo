@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   Browser VS Code (code-server) for Amazon EKS demos: dark theme, no pop-ups, kubectl, eksctl,
-  Helm, k9s and eksdemo preinstalled. No inbound rule: reach it through AWS Systems Manager
+  Helm, k9s, eks-node-viewer and eksdemo preinstalled. No inbound rule: reach it through AWS Systems Manager
   port forwarding, with the password in the URL so there is no login page. Everything is
   installed by UserData, so there is no AMI to maintain.
 
@@ -62,6 +62,8 @@ Parameters:
   HelmSha256: {Type: String, Default: 6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656}
   K9sVersion: {Type: String, Default: v0.60.0}
   K9sSha256: {Type: String, Default: 5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d}
+  EksNodeViewerVersion: {Type: String, Default: v0.7.4}
+  EksNodeViewerSha256: {Type: String, Default: b1ca7d41485deea85c846caeccde28219fd5925a8c64585a4f87ae131b70d01a}
 
 Conditions:
   HasAdditionalPolicy: !Not [!Equals [!Ref AdditionalPolicyArn, ""]]
@@ -192,6 +194,10 @@ Resources:
           fetch https://github.com/derailed/k9s/releases/download/${K9sVersion}/k9s_Linux_amd64.tar.gz ${K9sSha256} $WORK/k9s.tgz
           tar -xzf $WORK/k9s.tgz -C $BIN k9s
 
+          echo "== eks-node-viewer ${EksNodeViewerVersion}"
+          fetch https://github.com/awslabs/eks-node-viewer/releases/download/${EksNodeViewerVersion}/eks-node-viewer_Linux_x86_64 ${EksNodeViewerSha256} $BIN/eks-node-viewer
+          chmod 0755 $BIN/eks-node-viewer
+
           echo "== code-server ${CodeServerVersion}"
           fetch https://github.com/coder/code-server/releases/download/v${CodeServerVersion}/code-server-${CodeServerVersion}-amd64.rpm ${CodeServerSha256} $WORK/code-server.rpm
           dnf install -y -q $WORK/code-server.rpm
@@ -253,12 +259,30 @@ Resources:
           }
           EOF
 
-          echo "== shell: completions and a short alias"
+          echo "== shell: completions, a short alias and the welcome banner"
+          install -d /etc/eksdemo-ide
+          cat > /etc/eksdemo-ide/banner.txt <<'EOF'
+           _____ _  ______    ____
+          | ____| |/ / ___|  |  _ \  ___ _ __ ___   ___  ___
+          |  _| | ' /\___ \  | | | |/ _ \ '_ ` _ \ / _ \/ __|
+          | |___| . \ ___) | | |_| |  __/ | | | | | (_) \__ \
+          |_____|_|\_\____/  |____/ \___|_| |_| |_|\___/|___/
+          EOF
           cat > /etc/profile.d/eksdemo-ide.sh <<'EOF'
           export AWS_REGION=${AWS::Region} AWS_DEFAULT_REGION=${AWS::Region}
           if [ -n "$BASH_VERSION" ] && [ -n "$PS1" ]; then
             source <(kubectl completion bash); alias k=kubectl; complete -o default -F __start_kubectl k
             source <(eksctl completion bash); source <(helm completion bash); source <(eksdemo completion bash)
+            # Welcome banner, only for a person at a terminal: scripts and Systems Manager commands print nothing.
+            if [ -t 1 ]; then
+              printf '\033[38;5;208m'; cat /etc/eksdemo-ide/banner.txt; printf '\033[0m\n'
+              cluster=$(kubectl config current-context 2>/dev/null | sed 's#.*/##')
+              [ -n "$cluster" ] || cluster="none yet, create one with: eksdemo create cluster demo"
+              echo "  Cluster : $cluster"
+              echo "  Tools   : kubectl (alias k), eksctl, helm, k9s, eks-node-viewer, eksdemo"
+              echo "  Try     : k get nodes | eksdemo get cluster | k9s | eks-node-viewer"
+              echo
+            fi
           fi
           EOF
           chown -R $IDE_USER:$IDE_USER $IDE_HOME/.config $IDE_HOME/.local $IDE_HOME/demo
@@ -328,7 +352,7 @@ Resources:
           rm -f $JAR
           case "$signed_in" in */login*) echo "the URL token did not sign in"; false;; esac
           case "$refused" in */login*) ;; *) echo "a wrong URL token was not sent to the login page"; false;; esac
-          for tool in "kubectl version --client" "eksctl version" "helm version --short" "k9s version --short" "eksdemo version"; do
+          for tool in "kubectl version --client" "eksctl version" "helm version --short" "k9s version --short" "eks-node-viewer --version" "eksdemo version"; do
             $tool
           done
 
