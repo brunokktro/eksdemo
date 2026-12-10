@@ -20,6 +20,12 @@ func GetVersionInfo() Info {
 	}
 }
 
+// GetVersion returns the version set at build time. A build without version flags, such as a plain
+// "go build", reports "dev": the version is used as an AWS tag value, and tag values cannot be empty.
 func GetVersion() string {
+	if version == "" {
+		return "dev"
+	}
+
 	return version
 }
