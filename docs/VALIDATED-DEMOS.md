@@ -33,7 +33,7 @@ An install that only finishes without error does not count.
 | IDE idle stop | | The instance stopped itself after the idle timeout with no browser connected |
 | `create nodegroup windows` and `install example-windows-iis` | Windows Server 2022 | Windows node Ready, `enableWindowsIpam` set in the `vpc-cni` add-on, IIS answered HTTP 200 inside the pod |
 | `create cluster --hybrid-node-cidrs ...` | | The cluster reports the remote node and pod networks, and the IAM role for hybrid nodes exists. No on-premises node was joined |
-| `delete vscode`, `delete cluster` | | No cluster and no CloudFormation stack left |
+| `delete vscode`, `delete cluster` | | No cluster and no CloudFormation stack left. With a Karpenter node still running a workload, the node is terminated first |
 
 ## Found and fixed by this run
 
@@ -43,6 +43,12 @@ Running the recipes found defects that reading the code did not:
   game with the official NGINX image.
 * **`install karpenter` failed on 1.33 and later.** The default node class was Amazon Linux 2, which has no EKS
   optimized AMI for those versions. Fixed with an Amazon Linux 2023 default and Karpenter 1.15.4.
+* **`delete cluster` left Karpenter nodes running.** Its cleanup looked for the Karpenter resources as `v1beta1`,
+  which Karpenter 1.1 and later do not serve, so it deleted nothing. The node kept the VPC, the cluster security
+  group and the node IAM role from being deleted, and two stacks ended in `DELETE_FAILED`. Fixed: the cleanup uses
+  `v1` and waits until Karpenter has terminated its nodes.
+  Proven on a second cluster: with the workload still on a Karpenter node, `delete cluster` terminated the node
+  and left no stack, IAM role or instance profile.
 * **A binary built with a plain `go build` could not create IAM roles for service accounts or node groups.** The
   version was empty and it is used as a tag value. Fixed: such a build reports the version `dev`.
 * **Two recipes in the README were wrong.** `kube-prometheus-stack` and `argo-cd` need the `-P` password flag,
