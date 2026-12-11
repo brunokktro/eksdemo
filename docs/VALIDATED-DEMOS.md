@@ -69,6 +69,15 @@ What this run found:
 * **Argo CD chart 10.20.9 did not install.** Two attempts failed while Helm created the release secret and the
   custom resource definitions (`http2: client connection lost` and a request timeout). The application stays on
   chart 7.5.2, which the run of 2026-12-10 validated.
+* **Uninstalling the AWS Load Balancer Controller right after the application that used it leaves two security
+  groups in the VPC**: the one of the load balancer and the shared backend one. Measured with v2.9.0 and with
+  v3.7.1, so it does not come from the new version. When the controller stayed installed for two minutes after
+  the application was removed, it deleted both, and `delete cluster` with v3.7.1 still installed left no stack,
+  security group or IAM role. Remove the applications first and give the controller time, or delete the cluster
+  with the controller in place.
+* **`delete cluster` can fail on a network interface that the VPC CNI left unattached.** It happened in one of
+  the four cluster deletions of the two runs: the cluster stack ended in `DELETE_FAILED` on a subnet. Deleting the `available` interface
+  tagged with the cluster name, then the stack again, finished the cleanup.
 
 ## Found and fixed by the run of 2026-12-10
 
