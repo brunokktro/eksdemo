@@ -39,6 +39,7 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace:      "kube-system",
 			ServiceAccount: "fsx-csi-controller-sa",
+			EksAddonName:   "aws-fsx-csi-driver",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "1.4.2",
 				Latest:        "v0.8.2",

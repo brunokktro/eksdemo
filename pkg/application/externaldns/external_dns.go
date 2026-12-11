@@ -38,6 +38,7 @@ func New() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace:      "external-dns",
 			ServiceAccount: "external-dns",
+			EksAddonName:   "external-dns",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "1.24.0",
 				Latest:        "v0.24.0",

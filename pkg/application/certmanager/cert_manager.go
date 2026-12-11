@@ -38,6 +38,7 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace:      "cert-manager",
 			ServiceAccount: "cert-manager",
+			EksAddonName:   "cert-manager",
 			DefaultVersion: &application.LatestPrevious{
 				// For Helm Chart version: https://artifacthub.io/packages/helm/cert-manager/cert-manager
 				LatestChart:   "1.21.3",

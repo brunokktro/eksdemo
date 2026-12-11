@@ -32,6 +32,7 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace:      "kube-system",
 			ServiceAccount: "kube-state-metrics",
+			EksAddonName:   "kube-state-metrics",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "9.2.0",
 				Latest:        "v2.21.0",

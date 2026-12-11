@@ -33,6 +33,7 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace:      "monitoring",
 			ServiceAccount: "prometheus-node-exporter",
+			EksAddonName:   "prometheus-node-exporter",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "6.0.0",
 				Latest:        "v1.13.1",

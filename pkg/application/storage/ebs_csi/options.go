@@ -24,6 +24,7 @@ func newOptions() (options *EbsCsiOptions, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace:      "kube-system",
 			ServiceAccount: "ebs-csi-controller-sa",
+			EksAddonName:   "aws-ebs-csi-driver",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "2.69.0",
 				Latest:        "v1.69.0",

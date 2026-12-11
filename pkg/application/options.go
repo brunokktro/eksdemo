@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
+	"github.com/awslabs/eksdemo/pkg/aws"
 	"github.com/awslabs/eksdemo/pkg/cmd"
 	"github.com/awslabs/eksdemo/pkg/resource"
 	"github.com/awslabs/eksdemo/pkg/resource/irsa"
@@ -37,6 +38,10 @@ type ApplicationOptions struct {
 	LockVersionFlag              bool
 	SetValues                    []string
 	UsePrevious                  bool
+
+	// EksAddonName is the name of the EKS managed add-on that provides the same software as this application.
+	// When the cluster already runs that add-on, the install stops before it creates anything.
+	EksAddonName string
 
 	Account        string
 	ClusterName    string
@@ -163,7 +168,31 @@ func (o *ApplicationOptions) KubeContext() string {
 	return o.kubeContext
 }
 
-func (o *ApplicationOptions) PreDependencies(Action) error {
+// PreDependencies runs before the dependencies of the application are created. On install it stops when the
+// cluster already runs the application as an EKS managed add-on: the Helm release and the add-on would own the
+// same Kubernetes objects, and Helm refuses to adopt objects it did not create.
+func (o *ApplicationOptions) PreDependencies(action Action) error {
+	if action != Install || o.EksAddonName == "" {
+		return nil
+	}
+
+	addons, err := aws.NewEKSClient().ListAddons(o.ClusterName)
+	if err != nil {
+		return fmt.Errorf("failed to list the EKS add-ons of cluster %q: %w", o.ClusterName, err)
+	}
+
+	return addonConflict(o.EksAddonName, o.ClusterName, addons)
+}
+
+// addonConflict returns an error when addonName is one of the add-ons installed on the cluster.
+func addonConflict(addonName, clusterName string, installed []string) error {
+	for _, a := range installed {
+		if a == addonName {
+			return fmt.Errorf("cluster %q already runs this application as the EKS managed add-on %q, nothing to install",
+				clusterName, addonName)
+		}
+	}
+
 	return nil
 }
 
