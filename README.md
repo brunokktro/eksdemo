@@ -68,7 +68,7 @@ access to a demo account. Add `--dry-run` to any command to see every step befor
 | Amazon Linux 2 on 1.33+ | AMI lookup fails with an SSM `ParameterNotFound` | Clear error that tells you to use `--os AmazonLinux2023` |
 | `--os` choices | AL2, AL2023, Bottlerocket, Ubuntu 20.04, Ubuntu 18.04 | AL2023, Bottlerocket, **Ubuntu 24.04, Ubuntu 22.04**, AL2 (1.32 only) |
 | Cluster Autoscaler image map | up to 1.32 | up to **1.37** |
-| CI | Go 1.21 pinned, below `go.mod` (1.24) | Go version read from `go.mod`, Dependabot for Go modules and Actions |
+| CI | Go 1.21 pinned, below `go.mod` (1.24) | Dependabot for Go modules and Actions |
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
 | Browser IDE | instructions for AWS Cloud9, which no longer accepts new customers | `eksdemo create vscode`: VS Code in the browser with the Kubernetes tools preinstalled, no inbound access, stops when idle ([tutorial](docs/vscode-ide.md)) |
@@ -86,7 +86,7 @@ between major versions.
 
 ### Build this fork
 
-This fork has no Homebrew tap or release binaries yet. Build it with Go (version from `go.mod`) and keep `eksctl` 0.205.0 or later on your path.
+Release binaries and a Homebrew formula are in [Install `eksdemo`](#install-eksdemo). To build from source, use Go (version from `go.mod`) and keep `eksctl` 0.205.0 or later on your path.
 `make build` stamps the version and commit into the binary. A plain `go build` also works and reports the version `dev`.
 
 ```bash
@@ -182,8 +182,8 @@ All taken from a real cluster created with the commands on this page.
 
 ## Install `eksdemo`
 
-> The commands in this section install the upstream release (v0.18.2), which does not include the changes in this fork.
-> Until this fork publishes its own releases, [build it from source](#build-this-fork).
+> The commands in this section install the releases of this fork, starting with v0.19.0. [CHANGELOG.md](CHANGELOG.md) lists what each one changes.
+> The upstream release (v0.18.2) is still available from `aws/tap` and does not include the changes in this fork.
 
 `eksdemo` is a Golang binary and releases include support for Mac, Linux and Windows running on x86 or arm64. There are a number of ways you can install:
 
@@ -204,19 +204,19 @@ All taken from a real cluster created with the commands on this page.
 [Homebrew](https://brew.sh/) installation method is supported for Mac and Linux. Using the Terminal, enter the following commands:
 
 ```
-brew tap aws/tap
-brew install eksdemo
+brew tap brunokktro/eksdemo https://github.com/brunokktro/eksdemo
+brew install brunokktro/eksdemo/eksdemo
 ```
+
+The formula lives in the `Formula` directory of this repository and installs `eksctl` from Homebrew as a dependency.
 
 ### Troubleshoot Homebrew Install
 
-Note: Depending on how you originally installed `eksctl`, you may receive the error: `eksctl is already installed from homebrew/core!`  This is because `eksdemo` uses the official Weaveworks tap `weaveworks/tap` as a dependency.
-
-If you receive the error above, run the following commands:
+If you already installed the upstream formula from `aws/tap`, both formulas provide the same `eksdemo` binary and the install stops at the link step. Remove the upstream formula first:
 
 ```
-brew uninstall eksctl
-brew install eksdemo
+brew uninstall aws/tap/eksdemo
+brew install brunokktro/eksdemo/eksdemo
 ```
 
 ### Install on AWS CloudShell
@@ -225,7 +225,7 @@ AWS CloudShell environments are mostly ephemeral and software you install is los
 
 ```
 curl -s -L "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz" | tar xz -C /tmp
-curl -s -L "https://github.com/awslabs/eksdemo/releases/latest/download/eksdemo_Linux_x86_64.tar.gz" | tar xz -C /tmp
+curl -s -L "https://github.com/brunokktro/eksdemo/releases/latest/download/eksdemo_Linux_x86_64.tar.gz" | tar xz -C /tmp
 mkdir -p ~/.local/bin && mv /tmp/eksctl ~/.local/bin && mv /tmp/eksdemo ~/.local/bin
 ```
 
@@ -246,7 +246,7 @@ source ~/.bashrc
 
 ### Install Manually
 
-Navigate to [Releases](https://github.com/awslabs/eksdemo/releases/latest), look under Assets and locate the binary that matches your operation system and platform. Download the file, uncompress and copy to a location of your choice that is in your path. A common location on Mac and Linux is `/usr/local/bin`. Note that `eksctl` is required and [must be installed](https://docs.aws.amazon.com/eks/latest/userguide/eksctl.html) as well.
+Navigate to [Releases](https://github.com/brunokktro/eksdemo/releases/latest), look under Assets and locate the binary that matches your operation system and platform. Download the file, uncompress and copy to a location of your choice that is in your path. A common location on Mac and Linux is `/usr/local/bin`. Note that `eksctl` is required and [must be installed](https://docs.aws.amazon.com/eks/latest/userguide/eksctl.html) as well.
 
 ### Set the AWS Region
 
@@ -261,7 +261,7 @@ To validate installation you can run the **`eksdemo version`** command and confi
 
 ```
 » eksdemo version
-eksdemo: version.Info{Version:"fork-5d50cb0", Date:"", Commit:"5d50cb0"}
+eksdemo: version.Info{Version:"0.19.0", Date:"2026-12-11T00:30:00-03:00", Commit:"1dbf7c2"}
 ```
 
 To validate the AWS region is set, you can run **`eksdemo get cluster`** which will list running EKS clusters in the default region. If you don’t have any EKS clusters in the region, you will get the response: `No resources found.`

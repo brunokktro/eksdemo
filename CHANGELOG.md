@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this fork are listed here. Versions continue the upstream numbering:
+the last upstream release is [v0.18.2](https://github.com/awslabs/eksdemo/releases/tag/v0.18.2).
+
+## v0.19.0
+
+First release of this fork. It is based on upstream `main` at commit `03b546b` and adds the changes below.
+Every recipe in [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) was run on a real Kubernetes 1.35 cluster.
+
+### Changed defaults
+
+- The default Kubernetes version is 1.35. `--version` accepts 1.32 to 1.37.
+- The default node operating system is Amazon Linux 2023. Amazon Linux 2 is accepted on 1.32 only, and a later
+  version fails with a message that tells you to use `--os AmazonLinux2023`.
+- `--os` accepts Ubuntu 24.04 and Ubuntu 22.04. Ubuntu 20.04 and 18.04 are removed.
+- Applications are no longer exposed to the internet by default. The Service type is `ClusterIP` and you reach the
+  application with `kubectl port-forward`. Use `--public`, `--nlb` or `--ingress-host` to expose one on purpose.
+
+### Added
+
+- `eksdemo create vscode`, `connect vscode` and `delete vscode`: VS Code in the browser on an EC2 instance, with
+  the Kubernetes tools installed, no inbound access and automatic stop when idle. The sign-in link carries the
+  password, so the IDE opens without a login page. See [docs/vscode-ide.md](docs/vscode-ide.md).
+- Windows Server 2022 and 2025 node groups and the `example-windows-iis` application.
+  See [docs/windows-containers.md](docs/windows-containers.md).
+- EKS Hybrid Nodes flags on `create cluster`: `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway`.
+  See [docs/hybrid-nodes.md](docs/hybrid-nodes.md).
+- `kro` and `example-kro-webapp`: an API of your own that composes Kubernetes and ACK resources.
+  See [docs/platform-demo-kro-ack.md](docs/platform-demo-kro-ack.md).
+- `scripts/check-chart-pins.py`, `scripts/check-images.py` and `scripts/check-links.py` report charts behind
+  upstream, images that are no longer published and broken links.
+- Release binaries for macOS, Linux and Windows, and a Homebrew formula in this repository.
+
+### Fixed
+
+- Karpenter installs on Kubernetes 1.33 and later: version 1.15.4, an Amazon Linux 2023 node class and the
+  controller permissions from the current Karpenter documentation.
+- `delete cluster` terminates the nodes that Karpenter created before it deletes the cluster.
+- `example-game-2048` runs again. The original image is no longer published, so the application now serves the
+  open source game from the official NGINX image, also on Graviton.
+- Creating a Windows node group enables Windows IP address management in the VPC CNI add-on and waits for that
+  update to finish.
+- A build without version flags reports the version `dev`. An empty version produced an invalid AWS tag value.
+- Format strings that `go vet` rejects.
+
+### Build
+
+- `github.com/twinj/uuid`, whose repository is gone, is kept in `third_party/`. The build no longer depends on a
+  module proxy that still caches it.
+
+### Known gaps
+
+- Most Helm charts in the catalog are pinned to 2023 and 2024 versions.
+  [docs/CATALOG-STATUS.md](docs/CATALOG-STATUS.md) lists each one.
+- `go install github.com/brunokktro/eksdemo@v0.19.0` does not work: the module path is still
+  `github.com/awslabs/eksdemo` and `go.mod` has a `replace` directive. Use a release binary, Homebrew or
+  `make build`.
