@@ -3,6 +3,29 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is [v0.18.2](https://github.com/awslabs/eksdemo/releases/tag/v0.18.2).
 
+## Unreleased
+
+Every chart below was installed, checked and uninstalled on a Kubernetes 1.35 cluster.
+See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Changed
+
+- Newer charts and application versions: `aws-lb-controller` 3.7.1 (v3.7.1), `storage ebs-csi` 2.69.0 (v1.69.0),
+  `metrics-server` 3.14.0 (v0.9.0), `cert-manager` 1.21.3, `external-dns` 1.24.0 (v0.24.0), `ingress nginx` 4.15.1
+  (v1.15.1), `autoscaling keda` 2.21.1, `cluster-autoscaler` chart 9.61.0, `kube-state-metrics` 9.2.0 (v2.21.0) and
+  `prometheus-node-exporter` 6.0.0 (v1.13.1). `--use-previous` installs the version that was the default until now.
+- The IAM policy of the AWS Load Balancer Controller is the one published with v3.7.1.
+
+### Added
+
+- An install stops with a clear message when the cluster already runs the application as an EKS managed add-on.
+  This covers `metrics-server`, which `eksctl` now installs as an add-on, the EBS, EFS and FSx CSI drivers,
+  `cert-manager`, `external-dns`, `kube-state-metrics` and `prometheus-node-exporter`.
+
+### Fixed
+
+- `install external-dns` sets `policy: upsert-only`. Chart 1.24.0 has no default for it and rejects the install.
+
 ## v0.19.0
 
 First release of this fork. It is based on upstream `main` at commit `03b546b` and adds the changes below.

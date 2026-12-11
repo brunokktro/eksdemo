@@ -4,7 +4,7 @@ What was run on a real cluster, what was checked, and what was not run. "Validat
 were executed and an observable result was checked, for example an HTTP response or a node becoming Ready.
 An install that only finishes without error does not count.
 
-## Environment of the last run
+## Environment of the run of 2026-12-10
 
 | | |
 |---|---|
@@ -35,7 +35,42 @@ An install that only finishes without error does not count.
 | `create cluster --hybrid-node-cidrs ...` | | The cluster reports the remote node and pod networks, and the IAM role for hybrid nodes exists. No on-premises node was joined |
 | `delete vscode`, `delete cluster` | | No cluster and no CloudFormation stack left. With a Karpenter node still running a workload, the node is terminated first |
 
-## Found and fixed by this run
+## Chart versions validated on 2026-12-11
+
+Each application below was installed alone on a Kubernetes 1.35 cluster (3 x t3.large, Amazon Linux 2023, us-east-1),
+checked and uninstalled. The check for every row: the Helm release has the chart version of the table, every
+Deployment, DaemonSet and StatefulSet of the release rolled out, a container runs the image tag of the table, and
+`uninstall` leaves no Helm release. The last column is the extra check, when there is one.
+
+| Demo | Chart | Image tag | Extra check |
+|---|---|---|---|
+| `install aws-lb-controller` | 3.7.1 | v3.7.1 | `example-game-2048 --nlb` got an internet-facing NLB that answered HTTP 200, and the uninstall removed it |
+| `install storage ebs-csi` | 2.69.0 | v1.69.0 | A pod with a `PersistentVolumeClaim` on the default `gp3` storage class became Ready and the claim was Bound |
+| `install metrics-server` | 3.14.0 | v0.9.0 | `kubectl top nodes` returned the 3 nodes. Run after removing the `metrics-server` add-on and its objects, see below |
+| `install cert-manager` | 1.21.3 | v1.21.3 | |
+| `install external-dns` | 1.24.0 | v0.24.0 | |
+| `install ingress nginx` | 4.15.1 | v1.15.1 | |
+| `install autoscaling keda` | 2.21.1 | 2.21.1 | |
+| `install cluster-autoscaler` | 9.61.0 | v1.35.3 | |
+| `install kube-state-metrics` | 9.2.0 | v2.21.0 | |
+| `install prometheus-node-exporter` | 6.0.0 | v1.13.1 | |
+
+What this run found:
+
+* **`install external-dns` fails with chart 1.24.0 unless `policy` is set.** The chart no longer has a default for
+  it. The application now sets `policy: upsert-only`, the default of the earlier chart.
+* **`install metrics-server` fails on a cluster created by a current `eksctl`.** Such a cluster already runs
+  `metrics-server` as an EKS managed add-on, and Helm refuses to adopt its objects. The install now stops at once
+  with a message that names the add-on. The same check covers the other applications that exist as EKS add-ons:
+  the EBS, EFS and FSx CSI drivers, `cert-manager`, `external-dns`, `kube-state-metrics` and
+  `prometheus-node-exporter`.
+* **The AWS Load Balancer Controller needs eight more IAM actions in v3.7.1.** The policy of the application is
+  now the one published with that version.
+* **Argo CD chart 10.20.9 did not install.** Two attempts failed while Helm created the release secret and the
+  custom resource definitions (`http2: client connection lost` and a request timeout). The application stays on
+  chart 7.5.2, which the run of 2026-12-10 validated.
+
+## Found and fixed by the run of 2026-12-10
 
 Running the recipes found defects that reading the code did not:
 
@@ -58,6 +93,9 @@ Running the recipes found defects that reading the code did not:
 
 * **The rest of the catalog.** Only the applications above were run on 1.35. [`CATALOG-STATUS.md`](CATALOG-STATUS.md)
   lists every chart that is behind its upstream version.
+* **The applications of the 2026-12-11 table doing their job.** Apart from the three rows with an extra check,
+  that run proves that the new chart installs and its pods run, not that `cert-manager` issues a certificate or
+  that `external-dns` writes a record.
 * **Kubecost.** The three `kubecost-*` applications install Kubecost 1.103 and were not run. See the note in
   [`install-kubecost.md`](install-kubecost.md).
 * **Ingress with a hostname.** `--ingress-host` needs a Route 53 hosted zone and a certificate. The code path did
