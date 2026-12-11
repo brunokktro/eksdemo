@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes/ingress-nginx
 // Helm:    https://github.com/kubernetes/ingress-nginx/tree/main/charts/ingress-nginx
 // Repo:    registry.k8s.io/ingress-nginx/controller
-// Version: Latest is Chart 4.7.0 and App v1.8.0 (as of 5/30/23)
+// Version: Latest is Chart 4.15.1, App v1.15.1 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

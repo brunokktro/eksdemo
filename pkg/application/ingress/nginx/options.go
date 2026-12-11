@@ -19,11 +19,11 @@ func newOptions() (options *NginxOptions, flags cmd.Flags) {
 			DefaultVersion: &application.LatestPrevious{
 				// https://github.com/kubernetes/ingress-nginx#supported-versions-table
 				// v1.8.0 supports k8s 1.27, 1.26, 1.25, 1.24
-				LatestChart: "4.7.0",
-				Latest:      "v1.8.0",
+				LatestChart: "4.15.1",
+				Latest:      "v1.15.1",
 				// v1.6.x supports k8s 1.23
-				PreviousChart: "4.5.2",
-				Previous:      "v1.6.4",
+				PreviousChart: "4.7.0",
+				Previous:      "v1.8.0",
 			},
 		},
 		Replicas: 1,

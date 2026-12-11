@@ -40,7 +40,7 @@ func NewApp() *application.Application {
 			Namespace:      "kube-system",
 			ServiceAccount: "cluster-autoscaler",
 			DefaultVersion: &application.KubernetesVersionDependent{
-				LatestChart: "9.46.0",
+				LatestChart: "9.61.0",
 				Latest: map[string]string{
 					"1.37": "v1.37.0",
 					"1.36": "v1.36.2",
@@ -57,7 +57,7 @@ func NewApp() *application.Application {
 					"1.25": "v1.25.3",
 					"1.24": "v1.24.3",
 				},
-				PreviousChart: "9.42.0",
+				PreviousChart: "9.46.0",
 				Previous: map[string]string{
 					"1.36": "v1.36.1",
 					"1.35": "v1.35.2",

@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes/kube-state-metrics
 // Helm:    https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-state-metrics
 // Repo:    registry.k8s.io/kube-state-metrics/kube-state-metrics
-// Version: Latest is Chart 4.29.0, App v2.7.0 (as of 2/13/23)
+// Version: Latest is Chart 9.2.0, App v2.21.0 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -33,8 +33,8 @@ func NewApp() *application.Application {
 			Namespace:      "kube-system",
 			ServiceAccount: "kube-state-metrics",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "4.29.0",
-				Latest:        "v2.7.0",
+				LatestChart:   "9.2.0",
+				Latest:        "v2.21.0",
 				PreviousChart: "4.29.0",
 				Previous:      "v2.7.0",
 			},

@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/aws-ebs-csi-driver
 // Helm:    https://github.com/kubernetes-sigs/aws-ebs-csi-driver/tree/master/charts/aws-ebs-csi-driver
 // Repo:    gallery.ecr.aws/ebs-csi-driver/aws-ebs-csi-driver
-// Version: Latest is v1.19.0, Chart 2.19.0 (as of 5/28/23)
+// Version: Latest is Chart 2.69.0, App v1.69.0 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

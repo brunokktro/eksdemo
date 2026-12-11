@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/cert-manager/cert-manager
 // Helm:    https://github.com/cert-manager/cert-manager/tree/master/deploy/charts/cert-manager
 // Repo:    quay.io/jetstack/cert-manager-controller
-// Version: Latest is v1.15.3 (as of 9/8/24)
+// Version: Latest is Chart 1.21.3, App v1.21.3 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	return &application.Application{
@@ -40,10 +40,10 @@ func NewApp() *application.Application {
 			ServiceAccount: "cert-manager",
 			DefaultVersion: &application.LatestPrevious{
 				// For Helm Chart version: https://artifacthub.io/packages/helm/cert-manager/cert-manager
-				LatestChart:   "1.15.3",
-				Latest:        "v1.15.3",
-				PreviousChart: "1.12.1",
-				Previous:      "v1.12.1",
+				LatestChart:   "1.21.3",
+				Latest:        "v1.21.3",
+				PreviousChart: "1.15.3",
+				Previous:      "v1.15.3",
 			},
 		},
 

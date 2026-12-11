@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/external-dns
 // Helm:    https://github.com/kubernetes-sigs/external-dns/tree/master/charts/external-dns
 // Repo:    registry.k8s.io/external-dns/external-dns
-// Version: Latest is Chart 1.14.5, App v0.14.2 (as of 8/20/24)
+// Version: Latest is Chart 1.24.0, App v0.24.0 (as of 12/11/26)
 
 func New() *application.Application {
 	return &application.Application{
@@ -39,10 +39,10 @@ func New() *application.Application {
 			Namespace:      "external-dns",
 			ServiceAccount: "external-dns",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.14.5",
-				Latest:        "v0.14.2",
-				PreviousChart: "1.13.1",
-				Previous:      "v0.13.6",
+				LatestChart:   "1.24.0",
+				Latest:        "v0.24.0",
+				PreviousChart: "1.14.5",
+				Previous:      "v0.14.2",
 			},
 		},
 
@@ -78,6 +78,7 @@ Statement:
 const valuesTemplate = `---
 image:
   tag: {{ .Version }}
+policy: upsert-only
 provider: aws
 registry: txt
 serviceAccount:

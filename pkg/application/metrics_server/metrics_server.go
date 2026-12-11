@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/metrics-server
 // Helm:    https://github.com/kubernetes-sigs/metrics-server/tree/master/charts/metrics-server
 // Repo:    registry.k8s.io/metrics-server/metrics-server
-// Version: Latest is Chart 3.10.0, App v0.6.3 (as of 4/23/23)
+// Version: Latest is Chart 3.14.0, App v0.9.0 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -25,10 +25,10 @@ func NewApp() *application.Application {
 			Namespace:      "kube-system",
 			ServiceAccount: "metrics-server",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "3.10.0",
-				Latest:        "v0.6.3",
-				PreviousChart: "3.8.3",
-				Previous:      "v0.6.2",
+				LatestChart:   "3.14.0",
+				Latest:        "v0.9.0",
+				PreviousChart: "3.10.0",
+				Previous:      "v0.6.3",
 			},
 		},
 

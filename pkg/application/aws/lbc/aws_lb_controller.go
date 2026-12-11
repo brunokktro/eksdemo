@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/aws-load-balancer-controller
 // Helm:    https://github.com/aws/eks-charts/tree/master/stable/aws-load-balancer-controller
 // Repo:    https://gallery.ecr.aws/eks/aws-load-balancer-controller
-// Version: Latest is v2.9.0 (as of 10/2/24)
+// Version: Latest is Chart 3.7.1, App v3.7.1 (as of 12/11/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()
@@ -78,6 +78,10 @@ Statement:
   - ec2:DescribeTags
   - ec2:GetCoipPoolUsage
   - ec2:DescribeCoipPools
+  - ec2:GetSecurityGroupsForVpc
+  - ec2:ValidateSecurityGroupQuotasForInterface
+  - ec2:DescribeIpamPools
+  - ec2:DescribeRouteTables
   - elasticloadbalancing:DescribeLoadBalancers
   - elasticloadbalancing:DescribeLoadBalancerAttributes
   - elasticloadbalancing:DescribeListeners
@@ -90,6 +94,7 @@ Statement:
   - elasticloadbalancing:DescribeTags
   - elasticloadbalancing:DescribeTrustStores
   - elasticloadbalancing:DescribeListenerAttributes
+  - elasticloadbalancing:DescribeCapacityReservation
   Resource: "*"
 - Effect: Allow
   Action:
@@ -194,6 +199,8 @@ Statement:
   - elasticloadbalancing:ModifyTargetGroupAttributes
   - elasticloadbalancing:DeleteTargetGroup
   - elasticloadbalancing:ModifyListenerAttributes
+  - elasticloadbalancing:ModifyCapacityReservation
+  - elasticloadbalancing:ModifyIpPools
   Resource: "*"
   Condition:
     'Null':
@@ -224,6 +231,7 @@ Statement:
   - elasticloadbalancing:AddListenerCertificates
   - elasticloadbalancing:RemoveListenerCertificates
   - elasticloadbalancing:ModifyRule
+  - elasticloadbalancing:SetRulePriorities
   Resource: "*"
 `
 
