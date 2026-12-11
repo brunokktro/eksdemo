@@ -204,19 +204,26 @@ All taken from a real cluster created with the commands on this page.
 [Homebrew](https://brew.sh/) installation method is supported for Mac and Linux. Using the Terminal, enter the following commands:
 
 ```
-brew tap brunokktro/eksdemo https://github.com/brunokktro/eksdemo
-brew install brunokktro/eksdemo/eksdemo
+brew tap brunokktro/tap
+brew install brunokktro/tap/eksdemo
 ```
 
-The formula lives in the `Formula` directory of this repository and installs `eksctl` from Homebrew as a dependency.
+The formula lives in [brunokktro/homebrew-tap](https://github.com/brunokktro/homebrew-tap) and installs `eksctl` from Homebrew as a dependency.
 
 ### Troubleshoot Homebrew Install
 
-If you already installed the upstream formula from `aws/tap`, both formulas provide the same `eksdemo` binary and the install stops at the link step. Remove the upstream formula first:
+If Homebrew refuses to load the formula from an untrusted tap, trust the tap and install again:
+
+```
+brew trust brunokktro/tap
+brew install brunokktro/tap/eksdemo
+```
+
+If you already installed the upstream formula from `aws/tap`, both formulas provide the same `eksdemo` binary. Remove the upstream formula first:
 
 ```
 brew uninstall aws/tap/eksdemo
-brew install brunokktro/eksdemo/eksdemo
+brew install brunokktro/tap/eksdemo
 ```
 
 ### Install on AWS CloudShell

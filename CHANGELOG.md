@@ -30,7 +30,8 @@ Every recipe in [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) was run on a 
   See [docs/platform-demo-kro-ack.md](docs/platform-demo-kro-ack.md).
 - `scripts/check-chart-pins.py`, `scripts/check-images.py` and `scripts/check-links.py` report charts behind
   upstream, images that are no longer published and broken links.
-- Release binaries for macOS, Linux and Windows, and a Homebrew formula in this repository.
+- Release binaries for macOS, Linux and Windows, and a Homebrew formula in the
+  [brunokktro/tap](https://github.com/brunokktro/homebrew-tap) tap.
 
 ### Fixed
 
