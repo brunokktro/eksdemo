@@ -26,27 +26,23 @@ archives:
       - README.md
       - completions/*
 brews:
+  # Writes Formula/eksdemo.rb straight to the tap of this repository. No pull request to any other tap.
   - repository:
-      owner: eksdemo-brew-pr-bot
+      owner: brunokktro
       name: homebrew-tap
-      branch: "{{.ProjectName}}-{{.Version}}"
       token: "{{ .Env.TAP_GITHUB_TOKEN }}"
-      pull_request:
-        enabled: true
-        base:
-          owner: aws
-          name: homebrew-tap
-          branch: master
     directory: Formula
-    homepage: https://github.com/awslabs/eksdemo
-    description: The easy button for learning, testing and demoing Amazon EKS
+    homepage: https://github.com/brunokktro/eksdemo
+    description: Easy button for learning, testing and demoing Amazon EKS (maintained fork)
     license: MIT-0
     dependencies:
-      - name: weaveworks/tap/eksctl
+      - name: eksctl
     extra_install: |-
       bash_completion.install "completions/eksdemo.bash" => "eksdemo"
       zsh_completion.install "completions/eksdemo.zsh" => "_eksdemo"
       fish_completion.install "completions/eksdemo.fish"
+    test: |-
+      assert_match version.to_s, shell_output("#{bin}/eksdemo version")
 checksum:
   name_template: 'checksums.txt'
 changelog:
