@@ -1,0 +1,2648 @@
+{
+ "release": "v0.19.0",
+ "categories": [
+  "Autoscaling",
+  "Networking",
+  "Service mesh",
+  "Observability",
+  "Security",
+  "GitOps",
+  "Platform",
+  "Storage",
+  "AI and data",
+  "Examples"
+ ],
+ "apps": [
+  {
+   "id": "ack-apigatewayv2-controller",
+   "command": "eksdemo install ack-apigatewayv2-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "apigatewayv2-controller",
+   "desc": "ACK API Gateway v2 Controller",
+   "category": "Platform",
+   "chart": "1.0.16",
+   "version": "1.0.16",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-ec2-controller",
+   "command": "eksdemo install ack-ec2-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "ec2-controller",
+   "desc": "ACK EC2 Controller",
+   "category": "Platform",
+   "chart": "1.2.20",
+   "version": "1.2.20",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-ecr-controller",
+   "command": "eksdemo install ack-ecr-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "ecr-controller",
+   "desc": "ACK ECR Controller",
+   "category": "Platform",
+   "chart": "1.0.18",
+   "version": "1.0.18",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-efs-controller",
+   "command": "eksdemo install ack-efs-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "efs-controller",
+   "desc": "ACK EFS Controller",
+   "category": "Platform",
+   "chart": "1.0.0",
+   "version": "1.0.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-eks-controller",
+   "command": "eksdemo install ack-eks-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "eks-controller",
+   "desc": "ACK EKS Controller",
+   "category": "Platform",
+   "chart": "1.4.5",
+   "version": "1.4.5",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-iam-controller",
+   "command": "eksdemo install ack-iam-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "iam-controller",
+   "desc": "ACK IAM Controller",
+   "category": "Platform",
+   "chart": "1.3.12",
+   "version": "1.3.12",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-prometheusservice-controller",
+   "command": "eksdemo install ack-prometheusservice-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "prometheusservice-controller",
+   "desc": "ACK Prometheus Service Controller",
+   "category": "Platform",
+   "chart": "1.2.13",
+   "version": "1.2.13",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-rds-controller",
+   "command": "eksdemo install ack-rds-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "rds-controller",
+   "desc": "ACK RDS Controller",
+   "category": "Platform",
+   "chart": "1.4.4",
+   "version": "1.4.4",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ack-s3-controller",
+   "command": "eksdemo install ack-s3-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "s3-controller",
+   "desc": "ACK S3 Controller",
+   "category": "Platform",
+   "chart": "1.0.16",
+   "version": "1.0.16",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "Controller running, with its IAM role for service accounts"
+   }
+  },
+  {
+   "id": "adot-operator",
+   "command": "eksdemo install adot-operator -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "adot-operator",
+   "desc": "AWS Distro for OpenTelemetry (ADOT) Operator",
+   "category": "Observability",
+   "chart": "0.63.2",
+   "version": "0.102.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "argo-cd",
+   "command": "eksdemo install argo-cd -c <cluster>",
+   "group": "argo",
+   "group_desc": "Get stuff done with Kubernetes!",
+   "name": "cd",
+   "desc": "Declarative continuous deployment for Kubernetes",
+   "category": "GitOps",
+   "chart": "7.5.2",
+   "version": "v2.12.3",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "Argo CD admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "All pods running. The server answered 200 on `/healthz` over HTTPS through port-forward. Service is `ClusterIP`"
+   }
+  },
+  {
+   "id": "argo-workflows",
+   "command": "eksdemo install argo-workflows -c <cluster>",
+   "group": "argo",
+   "group_desc": "Get stuff done with Kubernetes!",
+   "name": "workflows",
+   "desc": "Workflow engine for Kubernetes",
+   "category": "GitOps",
+   "chart": "0.32.1",
+   "version": "v3.4.9",
+   "options": [
+    {
+     "name": "auth-mode",
+     "short": "",
+     "type": "string",
+     "desc": "Argo Server authentication mode (default \"client\")",
+     "default": "client"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "argo-workflows-cognito",
+   "command": "eksdemo install argo-workflows-cognito -c <cluster>",
+   "group": "argo",
+   "group_desc": "Get stuff done with Kubernetes!",
+   "name": "workflows-cognito",
+   "desc": "Workflow engine for Kubernetes using Cognito for authentication",
+   "category": "GitOps",
+   "chart": "0.32.1",
+   "version": "v3.4.9",
+   "options": [
+    {
+     "name": "auth-mode",
+     "short": "",
+     "type": "string",
+     "desc": "Argo Server authentication mode (default \"sso\")",
+     "default": "sso"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "autoscaling-cluster-autoscaler",
+   "command": "eksdemo install autoscaling-cluster-autoscaler -c <cluster>",
+   "group": "autoscaling",
+   "group_desc": "Kubernetes Autoscaling Applications",
+   "name": "cluster-autoscaler",
+   "desc": "Kubernetes Cluster Autoscaler",
+   "category": "Autoscaling",
+   "chart": "9.61.0",
+   "version": "v1.37.0|v1.36.2|v1.35.3|v1.34.6|v1.33.6|v1.32.7|v1.31.0|v1.30.2|v1.29.4|v1.28.6|v1.27.8|v1.26.8|v1.25.3|v1.24.3",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "autoscaling-keda",
+   "command": "eksdemo install autoscaling-keda -c <cluster>",
+   "group": "autoscaling",
+   "group_desc": "Kubernetes Autoscaling Applications",
+   "name": "keda",
+   "desc": "Kubernetes-based Event Driven Autoscaling",
+   "category": "Autoscaling",
+   "chart": "2.21.1",
+   "version": "2.21.1",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "autoscaling-vpa",
+   "command": "eksdemo install autoscaling-vpa -c <cluster>",
+   "group": "autoscaling",
+   "group_desc": "Kubernetes Autoscaling Applications",
+   "name": "vpa",
+   "desc": "Vertical Pod Autoscaler",
+   "category": "Autoscaling",
+   "chart": "1.7.2",
+   "version": "0.13.0",
+   "options": [
+    {
+     "name": "admission-controller",
+     "short": "",
+     "type": "bool",
+     "desc": "enable VPA Admission Controller",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "aws-fluent-bit",
+   "command": "eksdemo install aws-fluent-bit -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "aws-fluent-bit",
+   "desc": "AWS Fluent Bit",
+   "category": "Observability",
+   "chart": "0.24.0",
+   "version": "2.31.5",
+   "options": [
+    {
+     "name": "read-from-tail",
+     "short": "",
+     "type": "bool",
+     "desc": "read the content from the tail of the file, not head",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "aws-lb-controller",
+   "command": "eksdemo install aws-lb-controller -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "aws-lb-controller",
+   "desc": "AWS Load Balancer Controller",
+   "category": "Networking",
+   "chart": "3.7.1",
+   "version": "v3.7.1",
+   "options": [
+    {
+     "name": "default-ingress-class",
+     "short": "",
+     "type": "bool",
+     "desc": "set the alb IngressClass as the default for the cluster",
+     "default": ""
+    },
+    {
+     "name": "default-target-type",
+     "short": "",
+     "type": "string",
+     "desc": "set the default target type for target groups (default \"ip\")",
+     "default": "ip"
+    },
+    {
+     "name": "disable-webhook",
+     "short": "",
+     "type": "bool",
+     "desc": "disable the webhook so the in-tree controller can provision CLBs",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-awslb.md",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "`example-game-2048 --nlb` got an internet-facing NLB that answered HTTP 200, and the uninstall removed it"
+   }
+  },
+  {
+   "id": "cert-manager",
+   "command": "eksdemo install cert-manager -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "cert-manager",
+   "desc": "Cloud Native Certificate Management",
+   "category": "Security",
+   "chart": "1.21.3",
+   "version": "v1.21.3",
+   "options": [],
+   "tutorial": "install-cert-manager.md",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "cilium",
+   "command": "eksdemo install cilium -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "cilium",
+   "desc": "eBPF-based Networking, Observability, Security",
+   "category": "Networking",
+   "chart": "1.12.6",
+   "version": "v1.12.6",
+   "options": [
+    {
+     "name": "overlay",
+     "short": "",
+     "type": "bool",
+     "desc": "run in overlay mode (remove VPC CNI first)",
+     "default": ""
+    },
+    {
+     "name": "wireguard",
+     "short": "",
+     "type": "bool",
+     "desc": "enable wireguard transparent encryption",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "consul",
+   "command": "eksdemo install consul -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "consul",
+   "desc": "HashiCorp Consul Service-Mesh",
+   "category": "Service mesh",
+   "chart": "1.4.1",
+   "version": "v1.18.1",
+   "options": [
+    {
+     "name": "datacenter",
+     "short": "",
+     "type": "string",
+     "desc": "Specify Consul Datacenter (default \"dc1\")",
+     "default": "dc1"
+    },
+    {
+     "name": "enable-api-gw",
+     "short": "",
+     "type": "bool",
+     "desc": "Enable Consul API Gateway",
+     "default": ""
+    },
+    {
+     "name": "enable-mesh",
+     "short": "",
+     "type": "bool",
+     "desc": "Enable Consul Service Mesh",
+     "default": ""
+    },
+    {
+     "name": "enable-ui",
+     "short": "",
+     "type": "bool",
+     "desc": "Enable Consul UI",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "1 or 3 replicas (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-hashicorp-consul.md",
+   "validated": null
+  },
+  {
+   "id": "container-insights-adot-collector",
+   "command": "eksdemo install container-insights-adot-collector -c <cluster>",
+   "group": "container-insights",
+   "group_desc": "CloudWatch Container Insights",
+   "name": "adot-collector",
+   "desc": "Container Insights ADOT Collector Metrics",
+   "category": "Observability",
+   "chart": "0.6.0",
+   "version": "v0.20.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "container-insights-cloudwatch-agent",
+   "command": "eksdemo install container-insights-cloudwatch-agent -c <cluster>",
+   "group": "container-insights",
+   "group_desc": "CloudWatch Container Insights",
+   "name": "cloudwatch-agent",
+   "desc": "Container Insights CloudWatch Agent Metrics",
+   "category": "Observability",
+   "chart": "",
+   "version": "1.247352.0b251908",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "container-insights-fluent-bit",
+   "command": "eksdemo install container-insights-fluent-bit -c <cluster>",
+   "group": "container-insights",
+   "group_desc": "CloudWatch Container Insights",
+   "name": "fluent-bit",
+   "desc": "Container Insights Fluent Bit Logs",
+   "category": "Observability",
+   "chart": "",
+   "version": "",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "container-insights-prometheus",
+   "command": "eksdemo install container-insights-prometheus -c <cluster>",
+   "group": "container-insights",
+   "group_desc": "CloudWatch Container Insights",
+   "name": "prometheus",
+   "desc": "Container Insights monitoring for Prometheus",
+   "category": "Observability",
+   "chart": "",
+   "version": "1.247352.0b251908",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "core-dump-handler",
+   "command": "eksdemo install core-dump-handler -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "core-dump-handler",
+   "desc": "Automatically saves core dumps to S3",
+   "category": "Observability",
+   "chart": "v8.10.0",
+   "version": "v8.10.0",
+   "options": [
+    {
+     "name": "dont-include-crio-exe",
+     "short": "",
+     "type": "bool",
+     "desc": "don't include CRI-O executable",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "crossplane-core",
+   "command": "eksdemo install crossplane-core -c <cluster>",
+   "group": "crossplane",
+   "group_desc": "The Cloud Native Control Plane",
+   "name": "core",
+   "desc": "Crossplane Core Components",
+   "category": "Platform",
+   "chart": "1.16.0",
+   "version": "v1.16.0",
+   "options": [
+    {
+     "name": "provider-version",
+     "short": "",
+     "type": "string",
+     "desc": "version of provider-family-aws (default \"v1.9.0\")",
+     "default": "v1.9.0"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "crossplane-ec2-provider",
+   "command": "eksdemo install crossplane-ec2-provider -c <cluster>",
+   "group": "crossplane",
+   "group_desc": "The Cloud Native Control Plane",
+   "name": "ec2-provider",
+   "desc": "Crossplane EC2 Provider",
+   "category": "Platform",
+   "chart": "",
+   "version": "v1.9.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "crossplane-iam-provider",
+   "command": "eksdemo install crossplane-iam-provider -c <cluster>",
+   "group": "crossplane",
+   "group_desc": "The Cloud Native Control Plane",
+   "name": "iam-provider",
+   "desc": "Crossplane IAM Provider",
+   "category": "Platform",
+   "chart": "",
+   "version": "v1.9.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "crossplane-s3-provider",
+   "command": "eksdemo install crossplane-s3-provider -c <cluster>",
+   "group": "crossplane",
+   "group_desc": "The Cloud Native Control Plane",
+   "name": "s3-provider",
+   "desc": "Crossplane S3 Provider",
+   "category": "Platform",
+   "chart": "",
+   "version": "v1.9.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-ascp",
+   "command": "eksdemo install example-ascp -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "ascp",
+   "desc": "Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "json-format",
+     "short": "",
+     "type": "bool",
+     "desc": "mount key/value pairs from a secret in json format",
+     "default": ""
+    },
+    {
+     "name": "k8s-secret",
+     "short": "",
+     "type": "bool",
+     "desc": "create a Kubernetes Secret to mirror the mounted secret",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-eks-workshop",
+   "command": "eksdemo install example-eks-workshop -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "eks-workshop",
+   "desc": "EKS Workshop Example Microservices",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "crystal-replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the Crystal deployment (default 3)",
+     "default": "3"
+    },
+    {
+     "name": "frontend-replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the Frontend deployment (default 3)",
+     "default": "3"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "nodejs-replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the Node.js deployment (default 3)",
+     "default": "3"
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-game-2048",
+   "command": "eksdemo install example-game-2048 -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "game-2048",
+   "desc": "Example Game 2048",
+   "category": "Examples",
+   "chart": "",
+   "version": "stable",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 1)",
+     "default": "1"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "install-game-2048.md",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "Default: Service type `ClusterIP`, HTTP 200 through `kubectl port-forward`, the game plays in a browser. With `--nlb`: an internet-facing NLB answered HTTP 200. With `--public`: Service type `LoadBalancer`, and the internet-facing load balancer answered HTTP 200. Uninstall removed the load balancers"
+   }
+  },
+  {
+   "id": "example-ghost",
+   "command": "eksdemo install example-ghost -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "ghost",
+   "desc": "Turn your audience into a business",
+   "category": "Examples",
+   "chart": "19.5.5",
+   "version": "5.62.0",
+   "options": [
+    {
+     "name": "ghost-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "Ghost admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (required)",
+     "default": ""
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "storage-class",
+     "short": "",
+     "type": "string",
+     "desc": "StorageClass for WordPress and MariaDB Persistent Volumes",
+     "default": ""
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-inflate",
+   "command": "eksdemo install example-inflate -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "inflate",
+   "desc": "Example Deployment for Karpenter autoscaling",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "on-demand",
+     "short": "",
+     "type": "bool",
+     "desc": "request on-demand instances using karpenter node selector",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 0)",
+     "default": "0"
+    },
+    {
+     "name": "spread",
+     "short": "",
+     "type": "bool",
+     "desc": "use topology spread constraints to spread across zones",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-kro-webapp",
+   "command": "eksdemo install example-kro-webapp -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kro-webapp",
+   "desc": "WebApp API built with kro: Deployment, Service and an optional S3 bucket through ACK",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [],
+   "tutorial": "platform-demo-kro-ack.md",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "The `ResourceGraphDefinition` became Active. A `WebApp` without a bucket got 2 replicas and answered HTTP 200, and no bucket was created. A `WebApp` with `bucket.enabled: true` got an S3 bucket. Deleting both removed the Deployments and the bucket"
+   }
+  },
+  {
+   "id": "example-kube-ops-view",
+   "command": "eksdemo install example-kube-ops-view -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kube-ops-view",
+   "desc": "Kubernetes Operational View",
+   "category": "Examples",
+   "chart": "",
+   "version": "latest",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-podinfo",
+   "command": "eksdemo install example-podinfo -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "podinfo",
+   "desc": "Go app w/microservices best practices",
+   "category": "Examples",
+   "chart": "6.2.0",
+   "version": "6.2.0",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-spark-pi",
+   "command": "eksdemo install example-spark-pi -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "spark-pi",
+   "desc": "Apache Spark SparkPi Example",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "example-windows-iis",
+   "command": "eksdemo install example-windows-iis -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "windows-iis",
+   "desc": "Example IIS web server on Windows nodes",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 1)",
+     "default": "1"
+    },
+    {
+     "name": "windows-version",
+     "short": "",
+     "type": "string",
+     "desc": "Windows Server version of the nodes that will run the pods (default \"2022\")",
+     "default": "2022"
+    }
+   ],
+   "tutorial": "windows-containers.md",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "Windows node Ready, `enableWindowsIpam` set in the `vpc-cni` add-on, IIS answered HTTP 200 inside the pod"
+   }
+  },
+  {
+   "id": "example-wordpress",
+   "command": "eksdemo install example-wordpress -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "wordpress",
+   "desc": "WordPress Blog",
+   "category": "Examples",
+   "chart": "15.0.13",
+   "version": "6.0.1",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "storage-class",
+     "short": "",
+     "type": "string",
+     "desc": "StorageClass for WordPress and MariaDB Persistent Volumes",
+     "default": ""
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    },
+    {
+     "name": "wordpress-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "WordPress admin password (required)",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "external-dns",
+   "command": "eksdemo install external-dns -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "external-dns",
+   "desc": "ExternalDNS",
+   "category": "Networking",
+   "chart": "1.24.0",
+   "version": "v0.24.0",
+   "options": [],
+   "tutorial": "install-edns.md",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "falco",
+   "command": "eksdemo install falco -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "falco",
+   "desc": "Cloud Native Runtime Security",
+   "category": "Security",
+   "chart": "1.19.4",
+   "version": "0.32.0",
+   "options": [
+    {
+     "name": "event-generator",
+     "short": "",
+     "type": "bool",
+     "desc": "enable the event generator deployment",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "replica count for event generator deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "flux-controllers",
+   "command": "eksdemo install flux-controllers -c <cluster>",
+   "group": "flux",
+   "group_desc": "GitOps family of projects",
+   "name": "controllers",
+   "desc": "Flux Controllers",
+   "category": "GitOps",
+   "chart": "1.0.0",
+   "version": "v0.31.3",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "flux-sync",
+   "command": "eksdemo install flux-sync -c <cluster>",
+   "group": "flux",
+   "group_desc": "GitOps family of projects",
+   "name": "sync",
+   "desc": "Flux GitRepository to sync with",
+   "category": "GitOps",
+   "chart": "1.0.0",
+   "version": "",
+   "options": [
+    {
+     "name": "git-url",
+     "short": "",
+     "type": "string",
+     "desc": "git repository url to sync with (required)",
+     "default": ""
+    },
+    {
+     "name": "kustomization-path",
+     "short": "",
+     "type": "string",
+     "desc": "path to the directory containing the kustomization.yaml",
+     "default": ""
+    },
+    {
+     "name": "target-namespace",
+     "short": "",
+     "type": "string",
+     "desc": "sets or overrides the namespace in kustomization.yaml",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "goldilocks",
+   "command": "eksdemo install goldilocks -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "goldilocks",
+   "desc": "Get your resource requests \"Just Right\"",
+   "category": "Autoscaling",
+   "chart": "8.0.2",
+   "version": "v4.13.0",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "no-vpa",
+     "short": "",
+     "type": "bool",
+     "desc": "don't install the VPA sub-chart",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "harbor",
+   "command": "eksdemo install harbor -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "harbor",
+   "desc": "Cloud Native Registry",
+   "category": "Platform",
+   "chart": "1.9.3",
+   "version": "v2.5.3",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "harbor admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (required)",
+     "default": ""
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "notary",
+     "short": "",
+     "type": "bool",
+     "desc": "enable notary",
+     "default": ""
+    },
+    {
+     "name": "notary-host",
+     "short": "",
+     "type": "string",
+     "desc": "hostname for notary (required when Notary is enabled)",
+     "default": ""
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "headlamp",
+   "command": "eksdemo install headlamp -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "headlamp",
+   "desc": "An easy-to-use and extensible Kubernetes web UI",
+   "category": "Platform",
+   "chart": "0.15.0",
+   "version": "0.15.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ingress-contour",
+   "command": "eksdemo install ingress-contour -c <cluster>",
+   "group": "ingress",
+   "group_desc": "Ingress Controllers",
+   "name": "contour",
+   "desc": "Ingress Controller using Envoy proxy",
+   "category": "Networking",
+   "chart": "9.0.3",
+   "version": "1.22.0",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ingress-emissary",
+   "command": "eksdemo install ingress-emissary -c <cluster>",
+   "group": "ingress",
+   "group_desc": "Ingress Controllers",
+   "name": "emissary",
+   "desc": "Open Source API Gateway from Ambassador",
+   "category": "Networking",
+   "chart": "8.0.0",
+   "version": "3.0.0",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of Ambassador replicas (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "ingress-nginx",
+   "command": "eksdemo install ingress-nginx -c <cluster>",
+   "group": "ingress",
+   "group_desc": "Ingress Controllers",
+   "name": "nginx",
+   "desc": "Ingress NGINX Controller",
+   "category": "Networking",
+   "chart": "4.15.1",
+   "version": "v1.15.1",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-ingress-nginx.md",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "istio-base",
+   "command": "eksdemo install istio-base -c <cluster>",
+   "group": "istio",
+   "group_desc": "Istio Service Mesh",
+   "name": "base",
+   "desc": "Istio Base (includes CRDs)",
+   "category": "Service mesh",
+   "chart": "1.14.1",
+   "version": "none",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "istio-istiod",
+   "command": "eksdemo install istio-istiod -c <cluster>",
+   "group": "istio",
+   "group_desc": "Istio Service Mesh",
+   "name": "istiod",
+   "desc": "Istio Control Plane",
+   "category": "Service mesh",
+   "chart": "1.14.1",
+   "version": "1.14.1",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "k8sgpt-operator",
+   "command": "eksdemo install k8sgpt-operator -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "k8sgpt-operator",
+   "desc": "K8sGPT Operator",
+   "category": "AI and data",
+   "chart": "0.1.7",
+   "version": "v0.1.7",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "karpenter",
+   "command": "eksdemo install karpenter -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "karpenter",
+   "desc": "Karpenter Node Autoscaling",
+   "category": "Autoscaling",
+   "chart": "1.15.4",
+   "version": "1.15.4",
+   "options": [
+    {
+     "name": "ami-family",
+     "short": "-a",
+     "type": "string",
+     "desc": "node class AMI family (default \"AL2023\")",
+     "default": "AL2023"
+    },
+    {
+     "name": "consolidate-after",
+     "short": "",
+     "type": "string",
+     "desc": "time after a pod is scheduled/removed before considering the node consolidatable (default \"1m\")",
+     "default": "1m"
+    },
+    {
+     "name": "enable-spottospot",
+     "short": "",
+     "type": "bool",
+     "desc": "enables the spot to spot consolidation feature",
+     "default": ""
+    },
+    {
+     "name": "expire-after",
+     "short": "",
+     "type": "string",
+     "desc": "time a node can live on the cluster before being deleted (default \"720h\")",
+     "default": "720h"
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-karpenter.md",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "Controller running. `example-inflate --replicas 12` made Karpenter add a node (Spot) and all 12 pods ran. Removing the workload removed the NodeClaim"
+   }
+  },
+  {
+   "id": "keycloak-amg",
+   "command": "eksdemo install keycloak-amg -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "keycloak-amg",
+   "desc": "Keycloak SAML iDP for Amazon Managed Grafana",
+   "category": "Security",
+   "chart": "9.6.8",
+   "version": "18.0.2",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "Keycloak admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (required)",
+     "default": ""
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "kro",
+   "command": "eksdemo install kro -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kro",
+   "desc": "Kube Resource Orchestrator (kro)",
+   "category": "Platform",
+   "chart": "0.10.0",
+   "version": "v0.10.0",
+   "options": [],
+   "tutorial": "platform-demo-kro-ack.md",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "Controller running"
+   }
+  },
+  {
+   "id": "kube-prometheus-karpenter-dashboards",
+   "command": "eksdemo install kube-prometheus-karpenter-dashboards -c <cluster>",
+   "group": "kube-prometheus",
+   "group_desc": "End-to-end Cluster Monitoring with Prometheus",
+   "name": "karpenter-dashboards",
+   "desc": "Karpenter Dashboards and ServiceMonitor",
+   "category": "Observability",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "karpenter-namespace",
+     "short": "",
+     "type": "string",
+     "desc": "namespace karpenter is installed (default \"karpenter\")",
+     "default": "karpenter"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "kube-prometheus-stack",
+   "command": "eksdemo install kube-prometheus-stack -c <cluster>",
+   "group": "kube-prometheus",
+   "group_desc": "End-to-end Cluster Monitoring with Prometheus",
+   "name": "stack",
+   "desc": "Kube Prometheus Stack",
+   "category": "Observability",
+   "chart": "51.2.0",
+   "version": "v0.68.0",
+   "options": [
+    {
+     "name": "grafana-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "grafana admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-10",
+    "checked": "All pods running. Grafana `/api/health` and Prometheus `/-/ready` answered 200 through port-forward. Services are `ClusterIP`"
+   }
+  },
+  {
+   "id": "kube-prometheus-stack-amp",
+   "command": "eksdemo install kube-prometheus-stack-amp -c <cluster>",
+   "group": "kube-prometheus",
+   "group_desc": "End-to-end Cluster Monitoring with Prometheus",
+   "name": "stack-amp",
+   "desc": "Kube Prometheus Stack using Amazon Managed Prometheus",
+   "category": "Observability",
+   "chart": "51.2.0",
+   "version": "v0.68.0",
+   "options": [
+    {
+     "name": "grafana-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "grafana admin password (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "install-kube-prometheus.md",
+   "validated": null
+  },
+  {
+   "id": "kube-state-metrics",
+   "command": "eksdemo install kube-state-metrics -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kube-state-metrics",
+   "desc": "Kube State Metrics",
+   "category": "Observability",
+   "chart": "9.2.0",
+   "version": "v2.21.0",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "kubecost-eks",
+   "command": "eksdemo install kubecost-eks -c <cluster>",
+   "group": "kubecost",
+   "group_desc": "Visibility Into Kubernetes Spend",
+   "name": "eks",
+   "desc": "EKS optimized bundle of Kubecost",
+   "category": "Observability",
+   "chart": "1.103.3",
+   "version": "1.103.3",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "node-exporter",
+     "short": "",
+     "type": "bool",
+     "desc": "install prometheus node exporter (not installed by default)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "kubecost-eks-amp",
+   "command": "eksdemo install kubecost-eks-amp -c <cluster>",
+   "group": "kubecost",
+   "group_desc": "Visibility Into Kubernetes Spend",
+   "name": "eks-amp",
+   "desc": "EKS optimized Kubecost using Amazon Managed Prometheus",
+   "category": "Observability",
+   "chart": "1.103.3",
+   "version": "1.103.3",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "no-prometheus",
+     "short": "",
+     "type": "bool",
+     "desc": "don't install prometheus",
+     "default": ""
+    },
+    {
+     "name": "node-exporter",
+     "short": "",
+     "type": "bool",
+     "desc": "install prometheus node exporter (not installed by default)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "install-kubecost.md",
+   "validated": null
+  },
+  {
+   "id": "kubecost-vendor",
+   "command": "eksdemo install kubecost-vendor -c <cluster>",
+   "group": "kubecost",
+   "group_desc": "Visibility Into Kubernetes Spend",
+   "name": "vendor",
+   "desc": "Vendor distribution of Kubecost",
+   "category": "Observability",
+   "chart": "1.103.3",
+   "version": "1.103.3",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "linkerd-control-plane",
+   "command": "eksdemo install linkerd-control-plane -c <cluster>",
+   "group": "linkerd",
+   "group_desc": "Linkerd Service Mesh",
+   "name": "control-plane",
+   "desc": "Linkerd Service Mesh Control Plane",
+   "category": "Service mesh",
+   "chart": "2024.7.3",
+   "version": "edge-24.7.3",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "linkerd-crds",
+   "command": "eksdemo install linkerd-crds -c <cluster>",
+   "group": "linkerd",
+   "group_desc": "Linkerd Service Mesh",
+   "name": "crds",
+   "desc": "Linkerd Service Mesh Custom Resource Definitions",
+   "category": "Service mesh",
+   "chart": "2024.7.3",
+   "version": "",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "metrics-server",
+   "command": "eksdemo install metrics-server -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "metrics-server",
+   "desc": "Kubernetes Metric Server",
+   "category": "Observability",
+   "chart": "3.14.0",
+   "version": "v0.9.0",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "`kubectl top nodes` returned the 3 nodes. Run after removing the `metrics-server` add-on and its objects, see below"
+   }
+  },
+  {
+   "id": "neuron-device-plugin",
+   "command": "eksdemo install neuron-device-plugin -c <cluster>",
+   "group": "neuron",
+   "group_desc": "AWS Neuron for Inferentia and Trainium Support",
+   "name": "device-plugin",
+   "desc": "Neuron SDK Device Plugin",
+   "category": "AI and data",
+   "chart": "",
+   "version": "2.21.14.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "policy-kyverno",
+   "command": "eksdemo install policy-kyverno -c <cluster>",
+   "group": "policy",
+   "group_desc": "Kubernetes Policy Controllers",
+   "name": "kyverno",
+   "desc": "Kubernetes Native Policy Management",
+   "category": "Security",
+   "chart": "2.5.2",
+   "version": "v1.7.2",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "policy-opa-gatekeeper",
+   "command": "eksdemo install policy-opa-gatekeeper -c <cluster>",
+   "group": "policy",
+   "group_desc": "Kubernetes Policy Controllers",
+   "name": "opa-gatekeeper",
+   "desc": "Policy Controller for Kubernetes",
+   "category": "Security",
+   "chart": "3.9.0",
+   "version": "v3.9.0",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "prometheus-node-exporter",
+   "command": "eksdemo install prometheus-node-exporter -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "prometheus-node-exporter",
+   "desc": "Prometheus Node Exporter",
+   "category": "Observability",
+   "chart": "6.0.0",
+   "version": "v1.13.1",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "secrets-store-csi-driver",
+   "command": "eksdemo install secrets-store-csi-driver -c <cluster>",
+   "group": "secrets",
+   "group_desc": "Secrets Management Solutions for Kubernetes",
+   "name": "store-csi-driver",
+   "desc": "Integrates secrets stores with K8s via a CSI volume",
+   "category": "Security",
+   "chart": "1.4.4",
+   "version": "v1.4.4",
+   "options": [
+    {
+     "name": "poll-interval",
+     "short": "",
+     "type": "string",
+     "desc": "secret rotation poll interval duration (default \"120s\")",
+     "default": "120s"
+    },
+    {
+     "name": "rotate",
+     "short": "",
+     "type": "bool",
+     "desc": "enables the secret rotation feature gate",
+     "default": ""
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "secrets-store-csi-driver-provider-aws",
+   "command": "eksdemo install secrets-store-csi-driver-provider-aws -c <cluster>",
+   "group": "secrets",
+   "group_desc": "Secrets Management Solutions for Kubernetes",
+   "name": "store-csi-driver-provider-aws",
+   "desc": "AWS Secrets Manager and Config Provider for Secret Store CSI Driver",
+   "category": "Security",
+   "chart": "0.3.9",
+   "version": "1.0.r2-72-gfb78a36-2024.05.29.23.03",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "spark-operator",
+   "command": "eksdemo install spark-operator -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "spark-operator",
+   "desc": "Kubeflow Spark Operator",
+   "category": "AI and data",
+   "chart": "2.0.0-rc.0",
+   "version": "2.0.0-rc.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "storage-ebs-csi",
+   "command": "eksdemo install storage-ebs-csi -c <cluster>",
+   "group": "storage",
+   "group_desc": "Kubernetes Storage Solutions",
+   "name": "ebs-csi",
+   "desc": "Amazon EBS CSI driver",
+   "category": "Storage",
+   "chart": "2.69.0",
+   "version": "v1.69.0",
+   "options": [
+    {
+     "name": "no-storageclasses",
+     "short": "",
+     "type": "bool",
+     "desc": "don't create the gp3 Storage Classes",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-ebs-csi-driver.md",
+   "validated": {
+    "date": "2026-12-11",
+    "checked": "A pod with a `PersistentVolumeClaim` on the default `gp3` storage class became Ready and the claim was Bound"
+   }
+  },
+  {
+   "id": "storage-efs-csi",
+   "command": "eksdemo install storage-efs-csi -c <cluster>",
+   "group": "storage",
+   "group_desc": "Kubernetes Storage Solutions",
+   "name": "efs-csi",
+   "desc": "Amazon EFS CSI driver",
+   "category": "Storage",
+   "chart": "2.5.0",
+   "version": "v1.7.0",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "storage-fsx-lustre-csi",
+   "command": "eksdemo install storage-fsx-lustre-csi -c <cluster>",
+   "group": "storage",
+   "group_desc": "Kubernetes Storage Solutions",
+   "name": "fsx-lustre-csi",
+   "desc": "Amazon FSx for Lustre CSI Driver",
+   "category": "Storage",
+   "chart": "1.4.2",
+   "version": "v0.8.2",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "storage-openebs",
+   "command": "eksdemo install storage-openebs -c <cluster>",
+   "group": "storage",
+   "group_desc": "Kubernetes Storage Solutions",
+   "name": "openebs",
+   "desc": "Kubernetes storage simplified",
+   "category": "Storage",
+   "chart": "3.3.0",
+   "version": "",
+   "options": [],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "vault",
+   "command": "eksdemo install vault -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "vault",
+   "desc": "HashiCorp Vault Secrets and Encryption Management System",
+   "category": "Security",
+   "chart": "0.28.0",
+   "version": "v1.16.1",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "Number of replicas (3 recommended for High Availability) (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "velero",
+   "command": "eksdemo install velero -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "velero",
+   "desc": "Backup and Migrate Kubernetes Applications",
+   "category": "Storage",
+   "chart": "5.0.2",
+   "version": "v1.11.1",
+   "options": [
+    {
+     "name": "plugin-version",
+     "short": "",
+     "type": "string",
+     "desc": "aws plugin version (default \"v1.7.1\")",
+     "default": "v1.7.1"
+    }
+   ],
+   "tutorial": "",
+   "validated": null
+  },
+  {
+   "id": "vpc-lattice-controller",
+   "command": "eksdemo install vpc-lattice-controller -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "vpc-lattice-controller",
+   "desc": "Amazon VPC Lattice (Gateway API) Controller",
+   "category": "Networking",
+   "chart": "v1.0.6",
+   "version": "v1.0.6",
+   "options": [
+    {
+     "name": "default-service-network",
+     "short": "",
+     "type": "string",
+     "desc": "name for service network to create and associate with the cluster VPC",
+     "default": ""
+    },
+    {
+     "name": "private-vpc",
+     "short": "",
+     "type": "bool",
+     "desc": "enables the controller to run in a private VPC",
+     "default": ""
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the controller deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-vpc-lattice-controller.md",
+   "validated": null
+  }
+ ],
+ "get": [
+  {
+   "name": "access-entry",
+   "desc": "EKS Access Entry"
+  },
+  {
+   "name": "acm-certificate",
+   "desc": "ACM Cerificate"
+  },
+  {
+   "name": "addon",
+   "desc": "EKS Managed Addon"
+  },
+  {
+   "name": "addon-versions",
+   "desc": "EKS Managed Addon Versions"
+  },
+  {
+   "name": "alarm",
+   "desc": "CloudWatch Alarm"
+  },
+  {
+   "name": "amg-workspace",
+   "desc": "Amazon Managed Grafana Workspace"
+  },
+  {
+   "name": "ami",
+   "desc": "Amazon Machine Image (AMI)"
+  },
+  {
+   "name": "amp-rule",
+   "desc": "Amazon Managed Prometheus Rule Namespace"
+  },
+  {
+   "name": "amp-workspace",
+   "desc": "Amazon Managed Prometheus Workspace"
+  },
+  {
+   "name": "application",
+   "desc": "Installed Applications"
+  },
+  {
+   "name": "auto-scaling-group",
+   "desc": "Auto Scaling Group"
+  },
+  {
+   "name": "availability-zone",
+   "desc": "Availability Zone"
+  },
+  {
+   "name": "cloudformation-stack",
+   "desc": "CloudFormation Stack"
+  },
+  {
+   "name": "cloudtrail-event",
+   "desc": "CloudTrail Event History"
+  },
+  {
+   "name": "cloudtrail-trail",
+   "desc": "CloudTrail Trail"
+  },
+  {
+   "name": "cluster",
+   "desc": "EKS Cluster"
+  },
+  {
+   "name": "cognito",
+   "desc": "Amazon Cognito Resources"
+  },
+  {
+   "name": "dns-record",
+   "desc": "Route53 Resource Record Set"
+  },
+  {
+   "name": "ec2-instance",
+   "desc": "EC2 Instance"
+  },
+  {
+   "name": "ecr-repository",
+   "desc": "ECR Repository"
+  },
+  {
+   "name": "efs-filesystem",
+   "desc": "EFS File Systems"
+  },
+  {
+   "name": "elastic-ip",
+   "desc": "Elastic IP Address"
+  },
+  {
+   "name": "event-rule",
+   "desc": "EventBridge Rule"
+  },
+  {
+   "name": "fargate-profile",
+   "desc": "EKS Fargate Profile"
+  },
+  {
+   "name": "hosted-zone",
+   "desc": "Route53 Hosted Zone"
+  },
+  {
+   "name": "iam-oidc",
+   "desc": "IAM OIDC Identity Provider"
+  },
+  {
+   "name": "iam-policy",
+   "desc": "IAM Policy"
+  },
+  {
+   "name": "iam-role",
+   "desc": "IAM Role"
+  },
+  {
+   "name": "internet-gateway",
+   "desc": "Internet Gateway"
+  },
+  {
+   "name": "kms-key",
+   "desc": "KMS Key"
+  },
+  {
+   "name": "listener",
+   "desc": "Load Balancer Listener"
+  },
+  {
+   "name": "listener-rule",
+   "desc": "Load Balancer Listener Rule"
+  },
+  {
+   "name": "load-balancer",
+   "desc": "Elastic Load Balancer"
+  },
+  {
+   "name": "log-event",
+   "desc": "CloudWatch Log Events"
+  },
+  {
+   "name": "log-group",
+   "desc": "CloudWatch Log Group"
+  },
+  {
+   "name": "log-stream",
+   "desc": "CloudWatch Log Stream"
+  },
+  {
+   "name": "logs-insights",
+   "desc": "CloudWatch Logs Insights Query"
+  },
+  {
+   "name": "metric",
+   "desc": "CloudWatch Metric"
+  },
+  {
+   "name": "nat-gateway",
+   "desc": "NAT Gateway"
+  },
+  {
+   "name": "network-acl",
+   "desc": "Network ACL"
+  },
+  {
+   "name": "network-acl-rule",
+   "desc": "Network ACL Rule"
+  },
+  {
+   "name": "network-interface",
+   "desc": "Elastic Network Interface"
+  },
+  {
+   "name": "node",
+   "desc": "Kubernetes Node"
+  },
+  {
+   "name": "nodegroup",
+   "desc": "EKS Managed Nodegroup"
+  },
+  {
+   "name": "organization",
+   "desc": "AWS Organization"
+  },
+  {
+   "name": "prefix-list",
+   "desc": "Managed Prefix List"
+  },
+  {
+   "name": "route-table",
+   "desc": "Route Table"
+  },
+  {
+   "name": "s3-bucket",
+   "desc": "Amazon S3 Bucket"
+  },
+  {
+   "name": "sagemaker",
+   "desc": "Amazon SageMaker Resources"
+  },
+  {
+   "name": "security-group",
+   "desc": "Security Group"
+  },
+  {
+   "name": "security-group-rule",
+   "desc": "Security Group Rule"
+  },
+  {
+   "name": "sqs-queue",
+   "desc": "SQS Queue"
+  },
+  {
+   "name": "ssm-node",
+   "desc": "SSM Managed Node"
+  },
+  {
+   "name": "ssm-parameter",
+   "desc": "SSM Parameter"
+  },
+  {
+   "name": "ssm-session",
+   "desc": "SSM Session"
+  },
+  {
+   "name": "subnet",
+   "desc": "VPC Subnet"
+  },
+  {
+   "name": "target-group",
+   "desc": "Target Group"
+  },
+  {
+   "name": "target-health",
+   "desc": "Target Health"
+  },
+  {
+   "name": "volume",
+   "desc": "EBS Volume"
+  },
+  {
+   "name": "vpc",
+   "desc": "Virtual Private Cloud"
+  },
+  {
+   "name": "vpc-endpoint",
+   "desc": "VPC Endpoint"
+  },
+  {
+   "name": "vpc-lattice",
+   "desc": "VPC Lattice Resources"
+  },
+  {
+   "name": "vpc-summary",
+   "desc": "VPC Summary"
+  }
+ ]
+}
