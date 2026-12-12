@@ -171,3 +171,61 @@ func TestLiveChange(t *testing.T) {
 		t.Errorf("list_jobs returned %d jobs, want 3", len(all.Jobs))
 	}
 }
+
+// TestLiveCluster creates or deletes a real cluster through the change tools. It runs only when asked, because
+// a cluster takes about 15 minutes and costs money:
+//
+//	EKSDEMO_BIN=... EKSDEMO_CLUSTER=<new name> EKSDEMO_CLUSTER_ACTION=create|delete go test -tags live -timeout 60m -run TestLiveCluster -v ./pkg/mcpserver/
+func TestLiveCluster(t *testing.T) {
+	action := os.Getenv("EKSDEMO_CLUSTER_ACTION")
+	if action != "create" && action != "delete" {
+		t.Skip("EKSDEMO_CLUSTER_ACTION is not create or delete")
+	}
+	session := liveSession(t, "mcp", "--allow-changes")
+	cluster := os.Getenv("EKSDEMO_CLUSTER")
+
+	args := map[string]any{"name": cluster}
+	if action == "create" {
+		args["args"] = []string{"--auto-mode", "--version", "1.36"}
+
+		var plan CommandOut
+		if errText := call(t, session, "plan_create_cluster", args, &plan); errText != "" {
+			t.Fatal(errText)
+		}
+		if !strings.Contains(plan.Output, "autoModeConfig") {
+			t.Fatalf("the plan does not show Auto Mode:\n%.400s", plan.Output)
+		}
+	}
+
+	var job Job
+	if errText := call(t, session, action+"_cluster", args, &job); errText != "" {
+		t.Fatal(errText)
+	}
+	t.Logf("%s started: job %s, %s", action, job.ID, job.Command)
+
+	var status Job
+	polls := 0
+	for deadline := time.Now().Add(50 * time.Minute); time.Now().Before(deadline); time.Sleep(20 * time.Second) {
+		if errText := call(t, session, "job_status", map[string]any{"id": job.ID}, &status); errText != "" {
+			t.Fatal(errText)
+		}
+		polls++
+		if status.State != StateRunning {
+			break
+		}
+	}
+	lines := strings.Split(strings.TrimSpace(status.Output), "\n")
+	t.Logf("job %s: %s after %s and %d status calls, last line: %q", status.ID, status.State, status.Elapsed, polls, lines[len(lines)-1])
+	if status.State != StateSucceeded {
+		t.Fatalf("%s cluster job: %s\n%s", action, status.Error, status.Output)
+	}
+
+	var got CommandOut
+	errText := call(t, session, "get", map[string]any{"resource": "cluster", "name": cluster}, &got)
+	if action == "create" && (errText != "" || !strings.Contains(got.Output, `"ACTIVE"`)) {
+		t.Errorf("after the create, get cluster: %s %.300s", errText, got.Output)
+	}
+	if action == "delete" && errText == "" && strings.Contains(got.Output, `"ACTIVE"`) {
+		t.Errorf("after the delete, the cluster is still active: %.300s", got.Output)
+	}
+}
