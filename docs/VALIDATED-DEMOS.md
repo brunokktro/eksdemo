@@ -66,18 +66,41 @@ What this run found:
   `prometheus-node-exporter`.
 * **The AWS Load Balancer Controller needs eight more IAM actions in v3.7.1.** The policy of the application is
   now the one published with that version.
-* **Argo CD chart 10.20.9 did not install.** Two attempts failed while Helm created the release secret and the
-  custom resource definitions (`http2: client connection lost` and a request timeout). The application stays on
-  chart 7.5.2, which the run of 2026-12-10 validated.
+* **Argo CD chart 10.20.9 did not install on that day.** Two attempts failed while Helm created the release
+  secret and the custom resource definitions (`http2: client connection lost` and a request timeout). These are
+  the largest requests of the install: the ApplicationSet definition alone is 1.5 MB. The run of 2026-12-12
+  installed the same chart four times out of four, and it is the default since then.
 * **Uninstalling the AWS Load Balancer Controller right after the application that used it leaves two security
   groups in the VPC**: the one of the load balancer and the shared backend one. Measured with v2.9.0 and with
   v3.7.1, so it does not come from the new version. When the controller stayed installed for two minutes after
   the application was removed, it deleted both, and `delete cluster` with v3.7.1 still installed left no stack,
   security group or IAM role. Remove the applications first and give the controller time, or delete the cluster
   with the controller in place.
-* **`delete cluster` can fail on a network interface that the VPC CNI left unattached.** It happened in one of
+* **`delete cluster` failed on a network interface that the VPC CNI left unattached.** It happened in one of
   the four cluster deletions of the two runs: the cluster stack ended in `DELETE_FAILED` on a subnet. Deleting the `available` interface
-  tagged with the cluster name, then the stack again, finished the cleanup.
+  tagged with the cluster name, then the stack again, finished the cleanup. Since the run of 2026-12-12
+  `delete cluster` deletes such an interface itself.
+
+## Chart versions validated on 2026-12-12
+
+Same kind of cluster and the same checks for every row as on 2026-12-11. The rows from `install kro` down were run
+with a binary built on the Helm 3.22.2 library, which reads HTTP repositories and OCI registries through new code.
+
+| Demo | Chart | Image tag | Extra check |
+|---|---|---|---|
+| `install headlamp` | 0.46.0 | v0.46.0 | The page answered HTTP 200 through `kubectl port-forward`. Installed again with the Helm 3.22.2 library and listed by `get application` |
+| `install istio base` | 1.32.1 | | Installed before `istiod`, as its custom resource definitions |
+| `install istio istiod` | 1.32.1 | 1.32.1 | A pod in a namespace labeled `istio-injection=enabled` got the `istio-proxy` sidecar and became Ready. The same pod in a namespace without the label got none |
+| `install kro` | v0.10.0 | v0.10.0 | Chart from an OCI registry |
+| `install karpenter` | 1.15.4 | 1.15.4 | Chart from an OCI registry. The default NodePool was created, and `example-inflate --replicas 12` made Karpenter add a node with 12 of 12 pods running |
+| `install argo-cd -P ...` | 10.20.9 | v3.6.6 | Installed three times in a row, 35 to 41 seconds each. Every time `/healthz` answered 200 over HTTPS, the admin login worked with the password of the install and was refused with a wrong one, and the Service was `ClusterIP`. `--use-previous` (chart 7.5.2, v2.12.3) passed the same checks |
+
+## Cluster deletion validated on 2026-12-12
+
+| Command | What was checked |
+|---|---|
+| `delete network-interface` | A detached interface was deleted. An interface attached to a node was refused with the id of the instance and stayed in use. An unknown id returned an error |
+| `delete cluster` | With Karpenter installed and one of its nodes running, and with a detached interface in a private subnet tagged the way the VPC CNI tags its own: the command deleted that interface and said so, while the cluster stack was still being deleted. An interface with the tag of another cluster was left alone. The cluster stack finished two minutes later, and no stack, network interface, volume, instance, security group, IAM role, queue or VPC of the cluster was left. The control plane log group stayed and was deleted with `delete log-group` |
 
 ## Found and fixed by the run of 2026-12-10
 
