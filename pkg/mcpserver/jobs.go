@@ -53,11 +53,33 @@ func newJobs(runner Runner, dir string) *jobs {
 	return &jobs{runner: runner, dir: dir, all: map[string]*Job{}}
 }
 
+// How long the log of a job is kept. Nothing reads a log after its server is gone, except a person who is
+// looking into a failure, so the folder would otherwise grow by one file per change, forever.
+const logRetention = 14 * 24 * time.Hour
+
+// pruneLogs deletes the job logs in dir that were last written before the cutoff. It is best effort.
+func pruneLogs(dir string, cutoff time.Time) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".log" {
+			continue
+		}
+		if info, err := entry.Info(); err == nil && info.ModTime().Before(cutoff) {
+			os.Remove(filepath.Join(dir, entry.Name()))
+		}
+	}
+}
+
 // start runs eksdemo with args in the background.
 func (j *jobs) start(args []string) (Job, error) {
 	if err := os.MkdirAll(j.dir, 0o700); err != nil {
 		return Job{}, fmt.Errorf("failed to create the job folder: %w", err)
 	}
+	pruneLogs(j.dir, time.Now().Add(-logRetention))
 
 	j.mu.Lock()
 	j.next++

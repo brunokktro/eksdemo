@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -346,6 +348,33 @@ func TestJob(t *testing.T) {
 	if errText := call(t, session, "job_status", map[string]any{"id": "nope"}, nil); !strings.Contains(errText, "no job") {
 		t.Errorf("unknown job: %q", errText)
 	}
+}
+
+func TestPruneLogs(t *testing.T) {
+	dir := t.TempDir()
+	old, recent, other := filepath.Join(dir, "old.log"), filepath.Join(dir, "recent.log"), filepath.Join(dir, "notes.txt")
+	for _, f := range []string{old, recent, other} {
+		if err := os.WriteFile(f, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	long := time.Now().Add(-30 * 24 * time.Hour)
+	os.Chtimes(old, long, long)
+	os.Chtimes(other, long, long)
+
+	pruneLogs(dir, time.Now().Add(-logRetention))
+
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Error("the old log was kept")
+	}
+	// A recent log stays, and so does a file that is not a job log, whatever its age.
+	for _, f := range []string{recent, other} {
+		if _, err := os.Stat(f); err != nil {
+			t.Errorf("%s was deleted", filepath.Base(f))
+		}
+	}
+
+	pruneLogs(filepath.Join(dir, "missing"), time.Now()) // a folder that does not exist is not an error
 }
 
 func TestTail(t *testing.T) {
