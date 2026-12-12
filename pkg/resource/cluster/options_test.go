@@ -1,9 +1,54 @@
 package cluster
 
 import (
+	"errors"
 	"strings"
 	"testing"
+
+	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 )
+
+func TestKarpenterCleanupContext(t *testing.T) {
+	withNodeGroups := &ekstypes.Cluster{Name: awssdk.String("demo")}
+	autoMode := &ekstypes.Cluster{Name: awssdk.String("demo"), ComputeConfig: &ekstypes.ComputeConfigResponse{Enabled: awssdk.Bool(true)}}
+
+	found := func(*ekstypes.Cluster) (string, error) { return "demo-context", nil }
+	missing := func(*ekstypes.Cluster) (string, error) { return "", nil }
+	broken := func(*ekstypes.Cluster) (string, error) { return "", errors.New("no kubeconfig") }
+	mustNotLookUp := func(*ekstypes.Cluster) (string, error) {
+		t.Error("the kubeconfig was read for a cluster that needs no cleanup")
+		return "other-cluster", nil
+	}
+
+	tests := []struct {
+		name        string
+		cluster     *ekstypes.Cluster
+		contextFor  func(*ekstypes.Cluster) (string, error)
+		wantContext string
+		wantSkip    string
+	}{
+		{name: "cluster with a kubeconfig context", cluster: withNodeGroups, contextFor: found, wantContext: "demo-context"},
+		{name: "cluster without a kubeconfig context", cluster: withNodeGroups, contextFor: missing, wantSkip: "no kubeconfig context"},
+		{name: "kubeconfig cannot be read", cluster: withNodeGroups, contextFor: broken, wantSkip: "no kubeconfig context"},
+		{name: "Auto Mode cluster", cluster: autoMode, contextFor: mustNotLookUp, wantSkip: "Auto Mode"},
+		{name: "cluster that is not in EKS", contextFor: mustNotLookUp, wantSkip: "not in EKS"},
+	}
+
+	for _, tt := range tests {
+		kubeContext, skip := karpenterCleanupContext("demo", tt.cluster, tt.contextFor)
+		if kubeContext != tt.wantContext {
+			t.Errorf("%s: context = %q, want %q", tt.name, kubeContext, tt.wantContext)
+		}
+		if (tt.wantSkip == "") != (skip == "") || !strings.Contains(skip, tt.wantSkip) {
+			t.Errorf("%s: skip = %q, want it to contain %q", tt.name, skip, tt.wantSkip)
+		}
+		// The cleanup must never fall back to the current context, which is what an empty context means.
+		if skip == "" && kubeContext == "" {
+			t.Errorf("%s: cleanup would run in the current kubeconfig context", tt.name)
+		}
+	}
+}
 
 func TestValidateHybrid(t *testing.T) {
 	tests := []struct {

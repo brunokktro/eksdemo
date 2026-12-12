@@ -1,6 +1,7 @@
 package cluster
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -9,6 +10,7 @@ import (
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
+	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/brunokktro/eksdemo/pkg/application"
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
@@ -323,7 +325,19 @@ func (o *ClusterOptions) PreCreate() error {
 func (o *ClusterOptions) PreDelete() error {
 	o.Region = aws.Region()
 
-	if err := karpenter.DeleteCustomResources(o.Common().KubeContext); err != nil {
+	cluster, err := aws.NewEKSClient().DescribeCluster(o.ClusterName)
+	if err != nil {
+		var notFound *ekstypes.ResourceNotFoundException
+		if !errors.As(err, &notFound) {
+			return fmt.Errorf("failed to describe cluster %q: %w", o.ClusterName, err)
+		}
+		cluster = nil
+	}
+
+	kubeContext, skip := karpenterCleanupContext(o.ClusterName, cluster, kubernetes.KubeContextForCluster)
+	if skip != "" {
+		fmt.Println(skip)
+	} else if err := karpenter.DeleteCustomResources(kubeContext); err != nil {
 		return err
 	}
 
@@ -360,6 +374,28 @@ func (o *ClusterOptions) PostDelete() error {
 	}
 
 	return nil
+}
+
+// karpenterCleanupContext returns the kubeconfig context in which to remove the nodes that Karpenter launched,
+// or the reason why there is nothing to remove. The context is the one of the cluster that is being deleted,
+// never the current context: the current context may point to another cluster.
+func karpenterCleanupContext(name string, cluster *ekstypes.Cluster, contextFor func(*ekstypes.Cluster) (string, error)) (kubeContext, skip string) {
+	if cluster == nil {
+		return "", fmt.Sprintf("Cluster %q is not in EKS: nothing to clean up in Kubernetes", name)
+	}
+
+	if application.IsAutoMode(cluster) {
+		return "", "EKS Auto Mode removes its own nodes with the cluster"
+	}
+
+	kubeContext, err := contextFor(cluster)
+	if err != nil || kubeContext == "" {
+		return "", fmt.Sprintf("Warning: no kubeconfig context points to cluster %q, so the nodes that Karpenter launched, if any, "+
+			"are not removed first and would keep the VPC from being deleted. To remove them first, stop now, run "+
+			"`eksdemo use-cluster %s` and delete the cluster again", name, name)
+	}
+
+	return kubeContext, ""
 }
 
 func (o *ClusterOptions) SetName(name string) {
