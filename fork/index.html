@@ -1339,6 +1339,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../auto-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -1970,6 +1998,21 @@
 <td>Windows containers</td>
 <td><code>--os</code> has no Windows option</td>
 <td>Windows Server 2022 and 2025 node groups, plus the <code>example-windows-iis</code> app (<a href="../windows-containers/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>EKS Auto Mode</td>
+<td>no flag for it</td>
+<td><code>create cluster --auto-mode</code>: no node group, and the IngressClass and StorageClass the catalog expects. Karpenter, the AWS Load Balancer Controller and the EBS CSI driver stop at install, because Auto Mode does their job (<a href="../auto-mode/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Pod rightsizing and Nitro Sandboxes</td>
+<td>not in the catalog</td>
+<td><code>install autoscaling rightsizing</code> (resource optimization of Auto Mode, preview) and <code>example-game-2048 --runtime-class isolated-sandbox</code> (<a href="../auto-mode/">tutorial</a>)</td>
+</tr>
+<tr>
+<td><code>delete cluster</code> leftovers</td>
+<td>the log group of the control plane stays in the account, and the Karpenter cleanup uses the current <code>kubectl</code> context</td>
+<td>deletes the log group after the control plane is gone (<code>--keep-logs</code> keeps it) and cleans up in the cluster it deletes</td>
 </tr>
 <tr>
 <td>EKS Hybrid Nodes</td>

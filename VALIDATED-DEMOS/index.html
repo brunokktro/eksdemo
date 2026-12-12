@@ -641,6 +641,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-eks-auto-mode-on-kubernetes-136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1479,6 +1490,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../auto-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -2026,6 +2065,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-eks-auto-mode-on-kubernetes-136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2383,6 +2433,85 @@ with a binary built on the Helm 3.22.2 library, which reads HTTP repositories an
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-12-eks-auto-mode-on-kubernetes-136">Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36<a class="headerlink" href="#validated-on-2026-12-12-eks-auto-mode-on-kubernetes-136" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-1, both created with <code>eksdemo create cluster &lt;name&gt; --auto-mode -v 1.36</code> (platform version
+eks.19, <code>eksctl</code> 0.234.0, nodes on Bottlerocket). The steps are in <a href="../auto-mode/">auto-mode.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create cluster --auto-mode</code></td>
+<td>Kubernetes 1.36</td>
+<td>Created in 14 and 16 minutes. No node group, the node pools <code>general-purpose</code> and <code>system</code>, the node class <code>default</code>, and <code>metrics-server</code> as the only EKS add-on. The IngressClass <code>alb</code> (controller <code>eks.amazonaws.com/alb</code>) and the default StorageClass <code>gp3</code> (provisioner <code>ebs.csi.eks.amazonaws.com</code>) were there right after the command returned</td>
+</tr>
+<tr>
+<td>Install guard on Auto Mode</td>
+<td>n/a</td>
+<td><code>install karpenter</code>, <code>install aws-lb-controller</code> and <code>install storage ebs-csi</code> each stopped with the message that names Auto Mode and what to use instead. No IAM role and no Helm release was created. <code>install metrics-server</code> stopped with the EKS add-on message</td>
+</tr>
+<tr>
+<td>Auto Mode compute, with <code>example-inflate --replicas 5</code></td>
+<td>n/a</td>
+<td>Auto Mode added a <code>c6a.2xlarge</code> to the <code>general-purpose</code> pool and the 5 pods were ready about half a minute after the install. After the uninstall the node was gone in 82 seconds</td>
+</tr>
+<tr>
+<td>Auto Mode load balancer, with <code>example-game-2048 --public</code></td>
+<td>NGINX stable</td>
+<td>An internet-facing Network Load Balancer was created with no AWS Load Balancer Controller in the cluster, the game answered 200 through it, and the uninstall deleted it. Run on both clusters</td>
+</tr>
+<tr>
+<td>Auto Mode Ingress with the class <code>alb</code></td>
+<td>NGINX stable</td>
+<td>An Ingress applied by hand in front of the game, with the scheme and target type annotations that the ingress flags write: an internet-facing Application Load Balancer was created, the game answered 200, and deleting the Ingress deleted it. Without TLS</td>
+</tr>
+<tr>
+<td>Auto Mode storage on the StorageClass <code>gp3</code></td>
+<td>n/a</td>
+<td>A 1 GiB claim without a class was bound, the pod wrote a file to it, the EBS volume was <code>gp3</code> and encrypted, and deleting the namespace deleted the volume</td>
+</tr>
+<tr>
+<td>A NodePool of the user (Graviton on Spot)</td>
+<td>n/a</td>
+<td>A pod that selects the pool made Auto Mode launch a <code>c7g.large</code> Spot instance with the labels of the pool. Deleting the pool removed the node</td>
+</tr>
+<tr>
+<td>In-place Pod resize</td>
+<td>Kubernetes 1.36</td>
+<td><code>kubectl patch --subresource resize</code> took the CPU request of a running <code>example-inflate</code> pod from 1 to 250m. Same UID and restart count 0 before and after, and the Deployment template still asked for 1</td>
+</tr>
+<tr>
+<td><code>install autoscaling rightsizing --target-namespace inflate</code></td>
+<td>API <code>eks.amazonaws.com/v1beta1</code> (preview)</td>
+<td>The policy was Ready and selected 1 workload, and a <code>ResourceOptimization</code> object appeared for the Deployment. Patched to <code>Apply</code>, the object followed. <code>uninstall</code> removed the policy and the object</td>
+</tr>
+<tr>
+<td>Nitro Sandbox, with <code>example-game-2048 --runtime-class isolated-sandbox</code></td>
+<td>NGINX stable</td>
+<td>Installed next to the same game without the flag, both behind a Network Load Balancer and both answering 200. Auto Mode added a <code>c8a.large</code> for the sandboxed pod. Inside it the machine is <code>c8a.enclave</code> with 1 CPU and 144 MB, inside the other one it is the node, <code>c6a.large</code> with 2 CPUs</td>
+</tr>
+<tr>
+<td><code>delete cluster</code> on Auto Mode</td>
+<td>n/a</td>
+<td>First cluster: returned in 48 seconds, the cluster stack was gone 4 minutes later, and no stack, instance, volume, network interface, load balancer, target group, security group, VPC or IAM role was left. Second cluster, deleted with the game and its load balancer still there: the command waited for the control plane, deleted the log group and returned in 173 seconds. The log group was still absent 3 minutes later and nothing else was left</td>
+</tr>
+</tbody>
+</table>
+<p>Three things this run did not show:</p>
+<ul>
+<li>The <code>--ingress-host</code> path of the applications (certificate and DNS name) on Auto Mode.</li>
+<li>A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.</li>
+<li><code>delete cluster</code> on a cluster with node groups and Karpenter after the change of the cleanup to the context of
+  the cluster. That change is covered by unit tests and by the reproduction in issue 37.</li>
+</ul>
+<p>Found by this run: deleting the log group of the control plane as soon as <code>eksctl</code> returns does not hold, because
+EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
+confirmed the fix.</p>
 <h2 id="found-and-fixed-by-the-run-of-2026-12-10">Found and fixed by the run of 2026-12-10<a class="headerlink" href="#found-and-fixed-by-the-run-of-2026-12-10" title="Permanent link">&para;</a></h2>
 <p>Running the recipes found defects that reading the code did not:</p>
 <ul>

@@ -372,7 +372,7 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.20.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 11 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 14 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -413,9 +413,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="11">11</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="17">17</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="80">80</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="14">14</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="18">18</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="81">81</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -472,6 +472,24 @@
           <h3>EKS Hybrid Nodes</h3>
           <p>A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (AWS side)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#eks-auto-mode">
+          <h3>EKS Auto Mode</h3>
+          <p>A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#in-place-pod-resize-and-rightsizing">
+          <h3>In-place Pod resize and rightsizing</h3>
+          <p>The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#nitro-sandbox-for-a-pod">
+          <h3>Nitro Sandbox for a Pod</h3>
+          <p>The same game twice: one Pod sees the node, the other sees a small machine of its own</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
         </a>
         
         <a class="ek-recipe" href="demos/#your-own-api-with-kro-and-ack">

@@ -1356,6 +1356,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../auto-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -1878,6 +1906,14 @@ eksdemo create cluster demo -i m7g.large" aria-label="Copy the commands of this 
 <article class="ek-demo" id="windows-containers"><header><h3>Windows containers</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Windows Server node group and IIS answering inside a pod</p><p class="ek-cmds"><code>eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large</code> then <code>eksdemo install example-windows-iis -c demo</code> (<a href="../windows-containers/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large
 eksdemo install example-windows-iis -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-windows-iis">example-windows-iis</a></li></ul></div></article>
 <article class="ek-demo" id="eks-hybrid-nodes"><header><h3>EKS Hybrid Nodes</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (AWS side)</span></header><p class="ek-shows">A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes</p><p class="ek-cmds"><code>eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...</code> (<a href="../hybrid-nodes/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-..." aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
+<article class="ek-demo" id="eks-auto-mode"><header><h3>EKS Auto Mode</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p><p class="ek-cmds"><code>eksdemo create cluster demo --auto-mode -v 1.36</code>, <code>eksdemo install example-inflate -c demo --replicas 5</code>, <code>eksdemo install example-game-2048 -c demo --public</code> (<a href="../auto-mode/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create cluster demo --auto-mode -v 1.36
+eksdemo install example-inflate -c demo --replicas 5
+eksdemo install example-game-2048 -c demo --public" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-inflate">example-inflate</a></li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
+<article class="ek-demo" id="in-place-pod-resize-and-rightsizing"><header><h3>In-place Pod resize and rightsizing</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen</span></header><p class="ek-shows">The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p><p class="ek-cmds"><code>eksdemo install example-inflate -c demo --replicas 1</code>, <code>kubectl patch --subresource resize</code>, then <code>eksdemo install autoscaling rightsizing -c demo</code> (<a href="../auto-mode/#resize-a-running-pod-in-place">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-inflate -c demo --replicas 1
+kubectl patch --subresource resize
+eksdemo install autoscaling rightsizing -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-inflate">example-inflate</a></li><li><a href="../catalog/#autoscaling-rightsizing">autoscaling-rightsizing</a></li></ul></div></article>
+<article class="ek-demo" id="nitro-sandbox-for-a-pod"><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">The same game twice: one Pod sees the node, the other sees a small machine of its own</p><p class="ek-cmds"><code>eksdemo install example-game-2048 -c demo -n game-plain --public</code> and <code>eksdemo install example-game-2048 -c demo -n game-sandbox --public --runtime-class isolated-sandbox</code> (<a href="../auto-mode/#a-pod-in-its-own-nitro-sandbox">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-game-2048 -c demo -n game-plain --public
+eksdemo install example-game-2048 -c demo -n game-sandbox --public --runtime-class isolated-sandbox" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
 <article class="ek-demo" id="your-own-api-with-kro-and-ack"><header><h3>Your own API with kro and ACK</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p><p class="ek-cmds"><code>eksdemo install kro -c demo</code>, <code>eksdemo install ack-s3-controller -c demo</code>, <code>eksdemo install example-kro-webapp -c demo</code> (<a href="../platform-demo-kro-ack/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kro -c demo
 eksdemo install ack-s3-controller -c demo
 eksdemo install example-kro-webapp -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kro">kro</a></li><li><a href="../catalog/#ack-s3-controller">ack-s3-controller</a></li><li><a href="../catalog/#example-kro-webapp">example-kro-webapp</a></li></ul></div></article>

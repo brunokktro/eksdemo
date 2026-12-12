@@ -1339,6 +1339,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../auto-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Auto Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -1654,6 +1682,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1693,7 +1743,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1715,7 +1765,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1754,7 +1804,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -1765,7 +1815,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2056,6 +2106,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2095,7 +2167,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -2117,7 +2189,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2156,7 +2228,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -2167,7 +2239,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2223,13 +2295,43 @@
 
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
 <p>All notable changes to this fork are listed here. Versions continue the upstream numbering:
-the last upstream release is <a href="https://github.com/awslabs/eksdemo/releases/tag/v0.18.2">v0.18.2</a>.</p>
+the last upstream release is v0.18.2.</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>eksdemo create cluster &lt;name&gt; --auto-mode</code> creates an EKS Auto Mode cluster: no managed node group, and the
+  IngressClass <code>alb</code> and the default StorageClass <code>gp3</code> that the applications of the catalog expect, served by
+  Auto Mode. The node group flags are refused together with it. <code>--dry-run</code> prints everything. Tutorial:
+  <a href="../auto-mode/">docs/auto-mode.md</a>.</li>
+<li>On an Auto Mode cluster, <code>eksdemo install karpenter</code>, <code>aws-lb-controller</code> and <code>storage ebs-csi</code> stop before they
+  create anything and say what to use instead, because Auto Mode does their job.</li>
+<li><code>eksdemo install autoscaling rightsizing</code> creates the policy of resource optimization for EKS Auto Mode
+  (preview): <code>--mode Recommend</code> or <code>Apply</code>, <code>--target-namespace</code> for one namespace.</li>
+<li><code>eksdemo install example-game-2048 --runtime-class &lt;name&gt;</code>, for example <code>isolated-sandbox</code>, to run the Pods in
+  Nitro Sandboxes on an Auto Mode cluster.</li>
+<li><code>eksdemo delete cluster --keep-logs</code>.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>eksdemo delete cluster &lt;name&gt;</code> removed the Karpenter NodePools, and the nodes, of the cluster the current
+  <code>kubectl</code> context pointed to, which could be another cluster. It now uses the context of the cluster it deletes.</li>
+<li><code>eksdemo delete cluster</code> left the CloudWatch log group of the control plane, <code>/aws/eks/&lt;cluster&gt;/cluster</code>. It
+  now waits for the control plane to be gone and deletes the log group, which takes about 4 minutes more.</li>
+</ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The website opens with the demos: what each one shows, its commands and the building blocks it uses. The
+<li>
+<p>The AWS SDK module for EKS is 1.107.1 (was 1.41.0), which knows EKS Auto Mode.</p>
+</li>
+<li>
+<p>The Go module path is <code>github.com/brunokktro/eksdemo</code>. Code that imports a package of this repository, and a
+  build that stamps the version with <code>-ldflags -X</code>, has to use the new path. <code>make build</code> already does.</p>
+</li>
+<li>
+<p>The website opens with the demos: what each one shows, its commands and the building blocks it uses. The
   application catalog is now "Building blocks", with one card per <code>eksdemo install</code> command, so that a command
-  with sub-commands such as <code>ack</code> is one entry. The demo table of the README has a "What it shows" column.</li>
+  with sub-commands such as <code>ack</code> is one entry. The demo table of the README has a "What it shows" column.</p>
+</li>
 </ul>
 <h2 id="v0200">v0.20.0<a class="headerlink" href="#v0200" title="Permanent link">&para;</a></h2>
 <p>Released on 2026-12-12. Newer charts and libraries, a website, <code>delete network-interface</code> and a fix of <code>delete cluster</code>.
@@ -2251,7 +2353,7 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
 <li>The release configuration writes the Homebrew formula to the tap of this fork, with <code>eksctl</code> from Homebrew as the
   dependency. It no longer opens a pull request against another tap.</li>
 </ul>
-<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A website at <a href="https://brunokktro.github.io/eksdemo/">brunokktro.github.io/eksdemo</a>: a searchable catalog of every
   application with its options and what was tested, the tutorials, the demo recipes and the get commands.
@@ -2268,7 +2370,7 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
   and no other project publishes it. An existing install is removed with <code>helm uninstall core-dump-handler -n
   core-dump-handler</code>, its IAM role with <code>eksdemo delete irsa</code> and its bucket in the Amazon S3 console.</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>install external-dns</code> sets <code>policy: upsert-only</code>. Chart 1.24.0 has no default for it and rejects the install.</li>
 <li><code>delete cluster</code> deletes the network interfaces that the VPC CNI left detached. One of them was enough to make
@@ -2291,7 +2393,7 @@ Every recipe in <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a> was ru
 <li>Applications are no longer exposed to the internet by default. The Service type is <code>ClusterIP</code> and you reach the
   application with <code>kubectl port-forward</code>. Use <code>--public</code>, <code>--nlb</code> or <code>--ingress-host</code> to expose one on purpose.</li>
 </ul>
-<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>eksdemo create vscode</code>, <code>connect vscode</code> and <code>delete vscode</code>: VS Code in the browser on an EC2 instance, with
   the Kubernetes tools installed, no inbound access and automatic stop when idle. The sign-in link carries the
@@ -2307,7 +2409,7 @@ Every recipe in <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a> was ru
 <li>Release binaries for macOS, Linux and Windows, and a Homebrew formula in the
   <a href="https://github.com/brunokktro/homebrew-tap">brunokktro/tap</a> tap.</li>
 </ul>
-<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Karpenter installs on Kubernetes 1.33 and later: version 1.15.4, an Amazon Linux 2023 node class and the
   controller permissions from the current Karpenter documentation.</li>
