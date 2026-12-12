@@ -1,0 +1,187 @@
+{#-
+  Home page. Every number, command and screenshot comes from `config.extra.home`, which website/hooks.py
+  fills from README.md and docs/assets/data/catalog.json. Only the headings and the feature texts live here.
+-#}
+{% extends "main.html" %}
+{% set h = config.extra.home %}
+
+{% block extrahead %}
+  <style>.md-main { display: none; }</style>
+{% endblock %}
+
+{% block tabs %}
+{{ super() }}
+<div class="ek-home">
+
+  <section class="ek-hero">
+    <div class="ek-wrap ek-hero__grid">
+      <div class="ek-hero__text">
+        <p class="ek-eyebrow"><a href="{{ config.repo_url }}/releases/latest">{{ h.release }}</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
+        <p class="ek-lead">Create a cluster, install any of {{ h.apps }} applications with their IAM roles and dependencies, show the result, and delete everything. One command each.</p>
+        <div class="ek-actions">
+          <a class="ek-btn ek-btn--primary" href="{{ 'quick-start/' | url }}">Get started {% include ".icons/material/arrow-right.svg" %}</a>
+          <a class="ek-btn" href="{{ 'catalog/' | url }}">{% include ".icons/material/magnify.svg" %} Browse the catalog</a>
+          <a class="ek-btn ek-btn--ghost" href="{{ config.repo_url }}">{% include ".icons/material/github.svg" %} GitHub</a>
+        </div>
+        <div class="ek-install">
+          <code>{{ h.setup[0] | e }}</code>
+          <button type="button" class="ek-copy" data-ek-copy="{{ h.setup[0] | e }}" aria-label="Copy the install command">Copy</button>
+        </div>
+      </div>
+
+      <div class="ek-term" data-ek-term aria-label="A demo from start to finish">
+        <div class="ek-term__bar">
+          <span></span><span></span><span></span>
+          <em>a demo, start to finish</em>
+          <button type="button" class="ek-term__replay" data-ek-replay hidden>{% include ".icons/material/replay.svg" %} Replay</button>
+        </div>
+        <pre class="ek-term__body"><code>{% for item in h.terminal %}{% if item.out %}<span class="ek-out" data-ek-out>{{ item.out | e }}
+</span>{% else %}{% if item.comment %}<span class="ek-comment" data-ek-note>{{ item.comment | e }}
+</span>{% endif %}<span class="ek-line"><span class="ek-prompt">»</span> <span data-ek-type>{{ item.cmd | e }}</span>
+</span>{% endif %}{% endfor %}<span class="ek-caret" aria-hidden="true"></span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="ek-stats" aria-label="eksdemo in numbers">
+    <div class="ek-wrap ek-stats__grid">
+      <a href="{{ 'catalog/' | url }}"><strong data-ek-count-to="{{ h.apps }}">{{ h.apps }}</strong><span>applications in the catalog</span></a>
+      <a href="{{ 'get-commands/' | url }}"><strong data-ek-count-to="{{ h.gets }}">{{ h.gets }}</strong><span>kubectl-like get commands</span></a>
+      <a href="{{ 'VALIDATED-DEMOS/' | url }}"><strong data-ek-count-to="{{ h.tested }}">{{ h.tested }}</strong><span>applications tested on a real cluster</span></a>
+      <a href="{{ 'tutorials/' | url }}"><strong data-ek-count-to="{{ h.tutorials }}">{{ h.tutorials }}</strong><span>step-by-step tutorials</span></a>
+    </div>
+  </section>
+
+  <section class="ek-section">
+    <div class="ek-wrap ek-steps">
+      <div>
+        <p class="ek-kicker">Dependencies included</p>
+        <h2>One command. {{ h.steps | length }} steps you did not have to write.</h2>
+        <p>Installing an application on EKS is rarely only a Helm chart. It needs IAM roles, queues, tags and custom resources, in the right order. <code>eksdemo install</code> does all of it, and <code>--dry-run</code> prints every step before anything runs.</p>
+        <div class="ek-install ek-install--light">
+          <code>{{ h.step_command | e }}</code>
+          <button type="button" class="ek-copy" data-ek-copy="{{ h.step_command | e }}" aria-label="Copy the command">Copy</button>
+        </div>
+        <p><a href="{{ 'why/' | url }}">Why eksdemo {% include ".icons/material/arrow-right.svg" %}</a></p>
+      </div>
+      <ol class="ek-checklist" data-ek-reveal>
+        {% for step in h.steps %}
+        <li style="--i: {{ loop.index0 }}"><span class="ek-check" aria-hidden="true">{% include ".icons/material/check-bold.svg" %}</span><span>{{ step }}</span></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ek-section ek-section--tint">
+    <div class="ek-wrap">
+      <p class="ek-kicker">Built for live demos</p>
+      <h2>Everything a demo needs, nothing to maintain between demos</h2>
+      <div class="ek-features">
+        <article>
+          <span class="ek-icon">{% include ".icons/material/package-variant-closed.svg" %}</span>
+          <h3>Dependencies in order</h3>
+          <p>IAM roles, queues, the Helm chart and custom resources: <code>eksdemo install</code> creates what the application needs, then the application.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/eye-outline.svg" %}</span>
+          <h3>No magic</h3>
+          <p><code>--dry-run</code> prints every step before it runs. <code>--set</code> overrides any value of the Helm chart.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/table-search.svg" %}</span>
+          <h3>kubectl-like get</h3>
+          <p>{{ h.gets }} <code>get</code> commands read AWS resources as a table, JSON or YAML: clusters, node groups, load balancers, IAM roles and more.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/lock-outline.svg" %}</span>
+          <h3>Private by default</h3>
+          <p>Applications are <code>ClusterIP</code>, reached with <code>kubectl port-forward</code>. <code>--public</code>, <code>--nlb</code> or <code>--ingress-host</code> expose one on purpose.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/microsoft-visual-studio-code.svg" %}</span>
+          <h3>An IDE in the browser</h3>
+          <p><code>eksdemo create vscode</code>: VS Code with the Kubernetes tools installed, no inbound access, and it stops when idle.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/server-network.svg" %}</span>
+          <h3>More than Linux nodes</h3>
+          <p>Windows Server node groups, Graviton, Bottlerocket, Ubuntu and clusters ready for EKS Hybrid Nodes.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ek-section">
+    <div class="ek-wrap">
+      <p class="ek-kicker">Screenshots</p>
+      <h2>Taken from a real cluster, created with the commands on this site</h2>
+      <div class="ek-shots" data-ek-shots>
+        <div class="ek-shots__tabs" role="tablist" aria-label="Screenshots">
+          {% for shot in h.shots %}
+          <button type="button" role="tab" id="ek-shot-tab-{{ loop.index }}" aria-controls="ek-shot-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ shot.title | e }}</button>
+          {% endfor %}
+        </div>
+        {% for shot in h.shots %}
+        <figure role="tabpanel" id="ek-shot-{{ loop.index }}" aria-labelledby="ek-shot-tab-{{ loop.index }}" {{ '' if loop.first else 'hidden' }}>
+          <img src="{{ shot.src | url }}" alt="{{ shot.alt | e }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
+          <figcaption>{{ shot.caption }}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="ek-section ek-section--tint">
+    <div class="ek-wrap">
+      <p class="ek-kicker">Demo recipes</p>
+      <h2>Short, repeatable demos that start and end with an empty account</h2>
+      <div class="ek-recipes">
+        {% for recipe in h.recipes[:6] %}
+        <article>
+          <h3>{{ recipe.name | e }}</h3>
+          <p>{{ recipe.commands }}</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {{ recipe.run | e }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="ek-more"><a class="ek-btn ek-btn--outline" href="{{ 'recipes/' | url }}">All {{ h.recipes | length }} recipes {% include ".icons/material/arrow-right.svg" %}</a></p>
+    </div>
+  </section>
+
+  <section class="ek-section">
+    <div class="ek-wrap ek-how">
+      <div>
+        <p class="ek-kicker">How it works</p>
+        <h2>One CLI on your workstation, three engines behind it</h2>
+        <ul class="ek-plain">
+          <li><strong>eksctl</strong> creates the cluster and its node groups through CloudFormation.</li>
+          <li><strong>An embedded Helm library</strong> installs every application of the catalog.</li>
+          <li><strong>The AWS SDK</strong> creates the IAM roles and the other dependencies.</li>
+        </ul>
+        <p class="ek-note">Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.</p>
+      </div>
+      <a class="ek-how__img" href="{{ 'why/' | url }}"><img src="{{ 'images/eksdemo-how-it-works.png' | url }}" alt="Architecture of eksdemo: the CLI drives eksctl, an embedded Helm library and the AWS SDK to build the cluster, install the applications and create their dependencies." loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="ek-cta">
+    <div class="ek-wrap">
+      <h2>Your next EKS demo is {{ h.setup | length + 1 }} lines away</h2>
+      <div class="ek-cta__code">
+        <pre><code>{% for line in h.setup %}{{ line | e }}
+{% endfor %}{{ h.terminal[0].cmd | e }}</code></pre>
+        <button type="button" class="ek-copy" data-ek-copy="{{ h.setup | join('&#10;') }}&#10;{{ h.terminal[0].cmd | e }}" aria-label="Copy the commands">Copy</button>
+      </div>
+      <div class="ek-actions">
+        <a class="ek-btn ek-btn--primary" href="{{ 'install/' | url }}">Other ways to install {% include ".icons/material/arrow-right.svg" %}</a>
+        <a class="ek-btn" href="{{ 'tutorials/' | url }}">{% include ".icons/material/book-open-variant.svg" %} Tutorials</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block site_nav %}{% endblock %}
+{% block content %}{% endblock %}

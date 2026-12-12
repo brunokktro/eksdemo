@@ -1,3 +1,5 @@
 completions/
 dist/
 test/
+site/
+.venv/

@@ -1,0 +1,136 @@
+# Website of eksdemo: https://brunokktro.github.io/eksdemo/
+#
+# The site has no content of its own. website/hooks.py builds it from README.md, CHANGELOG.md,
+# CONTRIBUTING.md, the tutorials in docs/ and docs/assets/data/catalog.json. See website/README.md.
+site_name: eksdemo
+site_description: >-
+  The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications
+  with their dependencies, show the result and delete everything, one command each.
+site_url: https://brunokktro.github.io/eksdemo/
+repo_url: https://github.com/brunokktro/eksdemo
+repo_name: brunokktro/eksdemo
+edit_uri: edit/main/docs/
+copyright: MIT-0 License. A community fork, not an AWS service or an official AWS project.
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  architecture/*.py
+
+theme:
+  name: material
+  custom_dir: website/overrides
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+hooks:
+  - website/hooks.py
+
+extra_css:
+  - assets/stylesheets/site.css
+extra_javascript:
+  - assets/javascripts/site.js
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # Same anchors as GitHub, so that a link written for the README also works here.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.details
+
+validation:
+  nav:
+    omitted_files: info
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: install.md
+      - Quick start: quick-start.md
+      - Demo recipes: recipes.md
+      - Screenshots: screenshots.md
+  - Catalog:
+      - Application catalog: catalog.md
+      - Validated demos: VALIDATED-DEMOS.md
+      - Catalog status: CATALOG-STATUS.md
+  - Tutorials:
+      - tutorials.md
+      - Basics:
+          - Create a cluster: create-cluster.md
+          - ACM certificate: create-acm-cert.md
+          - AWS Load Balancer Controller: install-awslb.md
+          - ExternalDNS: install-edns.md
+          - Game 2048 with TLS: install-game-2048.md
+          - Ingress NGINX: install-ingress-nginx.md
+          - cert-manager: install-cert-manager.md
+          - EBS CSI Driver: install-ebs-csi-driver.md
+          - VS Code IDE in the browser: vscode-ide.md
+      - Advanced:
+          - Karpenter: install-karpenter.md
+          - Kubecost: install-kubecost.md
+          - Kube Prometheus Stack: install-kube-prometheus.md
+          - VPC Lattice controller: install-vpc-lattice-controller.md
+          - HashiCorp Consul: install-hashicorp-consul.md
+          - Windows containers: windows-containers.md
+          - EKS Hybrid Nodes: hybrid-nodes.md
+          - Platform demo with kro and ACK: platform-demo-kro-ack.md
+  - Reference:
+      - Get commands: get-commands.md
+      - Changelog: changelog.md
+  - About:
+      - Why eksdemo: why.md
+      - What changed in this fork: fork.md
+      - Workshops and resources: resources.md
+      - Support and feedback: support.md
+      - Contributing: contributing.md

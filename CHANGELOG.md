@@ -21,6 +21,9 @@ See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 
 ### Added
 
+- A website at [brunokktro.github.io/eksdemo](https://brunokktro.github.io/eksdemo/): a searchable catalog of every
+  application with its options and what was tested, the tutorials, the demo recipes and the get commands.
+  It is built from the README, `docs/` and the `eksdemo` binary, see [website/README.md](website/README.md).
 - An install stops with a clear message when the cluster already runs the application as an EKS managed add-on.
   This covers `metrics-server`, which `eksctl` now installs as an add-on, the EBS, EFS and FSx CSI drivers,
   `cert-manager`, `external-dns`, `kube-state-metrics` and `prometheus-node-exporter`.
