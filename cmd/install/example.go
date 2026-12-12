@@ -3,6 +3,7 @@ package install
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
+	"github.com/brunokktro/eksdemo/pkg/application/example/dotnet"
 	"github.com/brunokktro/eksdemo/pkg/application/example/eks_workshop"
 	"github.com/brunokktro/eksdemo/pkg/application/example/game_2048"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ghost"
@@ -10,7 +11,9 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
+	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
+	"github.com/brunokktro/eksdemo/pkg/application/example/retail_store"
 	"github.com/brunokktro/eksdemo/pkg/application/example/sparkpi"
 	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
 	"github.com/brunokktro/eksdemo/pkg/application/example/wordpress"
@@ -56,14 +59,17 @@ func NewUninstallExampleCmd() *cobra.Command {
 func init() {
 	exampleApps = []func() *application.Application{
 		ascp.NewApp,
+		dotnet.NewApp,
 		eks_workshop.NewApp,
 		game_2048.NewApp,
 		ghost.New,
 		inflate.NewApp,
 		nitro_sandbox.NewApp,
+		nopcommerce.NewApp,
 		kro_webapp.NewApp,
 		kube_ops_view.NewApp,
 		podinfo.NewApp,
+		retail_store.NewApp,
 		sparkpi.NewApp,
 		windows_iis.NewApp,
 		wordpress.NewApp,
