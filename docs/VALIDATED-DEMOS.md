@@ -121,9 +121,8 @@ eks.19, `eksctl` 0.234.0, nodes on Bottlerocket). The steps are in [auto-mode.md
 | Nitro Sandbox, with `example-game-2048 --runtime-class isolated-sandbox` | NGINX stable | Installed next to the same game without the flag, both behind a Network Load Balancer and both answering 200. Auto Mode added a `c8a.large` for the sandboxed pod. Inside it the machine is `c8a.enclave` with 1 CPU and 144 MB, inside the other one it is the node, `c6a.large` with 2 CPUs |
 | `delete cluster` on Auto Mode | n/a | First cluster: returned in 48 seconds, the cluster stack was gone 4 minutes later, and no stack, instance, volume, network interface, load balancer, target group, security group, VPC or IAM role was left. Second cluster, deleted with the game and its load balancer still there: the command waited for the control plane, deleted the log group and returned in 173 seconds. The log group was still absent 3 minutes later and nothing else was left |
 
-Three things this run did not show:
+Two things this run did not show (the `--ingress-host` path on Auto Mode was run later the same day, see below):
 
-- The `--ingress-host` path of the applications (certificate and DNS name) on Auto Mode.
 - A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.
 - `delete cluster` on a cluster with node groups and Karpenter after the change of the cleanup to the context of
   the cluster. That change is covered by unit tests and by the reproduction in issue 37.
@@ -135,7 +134,7 @@ confirmed the fix.
 ## Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36
 
 One EKS Auto Mode cluster in us-east-1, created with `eksdemo create cluster <name> --auto-mode -v 1.36`. The
-steps are in [install-rancher.md](install-rancher.md), [auto-mode.md](auto-mode.md) and [mcp.md](mcp.md).
+steps are in [install-rancher.md](install-rancher.md), [nitro-sandbox.md](nitro-sandbox.md) and [mcp.md](mcp.md).
 
 | Demo | Version installed | What was checked |
 |---|---|---|
@@ -149,11 +148,22 @@ steps are in [install-rancher.md](install-rancher.md), [auto-mode.md](auto-mode.
 
 What this run did not show:
 
-- Rancher on a cluster with node groups, with `--hostname` and a name of your own, or with another ingress
-  controller.
+- Rancher on a cluster with node groups, or with another ingress controller.
 - Rancher in a browser: the checks went through its API and the status of its pages.
 - The confidential mode of the sandboxes, and Pod Identity or a volume inside a sandbox.
 - The MCP server from Claude Code or Cursor.
+
+## Validated on 2026-12-12: applications on a host name, with a public hosted zone
+
+On an EKS Auto Mode cluster (us-east-1, Kubernetes 1.36), with a public hosted zone of the account. Every record
+and the certificate were removed afterwards, and the list of records of the zone was the same as before.
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `create acm-certificate "*.<name>"` | n/a | The certificate was requested, validated through the hosted zone and issued in under a minute |
+| `install external-dns` | chart 1.24.0, v0.24.0 | Created the records of the two applications below. With the provider setting in the form the chart asks for now, the install printed no deprecation warning, and a record for a third host name was created |
+| `install example-game-2048 -I <host>` | NGINX stable | On Auto Mode, with no AWS Load Balancer Controller: an internet-facing Application Load Balancer with the certificate on its HTTPS listener. The game answered 200 over HTTPS with the certificate checked by the client, and HTTP answered 301 to HTTPS |
+| `install rancher --hostname <host>` | Rancher v2.16.0 | The Ingress had the host name, `/ping` answered 200 on it, the certificate carried it, the login returned 201 and a wrong password 401, and the cluster `local` was `active`. The first login attempt, made the moment `/ping` answered, got no response |
 
 ## Found and fixed by the run of 2026-12-10
 
@@ -183,9 +193,9 @@ Running the recipes found defects that reading the code did not:
   that `external-dns` writes a record.
 * **Kubecost.** The three `kubecost-*` applications install Kubecost 1.103 and were not run. See the note in
   [`install-kubecost.md`](install-kubecost.md).
-* **Ingress with a hostname.** `--ingress-host` needs a Route 53 hosted zone and a certificate. The code path did
-  not change in this fork, and it was not run.
-* **An ALB.** The AWS Load Balancer Controller was validated with an NLB, not with an Ingress.
+* **Ingress with a hostname on a cluster with node groups.** `--ingress-host` with the AWS Load Balancer
+  Controller was not run: that controller was validated with an NLB. On EKS Auto Mode the path was run, see the
+  table of 2026-12-12 above.
 * **Private cluster endpoints with the IDE.** The IDE was only tested against a public endpoint.
 * **Regions other than us-east-1, and Kubernetes versions other than 1.35.**
 

@@ -56,8 +56,8 @@ TUTORIALS = {
     "example-kro-webapp": "platform-demo-kro-ack.md",
     "kro": "platform-demo-kro-ack.md",
     "example-windows-iis": "windows-containers.md",
-    "example-nitro-sandbox": "auto-mode.md",
-    "agent-sandbox": "auto-mode.md",
+    "example-nitro-sandbox": "nitro-sandbox.md",
+    "agent-sandbox": "nitro-sandbox.md",
     "autoscaling-rightsizing": "auto-mode.md",
     "rancher": "install-rancher.md",
 }

@@ -124,6 +124,7 @@ nav:
           - Windows containers: windows-containers.md
           - EKS Hybrid Nodes: hybrid-nodes.md
           - EKS Auto Mode: auto-mode.md
+          - Nitro Sandboxes: nitro-sandbox.md
           - Rancher: install-rancher.md
           - AI agents (MCP server): mcp.md
           - Platform demo with kro and ACK: platform-demo-kro-ack.md

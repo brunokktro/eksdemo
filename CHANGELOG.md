@@ -3,7 +3,10 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
-## Unreleased
+## v0.21.0
+
+Released on 2026-12-12. EKS Auto Mode, a server for AI agents, Rancher and Nitro Sandbox demos. The new
+commands were run on real clusters with Kubernetes 1.36. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 
 ### Added
 
@@ -28,6 +31,8 @@ the last upstream release is v0.18.2.
   Sandbox without network, each printing what it sees of its machine. `--cpu` and `--memory` size the sandbox,
   `--warm-pool N` keeps N sandboxes booted for a claim to adopt in about a second.
 - `eksdemo install agent-sandbox`: the Kubernetes SIG agent-sandbox controller, v1.0.14.
+- Tutorials: [EKS Auto Mode](docs/auto-mode.md), [Nitro Sandboxes](docs/nitro-sandbox.md),
+  [Rancher](docs/install-rancher.md) and [AI agents](docs/mcp.md).
 
 ### Fixed
 
@@ -35,6 +40,8 @@ the last upstream release is v0.18.2.
   `kubectl` context pointed to, which could be another cluster. It now uses the context of the cluster it deletes.
 - `eksdemo delete cluster` left the CloudWatch log group of the control plane, `/aws/eks/<cluster>/cluster`. It
   now waits for the control plane to be gone and deletes the log group, which takes about 4 minutes more.
+- `eksdemo install external-dns` printed a deprecation warning of the chart: the provider is now set in the form
+  the chart asks for.
 
 ### Changed
 

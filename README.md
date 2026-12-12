@@ -9,6 +9,7 @@ The easy button for learning, testing, and demoing Amazon EKS:
 * Extensive application catalog with over 70 options (includes CNCF, open source and related projects)
 * Customize application installs easily with simple command line flags
 * Query and search AWS resources with over 60 kubectl-like get commands
+* Let an AI agent drive it, through the MCP server built into the CLI
 
 **Website: [brunokktro.github.io/eksdemo](https://brunokktro.github.io/eksdemo/)**, with a searchable application catalog, the tutorials and the demo recipes.
 
@@ -73,7 +74,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | CI | Go 1.21 pinned, below `go.mod` (1.24) | Dependabot for Go modules and Actions |
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
 | EKS Auto Mode | no flag for it | `create cluster --auto-mode`: no node group, and the IngressClass and StorageClass the catalog expects. Karpenter, the AWS Load Balancer Controller and the EBS CSI driver stop at install, because Auto Mode does their job ([tutorial](docs/auto-mode.md)) |
-| Pod rightsizing and Nitro Sandboxes | not in the catalog | `install autoscaling rightsizing` (resource optimization of Auto Mode, preview), `example-nitro-sandbox` (a regular Pod next to sandboxed ones, with an optional warm pool), `agent-sandbox` and `example-game-2048 --runtime-class isolated-sandbox` ([tutorial](docs/auto-mode.md#a-pod-in-its-own-nitro-sandbox)) |
+| Pod rightsizing and Nitro Sandboxes | not in the catalog | `install autoscaling rightsizing` (resource optimization of Auto Mode, preview), `example-nitro-sandbox` (a regular Pod next to sandboxed ones, with an optional warm pool), `agent-sandbox` and `example-game-2048 --runtime-class isolated-sandbox` ([tutorial](docs/nitro-sandbox.md)) |
 | AI agents | no integration | `eksdemo mcp`: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with `--dry-run` and, when allowed, creates and installs ([tutorial](docs/mcp.md)) |
 | Rancher | not in the catalog | `install rancher`, on the DNS name of a load balancer, with no domain name of your own ([tutorial](docs/install-rancher.md)) |
 | `delete cluster` leftovers | the log group of the control plane stays in the account, and the Karpenter cleanup uses the current `kubectl` context | deletes the log group after the control plane is gone (`--keep-logs` keeps it) and cleans up in the cluster it deletes |
@@ -122,8 +123,8 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
 | EKS Auto Mode | A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them | `eksdemo create cluster demo --auto-mode -v 1.36`, `eksdemo install example-inflate -c demo --replicas 5`, `eksdemo install example-game-2048 -c demo --public` ([tutorial](docs/auto-mode.md)) | Yes (1.36) |
 | In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen |
-| Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/auto-mode.md#a-pod-in-its-own-nitro-sandbox)) | Yes (1.36) |
-| Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/auto-mode.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes (1.36) |
+| Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes (1.36) |
+| Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/nitro-sandbox.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes (1.36) |
 | Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes (1.36) |
 | An AI agent drives eksdemo | An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them | `eksdemo mcp config`, pasted into the agent ([tutorial](docs/mcp.md)) | Yes (1.36) |
 | Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
@@ -517,6 +518,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)
 * [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
 * [EKS Auto Mode: compute, load balancers, storage, Pod resize and Nitro Sandboxes](/docs/auto-mode.md)
+* [Nitro Sandboxes: a Pod in a small virtual machine of its own](/docs/nitro-sandbox.md)
 * [Install Rancher on Amazon EKS](/docs/install-rancher.md)
 * [Drive eksdemo from an AI agent (MCP server)](/docs/mcp.md)
 * [Platform demo: your own API with kro and ACK](/docs/platform-demo-kro-ack.md)

@@ -125,6 +125,16 @@
           <h3>More than Linux nodes</h3>
           <p>Windows Server node groups, Graviton, Bottlerocket, Ubuntu and clusters ready for EKS Hybrid Nodes.</p>
         </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/auto-fix.svg" %}</span>
+          <h3>EKS Auto Mode</h3>
+          <p><code>create cluster --auto-mode</code>: no node group. A node, a load balancer or a volume appears when a Pod needs it, and a Pod can run in its own Nitro Sandbox.</p>
+        </article>
+        <article>
+          <span class="ek-icon">{% include ".icons/material/robot-outline.svg" %}</span>
+          <h3>Driven by an AI agent</h3>
+          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog and the cluster and plans with <code>--dry-run</code>. It changes things only when you allow it.</p>
+        </article>
       </div>
     </div>
   </section>

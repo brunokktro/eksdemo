@@ -84,17 +84,23 @@ after the install, and Rancher listed the 3 nodes of the cluster.
 
 ## A host name of your own
 
-`--hostname` sets the host name instead of the DNS name of the load balancer. Point that name at the load
-balancer of the ingress controller, for example with a Route 53 alias record:
+`--hostname` sets the host name instead of the DNS name of the load balancer. With ExternalDNS installed, the
+record that points the name at the load balancer of the ingress controller is created for you:
 
 ```bash
+eksdemo install external-dns -c demo
 eksdemo install rancher -c demo -P <bootstrap-password> --hostname rancher.example.com
 ```
+
+In the run, with a name in a public hosted zone of the account, the record appeared, `/ping` answered 200 on that
+name and the certificate carried it. The login worked a few minutes later: the first attempt, made the moment
+`/ping` answered, got no response. The certificate is still the one Rancher issues itself, so the browser still
+warns.
 
 Another ingress controller works the same way. Name its IngressClass and the Service that owns its load
 balancer: `--ingress-class traefik --load-balancer traefik/traefik`.
 
-This path was not run. The run of this tutorial used the default host name.
+Another ingress controller was not run.
 
 ## Uninstall
 
