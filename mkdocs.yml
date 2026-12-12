@@ -123,6 +123,7 @@ nav:
           - HashiCorp Consul: install-hashicorp-consul.md
           - Windows containers: windows-containers.md
           - EKS Hybrid Nodes: hybrid-nodes.md
+          - EKS Auto Mode: auto-mode.md
           - Platform demo with kro and ACK: platform-demo-kro-ack.md
   - Building blocks:
       - Applications: catalog.md

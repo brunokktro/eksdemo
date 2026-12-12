@@ -72,6 +72,9 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Cluster Autoscaler image map | up to 1.32 | up to **1.37** |
 | CI | Go 1.21 pinned, below `go.mod` (1.24) | Dependabot for Go modules and Actions |
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
+| EKS Auto Mode | no flag for it | `create cluster --auto-mode`: no node group, and the IngressClass and StorageClass the catalog expects. Karpenter, the AWS Load Balancer Controller and the EBS CSI driver stop at install, because Auto Mode does their job ([tutorial](docs/auto-mode.md)) |
+| Pod rightsizing and Nitro Sandboxes | not in the catalog | `install autoscaling rightsizing` (resource optimization of Auto Mode, preview) and `example-game-2048 --runtime-class isolated-sandbox` ([tutorial](docs/auto-mode.md)) |
+| `delete cluster` leftovers | the log group of the control plane stays in the account, and the Karpenter cleanup uses the current `kubectl` context | deletes the log group after the control plane is gone (`--keep-logs` keeps it) and cleans up in the cluster it deletes |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
 | Browser IDE | instructions for AWS Cloud9, which no longer accepts new customers | `eksdemo create vscode`: VS Code in the browser with the Kubernetes tools preinstalled, no inbound access, stops when idle ([tutorial](docs/vscode-ide.md)) |
 | Karpenter | 1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later | **1.15.4**, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation |
@@ -115,6 +118,9 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Graviton nodes | arm64 nodes next to the x86 ones | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
 | Windows containers | A Windows Server node group and IIS answering inside a pod | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
 | EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
+| EKS Auto Mode | A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them | `eksdemo create cluster demo --auto-mode -v 1.36`, `eksdemo install example-inflate -c demo --replicas 5`, `eksdemo install example-game-2048 -c demo --public` ([tutorial](docs/auto-mode.md)) | Yes (1.36) |
+| In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen |
+| Nitro Sandbox for a Pod | The same game twice: one Pod sees the node, the other sees a small machine of its own | `eksdemo install example-game-2048 -c demo -n game-plain --public` and `eksdemo install example-game-2048 -c demo -n game-sandbox --public --runtime-class isolated-sandbox` ([tutorial](docs/auto-mode.md#a-pod-in-its-own-nitro-sandbox)) | Yes (1.36) |
 | Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
 | Browser IDE for the demo | VS Code in the browser with `kubectl` and the Kubernetes tools, with no inbound access to the instance | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
 | Clean up | Nothing of the demo is left in the account | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
@@ -323,6 +329,7 @@ The application catalog includes:
 * `autoscaling` - Kubernetes Autoscaling Applications
     * `cluster-autoscaler` - Kubernetes Cluster Autoscaler
     * `keda` - Kubernetes-based Event Driven Autoscaling
+    * `rightsizing` - EKS Auto Mode resource optimization policy (preview)
     * `vpa` - Vertical Pod Autoscaler
 * `aws-fluent-bit` - AWS Fluent Bit
 * `aws-lb-controller` - AWS Load Balancer Controller
@@ -501,6 +508,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Install HashiCorp Consul Application with Consul self-signed TLS](/docs/install-hashicorp-consul.md)
 * [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)
 * [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
+* [EKS Auto Mode: compute, load balancers, storage, Pod resize and Nitro Sandboxes](/docs/auto-mode.md)
 * [Platform demo: your own API with kro and ACK](/docs/platform-demo-kro-ack.md)
 
 ## Workshops and learning resources

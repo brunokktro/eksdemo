@@ -5,7 +5,30 @@ the last upstream release is v0.18.2.
 
 ## Unreleased
 
+### Added
+
+- `eksdemo create cluster <name> --auto-mode` creates an EKS Auto Mode cluster: no managed node group, and the
+  IngressClass `alb` and the default StorageClass `gp3` that the applications of the catalog expect, served by
+  Auto Mode. The node group flags are refused together with it. `--dry-run` prints everything. Tutorial:
+  [docs/auto-mode.md](docs/auto-mode.md).
+- On an Auto Mode cluster, `eksdemo install karpenter`, `aws-lb-controller` and `storage ebs-csi` stop before they
+  create anything and say what to use instead, because Auto Mode does their job.
+- `eksdemo install autoscaling rightsizing` creates the policy of resource optimization for EKS Auto Mode
+  (preview): `--mode Recommend` or `Apply`, `--target-namespace` for one namespace.
+- `eksdemo install example-game-2048 --runtime-class <name>`, for example `isolated-sandbox`, to run the Pods in
+  Nitro Sandboxes on an Auto Mode cluster.
+- `eksdemo delete cluster --keep-logs`.
+
+### Fixed
+
+- `eksdemo delete cluster <name>` removed the Karpenter NodePools, and the nodes, of the cluster the current
+  `kubectl` context pointed to, which could be another cluster. It now uses the context of the cluster it deletes.
+- `eksdemo delete cluster` left the CloudWatch log group of the control plane, `/aws/eks/<cluster>/cluster`. It
+  now waits for the control plane to be gone and deletes the log group, which takes about 4 minutes more.
+
 ### Changed
+
+- The AWS SDK module for EKS is 1.107.1 (was 1.41.0), which knows EKS Auto Mode.
 
 - The Go module path is `github.com/brunokktro/eksdemo`. Code that imports a package of this repository, and a
   build that stamps the version with `-ldflags -X`, has to use the new path. `make build` already does.

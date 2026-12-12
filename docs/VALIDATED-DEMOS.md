@@ -102,6 +102,36 @@ with a binary built on the Helm 3.22.2 library, which reads HTTP repositories an
 | `delete network-interface` | A detached interface was deleted. An interface attached to a node was refused with the id of the instance and stayed in use. An unknown id returned an error |
 | `delete cluster` | With Karpenter installed and one of its nodes running, and with a detached interface in a private subnet tagged the way the VPC CNI tags its own: the command deleted that interface and said so, while the cluster stack was still being deleted. An interface with the tag of another cluster was left alone. The cluster stack finished two minutes later, and no stack, network interface, volume, instance, security group, IAM role, queue or VPC of the cluster was left. The control plane log group stayed and was deleted with `delete log-group` |
 
+## Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36
+
+Two clusters in us-east-1, both created with `eksdemo create cluster <name> --auto-mode -v 1.36` (platform version
+eks.19, `eksctl` 0.234.0, nodes on Bottlerocket). The steps are in [auto-mode.md](auto-mode.md).
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `create cluster --auto-mode` | Kubernetes 1.36 | Created in 14 and 16 minutes. No node group, the node pools `general-purpose` and `system`, the node class `default`, and `metrics-server` as the only EKS add-on. The IngressClass `alb` (controller `eks.amazonaws.com/alb`) and the default StorageClass `gp3` (provisioner `ebs.csi.eks.amazonaws.com`) were there right after the command returned |
+| Install guard on Auto Mode | n/a | `install karpenter`, `install aws-lb-controller` and `install storage ebs-csi` each stopped with the message that names Auto Mode and what to use instead. No IAM role and no Helm release was created. `install metrics-server` stopped with the EKS add-on message |
+| Auto Mode compute, with `example-inflate --replicas 5` | n/a | Auto Mode added a `c6a.2xlarge` to the `general-purpose` pool and the 5 pods were ready about half a minute after the install. After the uninstall the node was gone in 82 seconds |
+| Auto Mode load balancer, with `example-game-2048 --public` | NGINX stable | An internet-facing Network Load Balancer was created with no AWS Load Balancer Controller in the cluster, the game answered 200 through it, and the uninstall deleted it. Run on both clusters |
+| Auto Mode Ingress with the class `alb` | NGINX stable | An Ingress applied by hand in front of the game, with the scheme and target type annotations that the ingress flags write: an internet-facing Application Load Balancer was created, the game answered 200, and deleting the Ingress deleted it. Without TLS |
+| Auto Mode storage on the StorageClass `gp3` | n/a | A 1 GiB claim without a class was bound, the pod wrote a file to it, the EBS volume was `gp3` and encrypted, and deleting the namespace deleted the volume |
+| A NodePool of the user (Graviton on Spot) | n/a | A pod that selects the pool made Auto Mode launch a `c7g.large` Spot instance with the labels of the pool. Deleting the pool removed the node |
+| In-place Pod resize | Kubernetes 1.36 | `kubectl patch --subresource resize` took the CPU request of a running `example-inflate` pod from 1 to 250m. Same UID and restart count 0 before and after, and the Deployment template still asked for 1 |
+| `install autoscaling rightsizing --target-namespace inflate` | API `eks.amazonaws.com/v1beta1` (preview) | The policy was Ready and selected 1 workload, and a `ResourceOptimization` object appeared for the Deployment. Patched to `Apply`, the object followed. `uninstall` removed the policy and the object |
+| Nitro Sandbox, with `example-game-2048 --runtime-class isolated-sandbox` | NGINX stable | Installed next to the same game without the flag, both behind a Network Load Balancer and both answering 200. Auto Mode added a `c8a.large` for the sandboxed pod. Inside it the machine is `c8a.enclave` with 1 CPU and 144 MB, inside the other one it is the node, `c6a.large` with 2 CPUs |
+| `delete cluster` on Auto Mode | n/a | First cluster: returned in 48 seconds, the cluster stack was gone 4 minutes later, and no stack, instance, volume, network interface, load balancer, target group, security group, VPC or IAM role was left. Second cluster, deleted with the game and its load balancer still there: the command waited for the control plane, deleted the log group and returned in 173 seconds. The log group was still absent 3 minutes later and nothing else was left |
+
+Three things this run did not show:
+
+- The `--ingress-host` path of the applications (certificate and DNS name) on Auto Mode.
+- A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.
+- `delete cluster` on a cluster with node groups and Karpenter after the change of the cleanup to the context of
+  the cluster. That change is covered by unit tests and by the reproduction in issue 37.
+
+Found by this run: deleting the log group of the control plane as soon as `eksctl` returns does not hold, because
+EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
+confirmed the fix.
+
 ## Found and fixed by the run of 2026-12-10
 
 Running the recipes found defects that reading the code did not:

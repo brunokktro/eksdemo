@@ -394,6 +394,38 @@
    }
   },
   {
+   "id": "autoscaling-rightsizing",
+   "command": "eksdemo install autoscaling-rightsizing -c <cluster>",
+   "group": "autoscaling",
+   "group_desc": "Kubernetes Autoscaling Applications",
+   "name": "rightsizing",
+   "desc": "EKS Auto Mode resource optimization policy (preview)",
+   "category": "Autoscaling",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "mode",
+     "short": "",
+     "type": "string",
+     "desc": "Recommend only publishes recommended CPU and memory requests, Apply also resizes the running Pods in place (default \"Recommend\")",
+     "default": "Recommend"
+    },
+    {
+     "name": "target-namespace",
+     "short": "",
+     "type": "string",
+     "desc": "manage only the Deployments and StatefulSets of this namespace (default is every namespace)",
+     "default": "is every namespace"
+    }
+   ],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "The policy was Ready and selected 1 workload, and a `ResourceOptimization` object appeared for the Deployment. Patched to `Apply`, the object followed. `uninstall` removed the policy and the object"
+   }
+  },
+  {
    "id": "autoscaling-vpa",
    "command": "eksdemo install autoscaling-vpa -c <cluster>",
    "group": "autoscaling",
@@ -858,6 +890,13 @@
      "type": "int",
      "desc": "number of replicas for the deployment (default 1)",
      "default": "1"
+    },
+    {
+     "name": "runtime-class",
+     "short": "",
+     "type": "string",
+     "desc": "RuntimeClass of the Pods, for example \"isolated-sandbox\" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster",
+     "default": ""
     },
     {
      "name": "target-type",
