@@ -10,6 +10,9 @@ each with one command:
 | `eksdemo install example-dotnet` | The [ASP.NET Core sample](https://github.com/dotnet/dotnet-docker/tree/main/samples/aspnetapp) of Microsoft, the same application on Linux x86, Graviton and Windows nodes | 1 | 10 to 30 seconds on Linux, under a minute on Windows |
 | `eksdemo install example-nopcommerce` | [nopCommerce](https://www.nopcommerce.com/), a complete store in .NET with a PostgreSQL database, installed with sample products | 1, with 3 containers | 2 minutes |
 
+> **Not in a release yet:** the three commands are on `main` and come with the release after v0.21.0. Until
+> then, [build this fork](https://github.com/brunokktro/eksdemo#build-this-fork) from `main`.
+
 Every command and output below comes from a run on 2026-12-12 on two clusters: one with managed node groups on
 Kubernetes 1.35 (x86, Graviton and Windows Server nodes) and one on EKS Auto Mode with Kubernetes 1.36. The
 results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).

@@ -60,6 +60,11 @@
       <div class="ek-recipes">
         {% for recipe in h.recipes %}
         <a class="ek-recipe" href="{{ 'demos/' | url }}#{{ recipe.anchor }}">
+          {% if recipe.logos %}
+          <span class="ek-logos">
+            {% for logo in recipe.logos %}<img src="{{ logo.src | url }}" alt="{{ logo.alt | e }}" title="{{ logo.alt | e }}" width="46" height="46" loading="lazy">{% endfor %}
+          </span>
+          {% endif %}
           <h3>{{ recipe.name | e }}</h3>
           <p>{{ recipe.shows }}</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {{ recipe.run | e }}</p>
@@ -67,6 +72,7 @@
         {% endfor %}
       </div>
       <p class="ek-more"><a class="ek-btn ek-btn--outline" href="{{ 'demos/' | url }}">The commands of each demo {% include ".icons/material/arrow-right.svg" %}</a></p>
+      <p class="ek-logos-note">The logos identify the project or the AWS service of each demo. They belong to their owners and are shown unchanged. <a href="https://github.com/brunokktro/eksdemo/blob/main/docs/assets/logos/README.md">Where each one comes from</a>.</p>
     </div>
   </section>
 

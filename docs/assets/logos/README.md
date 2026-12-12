@@ -1,0 +1,54 @@
+# Logos of the demo cards
+
+The home page of the website shows a logo on each demo card, so that a demo can be found by the project or
+the AWS service it is about. Every file here is an unchanged copy: not redrawn, recoloured, cropped or
+converted. The site only scales it and puts it on a white tile.
+
+These files are **not** covered by the license of this repository. Each logo is a trademark of its owner and
+is used here only to identify the project or service. It does not mean that the owner endorses `eksdemo`.
+
+## Open source projects
+
+| File | Project | Copied from | SHA-256 (first 16) |
+|---|---|---|---|
+| `kubernetes.svg` | Kubernetes | [`cncf/artwork`](https://github.com/cncf/artwork/blob/2ccc6e6ad8d78c6c7bd10cd49dc64565c5d31995/projects/kubernetes/icon/color/kubernetes-icon-color.svg), `projects/kubernetes/icon/color/kubernetes-icon-color.svg` at `2ccc6e6` | `ff5427cfeeff39e8` |
+| `prometheus.svg` | Prometheus | [`cncf/artwork`](https://github.com/cncf/artwork/blob/2ccc6e6ad8d78c6c7bd10cd49dc64565c5d31995/projects/prometheus/icon/color/prometheus-icon-color.svg), `projects/prometheus/icon/color/prometheus-icon-color.svg` at `2ccc6e6` | `a96d48cc7f1c91de` |
+| `argo.svg` | Argo | [`cncf/artwork`](https://github.com/cncf/artwork/blob/2ccc6e6ad8d78c6c7bd10cd49dc64565c5d31995/projects/argo/icon/color/argo-icon-color.svg), `projects/argo/icon/color/argo-icon-color.svg` at `2ccc6e6` | `e926e477a7912364` |
+| `karpenter.svg` | Karpenter | [`cncf/landscape`](https://github.com/cncf/landscape/blob/4fd2075d387e93d5f1505ac4529e806333b6a07d/hosted_logos/karpenter.svg), `hosted_logos/karpenter.svg` at `4fd2075` | `d0662b4c287dcdd7` |
+| `rancher.svg` | Rancher | [`cncf/landscape`](https://github.com/cncf/landscape/blob/4fd2075d387e93d5f1505ac4529e806333b6a07d/hosted_logos/rancher.svg), `hosted_logos/rancher.svg` at `4fd2075` | `9a56fe71900b1a9d` |
+| `grafana.svg` | Grafana | [`grafana/grafana`](https://github.com/grafana/grafana/blob/d7c37f0bb06361a4834cdbdea0fdc27f4cad8cf7/public/img/grafana_icon.svg), `public/img/grafana_icon.svg` at `d7c37f0` | `50806d5a65779e79` |
+| `agent-sandbox.svg` | Agent Sandbox | [`kubernetes-sigs/agent-sandbox`](https://github.com/kubernetes-sigs/agent-sandbox/blob/fc1fc8199862513e767d72be0546c323184c8038/site/assets/icons/color_logo.svg), `site/assets/icons/color_logo.svg` at `fc1fc81` | `f6528c1198739e2d` |
+| `ack.png` | AWS Controllers for Kubernetes (ACK) | [`aws-controllers-k8s/docs`](https://github.com/aws-controllers-k8s/docs/blob/782682e70f1607846c99ff855a33d78345cfaf14/website/static/img/ack-logo.png), `website/static/img/ack-logo.png` at `782682e` | `0a8a77787ba737d7` |
+| `dotnet.svg` | .NET | [`dotnet/brand`](https://github.com/dotnet/brand/blob/91845f6ddf2123b3bb1bfd1b6a386d9ce02b43aa/logo/dotnet-logo.svg), `logo/dotnet-logo.svg` at `91845f6` | `f222062c4f59b786` |
+| `mcp.svg` | Model Context Protocol | [`modelcontextprotocol/modelcontextprotocol`](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/f440e1ea5997b8d47a736435652f99ccb7b5eeed/docs/favicon.svg), `docs/favicon.svg` at `f440e1e` | `f6f33e24e95846f9` |
+
+- `cncf/artwork` is the artwork repository of the Cloud Native Computing Foundation. Use of its logos follows the
+  [trademark usage policy of the Linux Foundation](https://www.linuxfoundation.org/trademark-usage).
+- `cncf/landscape` holds the logos of the [CNCF Landscape](https://landscape.cncf.io/). Karpenter and Rancher are
+  taken from it because it has them as vector files.
+- The .NET logo follows the [.NET brand guidelines](https://github.com/dotnet/brand).
+- kro has no logo here: no logo file was found in its repository or on its site on 2026-12-12, so the card of
+  the kro and ACK demo shows ACK only.
+
+## AWS services
+
+| File | Service | Copied from | SHA-256 (first 16) |
+|---|---|---|---|
+| `amazon-eks.svg` | Amazon EKS | `Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-Elastic-Kubernetes-Service_64.svg` | `abda372bab3e7e0e` |
+| `elastic-load-balancing.svg` | Elastic Load Balancing | `Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Elastic-Load-Balancing_64.svg` | `eaaf3465e26d6e7c` |
+| `amazon-ec2.svg` | Amazon EC2 | `Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_Amazon-EC2_64.svg` | `5a7a0cef7a9f44cc` |
+
+From the icon package of 2026-07-31 on the [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/)
+page, which says: "We allow customers and partners to use these toolkits and assets to create architecture
+diagrams" and "You can also put icons in materials like whitepapers, presentations, data sheets, and posters."
+
+The package has no icon for EKS Auto Mode, EKS Hybrid Nodes, Nitro Sandboxes, Graviton or Windows on EKS, so
+those demos show the icon of Amazon EKS or Amazon EC2. The icon of AWS Nitro Enclaves is not used for the Nitro
+Sandbox demos: it is a different feature.
+
+## Add or change a logo
+
+1. Copy the file from the repository or the icon package of its owner, unchanged, and add a row above with the
+   commit or the package it came from.
+2. Add it to `LOGOS` in [`website/hooks.py`](../../../website/hooks.py) and to the demo in `DEMO_LOGOS`.
+3. Build the site. The build stops when a demo of the README has no entry in `DEMO_LOGOS`.

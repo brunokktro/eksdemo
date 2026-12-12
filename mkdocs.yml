@@ -16,6 +16,7 @@ docs_dir: docs
 site_dir: site
 exclude_docs: |
   architecture/*.py
+  assets/logos/README.md
 
 theme:
   name: material

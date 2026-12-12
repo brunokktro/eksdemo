@@ -13,6 +13,7 @@ The site has no content of its own. To change a page, change its source:
 | Changelog, contributing | [`CHANGELOG.md`](../CHANGELOG.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Building blocks, get commands, the numbers of the home page | `docs/assets/data/catalog.json`, written by [`scripts/gen-site-data.py`](../scripts/gen-site-data.py) from the `eksdemo` binary |
 | Home page layout and feature texts | [`overrides/home.html`](overrides/home.html) |
+| Logos of the demo cards of the home page | the files in [`docs/assets/logos/`](../docs/assets/logos), chosen for each demo by `DEMO_LOGOS` in [`hooks.py`](hooks.py). A demo of the README without an entry there stops the build |
 
 [`hooks.py`](hooks.py) turns the README sections into pages and rewrites the links written for GitHub.
 It stops the build when a section or a marker it needs is gone from the README.

@@ -40,6 +40,50 @@ SECTIONS = {
 }
 ROOT_FILES = {"CHANGELOG.md": "changelog.md", "CONTRIBUTING.md": "contributing.md"}
 
+# Logo shown on a demo card of the home page: file in docs/assets/logos/ and the name read by a screen reader.
+# The files are unchanged copies from the projects. Where each one comes from is in docs/assets/logos/README.md.
+LOGOS = {
+    "ack": ("ack.png", "AWS Controllers for Kubernetes"),
+    "agent-sandbox": ("agent-sandbox.svg", "Agent Sandbox"),
+    "argo": ("argo.svg", "Argo"),
+    "dotnet": ("dotnet.svg", ".NET"),
+    "ec2": ("amazon-ec2.svg", "Amazon EC2"),
+    "eks": ("amazon-eks.svg", "Amazon EKS"),
+    "elb": ("elastic-load-balancing.svg", "Elastic Load Balancing"),
+    "grafana": ("grafana.svg", "Grafana"),
+    "karpenter": ("karpenter.svg", "Karpenter"),
+    "kubernetes": ("kubernetes.svg", "Kubernetes"),
+    "mcp": ("mcp.svg", "Model Context Protocol"),
+    "prometheus": ("prometheus.svg", "Prometheus"),
+    "rancher": ("rancher.svg", "Rancher"),
+}
+
+# Demo of the README (first column of the "Demo recipes" table) -> its logos, one or two. A demo that is not
+# here stops the build, so a new card cannot be left without a logo by accident. An empty list means "none".
+DEMO_LOGOS = {
+    "Karpenter scaling": ["karpenter"],
+    "Sample app without a public URL": ["kubernetes"],
+    "Sample app behind a load balancer": ["elb"],
+    "Online store with microservices": ["eks"],
+    "Modern .NET on Linux, Graviton and Windows": ["dotnet"],
+    "A complete .NET store": ["dotnet"],
+    "Observability": ["prometheus", "grafana"],
+    "GitOps": ["argo"],
+    "Graviton nodes": ["ec2"],
+    "Windows containers": ["eks"],
+    "EKS Hybrid Nodes": ["eks"],
+    "EKS Auto Mode": ["eks"],
+    "In-place Pod resize and rightsizing": ["kubernetes"],
+    "Nitro Sandbox for a Pod": ["eks"],
+    "Sandboxes for AI agents in a second": ["agent-sandbox"],
+    "Rancher": ["rancher"],
+    "An AI agent drives eksdemo": ["mcp"],
+    # kro has no logo file in its repository or on its site to copy from, so only ACK is shown.
+    "Your own API with kro and ACK": ["ack"],
+    "Browser IDE for the demo": ["ec2"],
+    "Clean up": ["eks"],
+}
+
 LIST_ITEM = re.compile(r"^([*+-]|\d+\.) +\S")
 log = logging.getLogger("mkdocs.hooks.eksdemo")
 
@@ -234,6 +278,18 @@ def demo_rows(sections, anchors, data):
     return rows
 
 
+def demo_logos(name):
+    """The logos of a demo card, as paths inside the site."""
+    need(name in DEMO_LOGOS, f'the demo "{name}" has no logo: add it to DEMO_LOGOS in website/hooks.py (an empty list means none)')
+    logos = []
+    for key in DEMO_LOGOS[name]:
+        need(key in LOGOS, f'the demo "{name}" uses the logo "{key}", which is not in LOGOS in website/hooks.py')
+        file, alt = LOGOS[key]
+        need(os.path.isfile(os.path.join(ROOT, "docs/assets/logos", file)), f"docs/assets/logos/{file} does not exist")
+        logos.append({"src": f"assets/logos/{file}", "alt": alt})
+    return logos
+
+
 def demos_html(rows, anchors):
     out = ['<div class="ek-demos">']
     for r in rows:
@@ -337,7 +393,9 @@ def home(sections, anchors, data):
     need(shots, "the screenshots section of README.md has no captioned image")
 
     recipes = [{"name": r["name"], "shows": r["shows"], "commands": inline(r["commands_md"], anchors), "run": r["run"],
-                "anchor": slug(r["name"])} for r in demo_rows(sections, anchors, data)]
+                "anchor": slug(r["name"]), "logos": demo_logos(r["name"])} for r in demo_rows(sections, anchors, data)]
+    stale = sorted(set(DEMO_LOGOS) - {r["name"] for r in recipes})
+    need(not stale, f"DEMO_LOGOS in website/hooks.py names demos that are not in the README: {stale}")
 
     return {
         "release": data["release"],
