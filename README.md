@@ -76,6 +76,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | EKS Auto Mode | no flag for it | `create cluster --auto-mode`: no node group, and the IngressClass and StorageClass the catalog expects. Karpenter, the AWS Load Balancer Controller and the EBS CSI driver stop at install, because Auto Mode does their job ([tutorial](docs/auto-mode.md)) |
 | Pod rightsizing and Nitro Sandboxes | not in the catalog | `install autoscaling rightsizing` (resource optimization of Auto Mode, preview), `example-nitro-sandbox` (a regular Pod next to sandboxed ones, with an optional warm pool), `agent-sandbox` and `example-game-2048 --runtime-class isolated-sandbox` ([tutorial](docs/nitro-sandbox.md)) |
 | AI agents | no integration | `eksdemo mcp`: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with `--dry-run` and, when allowed, creates and installs ([tutorial](docs/mcp.md)) |
+| Real applications for a demo | the 2048 game and other single-container examples | `example-retail-store` (the Retail Store Sample App, 10 Pods), `example-dotnet` (ASP.NET Core on Linux x86, Graviton and Windows) and `example-nopcommerce` (a complete .NET store that installs itself) ([tutorial](docs/example-apps.md)) |
 | Rancher | not in the catalog | `install rancher`, on the DNS name of a load balancer, with no domain name of your own ([tutorial](docs/install-rancher.md)) |
 | `delete cluster` leftovers | the log group of the control plane stays in the account, and the Karpenter cleanup uses the current `kubectl` context | deletes the log group after the control plane is gone (`--keep-logs` keeps it) and cleans up in the cluster it deletes |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
@@ -116,6 +117,9 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Karpenter scaling | 12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
 | Sample app without a public URL | The 2048 game in your browser through `kubectl port-forward`, with nothing exposed to the internet | `eksdemo install example-game-2048 -c demo` then `kubectl -n game-2048 port-forward service/service-2048 8080:80` | Yes |
 | Sample app behind a load balancer | The AWS Load Balancer Controller creates a Network Load Balancer for the game | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo --nlb` ([tutorial](docs/install-game-2048.md) for an ALB with TLS) | Yes |
+| Online store with microservices | The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order | `eksdemo install example-retail-store -c demo` then `kubectl -n retail-store port-forward service/ui 8080:80`, or add `--public` for a load balancer ([tutorial](docs/example-apps.md#retail-store-sample-app)) | Yes (1.35 and 1.36) |
+| Modern .NET on Linux, Graviton and Windows | The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod | `eksdemo install example-dotnet -c demo`, with `--arch arm64` for Graviton or `--os windows` for Windows nodes ([tutorial](docs/example-apps.md#aspnet-core-on-linux-graviton-and-windows)) | Yes (1.35 and 1.36) |
+| A complete .NET store | nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is | `eksdemo install example-nopcommerce -c demo -P <admin-password>` then `kubectl -n nopcommerce port-forward service/nopcommerce 8080:80` ([tutorial](docs/example-apps.md#nopcommerce)) | Yes (1.35 and 1.36) |
 | Observability | Prometheus and Grafana for the cluster, reached through `kubectl port-forward` | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
 | GitOps | Argo CD running, with the admin login you chose | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
 | Graviton nodes | arm64 nodes next to the x86 ones | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
@@ -355,6 +359,7 @@ The application catalog includes:
     * `s3-provider` - Crossplane S3 Provider
 * `example` - Example Applications
     * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
+    * `dotnet` - ASP.NET Core sample app on Linux (x86 or Graviton) or Windows nodes
     * `eks-workshop` - EKS Workshop Example Microservices
     * `game-2048` - Example Game 2048
     * `ghost` - Turn your audience into a business
@@ -362,8 +367,11 @@ The application catalog includes:
     * `kro-webapp` - WebApp API built with kro: Deployment, Service and an optional S3 bucket through ACK
     * `kube-ops-view` - Kubernetes Operational View
     * `nitro-sandbox` - Three Pods side by side: regular, in a Nitro Sandbox, and in a Nitro Sandbox without network
+    * `nopcommerce` - nopCommerce online store (.NET) with a PostgreSQL database and sample products
     * `podinfo` - Go app w/microservices best practices
+    * `retail-store` - Retail Store Sample App (online store with 5 microservices)
     * `spark-pi` - Apache Spark SparkPi Example
+    * `windows-iis` - Example IIS web server on Windows nodes
     * `wordpress` - WordPress Blog
 * `external-dns` - ExternalDNS
 * `falco` - Cloud Native Runtime Security
@@ -519,6 +527,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Create a cluster for Amazon EKS Hybrid Nodes](/docs/hybrid-nodes.md)
 * [EKS Auto Mode: compute, load balancers, storage, Pod resize and Nitro Sandboxes](/docs/auto-mode.md)
 * [Nitro Sandboxes: a Pod in a small virtual machine of its own](/docs/nitro-sandbox.md)
+* [Real applications for a demo: an online store and .NET](/docs/example-apps.md)
 * [Install Rancher on Amazon EKS](/docs/install-rancher.md)
 * [Drive eksdemo from an AI agent (MCP server)](/docs/mcp.md)
 * [Platform demo: your own API with kro and ACK](/docs/platform-demo-kro-ack.md)

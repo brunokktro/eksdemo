@@ -3,6 +3,29 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## Unreleased
+
+Real applications for a demo. The three commands were run on a cluster with managed node groups (Kubernetes
+1.35, with x86, Graviton and Windows Server nodes) and on an EKS Auto Mode cluster (Kubernetes 1.36). See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) and the tutorial [docs/example-apps.md](docs/example-apps.md).
+
+### Added
+
+- `eksdemo install example-retail-store`: the Retail Store Sample App, release 1.6.3. A storefront, 5 services
+  and their databases, 10 Pods. Private by default, with `--public`, `--nlb` and `-I` like the other examples.
+- `eksdemo install example-dotnet`: the ASP.NET Core sample of Microsoft. `--arch amd64` or `arm64` chooses x86
+  or Graviton nodes, `--os windows` with `--windows-version 2022` or `2025` chooses Windows nodes.
+- `eksdemo install example-nopcommerce -P <admin-password>`: nopCommerce 5.00.2 with a PostgreSQL database and
+  sample products. The Pod fills the installation form of nopCommerce by itself and is ready only when the store
+  is installed.
+
+### Known issue
+
+- On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows
+  node, and the Classic Load Balancer of `--public` loses the requests that go through the Windows nodes
+  ([issue 39](https://github.com/brunokktro/eksdemo/issues/39)). The three new examples select Linux nodes.
+  `docs/windows-containers.md` says how to avoid both.
+
 ## v0.21.0
 
 Released on 2026-12-12. EKS Auto Mode, a server for AI agents, Rancher and Nitro Sandbox demos. The new

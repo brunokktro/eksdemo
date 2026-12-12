@@ -165,6 +165,55 @@ and the certificate were removed afterwards, and the list of records of the zone
 | `install example-game-2048 -I <host>` | NGINX stable | On Auto Mode, with no AWS Load Balancer Controller: an internet-facing Application Load Balancer with the certificate on its HTTPS listener. The game answered 200 over HTTPS with the certificate checked by the client, and HTTP answered 301 to HTTPS |
 | `install rancher --hostname <host>` | Rancher v2.16.0 | The Ingress had the host name, `/ping` answered 200 on it, the certificate carried it, the login returned 201 and a wrong password 401, and the cluster `local` was `active`. The first login attempt, made the moment `/ping` answered, got no response |
 
+## Validated on 2026-12-12: real applications (store, .NET) on Kubernetes 1.35 and 1.36
+
+Two clusters. One in us-east-2 with managed node groups on Kubernetes 1.35: two `t3.large` on Amazon Linux 2023,
+one `m7g.large` (Graviton), one `m5.large` on Windows Server 2025 and one on Windows Server 2022. One in
+us-east-1 on EKS Auto Mode with Kubernetes 1.36. The steps are in [example-apps.md](example-apps.md).
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `install example-retail-store` | Retail Store Sample App 1.6.3 | The 10 Pods were ready 63 seconds after the install on the node groups and 185 seconds after it on Auto Mode. The Service was a ClusterIP. Through `kubectl port-forward`, a script picked a product, added it to the cart and went through shipping, delivery and payment: the last page had "Order placed" and an order number. Run on both clusters |
+| `install example-retail-store` on Graviton | 1.6.3 | With the x86 Linux nodes cordoned, 10 of 10 Pods ran on the `m7g.large` and an order was placed |
+| `install example-retail-store --nlb` | 1.6.3 | Auto Mode: a Network Load Balancer with nothing installed for it, the store answered through it 273 seconds after the install and an order was placed through it. Node groups, with `install aws-lb-controller` first: 323 seconds, 20 of 20 requests answered with the Windows nodes in the cluster, and an order was placed |
+| `install example-retail-store --public` | 1.6.3 | Node groups, no AWS Load Balancer Controller: a Classic Load Balancer, the store answered through it 159 seconds after the install. With the two Windows nodes registered in it, 8 of 20 requests timed out and the order failed. With the Windows nodes labeled out of the load balancer, 20 of 20 answered and an order was placed (issue 39) |
+| `install example-retail-store -I <host>` | 1.6.3 | Auto Mode, with a certificate of ACM and ExternalDNS: an order was placed through `https://`, and no page had a link to plain http |
+| `install example-dotnet` | .NET 10.0.12 (`aspnetapp-10.0`) | Ready in 6 to 11 seconds on the node groups and about 20 on Auto Mode. The page answered 200 and `/Environment` showed `Alpine Linux v3.24`, user `app` and `memoryLimit` 268435456, the 256Mi limit of the Pod. Without `--arch` the Pod went to a Graviton node on both clusters and showed `Arm64` |
+| `install example-dotnet --arch amd64` and `--arch arm64` | .NET 10.0.12 | `X64` on a `t3.large` and `Arm64` on the `m7g.large`. On Auto Mode `--arch arm64` stayed `Pending` until a NodePool that allows `arm64` was created, and was ready 161 seconds after that |
+| `install example-dotnet --os windows` | .NET 10.0.12 | On the Windows Server 2022 node: ready in 47 seconds, `/Environment` showed `Microsoft Windows 10.0.20348` |
+| `install example-dotnet --os windows --windows-version 2025` | .NET 11.0.1 (`aspnetapp-11.0`) | On the Windows Server 2025 node: ready in 40 seconds, `/Environment` showed `Microsoft Windows 10.0.26100` |
+| `install example-dotnet --nlb` and `-I <host>` | .NET 10.0.12 | The page answered 200 through a Network Load Balancer on both clusters, and through `https://` on Auto Mode, where http was redirected to https |
+| `install example-nopcommerce` | nopCommerce 5.00.2, PostgreSQL 17 | The Deployment was ready, which means the store was installed, 110 seconds after the install the first time and 52 to 69 seconds after it with the images already on the node. Through `kubectl port-forward` on port 8080: the home page had the sample products, its 10 images carried the address of the visitor and loaded, the administrator logged in and the dashboard opened. The Pod was deleted, and the new one had the store installed again in 52 to 95 seconds, with the same checks. Run on both clusters |
+| `install example-nopcommerce --nlb` | 5.00.2 | Node groups, visited only through the Network Load Balancer: the store answered through it 162 seconds after the install, the home page and the administrator login worked. 9 of the 10 images carried the address of the load balancer and 1 its public IP address, and the two banners kept `localhost:8080` (see the tutorial). An earlier build was also run behind a Network Load Balancer on Auto Mode |
+| `install example-nopcommerce -I <host>` | 5.00.2 | Auto Mode, with a certificate of ACM and ExternalDNS: the home page and the administrator login worked through `https://`. The images and the two banners carried the host name with `http://`, and the load balancer redirected them to https (301) |
+| Uninstall of the three | n/a | After every uninstall the namespace had no workload, Service, ConfigMap, Secret or Ingress left, and the load balancer was gone. The hosted zone used for `-I` had the same records before and after |
+
+Found by this run and fixed before the first release of these commands:
+
+- `example-dotnet` refused its own default: `--arch` had a list of choices and an empty default.
+- On the cluster with Windows nodes, 5 of the 10 Pods of the store were scheduled on the Windows node and never
+  started. Every Pod of the three applications now selects Linux nodes.
+- `example-nopcommerce` was reported ready while the installation form was still being processed. Ready now
+  means that the store is installed and has restarted.
+- The store of nopCommerce came up with its images and logo link on `http://localhost/`, because the readiness
+  probe and the installer were its first visitors and nopCommerce keeps the host name of the first visitor in a
+  cache. Nothing in the Pod opens a page of the store now, and the installation carries the host name that the
+  visitor will use.
+- With `-I`, the installation form of nopCommerce was refused three times before it worked. `curl` did not send
+  the cookie of the form when the request carried the host name of the Ingress, so the cookie is passed by
+  hand. Sending the form as https (`X-Forwarded-Proto`) made nopCommerce refuse it, and with its proxy setting
+  turned on the store never answered through the load balancer, so the store is installed as an http store and
+  the load balancer redirects to https.
+
+Found by this run and not fixed: on a cluster with Windows nodes, Linux Pods without a node selector land on
+them (it happened to the Pod of `install aws-lb-controller`), and the Classic Load Balancer of `--public` loses
+the requests that go through them. Both are in [issue 39](https://github.com/brunokktro/eksdemo/issues/39), with
+a proposal.
+
+One thing about the tests themselves: `kubectl port-forward` to a Pod on a node that joined seconds before fails
+with a TLS error until the kubelet has its serving certificate. The first checks of the .NET sample
+failed for that reason and passed on a second try.
+
 ## Found and fixed by the run of 2026-12-10
 
 Running the recipes found defects that reading the code did not:

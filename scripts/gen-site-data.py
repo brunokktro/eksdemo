@@ -60,6 +60,9 @@ TUTORIALS = {
     "agent-sandbox": "nitro-sandbox.md",
     "autoscaling-rightsizing": "auto-mode.md",
     "rancher": "install-rancher.md",
+    "example-retail-store": "example-apps.md",
+    "example-dotnet": "example-apps.md",
+    "example-nopcommerce": "example-apps.md",
 }
 
 # Flags every application has: left out of the per-application option list.
