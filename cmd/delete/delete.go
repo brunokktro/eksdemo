@@ -14,6 +14,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/resource/irsa"
 	"github.com/awslabs/eksdemo/pkg/resource/load_balancer"
 	"github.com/awslabs/eksdemo/pkg/resource/log_group"
+	"github.com/awslabs/eksdemo/pkg/resource/network_interface"
 	"github.com/awslabs/eksdemo/pkg/resource/nodegroup"
 	"github.com/awslabs/eksdemo/pkg/resource/organization"
 	"github.com/awslabs/eksdemo/pkg/resource/security_group"
@@ -46,6 +47,7 @@ func NewDeleteCmd() *cobra.Command {
 	cmd.AddCommand(irsa.NewResource().NewDeleteCmd())
 	cmd.AddCommand(load_balancer.NewResource().NewDeleteCmd())
 	cmd.AddCommand(log_group.NewResource().NewDeleteCmd())
+	cmd.AddCommand(network_interface.NewResource().NewDeleteCmd())
 	cmd.AddCommand(nodegroup.NewResource().NewDeleteCmd())
 	cmd.AddCommand(organization.NewResource().NewDeleteCmd())
 	cmd.AddCommand(NewSageMakerCmd())

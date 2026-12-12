@@ -139,7 +139,11 @@ func (r *Resource) NewDeleteCmd() *cobra.Command {
 				return fmt.Errorf("feature not yet implemented")
 			}
 
-			return r.Delete()
+			if err := r.Delete(); err != nil {
+				return err
+			}
+
+			return r.PostDelete()
 		},
 	}
 	r.DeleteFlags = r.Options.AddDeleteFlags(cmd, r.DeleteFlags)

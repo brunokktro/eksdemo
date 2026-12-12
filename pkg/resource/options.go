@@ -17,6 +17,7 @@ type Options interface {
 	AddUpdateFlags(*cobra.Command, cmd.Flags) cmd.Flags
 	Common() *CommonOptions
 	PostCreate() error
+	PostDelete() error
 	PreCreate() error
 	PreDelete() error
 	SetName(string)
@@ -130,6 +131,10 @@ func (o *CommonOptions) EksdemoVersion() string {
 }
 
 func (o *CommonOptions) PostCreate() error {
+	return nil
+}
+
+func (o *CommonOptions) PostDelete() error {
 	return nil
 }
 

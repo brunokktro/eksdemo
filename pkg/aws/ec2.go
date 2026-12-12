@@ -100,6 +100,13 @@ func NewEC2NetworkInterfaceInstanceFilter(instanceId string) types.Filter {
 	}
 }
 
+func NewEC2NetworkInterfaceStatusFilter(status string) types.Filter {
+	return types.Filter{
+		Name:   aws.String("status"),
+		Values: []string{status},
+	}
+}
+
 func NewEC2NetworkInterfaceIpFilter(ipAddress string) types.Filter {
 	return types.Filter{
 		Name:   aws.String("addresses.private-ip-address"),
@@ -142,6 +149,13 @@ func NewEC2SubnetFilter(subnetId string) types.Filter {
 	}
 }
 
+func NewEC2TagFilter(key, value string) types.Filter {
+	return types.Filter{
+		Name:   aws.String("tag:" + key),
+		Values: []string{value},
+	}
+}
+
 func NewEC2TagKeyFilter(tagKey string) types.Filter {
 	return types.Filter{
 		Name:   aws.String("tag-key"),
@@ -171,6 +185,15 @@ func (c *EC2Client) CreateTags(resources []string, tags map[string]string) error
 	_, err := c.Client.CreateTags(context.Background(), &ec2.CreateTagsInput{
 		Resources: resources,
 		Tags:      toEC2Tags(tags),
+	})
+
+	return err
+}
+
+// Deletes the specified network interface. You must detach the network interface before you can delete it.
+func (c *EC2Client) DeleteNetworkInterface(id string) error {
+	_, err := c.Client.DeleteNetworkInterface(context.Background(), &ec2.DeleteNetworkInterfaceInput{
+		NetworkInterfaceId: aws.String(id),
 	})
 
 	return err

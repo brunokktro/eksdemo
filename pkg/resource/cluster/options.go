@@ -22,6 +22,7 @@ import (
 	"github.com/awslabs/eksdemo/pkg/resource/cloudformation_stack"
 	"github.com/awslabs/eksdemo/pkg/resource/irsa"
 	"github.com/awslabs/eksdemo/pkg/resource/kms/key"
+	"github.com/awslabs/eksdemo/pkg/resource/network_interface"
 	"github.com/awslabs/eksdemo/pkg/resource/nodegroup"
 	"github.com/awslabs/eksdemo/pkg/template"
 	"github.com/spf13/cobra"
@@ -307,6 +308,21 @@ func (o *ClusterOptions) PreDelete() error {
 				return err
 			}
 		}
+	}
+
+	return nil
+}
+
+// PostDelete runs after `eksctl delete cluster` returned: the node groups are gone and CloudFormation has
+// started to delete the cluster stack, but has not reached the subnets yet.
+func (o *ClusterOptions) PostDelete() error {
+	deleted, err := network_interface.DeleteLeftByCluster(aws.NewEC2Client(), o.ClusterName)
+	for _, id := range deleted {
+		fmt.Printf("Deleted network interface %q, left detached by the VPC CNI\n", id)
+	}
+	if err != nil {
+		return fmt.Errorf("%w\nthe cluster stack cannot delete its subnets while the interface exists: "+
+			"run `eksdemo delete network-interface <id>` and delete the stack %q again", err, "eksctl-"+o.ClusterName+"-cluster")
 	}
 
 	return nil
