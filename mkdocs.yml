@@ -96,15 +96,13 @@ validation:
 
 nav:
   - Home: index.md
+  - Demos:
+      - Demos: demos.md
+      - What was run and checked: VALIDATED-DEMOS.md
+      - Screenshots: screenshots.md
   - Get started:
       - Install: install.md
       - Quick start: quick-start.md
-      - Demo recipes: recipes.md
-      - Screenshots: screenshots.md
-  - Catalog:
-      - Application catalog: catalog.md
-      - Validated demos: VALIDATED-DEMOS.md
-      - Catalog status: CATALOG-STATUS.md
   - Tutorials:
       - tutorials.md
       - Basics:
@@ -126,8 +124,11 @@ nav:
           - Windows containers: windows-containers.md
           - EKS Hybrid Nodes: hybrid-nodes.md
           - Platform demo with kro and ACK: platform-demo-kro-ack.md
-  - Reference:
+  - Building blocks:
+      - Applications: catalog.md
+      - Chart versions: CATALOG-STATUS.md
       - Get commands: get-commands.md
+  - Reference:
       - Changelog: changelog.md
   - About:
       - Why eksdemo: why.md

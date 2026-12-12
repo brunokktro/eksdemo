@@ -18,10 +18,10 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="{{ config.repo_url }}/releases/latest">{{ h.release }}</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Create a cluster, install any of {{ h.apps }} applications with their IAM roles and dependencies, show the result, and delete everything. One command each.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, {{ h.demos }} demos run on a real cluster.</p>
         <div class="ek-actions">
-          <a class="ek-btn ek-btn--primary" href="{{ 'quick-start/' | url }}">Get started {% include ".icons/material/arrow-right.svg" %}</a>
-          <a class="ek-btn" href="{{ 'catalog/' | url }}">{% include ".icons/material/magnify.svg" %} Browse the catalog</a>
+          <a class="ek-btn ek-btn--primary" href="{{ 'demos/' | url }}">See the demos {% include ".icons/material/arrow-right.svg" %}</a>
+          <a class="ek-btn" href="{{ 'quick-start/' | url }}">{% include ".icons/material/play.svg" %} Quick start</a>
           <a class="ek-btn ek-btn--ghost" href="{{ config.repo_url }}">{% include ".icons/material/github.svg" %} GitHub</a>
         </div>
         <div class="ek-install">
@@ -46,10 +46,27 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="{{ 'catalog/' | url }}"><strong data-ek-count-to="{{ h.apps }}">{{ h.apps }}</strong><span>applications in the catalog</span></a>
-      <a href="{{ 'get-commands/' | url }}"><strong data-ek-count-to="{{ h.gets }}">{{ h.gets }}</strong><span>kubectl-like get commands</span></a>
-      <a href="{{ 'VALIDATED-DEMOS/' | url }}"><strong data-ek-count-to="{{ h.tested }}">{{ h.tested }}</strong><span>applications tested on a real cluster</span></a>
+      <a href="{{ 'demos/' | url }}"><strong data-ek-count-to="{{ h.demos }}">{{ h.demos }}</strong><span>demos, each run on a real cluster</span></a>
       <a href="{{ 'tutorials/' | url }}"><strong data-ek-count-to="{{ h.tutorials }}">{{ h.tutorials }}</strong><span>step-by-step tutorials</span></a>
+      <a href="{{ 'catalog/' | url }}"><strong data-ek-count-to="{{ h.apps }}">{{ h.apps }}</strong><span>building blocks behind the demos</span></a>
+      <a href="{{ 'get-commands/' | url }}"><strong data-ek-count-to="{{ h.gets }}">{{ h.gets }}</strong><span>kubectl-like get commands</span></a>
+    </div>
+  </section>
+
+  <section class="ek-section ek-section--tint">
+    <div class="ek-wrap">
+      <p class="ek-kicker">Demos</p>
+      <h2>Pick what you want to show. Start and end with an empty account.</h2>
+      <div class="ek-recipes">
+        {% for recipe in h.recipes %}
+        <a class="ek-recipe" href="{{ 'demos/' | url }}#{{ recipe.anchor }}">
+          <h3>{{ recipe.name | e }}</h3>
+          <p>{{ recipe.shows }}</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {{ recipe.run | e }}</p>
+        </a>
+        {% endfor %}
+      </div>
+      <p class="ek-more"><a class="ek-btn ek-btn--outline" href="{{ 'demos/' | url }}">The commands of each demo {% include ".icons/material/arrow-right.svg" %}</a></p>
     </div>
   </section>
 
@@ -133,23 +150,6 @@
   </section>
 
   <section class="ek-section ek-section--tint">
-    <div class="ek-wrap">
-      <p class="ek-kicker">Demo recipes</p>
-      <h2>Short, repeatable demos that start and end with an empty account</h2>
-      <div class="ek-recipes">
-        {% for recipe in h.recipes[:6] %}
-        <article>
-          <h3>{{ recipe.name | e }}</h3>
-          <p>{{ recipe.commands }}</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {{ recipe.run | e }}</p>
-        </article>
-        {% endfor %}
-      </div>
-      <p class="ek-more"><a class="ek-btn ek-btn--outline" href="{{ 'recipes/' | url }}">All {{ h.recipes | length }} recipes {% include ".icons/material/arrow-right.svg" %}</a></p>
-    </div>
-  </section>
-
-  <section class="ek-section">
     <div class="ek-wrap ek-how">
       <div>
         <p class="ek-kicker">How it works</p>

@@ -3,6 +3,14 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is [v0.18.2](https://github.com/awslabs/eksdemo/releases/tag/v0.18.2).
 
+## Unreleased
+
+### Changed
+
+- The website opens with the demos: what each one shows, its commands and the building blocks it uses. The
+  application catalog is now "Building blocks", with one card per `eksdemo install` command, so that a command
+  with sub-commands such as `ack` is one entry. The demo table of the README has a "What it shows" column.
+
 ## v0.20.0
 
 Released on 2026-12-12. Newer charts and libraries, a website, `delete network-interface` and a fix of `delete cluster`.

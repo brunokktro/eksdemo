@@ -105,19 +105,19 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 
 *Ephemeral demos instead of long-lived lab accounts. Source: [`docs/architecture/eksdemo-demo-lifecycle.drawio`](docs/architecture/eksdemo-demo-lifecycle.drawio).*
 
-| Demo | Commands | Run on 1.35 |
-|---|---|---|
-| Karpenter scaling | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
-| Sample app without a public URL | `eksdemo install example-game-2048 -c demo` then `kubectl -n game-2048 port-forward service/service-2048 8080:80` | Yes |
-| Sample app behind a load balancer | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo --nlb` ([tutorial](docs/install-game-2048.md) for an ALB with TLS) | Yes |
-| Observability | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
-| GitOps | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
-| Graviton nodes | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
-| Windows containers | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
-| EKS Hybrid Nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
-| Your own API with kro and ACK | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
-| Browser IDE for the demo | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
-| Clean up | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
+| Demo | What it shows | Commands | Run on 1.35 |
+|---|---|---|---|
+| Karpenter scaling | 12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
+| Sample app without a public URL | The 2048 game in your browser through `kubectl port-forward`, with nothing exposed to the internet | `eksdemo install example-game-2048 -c demo` then `kubectl -n game-2048 port-forward service/service-2048 8080:80` | Yes |
+| Sample app behind a load balancer | The AWS Load Balancer Controller creates a Network Load Balancer for the game | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo --nlb` ([tutorial](docs/install-game-2048.md) for an ALB with TLS) | Yes |
+| Observability | Prometheus and Grafana for the cluster, reached through `kubectl port-forward` | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
+| GitOps | Argo CD running, with the admin login you chose | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
+| Graviton nodes | arm64 nodes next to the x86 ones | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
+| Windows containers | A Windows Server node group and IIS answering inside a pod | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
+| EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
+| Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
+| Browser IDE for the demo | VS Code in the browser with `kubectl` and the Kubernetes tools, with no inbound access to the instance | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
+| Clean up | Nothing of the demo is left in the account | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
 
 "Run on 1.35" means the commands were executed on a real cluster and the result was checked, not only installed.
 The details, versions and dates are in [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md).

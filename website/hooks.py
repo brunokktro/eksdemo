@@ -28,11 +28,11 @@ BLOB = f"{REPO}/blob/main/"
 SECTIONS = {
     "Quick start": "quick-start.md",
     "What changed in this fork": "fork.md",
-    "Demo recipes": "recipes.md",
+    "Demo recipes": "demos.md",
     "Why `eksdemo`?": "why.md",
     "Screenshots": "screenshots.md",
     "Install `eksdemo`": "install.md",
-    "Application Catalog": "catalog.md",
+    "Application Catalog": "catalog.md",  # shown as "Building blocks": the pieces the demos are made of
     "Kubectl-like get commands": "get-commands.md",
     "Tutorials": "tutorials.md",
     "Workshops and learning resources": "resources.md",
@@ -134,54 +134,119 @@ def need(condition, message):
 
 # ---------------------------------------------------------------- generated blocks
 
-def catalog_html(data, anchors):
+def member_html(a, anchors, used_in, grouped):
+    """One application: its command, version, marks and options. `grouped` is true inside a group card."""
+    text = " ".join([a["id"], a["desc"], a["group_desc"], a["category"]] + [o["name"] for o in a["options"]]).lower()
+    meta = []
+    if a["chart"]:
+        meta.append(f'<li>chart {html.escape(a["chart"])}</li>')
+    if a["validated"]:
+        meta.append(f'<li class="ek-tested" title="{html.escape(re.sub("`", "", a["validated"]["checked"]))}">'
+                    f'<span aria-hidden="true">&#10003;</span> Tested on {a["validated"]["date"]}</li>')
+    for demo in used_in.get(a["id"], []):
+        meta.append(f'<li class="ek-used"><a href="../demos/#{slug(demo)}">Demo: {html.escape(demo)}</a></li>')
+    if a["tutorial"]:
+        meta.append(f'<li><a href="../{a["tutorial"][:-3]}/">Tutorial</a></li>')
+    details = ""
+    if a["validated"]:
+        details += f'<p class="ek-checked"><strong>What was checked:</strong> {inline(a["validated"]["checked"], anchors, "../", "docs")}</p>'
+    if a["options"]:
+        rows = "".join(
+            f'<dt><code>--{html.escape(o["name"])}</code>{" <code>" + html.escape(o["short"]) + "</code>" if o["short"] else ""}</dt>'
+            f'<dd>{html.escape(o["desc"])}</dd>' for o in a["options"])
+        n = len(a["options"])
+        details += f'<details><summary>{n} option{"s" if n != 1 else ""}</summary><dl>{rows}</dl></details>'
+    command = html.escape(a["command"])
+    title = f'<h4>{html.escape(a["name"])}</h4>' if grouped else ""
+    desc = f'<p class="ek-desc">{html.escape(a["desc"])}</p>'
+    return (
+        f'<div class="ek-member" id="{a["id"]}" data-ek-tested="{1 if a["validated"] else 0}" '
+        f'data-ek-demo="{1 if a["id"] in used_in else 0}" data-ek-text="{html.escape(text)}">'
+        f'{title}{desc}'
+        f'<div class="ek-cmd"><code>{command}</code>'
+        f'<button type="button" class="ek-copy" data-ek-copy="{command}" aria-label="Copy the command">Copy</button></div>'
+        f'<ul class="ek-meta">{"".join(meta)}</ul>{details}</div>')
+
+
+def catalog_html(data, anchors, used_in):
+    """One card per `eksdemo install` command. A command with sub-commands, such as `ack`, is one card that lists
+    its applications, so that nine controllers of the same kind do not look like nine products."""
     apps, cats = data["apps"], data["categories"]
+    cards = {}  # top-level command -> its applications, in the order of the binary
+    for a in apps:
+        cards.setdefault(a["group"] or a["id"], []).append(a)
+
     chips = [f'<button type="button" class="ek-chip" data-ek-cat="all" aria-pressed="true">All <span>{len(apps)}</span></button>']
     for c in cats:
         n = sum(1 for a in apps if a["category"] == c)
         chips.append(f'<button type="button" class="ek-chip" data-ek-cat="{html.escape(c)}" aria-pressed="false">{html.escape(c)} <span>{n}</span></button>')
     tested = sum(1 for a in apps if a["validated"])
+    in_demo = sum(1 for a in apps if a["id"] in used_in)
     out = [
         '<div class="ek-catalog" data-ek-catalog>',
         '<div class="ek-toolbar">',
-        '<label class="ek-search"><span class="ek-sr">Search the catalog</span>'
+        '<label class="ek-search"><span class="ek-sr">Search the building blocks</span>'
         f'<input type="search" data-ek-search placeholder="Search {len(apps)} applications: karpenter, ingress, prometheus ..." autocomplete="off"></label>',
         f'<div class="ek-chips" role="group" aria-label="Category">{"".join(chips)}</div>',
-        f'<label class="ek-toggle"><input type="checkbox" data-ek-tested> Only the {tested} tested on a real cluster</label>',
+        '<div class="ek-toggles">'
+        f'<label class="ek-toggle"><input type="checkbox" data-ek-demo> Only the {in_demo} used in a demo</label>'
+        f'<label class="ek-toggle"><input type="checkbox" data-ek-tested> Only the {tested} tested on a real cluster</label>'
+        '</div>',
         f'<p class="ek-count" data-ek-count aria-live="polite">{len(apps)} applications</p>',
         '</div>',
         '<div class="ek-grid">',
     ]
-    for a in apps:
-        text = " ".join([a["id"], a["desc"], a["group_desc"], a["category"]] + [o["name"] for o in a["options"]]).lower()
-        meta = []
-        if a["chart"]:
-            meta.append(f'<li>chart {html.escape(a["chart"])}</li>')
-        if a["validated"]:
-            meta.append(f'<li class="ek-tested" title="{html.escape(re.sub("`", "", a["validated"]["checked"]))}">'
-                        f'<span aria-hidden="true">&#10003;</span> Tested on {a["validated"]["date"]}</li>')
-        if a["tutorial"]:
-            meta.append(f'<li><a href="../{a["tutorial"][:-3]}/">Tutorial</a></li>')
-        options = ""
-        if a["options"]:
-            rows = "".join(
-                f'<dt><code>--{html.escape(o["name"])}</code>{" <code>" + html.escape(o["short"]) + "</code>" if o["short"] else ""}</dt>'
-                f'<dd>{html.escape(o["desc"])}</dd>' for o in a["options"])
-            n = len(a["options"])
-            options = f'<details><summary>{n} option{"s" if n != 1 else ""}</summary><dl>{rows}</dl></details>'
-        checked = ""
-        if a["validated"]:
-            checked = f'<p class="ek-checked"><strong>What was checked:</strong> {inline(a["validated"]["checked"], anchors, "../", "docs")}</p>'
-        command = html.escape(a["command"])
+    for name, members in cards.items():
+        first = members[0]
+        grouped = bool(first["group"])
+        count = f'<span class="ek-n">{len(members)} applications</span>' if grouped else ""
+        lead = f'<p class="ek-desc">{html.escape(first["group_desc"])}</p>' if grouped else ""
+        body = "".join(member_html(a, anchors, used_in, grouped) for a in members)
         out.append(
-            f'<article class="ek-card" id="{a["id"]}" data-ek-cat="{html.escape(a["category"])}" '
-            f'data-ek-tested="{1 if a["validated"] else 0}" data-ek-text="{html.escape(text)}">'
-            f'<header><h3>{html.escape(a["id"])}</h3><span class="ek-cat">{html.escape(a["category"])}</span></header>'
-            f'<p class="ek-desc">{html.escape(a["desc"])}</p>'
-            f'<div class="ek-cmd"><code>{command}</code>'
-            f'<button type="button" class="ek-copy" data-ek-copy="{command}" aria-label="Copy the command">Copy</button></div>'
-            f'<ul class="ek-meta">{"".join(meta)}</ul>{checked}{options}</article>')
+            f'<article class="ek-card{" ek-card--group" if grouped else ""}" data-ek-cat="{html.escape(first["category"])}">'
+            f'<header><h3>{html.escape(name)}</h3>{count}<span class="ek-cat">{html.escape(first["category"])}</span></header>'
+            f'{lead}{body}</article>')
     out += ['</div>', '<p class="ek-empty" data-ek-empty hidden>No application matches. Clear the search or pick another category.</p>', '</div>']
+    return "\n".join(out)
+
+
+def demo_rows(sections, anchors, data):
+    """The rows of the demo recipes table of the README, with the commands and the applications of each one."""
+    ids = {a["id"] for a in data["apps"]}
+    rows = []
+    for line in sections["Demo recipes"].splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 4 or cells[0] == "Demo" or set(cells[0]) <= set("-: "):
+            continue
+        commands = [c for c in re.findall(r"`([^`]+)`", cells[2]) if c.startswith(("eksdemo ", "kubectl "))]
+        pieces = []
+        for c in commands:
+            m = re.match(r"eksdemo install ([a-z0-9-]+)", c)
+            if m:
+                need(m.group(1) in ids, f'the demo "{cells[0]}" installs `{m.group(1)}`, which is not an application of the binary')
+                pieces.append(m.group(1))
+        rows.append({"name": cells[0], "shows": inline(cells[1], anchors), "commands_md": cells[2], "commands": commands,
+                     "pieces": pieces, "run": cells[3]})
+    need(rows, "the demo recipes table of README.md was not found, or does not have four columns")
+    return rows
+
+
+def demos_html(rows, anchors):
+    out = ['<div class="ek-demos">']
+    for r in rows:
+        copy = html.escape("\n".join(r["commands"]))
+        pieces = "".join(f'<li><a href="../catalog/#{p}">{html.escape(p)}</a></li>' for p in r["pieces"])
+        out.append(
+            f'<article class="ek-demo" id="{slug(r["name"])}">'
+            f'<header><h3>{html.escape(r["name"])}</h3>'
+            f'<span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {html.escape(r["run"])}</span></header>'
+            f'<p class="ek-shows">{r["shows"]}</p>'
+            f'<p class="ek-cmds">{inline(r["commands_md"], anchors, "../")}</p>'
+            f'<div class="ek-demo__foot">'
+            f'<button type="button" class="ek-copy" data-ek-copy="{copy}" aria-label="Copy the commands of this demo">Copy the commands</button>'
+            + (f'<ul class="ek-meta"><li class="ek-label">Building blocks</li>{pieces}</ul>' if pieces else "")
+            + '</div></article>')
+    out.append('</div>')
     return "\n".join(out)
 
 
@@ -204,22 +269,36 @@ def get_html(data):
 def pages(sections, anchors, data):
     """{page: Markdown} for every generated page."""
     out = {}
+    rows = demo_rows(sections, anchors, data)
+    used_in = {}
+    for r in rows:
+        for piece in r["pieces"]:
+            used_in.setdefault(piece, []).append(r["name"])
     for title, page in SECTIONS.items():
         need(title in sections, f'README.md has no "## {title}" section')
         body = promote(sections[title])
+        if page == "demos.md":
+            # the table of the README becomes one card per demo; the text around it stays
+            lines = body.splitlines()
+            table = [k for k, l in enumerate(lines) if l.startswith("|")]
+            need(table, "the demo recipes section of README.md has no table")
+            body = "\n".join(lines[:table[0]]) + "\n\n" + demos_html(rows, anchors) + "\n\n" + "\n".join(lines[table[-1] + 1:])
         if page == "catalog.md":
             marker = "The application catalog includes:"
             need(marker in body, f'the catalog section of README.md lost the line "{marker}"')
-            body = body.split(marker)[0].rstrip() + "\n\nSearch by name, pick a category, or keep only what was run on a real cluster. " \
+            body = body.split(marker)[0].rstrip() + "\n\nThese are the pieces the [demos](#demo-recipes) are made of. " \
+                "Search by name, pick a category, or keep only what a demo uses or what was run on a real cluster. " \
                 "The data comes from the `eksdemo` binary: every application, its default chart version and its options.\n\n" \
-                + catalog_html(data, anchors)
+                + catalog_html(data, anchors, used_in)
         if page == "get-commands.md":
             lines = body.splitlines()
             first = next((i for i, l in enumerate(lines) if l.startswith("* `")), None)
             need(first is not None, "the get commands section of README.md lost its list")
             body = "\n".join(lines[:first]).rstrip() + "\n\n" + get_html(data)
-        front = {"catalog.md": "---\nhide:\n  - navigation\n  - toc\n---\n\n", "get-commands.md": "---\nhide:\n  - toc\n---\n\n"}.get(page, "")
-        out[page] = front + f"# {title}\n\n" + rewrite(body, "root", anchors) + "\n"
+        no_toc = "---\nhide:\n  - toc\n---\n\n"
+        front = {"catalog.md": "---\nhide:\n  - navigation\n  - toc\n---\n\n", "get-commands.md": no_toc, "demos.md": no_toc}.get(page, "")
+        heading = {"catalog.md": "Building blocks", "demos.md": "Demos"}.get(page, title)
+        out[page] = front + f"# {heading}\n\n" + rewrite(body, "root", anchors) + "\n"
     for name, page in ROOT_FILES.items():
         out[page] = rewrite(read(name), "root", anchors)
     return out
@@ -254,18 +333,15 @@ def home(sections, anchors, data):
              for t, c, alt, src in re.findall(r"^\*\*(.+?)\*\* (.+?)\n\n!\[(.+?)\]\((docs/images/[^)]+)\)", sections["Screenshots"], re.M)]
     need(shots, "the screenshots section of README.md has no captioned image")
 
-    recipes = []
-    for line in sections["Demo recipes"].splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 3 and cells[0] != "Demo" and not set(cells[0]) <= set("-: "):
-            recipes.append({"name": cells[0], "commands": inline(cells[1], anchors), "run": cells[2]})
-    need(recipes, "the demo recipes table of README.md was not found")
+    recipes = [{"name": r["name"], "shows": r["shows"], "commands": inline(r["commands_md"], anchors), "run": r["run"],
+                "anchor": slug(r["name"])} for r in demo_rows(sections, anchors, data)]
 
     return {
         "release": data["release"],
         "apps": len(data["apps"]),
         "gets": len(data["get"]),  # not "get": in a template `h.get` is the method of the dict
         "tested": sum(1 for a in data["apps"] if a["validated"]),
+        "demos": len(recipes),
         "tutorials": len(re.findall(r"^\* \[", sections["Tutorials"], re.M)),
         "setup": setup.splitlines(),
         "terminal": terminal,

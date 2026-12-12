@@ -7,10 +7,11 @@ The site has no content of its own. To change a page, change its source:
 
 | Page | Source |
 |---|---|
-| Install, quick start, recipes, screenshots, why, what changed, resources, support | the section of the same name in [`README.md`](../README.md) |
+| Demos | the "Demo recipes" table of [`README.md`](../README.md): one card per row, and the applications of its `eksdemo install` commands become its building blocks |
+| Install, quick start, screenshots, why, what changed, resources, support | the section of the same name in [`README.md`](../README.md) |
 | Tutorials, validated demos, catalog status | the files in [`docs/`](../docs) |
 | Changelog, contributing | [`CHANGELOG.md`](../CHANGELOG.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
-| Application catalog, get commands, the numbers of the home page | `docs/assets/data/catalog.json`, written by [`scripts/gen-site-data.py`](../scripts/gen-site-data.py) from the `eksdemo` binary |
+| Building blocks, get commands, the numbers of the home page | `docs/assets/data/catalog.json`, written by [`scripts/gen-site-data.py`](../scripts/gen-site-data.py) from the `eksdemo` binary |
 | Home page layout and feature texts | [`overrides/home.html`](overrides/home.html) |
 
 [`hooks.py`](hooks.py) turns the README sections into pages and rewrites the links written for GitHub.
