@@ -93,10 +93,11 @@ func TestLiveReadAndPlan(t *testing.T) {
 		t.Error("a plan with the dry run turned off was accepted")
 	}
 
-	// The plan changed nothing: the namespace of the application does not exist.
-	out, _ := exec.Command("kubectl", "get", "namespace", "inflate", "--ignore-not-found", "-o", "name").CombinedOutput()
+	// The plan changed nothing: the Deployment of the application is not on the cluster. The namespace is not
+	// a good witness, because an uninstall leaves it.
+	out, _ := exec.Command("kubectl", "-n", "inflate", "get", "deployment", "inflate", "--ignore-not-found", "-o", "name").CombinedOutput()
 	if strings.TrimSpace(string(out)) != "" {
-		t.Errorf("after the plan the namespace exists: %s", out)
+		t.Errorf("after the plan the Deployment exists: %s", out)
 	}
 
 	var plannedCluster CommandOut
