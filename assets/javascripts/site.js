@@ -52,9 +52,12 @@
   /* ---------------------------------------------------------------- catalog page */
 
   all("[data-ek-catalog]").forEach(function (catalog) {
+    /* A card is one `eksdemo install` command. It holds one application, or the applications of a group. */
     var cards = all(".ek-card", catalog);
+    var members = all(".ek-member", catalog);
     var search = catalog.querySelector("[data-ek-search]");
-    var tested = catalog.querySelector("[data-ek-tested]");
+    var tested = catalog.querySelector("input[data-ek-tested]");
+    var inDemo = catalog.querySelector("input[data-ek-demo]");
     var chips = all("[data-ek-cat].ek-chip", catalog);
     var count = catalog.querySelector("[data-ek-count]");
     var empty = catalog.querySelector("[data-ek-empty]");
@@ -64,16 +67,23 @@
       var words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
       var shown = 0;
       cards.forEach(function (card) {
-        var text = card.getAttribute("data-ek-text");
-        var match = (category === "all" || card.getAttribute("data-ek-cat") === category) &&
-          (!tested.checked || card.getAttribute("data-ek-tested") === "1") &&
-          words.every(function (word) { return text.indexOf(word) !== -1; });
-        card.hidden = !match;
-        if (match) { shown += 1; }
+        var inCategory = category === "all" || card.getAttribute("data-ek-cat") === category;
+        var visible = 0;
+        all(".ek-member", card).forEach(function (member) {
+          var text = member.getAttribute("data-ek-text");
+          var match = inCategory &&
+            (!tested.checked || member.getAttribute("data-ek-tested") === "1") &&
+            (!inDemo.checked || member.getAttribute("data-ek-demo") === "1") &&
+            words.every(function (word) { return text.indexOf(word) !== -1; });
+          member.hidden = !match;
+          if (match) { visible += 1; }
+        });
+        card.hidden = visible === 0;
+        shown += visible;
       });
-      count.textContent = shown === cards.length
-        ? cards.length + " applications"
-        : shown + " of " + cards.length + " applications";
+      count.textContent = shown === members.length
+        ? members.length + " applications"
+        : shown + " of " + members.length + " applications";
       empty.hidden = shown !== 0;
     }
 
@@ -86,6 +96,7 @@
     });
     search.addEventListener("input", apply);
     tested.addEventListener("change", apply);
+    inDemo.addEventListener("change", apply);
 
     /* "?app=karpenter" opens the page already filtered. Not "q": the site search owns that parameter. */
     var query = new URLSearchParams(window.location.search).get("app");

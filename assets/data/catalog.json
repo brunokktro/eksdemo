@@ -1,5 +1,5 @@
 {
- "release": "v0.19.0",
+ "release": "v0.20.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -632,28 +632,6 @@
    "chart": "",
    "version": "1.247352.0b251908",
    "options": [],
-   "tutorial": "",
-   "validated": null
-  },
-  {
-   "id": "core-dump-handler",
-   "command": "eksdemo install core-dump-handler -c <cluster>",
-   "group": "",
-   "group_desc": "",
-   "name": "core-dump-handler",
-   "desc": "Automatically saves core dumps to S3",
-   "category": "Observability",
-   "chart": "v8.10.0",
-   "version": "v8.10.0",
-   "options": [
-    {
-     "name": "dont-include-crio-exe",
-     "short": "",
-     "type": "bool",
-     "desc": "don't include CRI-O executable",
-     "default": ""
-    }
-   ],
    "tutorial": "",
    "validated": null
   },

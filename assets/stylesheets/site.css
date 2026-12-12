@@ -312,6 +312,155 @@
   color: var(--ek-muted);
 }
 
+.ek-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+}
+
+/* a command with sub-commands: one card for the group, its applications inside */
+
+.ek-card--group {
+  grid-column: 1 / -1;
+}
+
+.ek-card--group header {
+  justify-content: flex-start;
+}
+
+.ek-card--group .ek-cat {
+  margin-left: auto;
+}
+
+.ek-n {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ek-border);
+  border-radius: 999px;
+  color: var(--ek-muted);
+  font-size: 0.6rem;
+}
+
+.ek-member {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ek-member[hidden] {
+  display: none;
+}
+
+.ek-member:target {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 0.35rem;
+  border-radius: 6px;
+}
+
+.ek-card--group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.9rem 1.1rem;
+}
+
+.ek-card--group > header,
+.ek-card--group > .ek-desc {
+  grid-column: 1 / -1;
+}
+
+.ek-card--group .ek-member {
+  padding: 0.7rem 0.8rem 0.8rem;
+  border: 1px dashed var(--ek-border);
+  border-radius: 10px;
+}
+
+.md-typeset .ek-member h4 {
+  margin: 0;
+  font: 700 0.76rem var(--md-code-font-family, monospace);
+}
+
+.md-typeset ul.ek-meta li.ek-used {
+  border-style: double;
+  border-width: 3px;
+}
+
+.md-typeset ul.ek-meta li.ek-label {
+  padding-left: 0;
+  border: 0;
+  color: var(--ek-muted);
+}
+
+/* ------------------------------------------------------------ demos page */
+
+.ek-demos {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.4rem 0;
+}
+
+.ek-demo {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--ek-border);
+  border-left: 4px solid var(--ek-orange);
+  border-radius: var(--ek-radius);
+  background: var(--ek-card);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ek-demo:hover,
+.ek-demo:target {
+  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.55);
+}
+
+.ek-demo:target {
+  outline: 2px solid var(--md-accent-fg-color);
+}
+
+.ek-demo header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+.md-typeset .ek-demo h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ek-demo .ek-run {
+  color: var(--ek-accent-text);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.md-typeset .ek-demo .ek-shows {
+  margin: 0.45rem 0 0.7rem;
+  font-size: 0.8rem;
+}
+
+.md-typeset .ek-demo .ek-cmds {
+  margin: 0 0 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 9px;
+  background: var(--md-code-bg-color);
+  font-size: 0.72rem;
+  line-height: 1.9;
+}
+
+.ek-demo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.ek-demo__foot .ek-copy {
+  color: var(--md-default-fg-color);
+}
+
 /* ------------------------------------------------------------ get commands page */
 
 .ek-table .ek-search {
@@ -762,8 +911,13 @@
   gap: 0.9rem;
 }
 
+.ek-home a.ek-recipe {
+  display: block;
+  color: var(--md-default-fg-color);
+}
+
 .ek-features article,
-.ek-recipes article {
+.ek-recipes .ek-recipe {
   padding: 1.2rem 1.2rem 1.1rem;
   border: 1px solid var(--ek-border);
   border-radius: var(--ek-radius);
@@ -772,7 +926,7 @@
 }
 
 .ek-features article:hover,
-.ek-recipes article:hover {
+.ek-recipes .ek-recipe:hover {
   transform: translateY(-3px);
   border-color: var(--md-accent-fg-color);
 }
@@ -1014,8 +1168,9 @@
 
   .ek-card,
   .ek-btn,
+  .ek-demo,
   .ek-features article,
-  .ek-recipes article {
+  .ek-recipes .ek-recipe {
     transition: none;
   }
 }
