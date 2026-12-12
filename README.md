@@ -10,6 +10,8 @@ The easy button for learning, testing, and demoing Amazon EKS:
 * Customize application installs easily with simple command line flags
 * Query and search AWS resources with over 60 kubectl-like get commands
 
+**Website: [brunokktro.github.io/eksdemo](https://brunokktro.github.io/eksdemo/)**, with a searchable application catalog, the tutorials and the demo recipes.
+
 > Note: `eksdemo` is in beta and is intended for demo and test environments only.
 
 ![The eksdemo browser IDE: VS Code in dark mode with a terminal that opens on an "EKS Demos" banner, the cluster in use and the preinstalled tools, followed by the output of kubectl get nodes and eksdemo get cluster.](docs/images/ide-welcome.png)
@@ -45,18 +47,18 @@ The easy button for learning, testing, and demoing Amazon EKS:
 ## Quick start
 
 ```bash
-git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo && make build
+brew tap brunokktro/tap && brew trust brunokktro/tap && brew install brunokktro/tap/eksdemo
 export AWS_REGION=us-east-1
 
-./eksdemo create cluster demo                            # about 17 minutes
-./eksdemo install karpenter -c demo                      # IAM roles, SQS queue, Helm chart, default NodePool
-./eksdemo install example-inflate -c demo --replicas 12  # more pods than the nodes can hold
-kubectl get nodeclaims                                   # Karpenter adds a node in about a minute
-./eksdemo delete cluster demo
+eksdemo create cluster demo                            # about 17 minutes
+eksdemo install karpenter -c demo                      # IAM roles, SQS queue, Helm chart, default NodePool
+eksdemo install example-inflate -c demo --replicas 12  # more pods than the nodes can hold
+kubectl get nodeclaims                                 # Karpenter adds a node in about a minute
+eksdemo delete cluster demo
 ```
 
-You need Go (the version in `go.mod`), `eksctl` 0.205.0 or later, `kubectl` and AWS credentials with administrator
-access to a demo account. Add `--dry-run` to any command to see every step before it runs.
+You need `kubectl` and AWS credentials with administrator access to a demo account. Homebrew installs `eksctl` for you.
+Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to any command to see every step before it runs.
 
 ## What changed in this fork
 

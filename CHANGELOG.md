@@ -15,6 +15,7 @@ See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
   (v1.15.1), `autoscaling keda` 2.21.1, `cluster-autoscaler` chart 9.61.0, `kube-state-metrics` 9.2.0 (v2.21.0) and
   `prometheus-node-exporter` 6.0.0 (v1.13.1). `--use-previous` installs the version that was the default until now.
 - The IAM policy of the AWS Load Balancer Controller is the one published with v3.7.1.
+- The quick start of the README installs the release with Homebrew instead of building from source.
 - The release configuration writes the Homebrew formula to the tap of this fork, with `eksctl` from Homebrew as the
   dependency. It no longer opens a pull request against another tap.
 
