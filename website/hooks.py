@@ -221,10 +221,13 @@ def demo_rows(sections, anchors, data):
         commands = [c for c in re.findall(r"`([^`]+)`", cells[2]) if c.startswith(("eksdemo ", "kubectl "))]
         pieces = []
         for c in commands:
-            m = re.match(r"eksdemo install ([a-z0-9-]+)", c)
+            m = re.match(r"eksdemo install ((?:[a-z0-9][a-z0-9-]*)(?: [a-z0-9][a-z0-9-]*)?)", c)
             if m:
-                need(m.group(1) in ids, f'the demo "{cells[0]}" installs `{m.group(1)}`, which is not an application of the binary')
-                pieces.append(m.group(1))
+                # a grouped application is two words on the command line and one id: `autoscaling rightsizing`
+                words = m.group(1).split()
+                app = "-".join(words) if "-".join(words) in ids else words[0]
+                need(app in ids, f'the demo "{cells[0]}" installs `{m.group(1)}`, which is not an application of the binary')
+                pieces.append(app)
         rows.append({"name": cells[0], "shows": inline(cells[1], anchors), "commands_md": cells[2], "commands": commands,
                      "pieces": pieces, "run": cells[3]})
     need(rows, "the demo recipes table of README.md was not found, or does not have four columns")
