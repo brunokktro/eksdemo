@@ -959,6 +959,32 @@
   vertical-align: 0;
 }
 
+/* Logos of a demo card. The white tile is the same in the light and in the dark scheme: several logos are
+   black or dark blue and would disappear on a dark card. The logo itself is not cropped or recoloured. */
+.ek-logos {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.ek-logos img {
+  box-sizing: border-box;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0.28rem;
+  border: 1px solid var(--ek-border);
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.ek-logos-note {
+  margin: 0.9rem 0 0;
+  color: var(--ek-muted);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
 .ek-recipes .ek-run {
   margin-top: 0.7rem;
   color: var(--ek-accent-text);
