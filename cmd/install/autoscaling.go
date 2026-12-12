@@ -4,6 +4,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/cluster_autoscaler"
 	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/keda"
+	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/rightsizing"
 	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/vpa"
 	"github.com/spf13/cobra"
 )
@@ -48,6 +49,7 @@ func init() {
 	autoscalingApps = []func() *application.Application{
 		cluster_autoscaler.NewApp,
 		keda.NewApp,
+		rightsizing.NewApp,
 		vpa.NewApp,
 	}
 }
