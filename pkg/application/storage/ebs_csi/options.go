@@ -25,6 +25,8 @@ func newOptions() (options *EbsCsiOptions, flags cmd.Flags) {
 			Namespace:      "kube-system",
 			ServiceAccount: "ebs-csi-controller-sa",
 			EksAddonName:   "aws-ebs-csi-driver",
+			BuiltIntoAutoMode: "Auto Mode creates the EBS volumes itself. Use a StorageClass with provisioner " +
+				"\"ebs.csi.eks.amazonaws.com\"",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "2.69.0",
 				Latest:        "v1.69.0",

@@ -27,6 +27,8 @@ func newOptions() (options *KarpenterOptions, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace:      "karpenter",
 			ServiceAccount: "karpenter",
+			BuiltIntoAutoMode: "Auto Mode adds and removes nodes with its own Karpenter. " +
+				"To choose instance types, create a NodePool that points to the NodeClass named \"default\"",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "1.15.4",
 				Latest:        "1.15.4",

@@ -12,7 +12,7 @@ func NewResource() *resource.Resource {
 	resManager := &eksctl.ResourceManager{
 		Resource: "cluster",
 		ConfigTemplate: &template.TextTemplate{
-			Template: eksctl.EksctlHeader + EksctlTemplate + nodegroup.EksctlTemplate,
+			Template: eksctl.EksctlHeader + EksctlTemplate + "{{- if not .AutoMode }}" + nodegroup.EksctlTemplate + "{{- end }}",
 		},
 		DeleteFlags: []string{"--disable-nodegroup-eviction"},
 	}
@@ -32,6 +32,20 @@ func NewResource() *resource.Resource {
 }
 
 const EksctlTemplate = `
+{{- if .AutoMode }}
+
+autoModeConfig:
+  enabled: true
+{{- if .Addons }}
+
+addons:
+{{- range .Addons }}
+- name: {{ . }}
+  version: latest
+{{- end }}
+{{- end }}
+{{- else }}
+
 addons:
 - name: vpc-cni
   version: latest
@@ -48,6 +62,7 @@ addons:
 {{- range .Addons }}
 - name: {{ . }}
   version: latest
+{{- end }}
 {{- end }}
 
 cloudWatch:

@@ -3,6 +3,7 @@ package application
 import (
 	"fmt"
 
+	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
@@ -42,6 +43,10 @@ type ApplicationOptions struct {
 	// EksAddonName is the name of the EKS managed add-on that provides the same software as this application.
 	// When the cluster already runs that add-on, the install stops before it creates anything.
 	EksAddonName string
+
+	// BuiltIntoAutoMode is set on an application whose job EKS Auto Mode does as part of the cluster. It says what
+	// to use instead, and it is shown when the install stops on an Auto Mode cluster.
+	BuiltIntoAutoMode string
 
 	Account        string
 	ClusterName    string
@@ -168,11 +173,21 @@ func (o *ApplicationOptions) KubeContext() string {
 	return o.kubeContext
 }
 
-// PreDependencies runs before the dependencies of the application are created. On install it stops when the
-// cluster already runs the application as an EKS managed add-on: the Helm release and the add-on would own the
-// same Kubernetes objects, and Helm refuses to adopt objects it did not create.
+// PreDependencies runs before the dependencies of the application are created. On install it stops in two cases.
+// The cluster runs EKS Auto Mode and the application does a job that Auto Mode already does: a second controller
+// for the same job is a mistake in a demo. Or the cluster already runs the application as an EKS managed add-on:
+// the Helm release and the add-on would own the same Kubernetes objects, and Helm refuses to adopt objects it did
+// not create.
 func (o *ApplicationOptions) PreDependencies(action Action) error {
-	if action != Install || o.EksAddonName == "" {
+	if action != Install {
+		return nil
+	}
+
+	if err := autoModeConflict(o.BuiltIntoAutoMode, o.Cluster); err != nil {
+		return err
+	}
+
+	if o.EksAddonName == "" {
 		return nil
 	}
 
@@ -182,6 +197,21 @@ func (o *ApplicationOptions) PreDependencies(action Action) error {
 	}
 
 	return addonConflict(o.EksAddonName, o.ClusterName, addons)
+}
+
+// IsAutoMode reports whether the cluster runs EKS Auto Mode.
+func IsAutoMode(cluster *types.Cluster) bool {
+	return cluster != nil && cluster.ComputeConfig != nil && awssdk.ToBool(cluster.ComputeConfig.Enabled)
+}
+
+// autoModeConflict returns an error when the application is built into EKS Auto Mode and the cluster runs it.
+func autoModeConflict(insteadUse string, cluster *types.Cluster) error {
+	if insteadUse == "" || !IsAutoMode(cluster) {
+		return nil
+	}
+
+	return fmt.Errorf("cluster %q runs EKS Auto Mode, which already does the job of this application, nothing to install. %s",
+		awssdk.ToString(cluster.Name), insteadUse)
 }
 
 // addonConflict returns an error when addonName is one of the add-ons installed on the cluster.

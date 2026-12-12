@@ -3,7 +3,55 @@ package application
 import (
 	"strings"
 	"testing"
+
+	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/eks/types"
 )
+
+func TestAutoModeConflict(t *testing.T) {
+	autoMode := &types.Cluster{Name: awssdk.String("demo"), ComputeConfig: &types.ComputeConfigResponse{Enabled: awssdk.Bool(true)}}
+	autoModeOff := &types.Cluster{Name: awssdk.String("demo"), ComputeConfig: &types.ComputeConfigResponse{Enabled: awssdk.Bool(false)}}
+	nodeGroups := &types.Cluster{Name: awssdk.String("demo")}
+	hint := "Use the built-in one"
+
+	tests := []struct {
+		name       string
+		insteadUse string
+		cluster    *types.Cluster
+		wantErr    bool
+	}{
+		{name: "built-in application on an Auto Mode cluster", insteadUse: hint, cluster: autoMode, wantErr: true},
+		{name: "other application on an Auto Mode cluster", cluster: autoMode},
+		{name: "built-in application, Auto Mode turned off", insteadUse: hint, cluster: autoModeOff},
+		{name: "built-in application on a cluster with node groups", insteadUse: hint, cluster: nodeGroups},
+		{name: "cluster not looked up", insteadUse: hint},
+	}
+
+	for _, tt := range tests {
+		err := autoModeConflict(tt.insteadUse, tt.cluster)
+		if (err != nil) != tt.wantErr {
+			t.Errorf("%s: error = %v, wantErr %v", tt.name, err, tt.wantErr)
+		}
+		if err != nil && !(strings.Contains(err.Error(), `"demo"`) && strings.Contains(err.Error(), hint)) {
+			t.Errorf("%s: the error does not name the cluster and what to use instead: %v", tt.name, err)
+		}
+	}
+}
+
+func TestPreDependenciesOnAutoMode(t *testing.T) {
+	o := &ApplicationOptions{
+		ClusterName:       "demo",
+		BuiltIntoAutoMode: "Use the built-in one",
+		Cluster:           &types.Cluster{Name: awssdk.String("demo"), ComputeConfig: &types.ComputeConfigResponse{Enabled: awssdk.Bool(true)}},
+	}
+	if err := o.PreDependencies(Install); err == nil {
+		t.Error("install: expected the install to stop on an Auto Mode cluster")
+	}
+	// Uninstall must keep working: the application may have been installed before Auto Mode was turned on.
+	if err := o.PreDependencies(Uninstall); err != nil {
+		t.Errorf("uninstall: unexpected error %v", err)
+	}
+}
 
 func TestAddonConflict(t *testing.T) {
 	installed := []string{"coredns", "kube-proxy", "metrics-server", "vpc-cni"}

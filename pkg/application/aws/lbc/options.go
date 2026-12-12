@@ -22,6 +22,8 @@ func newOptions() (options *Options, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace:      "awslb",
 			ServiceAccount: "aws-load-balancer-controller",
+			BuiltIntoAutoMode: "Auto Mode creates the load balancers itself. Use an IngressClass with controller " +
+				"\"eks.amazonaws.com/alb\", or a Service with loadBalancerClass \"eks.amazonaws.com/nlb\"",
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "3.7.1",
 				Latest:        "v3.7.1",

@@ -33,6 +33,7 @@ type ClusterOptions struct {
 	*nodegroup.NodegroupOptions
 
 	Addons               []string
+	AutoMode             bool
 	DisableNetworkPolicy bool
 	Fargate              bool
 	HostnameType         string
@@ -87,7 +88,32 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 
 	res.Options = options
 
+	// Flags of the managed node group. They do not apply to an Auto Mode cluster, which has no node group.
+	nodegroupFlagNames := []string{}
+	for _, f := range ngFlags {
+		nodegroupFlagNames = append(nodegroupFlagNames, f.GetName())
+	}
+
 	flags := cmd.Flags{
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "auto-mode",
+				Description: "create an EKS Auto Mode cluster: no node group, AWS runs compute, load balancing and block storage",
+				Validate: func(cmd *cobra.Command, args []string) error {
+					if !options.AutoMode {
+						return nil
+					}
+					for _, name := range append(nodegroupFlagNames, "prefix-assignment", "disable-network-policy") {
+						if cmd.Flags().Changed(name) {
+							return fmt.Errorf("%q flag does not apply with %q: EKS Auto Mode chooses the nodes and runs the network plugin. "+
+								"To choose instance types, create a NodePool after the cluster is up", name, "auto-mode")
+						}
+					}
+					return nil
+				},
+			},
+			Option: &options.AutoMode,
+		},
 		&cmd.StringFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "version",
@@ -256,7 +282,7 @@ func (o *ClusterOptions) PreCreate() error {
 	o.NodegroupOptions.IsClusterPrivate = o.Private
 	o.NodegroupOptions.KubernetesVersion = o.KubernetesVersion
 
-	if o.NodegroupOptions.IsWindows() {
+	if !o.AutoMode && o.NodegroupOptions.IsWindows() {
 		return fmt.Errorf("a cluster needs Linux nodes to run CoreDNS; create it with a Linux --os, then add Windows nodes with: "+
 			"eksdemo create nodegroup windows -c %s --os %s", o.ClusterName, o.NodegroupOptions.OperatingSystem)
 	}
@@ -267,6 +293,10 @@ func (o *ClusterOptions) PreCreate() error {
 
 	// For apps we want to pre-create IRSA for, find the IRSA dependency
 	for _, app := range o.appsForIrsa {
+		// An Auto Mode cluster does the job of these applications itself: they are never installed, so no IAM role
+		if o.AutoMode && app.Common().BuiltIntoAutoMode != "" {
+			continue
+		}
 		for _, res := range app.Dependencies {
 			if res.Name != "irsa" {
 				continue
@@ -281,6 +311,10 @@ func (o *ClusterOptions) PreCreate() error {
 
 			o.IrsaRoles = append(o.IrsaRoles, res)
 		}
+	}
+
+	if o.AutoMode {
+		return nil // no node group: nothing to look up for it
 	}
 
 	return o.NodegroupOptions.PreCreate()
