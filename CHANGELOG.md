@@ -27,6 +27,9 @@ See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 ### Fixed
 
 - `install external-dns` sets `policy: upsert-only`. Chart 1.24.0 has no default for it and rejects the install.
+- The Homebrew instructions of the README include the `brew trust` step that Homebrew 7 requires, and the steps to
+  move from the upstream formula, which also need `eksctl` to be installed again. Each path was run in a clean
+  container: no `eksctl`, `eksctl` from Homebrew, from `aws/tap`, from `weaveworks/tap`, and the upstream `eksdemo`.
 
 ## v0.19.0
 

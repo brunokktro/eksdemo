@@ -205,26 +205,36 @@ All taken from a real cluster created with the commands on this page.
 
 ```
 brew tap brunokktro/tap
+brew trust brunokktro/tap
 brew install brunokktro/tap/eksdemo
 ```
 
-The formula lives in [brunokktro/homebrew-tap](https://github.com/brunokktro/homebrew-tap) and installs `eksctl` from Homebrew as a dependency.
+`brew trust` is needed from Homebrew 7 on, which does not load a formula from a third-party tap until you trust the tap. On an older Homebrew the command does not exist: skip it, or run `brew update` first.
+
+The formula lives in [brunokktro/homebrew-tap](https://github.com/brunokktro/homebrew-tap). It installs `eksctl` from Homebrew when you do not have it. An `eksctl` you already installed with Homebrew is kept, including the one from `aws/tap` that the [eksctl documentation](https://docs.aws.amazon.com/eks/latest/eksctl/installation.html) describes.
+
+To remove it: `brew uninstall eksdemo`, and `brew untap brunokktro/tap` if you no longer want the tap.
 
 ### Troubleshoot Homebrew Install
 
-If Homebrew refuses to load the formula from an untrusted tap, trust the tap and install again:
+**`Refusing to load formula from untrusted tap brunokktro/tap`.** Trust the tap and install again:
 
 ```
 brew trust brunokktro/tap
 brew install brunokktro/tap/eksdemo
 ```
 
-If you already installed the upstream formula from `aws/tap`, both formulas provide the same `eksdemo` binary. Remove the upstream formula first:
+**You installed the upstream formula from `aws/tap` before.** Both formulas provide the same `eksdemo` binary, and the upstream one brought `eksctl` from `weaveworks/tap`. Remove both, then install. `eksctl` comes back from Homebrew as a dependency:
 
 ```
 brew uninstall aws/tap/eksdemo
+brew uninstall eksctl
+brew tap brunokktro/tap
+brew trust brunokktro/tap
 brew install brunokktro/tap/eksdemo
 ```
+
+**`Refusing to load formula weaveworks/tap/eksctl from untrusted tap weaveworks/tap`** (or the same message for `aws/tap/eksctl`). Your `eksctl` came from a tap that Homebrew does not trust yet, and `eksdemo` depends on `eksctl`. Either trust that tap, for example `brew trust aws/tap`, or run `brew uninstall eksctl` and install `eksdemo` again so that `eksctl` comes from Homebrew.
 
 ### Install on AWS CloudShell
 
