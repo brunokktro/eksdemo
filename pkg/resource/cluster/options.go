@@ -376,10 +376,6 @@ func (o *ClusterOptions) PreDelete() error {
 // PostDelete runs after `eksctl delete cluster` returned: the node groups are gone and CloudFormation has
 // started to delete the cluster stack, but has not reached the subnets yet.
 func (o *ClusterOptions) PostDelete() error {
-	if !o.KeepLogs {
-		o.deleteControlPlaneLogs()
-	}
-
 	deleted, err := network_interface.DeleteLeftByCluster(aws.NewEC2Client(), o.ClusterName)
 	for _, id := range deleted {
 		fmt.Printf("Deleted network interface %q, left detached by the VPC CNI\n", id)
@@ -387,6 +383,11 @@ func (o *ClusterOptions) PostDelete() error {
 	if err != nil {
 		return fmt.Errorf("%w\nthe cluster stack cannot delete its subnets while the interface exists: "+
 			"run `eksdemo delete network-interface <id>` and delete the stack %q again", err, "eksctl-"+o.ClusterName+"-cluster")
+	}
+
+	// Last, because it waits for the control plane to be gone.
+	if !o.KeepLogs {
+		o.deleteControlPlaneLogs()
 	}
 
 	return nil
@@ -398,10 +399,33 @@ func controlPlaneLogGroup(clusterName string) string {
 	return "/aws/eks/" + clusterName + "/cluster"
 }
 
-// deleteControlPlaneLogs deletes the log group of the control plane. A failure does not stop the deletion of the
-// cluster: it is reported with the command that removes the log group.
+// How long to wait for EKS to delete the control plane before its log group is deleted.
+const controlPlaneGoneTimeout = 20 * time.Minute
+
+// deleteControlPlaneLogs deletes the log group of the control plane, after the control plane is gone. A control
+// plane that is still being deleted keeps writing logs, and EKS creates the log group again on the next write:
+// deleting it earlier leaves it in the account. A failure does not fail the deletion of the cluster, it is
+// reported with the command that removes the log group.
 func (o *ClusterOptions) deleteControlPlaneLogs() {
 	name := controlPlaneLogGroup(o.ClusterName)
+	byHand := fmt.Sprintf("Remove it when the cluster is gone with: eksdemo delete log-group %s", name)
+
+	fmt.Printf("Waiting for EKS to delete the control plane, then deleting its log group %q (skip with --keep-logs)\n", name)
+
+	eksClient := aws.NewEKSClient()
+	exists := func() (bool, error) {
+		_, err := eksClient.DescribeCluster(o.ClusterName)
+		var notFound *ekstypes.ResourceNotFoundException
+		if errors.As(err, &notFound) {
+			return false, nil
+		}
+		return true, err
+	}
+
+	if err := waitUntilGone(exists, controlPlaneGoneTimeout, 15*time.Second); err != nil {
+		fmt.Printf("Warning: the log group %q was not deleted: %s\n%s\n", name, err, byHand)
+		return
+	}
 
 	err := aws.NewCloudwatchlogsClient().DeleteLogGroup(name)
 	if err == nil {
@@ -411,7 +435,26 @@ func (o *ClusterOptions) deleteControlPlaneLogs() {
 
 	var notFound *logstypes.ResourceNotFoundException
 	if !errors.As(err, &notFound) {
-		fmt.Printf("Warning: failed to delete log group %q: %s\nRemove it with: eksdemo delete log-group %s\n", name, err, name)
+		fmt.Printf("Warning: failed to delete log group %q: %s\n%s\n", name, err, byHand)
+	}
+}
+
+// waitUntilGone polls exists until it reports false. It gives up on the first error and after the timeout.
+func waitUntilGone(exists func() (bool, error), timeout, interval time.Duration) error {
+	deadline := time.Now().Add(timeout)
+
+	for {
+		found, err := exists()
+		if err != nil {
+			return err
+		}
+		if !found {
+			return nil
+		}
+		if time.Now().Add(interval).After(deadline) {
+			return fmt.Errorf("the control plane still exists after %s", timeout)
+		}
+		time.Sleep(interval)
 	}
 }
 

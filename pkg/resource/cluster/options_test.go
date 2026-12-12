@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
@@ -47,6 +48,24 @@ func TestKarpenterCleanupContext(t *testing.T) {
 		if skip == "" && kubeContext == "" {
 			t.Errorf("%s: cleanup would run in the current kubeconfig context", tt.name)
 		}
+	}
+}
+
+func TestWaitUntilGone(t *testing.T) {
+	calls := 0
+	goneOnThirdCall := func() (bool, error) { calls++; return calls < 3, nil }
+	if err := waitUntilGone(goneOnThirdCall, time.Second, time.Millisecond); err != nil || calls != 3 {
+		t.Errorf("gone on the third call: err = %v, calls = %d", err, calls)
+	}
+
+	never := func() (bool, error) { return true, nil }
+	if err := waitUntilGone(never, 20*time.Millisecond, 5*time.Millisecond); err == nil || !strings.Contains(err.Error(), "still exists") {
+		t.Errorf("never gone: err = %v, want a timeout", err)
+	}
+
+	denied := errors.New("access denied")
+	if err := waitUntilGone(func() (bool, error) { return true, denied }, time.Second, time.Millisecond); !errors.Is(err, denied) {
+		t.Errorf("describe fails: err = %v, want the error of the call", err)
 	}
 }
 
