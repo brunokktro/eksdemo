@@ -50,6 +50,12 @@ func TestKarpenterCleanupContext(t *testing.T) {
 	}
 }
 
+func TestControlPlaneLogGroup(t *testing.T) {
+	if got := controlPlaneLogGroup("demo"); got != "/aws/eks/demo/cluster" {
+		t.Errorf("log group = %q", got)
+	}
+}
+
 func TestValidateHybrid(t *testing.T) {
 	tests := []struct {
 		name    string

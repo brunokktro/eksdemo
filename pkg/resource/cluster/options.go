@@ -9,6 +9,7 @@ import (
 	"time"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	logstypes "github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs/types"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/brunokktro/eksdemo/pkg/application"
@@ -39,6 +40,7 @@ type ClusterOptions struct {
 	DisableNetworkPolicy bool
 	Fargate              bool
 	HostnameType         string
+	KeepLogs             bool
 	HybridGatewayID      string
 	HybridNodeCIDRs      []string
 	HybridPodCIDRs       []string
@@ -273,6 +275,16 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 
 	res.CreateFlags = append(ngFlags, flags...)
 
+	res.DeleteFlags = cmd.Flags{
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "keep-logs",
+				Description: "keep the CloudWatch log group of the control plane",
+			},
+			Option: &options.KeepLogs,
+		},
+	}
+
 	return res
 }
 
@@ -364,6 +376,10 @@ func (o *ClusterOptions) PreDelete() error {
 // PostDelete runs after `eksctl delete cluster` returned: the node groups are gone and CloudFormation has
 // started to delete the cluster stack, but has not reached the subnets yet.
 func (o *ClusterOptions) PostDelete() error {
+	if !o.KeepLogs {
+		o.deleteControlPlaneLogs()
+	}
+
 	deleted, err := network_interface.DeleteLeftByCluster(aws.NewEC2Client(), o.ClusterName)
 	for _, id := range deleted {
 		fmt.Printf("Deleted network interface %q, left detached by the VPC CNI\n", id)
@@ -374,6 +390,29 @@ func (o *ClusterOptions) PostDelete() error {
 	}
 
 	return nil
+}
+
+// controlPlaneLogGroup is the CloudWatch log group that EKS creates for the control plane logs of a cluster.
+// It belongs to no CloudFormation stack, so deleting the stacks of the cluster leaves it.
+func controlPlaneLogGroup(clusterName string) string {
+	return "/aws/eks/" + clusterName + "/cluster"
+}
+
+// deleteControlPlaneLogs deletes the log group of the control plane. A failure does not stop the deletion of the
+// cluster: it is reported with the command that removes the log group.
+func (o *ClusterOptions) deleteControlPlaneLogs() {
+	name := controlPlaneLogGroup(o.ClusterName)
+
+	err := aws.NewCloudwatchlogsClient().DeleteLogGroup(name)
+	if err == nil {
+		fmt.Printf("Deleted log group %q of the control plane\n", name)
+		return
+	}
+
+	var notFound *logstypes.ResourceNotFoundException
+	if !errors.As(err, &notFound) {
+		fmt.Printf("Warning: failed to delete log group %q: %s\nRemove it with: eksdemo delete log-group %s\n", name, err, name)
+	}
 }
 
 // karpenterCleanupContext returns the kubeconfig context in which to remove the nodes that Karpenter launched,
