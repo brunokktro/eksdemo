@@ -3,8 +3,9 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is [v0.18.2](https://github.com/awslabs/eksdemo/releases/tag/v0.18.2).
 
-## Unreleased
+## v0.20.0
 
+Released on 2026-12-12. Newer charts and libraries, a website, `delete network-interface` and a fix of `delete cluster`.
 Every chart below was installed, checked and uninstalled on a Kubernetes 1.35 cluster.
 See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 
