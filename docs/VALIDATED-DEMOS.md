@@ -132,6 +132,29 @@ Found by this run: deleting the log group of the control plane as soon as `eksct
 EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
 confirmed the fix.
 
+## Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36
+
+One EKS Auto Mode cluster in us-east-1, created with `eksdemo create cluster <name> --auto-mode -v 1.36`. The
+steps are in [install-rancher.md](install-rancher.md), [auto-mode.md](auto-mode.md) and [mcp.md](mcp.md).
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `install rancher -P ...` | Rancher v2.16.0, chart 2.16.0 | With `ingress nginx` and `cert-manager` installed first. The host name of the Ingress was the DNS name of the load balancer of the ingress controller. `/ping` answered 200 after 52 and 91 seconds in two runs, the dashboard page answered, the certificate carried that DNS name, the login with the bootstrap password returned 201 and a wrong password 401, the cluster `local` was `active` with the provider `eks`, and Rancher listed 3 of 3 nodes. With a Service that has no load balancer the install stopped before Helm, with the command to run |
+| `uninstall rancher` | Rancher v2.16.0 | Three runs: Rancher was removed (no pod, the address answered 404) and the command ended with the error of the chart, `job rancher-post-delete failed`, after about 70 seconds. It left 16 namespaces, 97 custom resource definitions and the releases `fleet-crd` and `rancher-turtles`, and printed how to remove them. `helm uninstall` of a Rancher installed with `helm install` did the same. The cleanup job that Rancher publishes (v1.1.1) then removed every definition and release in a little over 7 minutes, left two namespaces, and did not touch cert-manager or the ingress controller |
+| `install example-nitro-sandbox` | Amazon Linux 2023 image | Three pods with the same command. `regular` printed the node (`c6a.large`, 2 CPUs, kernel up for 215 s). `sandboxed` and `sandboxed-no-network` printed `c8a.enclave`, 1 CPU, 144 MiB, a kernel up for 12 s and virtual disks. `sandboxed-no-network` had only the loopback address and no route, and could not resolve a name, while `sandboxed` reached a website. With `--cpu 2 --memory 1Gi` the sandbox had 2 CPUs and 1149 MiB |
+| `install agent-sandbox` | v1.0.14 | The controller rolled out. `example-nitro-sandbox --warm-pool 5` had 5 sandboxes ready within seconds. Three claims were each Ready 1.4 seconds after the `apply` returned, code ran in a claimed sandbox, the sandbox had no network, and it was gone 4 seconds after its claim was deleted. Without the controller, the example stopped with the command to run. `uninstall` of the example with a claim still there left only the sandbox of that claim, which went away with the claim. `uninstall` of `agent-sandbox` removed the controller and its 4 custom resource definitions |
+| Blueprints of `aws-samples/sample-eks-nitro-sandbox`, as they are | commit of 2026-12-12 | "hello sandbox": the regular pod reported `c6a.large`, the sandboxed ones `c8a.enclave`, and a second sandboxed pod on the same node was Ready in 6 seconds. "warm pool" with agent-sandbox v1.0.10: pool of 5 ready in 9 seconds, three claims Ready in 1.3 seconds each |
+| `eksdemo mcp` | Go SDK 1.9.1, protocol 2026-07-28 | The live test started the binary the way an agent does: 6 tools without `--allow-changes`, the catalog of 84 applications, `get cluster` as JSON, `plan_install` with the dry run, and a plan with the dry run turned off refused. With `--allow-changes`: `example-inflate` installed through a job, the same install again reported as failed with the message of Helm, and uninstalled. Kiro CLI, connected to the read-only server, listed applications, read the cluster, planned an install and reported that no install tool exists. `create_cluster` created a second Auto Mode cluster as a job (16 minutes 53 seconds, 52 status calls), `get` then showed it ACTIVE, and `delete_cluster` deleted it as a job in 2 minutes 18 seconds, with nothing left |
+| `delete cluster` | n/a | With the ingress controller and its load balancer still there: the command returned in 144 seconds, with the wait for the control plane and the deletion of the log group, and the cluster stack was gone 251 seconds after it started. No stack, instance, volume, load balancer, target group, network interface, security group, VPC, IAM role or log group was left |
+
+What this run did not show:
+
+- Rancher on a cluster with node groups, with `--hostname` and a name of your own, or with another ingress
+  controller.
+- Rancher in a browser: the checks went through its API and the status of its pages.
+- The confidential mode of the sandboxes, and Pod Identity or a volume inside a sandbox.
+- The MCP server from Claude Code or Cursor.
+
 ## Found and fixed by the run of 2026-12-10
 
 Running the recipes found defects that reading the code did not:

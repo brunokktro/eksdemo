@@ -18,6 +18,16 @@ the last upstream release is v0.18.2.
 - `eksdemo install example-game-2048 --runtime-class <name>`, for example `isolated-sandbox`, to run the Pods in
   Nitro Sandboxes on an Auto Mode cluster.
 - `eksdemo delete cluster --keep-logs`.
+- `eksdemo mcp`: a Model Context Protocol server in the CLI, so that an AI agent can use eksdemo. It reads the
+  catalog and the cluster and plans installs and clusters with `--dry-run`. With `--allow-changes` it also
+  creates, installs, uninstalls and deletes, as background jobs. `eksdemo mcp config` prints the configuration
+  for the agent. Tutorial: [docs/mcp.md](docs/mcp.md).
+- `eksdemo install rancher`: Rancher 2.16.0. Without `--hostname` it uses the DNS name of the load balancer of
+  the ingress controller, so a demo needs no domain name. Tutorial: [docs/install-rancher.md](docs/install-rancher.md).
+- `eksdemo install example-nitro-sandbox`: a regular Pod next to a Pod in a Nitro Sandbox and one in a Nitro
+  Sandbox without network, each printing what it sees of its machine. `--cpu` and `--memory` size the sandbox,
+  `--warm-pool N` keeps N sandboxes booted for a claim to adopt in about a second.
+- `eksdemo install agent-sandbox`: the Kubernetes SIG agent-sandbox controller, v1.0.14.
 
 ### Fixed
 

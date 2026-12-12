@@ -33,9 +33,9 @@ CATEGORIES = {
                       "prometheus-node-exporter", "metrics-server", "kubecost"],
     "Security": ["cert-manager", "falco", "policy", "secrets", "vault", "keycloak-amg"],
     "GitOps": ["argo", "flux"],
-    "Platform": ["ack", "crossplane", "kro", "headlamp", "harbor"],
+    "Platform": ["ack", "crossplane", "kro", "headlamp", "harbor", "rancher"],
     "Storage": ["storage", "velero"],
-    "AI and data": ["neuron", "spark-operator", "k8sgpt-operator"],
+    "AI and data": ["neuron", "spark-operator", "k8sgpt-operator", "agent-sandbox"],
     "Examples": ["example"],
 }
 CATEGORY_OF = {cmd: cat for cat, cmds in CATEGORIES.items() for cmd in cmds}
@@ -56,6 +56,10 @@ TUTORIALS = {
     "example-kro-webapp": "platform-demo-kro-ack.md",
     "kro": "platform-demo-kro-ack.md",
     "example-windows-iis": "windows-containers.md",
+    "example-nitro-sandbox": "auto-mode.md",
+    "agent-sandbox": "auto-mode.md",
+    "autoscaling-rightsizing": "auto-mode.md",
+    "rancher": "install-rancher.md",
 }
 
 # Flags every application has: left out of the per-application option list.
