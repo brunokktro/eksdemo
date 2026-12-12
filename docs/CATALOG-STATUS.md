@@ -2,11 +2,10 @@
 
 Generated 2026-12-12 by `python3 scripts/check-chart-pins.py --json`. Regenerate it before every release of the fork.
 
-- **64** chart pins in `pkg/application`
+- **63** chart pins in `pkg/application`
 - **35** of the 48 resolvable pins are behind upstream
 - **13** are at the upstream version: `argo/cd`, `autoscaling/cluster_autoscaler`, `autoscaling/keda`, `aws/lbc`, `certmanager`, `externaldns`, `headlamp`, `ingress/nginx`, `istio/istio_base`, `istio/istiod`, `kube_state_metrics`, `metrics_server`, `prometheus_node_exporter`
 - **15** use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with `helm show chart oci://...`
-- **1** could not be resolved in this run: `coredumphandler`
 
 A chart behind upstream is not necessarily broken. [`VALIDATED-DEMOS.md`](VALIDATED-DEMOS.md) lists the applications that
 were run on a Kubernetes 1.35 cluster and the chart version each one was run with.

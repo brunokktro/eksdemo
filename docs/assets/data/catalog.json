@@ -636,28 +636,6 @@
    "validated": null
   },
   {
-   "id": "core-dump-handler",
-   "command": "eksdemo install core-dump-handler -c <cluster>",
-   "group": "",
-   "group_desc": "",
-   "name": "core-dump-handler",
-   "desc": "Automatically saves core dumps to S3",
-   "category": "Observability",
-   "chart": "v8.10.0",
-   "version": "v8.10.0",
-   "options": [
-    {
-     "name": "dont-include-crio-exe",
-     "short": "",
-     "type": "bool",
-     "desc": "don't include CRI-O executable",
-     "default": ""
-    }
-   ],
-   "tutorial": "",
-   "validated": null
-  },
-  {
    "id": "crossplane-core",
    "command": "eksdemo install crossplane-core -c <cluster>",
    "group": "crossplane",

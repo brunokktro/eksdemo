@@ -35,6 +35,12 @@ See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
   This covers `metrics-server`, which `eksctl` now installs as an add-on, the EBS, EFS and FSx CSI drivers,
   `cert-manager`, `external-dns`, `kube-state-metrics` and `prometheus-node-exporter`.
 
+### Removed
+
+- `core-dump-handler`. Its project and its chart repository are gone, so the install could not download the chart,
+  and no other project publishes it. An existing install is removed with `helm uninstall core-dump-handler -n
+  core-dump-handler`, its IAM role with `eksdemo delete irsa` and its bucket in the Amazon S3 console.
+
 ### Fixed
 
 - `install external-dns` sets `policy: upsert-only`. Chart 1.24.0 has no default for it and rejects the install.

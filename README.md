@@ -334,7 +334,6 @@ The application catalog includes:
     * `cloudwatch-agent` - Container Insights CloudWatch Agent Metrics
     * `fluent-bit` - Container Insights Fluent Bit Logs
     * `prometheus` - CloudWatch Container Insights monitoring for Prometheus
-* `core-dump-handler` - Automatically saves core dumps to S3
 * `crossplane` - The Cloud Native Control Plane
     * `core` - Crossplane Core Components
     * `ec2-provider` - Crossplane EC2 Provider
