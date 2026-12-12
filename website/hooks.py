@@ -13,6 +13,7 @@ the build, so the site cannot silently lose a page.
 """
 import html
 import json
+import logging
 import os
 import re
 
@@ -38,6 +39,9 @@ SECTIONS = {
     "Support & Feedback": "support.md",
 }
 ROOT_FILES = {"CHANGELOG.md": "changelog.md", "CONTRIBUTING.md": "contributing.md"}
+
+LIST_ITEM = re.compile(r"^([*+-]|\d+\.) +\S")
+log = logging.getLogger("mkdocs.hooks.eksdemo")
 
 _state = {}
 
@@ -306,7 +310,47 @@ def repeated_heading_anchors(text):
     return re.sub(r"\]\(#([^)\s]+)-(\d+)\)", fix, text)
 
 
+def github_markdown(text):
+    """Three things GitHub renders and Python-Markdown does not:
+
+    - a list on the line right after a paragraph: without a blank line the items are printed as text
+    - a code block with a paragraph on the line right before or after it: the block ends up inside the paragraph
+    - a closing fence indented differently from its opening fence: the block does not close, and from there on
+      the page shows text as code and code as text
+    """
+    out, fence, prev, closed = [], None, "", False  # fence: indentation of the open code fence, None outside a block
+    for line in text.splitlines():
+        after_paragraph = bool(prev.strip()) and not LIST_ITEM.match(prev) and not prev.startswith((" ", "\t", "#", "|", ">"))
+        mark = re.match(r"^(\s*)`{3,}", line)
+        if closed and line.strip():  # text or another block right after a closing fence
+            out.append("")
+        closed = False
+        if mark and fence is None:
+            fence = mark.group(1)
+            if not fence and after_paragraph:
+                out.append("")
+        elif mark:
+            line = fence + line.lstrip()
+            closed = not fence  # top-level blocks only: inside a list item the indentation keeps them apart
+            fence = None
+        elif fence is None and LIST_ITEM.match(line) and after_paragraph:
+            out.append("")
+        out.append(line)
+        prev = line
+    return "\n".join(out) + "\n"
+
+
 def on_page_markdown(text, page, config, files):
-    if page.file.src_uri in _state["pages"]:
-        return text  # already rewritten
-    return repeated_heading_anchors(rewrite(text, "docs", _state["anchors"]))
+    if page.file.src_uri not in _state["pages"]:  # the generated pages are already rewritten
+        text = repeated_heading_anchors(rewrite(text, "docs", _state["anchors"]))
+    return github_markdown(text)
+
+
+def on_page_content(html_text, page, config, files):
+    """Stops a strict build when a page still shows list markers as text, which a link check cannot see."""
+    prose = re.sub(r"<pre\b.*?</pre>", "", html_text, flags=re.S)  # a code block may hold lines that look like a list
+    for paragraph in re.findall(r"<p>(.*?)</p>", prose, re.S):
+        plain = html.unescape(re.sub(r"<[^>]+>", "", paragraph))
+        if re.search(r"(^|\n)\s*([*+-]|\d+\.) +\S", plain):
+            log.warning("%s: a list is rendered as text: %r", page.file.src_uri, plain.strip()[:80])
+    return html_text
