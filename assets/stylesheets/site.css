@@ -240,12 +240,10 @@
   flex: 1;
   min-width: 0;
   padding: 0;
-  overflow-x: auto;
   background: none;
   color: inherit;
   font-size: 0.62rem;
-  white-space: nowrap;
-  scrollbar-width: none;
+  word-break: break-word;
 }
 
 .md-typeset ul.ek-meta {
@@ -287,6 +285,7 @@
 
 .md-typeset .ek-card summary {
   min-height: 0;
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
