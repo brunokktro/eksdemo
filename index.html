@@ -372,7 +372,7 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.20.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 14 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 17 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -413,9 +413,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="14">14</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="18">18</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="81">81</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="17">17</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="20">20</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="84">84</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -488,7 +488,25 @@
         
         <a class="ek-recipe" href="demos/#nitro-sandbox-for-a-pod">
           <h3>Nitro Sandbox for a Pod</h3>
-          <p>The same game twice: one Pod sees the node, the other sees a small machine of its own</p>
+          <p>Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#sandboxes-for-ai-agents-in-a-second">
+          <h3>Sandboxes for AI agents in a second</h3>
+          <p>A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#rancher">
+          <h3>Rancher</h3>
+          <p>Rancher managing the cluster it runs on, with no domain name of your own</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#an-ai-agent-drives-eksdemo">
+          <h3>An AI agent drives eksdemo</h3>
+          <p>An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</p>
         </a>
         

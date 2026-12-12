@@ -157,6 +157,23 @@
    "validated": null
   },
   {
+   "id": "agent-sandbox",
+   "command": "eksdemo install agent-sandbox -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "agent-sandbox",
+   "desc": "Kubernetes SIG agent-sandbox: Sandbox API, warm pools and claims for AI agent workloads",
+   "category": "AI and data",
+   "chart": "",
+   "version": "v1.0.14",
+   "options": [],
+   "tutorial": "auto-mode.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "The controller rolled out. `example-nitro-sandbox --warm-pool 5` had 5 sandboxes ready within seconds. Three claims were each Ready 1.4 seconds after the `apply` returned, code ran in a claimed sandbox, the sandbox had no network, and it was gone 4 seconds after its claim was deleted. Without the controller, the example stopped with the command to run. `uninstall` of the example with a claim still there left only the sandbox of that claim, which went away with the claim. `uninstall` of `agent-sandbox` removed the controller and its 4 custom resource definitions"
+   }
+  },
+  {
    "id": "argo-cd",
    "command": "eksdemo install argo-cd -c <cluster>",
    "group": "argo",
@@ -419,7 +436,7 @@
      "default": "is every namespace"
     }
    ],
-   "tutorial": "",
+   "tutorial": "auto-mode.md",
    "validated": {
     "date": "2026-12-12",
     "checked": "The policy was Ready and selected 1 workload, and a `ResourceOptimization` object appeared for the Deployment. Patched to `Apply`, the object followed. `uninstall` removed the policy and the object"
@@ -1078,6 +1095,45 @@
    ],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-nitro-sandbox",
+   "command": "eksdemo install example-nitro-sandbox -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "nitro-sandbox",
+   "desc": "Three Pods side by side: regular, in a Nitro Sandbox, and in a Nitro Sandbox without network",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "cpu",
+     "short": "",
+     "type": "string",
+     "desc": "CPU request and limit of each Pod, which is also the size of the sandbox (default is the small default sandbox)",
+     "default": "is the small default sandbox"
+    },
+    {
+     "name": "memory",
+     "short": "",
+     "type": "string",
+     "desc": "memory request and limit of each Pod, which is also the size of the sandbox, for example 1Gi",
+     "default": ""
+    },
+    {
+     "name": "runtime-class",
+     "short": "",
+     "type": "string",
+     "desc": "RuntimeClass of the two sandboxed Pods (default \"isolated-sandbox\")",
+     "default": "isolated-sandbox"
+    }
+   ],
+   "tutorial": "auto-mode.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "Three pods with the same command. `regular` printed the node (`c6a.large`, 2 CPUs, kernel up for 215 s). `sandboxed` and `sandboxed-no-network` printed `c8a.enclave`, 1 CPU, 144 MiB, a kernel up for 12 s and virtual disks. `sandboxed-no-network` had only the loopback address and no route, and could not resolve a name, while `sandboxed` reached a website. With `--cpu 2 --memory 1Gi` the sandbox had 2 CPUs and 1149 MiB"
+   }
   },
   {
    "id": "example-podinfo",
@@ -2203,6 +2259,59 @@
    "validated": {
     "date": "2026-12-11",
     "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "rancher",
+   "command": "eksdemo install rancher -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "rancher",
+   "desc": "Rancher, Multi-Cluster Kubernetes Management",
+   "category": "Platform",
+   "chart": "2.16.0",
+   "version": "v2.16.0",
+   "options": [
+    {
+     "name": "bootstrap-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "password of the first login of the admin user (required)",
+     "default": ""
+    },
+    {
+     "name": "hostname",
+     "short": "-I",
+     "type": "string",
+     "desc": "host name of Rancher (default is the DNS name of the load balancer of the ingress controller)",
+     "default": "is the DNS name of the load balancer of the ingress controller"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of the IngressClass of the ingress controller (default \"nginx\")",
+     "default": "nginx"
+    },
+    {
+     "name": "load-balancer",
+     "short": "",
+     "type": "string",
+     "desc": "Service of the ingress controller, as namespace/name, whose load balancer gives the default host name (default \"ingress-nginx/ingress-nginx-controller\")",
+     "default": "ingress-nginx/ingress-nginx-controller"
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "install-rancher.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "With `ingress nginx` and `cert-manager` installed first. The host name of the Ingress was the DNS name of the load balancer of the ingress controller. `/ping` answered 200 after 52 and 91 seconds in two runs, the dashboard page answered, the certificate carried that DNS name, the login with the bootstrap password returned 201 and a wrong password 401, the cluster `local` was `active` with the provider `eks`, and Rancher listed 3 of 3 nodes. With a Service that has no load balancer the install stopped before Helm, with the command to run"
    }
   },
   {

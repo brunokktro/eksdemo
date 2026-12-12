@@ -1367,6 +1367,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../install-rancher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rancher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents (MCP server)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -2310,6 +2366,16 @@ the last upstream release is v0.18.2.</p>
 <li><code>eksdemo install example-game-2048 --runtime-class &lt;name&gt;</code>, for example <code>isolated-sandbox</code>, to run the Pods in
   Nitro Sandboxes on an Auto Mode cluster.</li>
 <li><code>eksdemo delete cluster --keep-logs</code>.</li>
+<li><code>eksdemo mcp</code>: a Model Context Protocol server in the CLI, so that an AI agent can use eksdemo. It reads the
+  catalog and the cluster and plans installs and clusters with <code>--dry-run</code>. With <code>--allow-changes</code> it also
+  creates, installs, uninstalls and deletes, as background jobs. <code>eksdemo mcp config</code> prints the configuration
+  for the agent. Tutorial: <a href="../mcp/">docs/mcp.md</a>.</li>
+<li><code>eksdemo install rancher</code>: Rancher 2.16.0. Without <code>--hostname</code> it uses the DNS name of the load balancer of
+  the ingress controller, so a demo needs no domain name. Tutorial: <a href="../install-rancher/">docs/install-rancher.md</a>.</li>
+<li><code>eksdemo install example-nitro-sandbox</code>: a regular Pod next to a Pod in a Nitro Sandbox and one in a Nitro
+  Sandbox without network, each printing what it sees of its machine. <code>--cpu</code> and <code>--memory</code> size the sandbox,
+  <code>--warm-pool N</code> keeps N sandboxes booted for a claim to adopt in about a second.</li>
+<li><code>eksdemo install agent-sandbox</code>: the Kubernetes SIG agent-sandbox controller, v1.0.14.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>

@@ -652,6 +652,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1518,6 +1529,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../install-rancher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rancher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents (MCP server)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -2076,6 +2143,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2512,6 +2590,63 @@ eks.19, <code>eksctl</code> 0.234.0, nodes on Bottlerocket). The steps are in <a
 <p>Found by this run: deleting the log group of the control plane as soon as <code>eksctl</code> returns does not hold, because
 EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
 confirmed the fix.</p>
+<h2 id="validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136">Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36<a class="headerlink" href="#validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136" title="Permanent link">&para;</a></h2>
+<p>One EKS Auto Mode cluster in us-east-1, created with <code>eksdemo create cluster &lt;name&gt; --auto-mode -v 1.36</code>. The
+steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../auto-mode/">auto-mode.md</a> and <a href="../mcp/">mcp.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install rancher -P ...</code></td>
+<td>Rancher v2.16.0, chart 2.16.0</td>
+<td>With <code>ingress nginx</code> and <code>cert-manager</code> installed first. The host name of the Ingress was the DNS name of the load balancer of the ingress controller. <code>/ping</code> answered 200 after 52 and 91 seconds in two runs, the dashboard page answered, the certificate carried that DNS name, the login with the bootstrap password returned 201 and a wrong password 401, the cluster <code>local</code> was <code>active</code> with the provider <code>eks</code>, and Rancher listed 3 of 3 nodes. With a Service that has no load balancer the install stopped before Helm, with the command to run</td>
+</tr>
+<tr>
+<td><code>uninstall rancher</code></td>
+<td>Rancher v2.16.0</td>
+<td>Three runs: Rancher was removed (no pod, the address answered 404) and the command ended with the error of the chart, <code>job rancher-post-delete failed</code>, after about 70 seconds. It left 16 namespaces, 97 custom resource definitions and the releases <code>fleet-crd</code> and <code>rancher-turtles</code>, and printed how to remove them. <code>helm uninstall</code> of a Rancher installed with <code>helm install</code> did the same. The cleanup job that Rancher publishes (v1.1.1) then removed every definition and release in a little over 7 minutes, left two namespaces, and did not touch cert-manager or the ingress controller</td>
+</tr>
+<tr>
+<td><code>install example-nitro-sandbox</code></td>
+<td>Amazon Linux 2023 image</td>
+<td>Three pods with the same command. <code>regular</code> printed the node (<code>c6a.large</code>, 2 CPUs, kernel up for 215 s). <code>sandboxed</code> and <code>sandboxed-no-network</code> printed <code>c8a.enclave</code>, 1 CPU, 144 MiB, a kernel up for 12 s and virtual disks. <code>sandboxed-no-network</code> had only the loopback address and no route, and could not resolve a name, while <code>sandboxed</code> reached a website. With <code>--cpu 2 --memory 1Gi</code> the sandbox had 2 CPUs and 1149 MiB</td>
+</tr>
+<tr>
+<td><code>install agent-sandbox</code></td>
+<td>v1.0.14</td>
+<td>The controller rolled out. <code>example-nitro-sandbox --warm-pool 5</code> had 5 sandboxes ready within seconds. Three claims were each Ready 1.4 seconds after the <code>apply</code> returned, code ran in a claimed sandbox, the sandbox had no network, and it was gone 4 seconds after its claim was deleted. Without the controller, the example stopped with the command to run. <code>uninstall</code> of the example with a claim still there left only the sandbox of that claim, which went away with the claim. <code>uninstall</code> of <code>agent-sandbox</code> removed the controller and its 4 custom resource definitions</td>
+</tr>
+<tr>
+<td>Blueprints of <code>aws-samples/sample-eks-nitro-sandbox</code>, as they are</td>
+<td>commit of 2026-12-12</td>
+<td>"hello sandbox": the regular pod reported <code>c6a.large</code>, the sandboxed ones <code>c8a.enclave</code>, and a second sandboxed pod on the same node was Ready in 6 seconds. "warm pool" with agent-sandbox v1.0.10: pool of 5 ready in 9 seconds, three claims Ready in 1.3 seconds each</td>
+</tr>
+<tr>
+<td><code>eksdemo mcp</code></td>
+<td>Go SDK 1.9.1, protocol 2026-07-28</td>
+<td>The live test started the binary the way an agent does: 6 tools without <code>--allow-changes</code>, the catalog of 84 applications, <code>get cluster</code> as JSON, <code>plan_install</code> with the dry run, and a plan with the dry run turned off refused. With <code>--allow-changes</code>: <code>example-inflate</code> installed through a job, the same install again reported as failed with the message of Helm, and uninstalled. Kiro CLI, connected to the read-only server, listed applications, read the cluster, planned an install and reported that no install tool exists. <code>create_cluster</code> created a second Auto Mode cluster as a job (16 minutes 53 seconds, 52 status calls), <code>get</code> then showed it ACTIVE, and <code>delete_cluster</code> deleted it as a job in 2 minutes 18 seconds, with nothing left</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>n/a</td>
+<td>With the ingress controller and its load balancer still there: the command returned in 144 seconds, with the wait for the control plane and the deletion of the log group, and the cluster stack was gone 251 seconds after it started. No stack, instance, volume, load balancer, target group, network interface, security group, VPC, IAM role or log group was left</td>
+</tr>
+</tbody>
+</table>
+<p>What this run did not show:</p>
+<ul>
+<li>Rancher on a cluster with node groups, with <code>--hostname</code> and a name of your own, or with another ingress
+  controller.</li>
+<li>Rancher in a browser: the checks went through its API and the status of its pages.</li>
+<li>The confidential mode of the sandboxes, and Pod Identity or a volume inside a sandbox.</li>
+<li>The MCP server from Claude Code or Cursor.</li>
+</ul>
 <h2 id="found-and-fixed-by-the-run-of-2026-12-10">Found and fixed by the run of 2026-12-10<a class="headerlink" href="#found-and-fixed-by-the-run-of-2026-12-10" title="Permanent link">&para;</a></h2>
 <p>Running the recipes found defects that reading the code did not:</p>
 <ul>
