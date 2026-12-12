@@ -8,10 +8,10 @@ import (
 )
 
 // Docs:    https://headlamp.dev/docs/latest/installation/in-cluster/
-// GitHub:  https://github.com/headlamp-k8s/headlamp
-// Helm:    https://headlamp-k8s.github.io/headlamp/
+// GitHub:  https://github.com/kubernetes-sigs/headlamp
+// Helm:    https://kubernetes-sigs.github.io/headlamp/
 // Repo:    ghcr.io/headlamp-k8s/headlamp
-// Version: Latest is Chart/App 0.15.0/0.20.0 (as of 09/29/23)
+// Version: Latest is Chart/App 0.46.0/v0.46.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -23,7 +23,7 @@ func NewApp() *application.Application {
 		Installer: &installer.HelmInstaller{
 			ChartName:     "headlamp",
 			ReleaseName:   "headlamp",
-			RepositoryURL: "https://headlamp-k8s.github.io/headlamp/",
+			RepositoryURL: "https://kubernetes-sigs.github.io/headlamp/",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
 			},
@@ -31,10 +31,10 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.15.0",
-				Latest:        "0.15.0",
+				LatestChart:   "0.46.0",
+				Latest:        "v0.46.0",
 				PreviousChart: "0.15.0",
-				Previous:      "0.15.0",
+				Previous:      "v0.20.0",
 			},
 			Namespace: "headlamp",
 		},
@@ -46,7 +46,7 @@ func NewApp() *application.Application {
 const valuesTemplate = `---
 replicaCount: 1
 image:
-  tag: "v0.20.0"
+  tag: {{ .Version }}
 
 config:
   baseURL: ""

@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/istio/istio
 // Helm:    https://github.com/istio/istio/tree/master/manifests/charts/istio-control/istio-discovery
 // Repo:    https://hub.docker.com/r/istio/pilot
-// Version: Latest is v1.14.1 (as of 06/25/22)
+// Version: Latest is v1.32.1 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -26,10 +26,10 @@ func NewApp() *application.Application {
 			Namespace:      "istio-system",
 			ServiceAccount: "istiod",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.14.1",
-				Latest:        "1.14.1",
-				PreviousChart: "1.14.0",
-				Previous:      "1.14.0",
+				LatestChart:   "1.32.1",
+				Latest:        "1.32.1",
+				PreviousChart: "1.14.1",
+				Previous:      "1.14.1",
 			},
 			// Service Account name is hard coded in the Chart
 			// https://github.com/istio/istio/blob/master/manifests/charts/istio-control/istio-discovery/templates/serviceaccount.yaml#L10
@@ -39,7 +39,7 @@ func NewApp() *application.Application {
 		Installer: &installer.HelmInstaller{
 			ChartName:     "istiod",
 			ReleaseName:   "istio-istiod",
-			RepositoryURL: "https://istio-release.storage.googleapis.com/charts",
+			RepositoryURL: "https://blob.istio.io/istio-release/charts",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
 			},

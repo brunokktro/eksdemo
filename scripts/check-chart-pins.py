@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -55,7 +56,9 @@ def newest(repo, chart):
             with urllib.request.urlopen(req, timeout=25) as r:
                 _index_cache[url] = r.read().decode("utf-8", "replace")
         text = _index_cache[url]
-    except Exception as e:  # network or 404: report, never crash the run
+    except urllib.error.HTTPError as e:  # the repository answered: 404 or 403 usually means it moved
+        return None, f"fetch failed: HTTP {e.code}"
+    except Exception as e:  # no answer at all: report, never crash the run
         return None, f"fetch failed: {type(e).__name__}"
     m = re.search(rf"^  {re.escape(chart)}:\s*\n(.*?)(?=^  [A-Za-z0-9_.\-]+:\s*$|\Z)", text, re.S | re.M)
     if not m:

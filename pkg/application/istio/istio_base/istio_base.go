@@ -22,9 +22,9 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace: "istio-system",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.14.1",
+				LatestChart:   "1.32.1",
 				Latest:        "none",
-				PreviousChart: "1.14.0",
+				PreviousChart: "1.14.1",
 				Previous:      "none",
 			},
 			DisableServiceAccountFlag: true,
@@ -33,7 +33,7 @@ func NewApp() *application.Application {
 		Installer: &installer.HelmInstaller{
 			ChartName:     "base",
 			ReleaseName:   "istio-base",
-			RepositoryURL: "https://istio-release.storage.googleapis.com/charts",
+			RepositoryURL: "https://blob.istio.io/istio-release/charts",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
 			},
