@@ -80,7 +80,8 @@ const valuesTemplate = `---
 image:
   tag: {{ .Version }}
 policy: upsert-only
-provider: aws
+provider:
+  name: aws
 registry: txt
 serviceAccount:
   annotations:
