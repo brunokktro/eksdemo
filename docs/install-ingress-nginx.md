@@ -110,7 +110,7 @@ The install of Ingress NGINX includes a Kubernetes Service of type `LoadBalancer
 * Indicates internal load balancer
 ```
 
-To view the listener configuration use the `eksdemo get listenter -L <load-balancer-name>` command. Replace `<load-balancer-name>` with the name of your load balancer.
+To view the listener configuration use the `eksdemo get listener -L <load-balancer-name>` command. Replace `<load-balancer-name>` with the name of your load balancer.
 
 ```
 » eksdemo get listener -L <load-balancer-name>

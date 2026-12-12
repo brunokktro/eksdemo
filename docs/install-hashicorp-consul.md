@@ -16,7 +16,7 @@ Click on the name of the prerequisites in the list below for a link to detailed 
 
 [HashiCorp Consul](https://www.hashicorp.com/products/consul) is a popular Service Networking/Mesh product. 
 
-In this section we will walk through the process of installing HashiCorp Consul. The command for performing the installation is **`eksdemo install consul -c <cluster-name> --namespace consul --enableUI --replicas <1 or 3>`**
+In this section we will walk through the process of installing HashiCorp Consul. The command for performing the installation is **`eksdemo install consul -c <cluster-name> --namespace consul --enable-ui --replicas <1 or 3>`**
 
 Let’s learn a bit more about the command and it’s options before we continue by using the `-h` help shorthand flag.
 
@@ -31,7 +31,7 @@ Flags:
       --chart-version string     chart version (default "1.4.1")
   -c, --cluster string           cluster to install application (required)
       --dry-run                  don't install, just print out all installation steps
-      --enableUI                 Enable Consul UI
+      --enable-ui                Enable Consul UI
   -h, --help                     help for consul
   -n, --namespace string         namespace to install
       --replicas int             1 or 3 replicas (default 1)
@@ -47,7 +47,7 @@ Global Flags:
 
 You’ll notice above there is an optional `--replicas` flag with a default of 1. If you decide to run 3 replicas, the EKS cluster you provisioned must have at least 3 nodes. Consul servers have a podAntiAffinity configured on the stateful set using `topologyKey: kubernetes.io/hostname`. 
 
-Lastly if you want to expose the Consul UI through a LoadBalancer, the `--enableUI` flag must be set. This will create an external facing NLB with cross-AZ enabled on port 443/TCP. Consul is configured to deploy using a self-signed certificate. When you access the NLB endpoint your browser will complain about the certificate, use your browser bypass method to access. ie. Type `thisisunsafe` for Chrome.
+Lastly if you want to expose the Consul UI through a LoadBalancer, the `--enable-ui` flag must be set. This will create an external facing NLB with cross-AZ enabled on port 443/TCP. Consul is configured to deploy using a self-signed certificate. When you access the NLB endpoint your browser will complain about the certificate, use your browser bypass method to access. ie. Type `thisisunsafe` for Chrome.
 
 If you do not expose the Consul UI through a LoadBalancer, you can port-forward to the consul-server k8s service with the following command.
 
@@ -56,7 +56,7 @@ If you do not expose the Consul UI through a LoadBalancer, you can port-forward 
 Manifest Installer Dry Run:
 
 ```
-» eksdemo install consul -c istio-demo --enableUI --namespace consul --replicas 3 --dry-run
+» eksdemo install consul -c istio-demo --enable-ui --namespace consul --replicas 3 --dry-run
 
 Helm Installer Dry Run:
 +---------------------+-------------------------------------+
