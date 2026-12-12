@@ -1784,13 +1784,13 @@
 
 
 <h1 id="catalog-status">Catalog status<a class="headerlink" href="#catalog-status" title="Permanent link">&para;</a></h1>
-<p>Generated 2026-12-11 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
+<p>Generated 2026-12-12 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
 <ul>
 <li><strong>64</strong> chart pins in <code>pkg/application</code></li>
-<li><strong>35</strong> of the 45 resolvable pins are behind upstream</li>
-<li><strong>10</strong> are at the upstream version: <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>aws/lbc</code>, <code>certmanager</code>, <code>externaldns</code>, <code>ingress/nginx</code>, <code>kube_state_metrics</code>, <code>metrics_server</code>, <code>prometheus_node_exporter</code>, <code>storage/ebs_csi</code></li>
+<li><strong>35</strong> of the 48 resolvable pins are behind upstream</li>
+<li><strong>13</strong> are at the upstream version: <code>argo/cd</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>aws/lbc</code>, <code>certmanager</code>, <code>externaldns</code>, <code>headlamp</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>kube_state_metrics</code>, <code>metrics_server</code>, <code>prometheus_node_exporter</code></li>
 <li><strong>15</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
-<li><strong>4</strong> could not be resolved in this run: <code>coredumphandler</code>, <code>headlamp</code>, <code>istio/istio_base</code>, <code>istio/istiod</code></li>
+<li><strong>1</strong> could not be resolved in this run: <code>coredumphandler</code></li>
 </ul>
 <p>A chart behind upstream is not necessarily broken. <a href="../VALIDATED-DEMOS/"><code>VALIDATED-DEMOS.md</code></a> lists the applications that
 were run on a Kubernetes 1.35 cluster and the chart version each one was run with.</p>
@@ -1806,13 +1806,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>argo/cd</code></td>
-<td>argo-cd</td>
-<td>7.5.2</td>
-<td>10.20.9</td>
-<td>major</td>
-</tr>
 <tr>
 <td><code>argo/workflows</code></td>
 <td>argo-workflows</td>
@@ -1901,14 +1894,14 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td><code>kube_prometheus/kube_prometheus_stack</code></td>
 <td>kube-prometheus-stack</td>
 <td>51.2.0</td>
-<td>95.0.0</td>
+<td>96.2.1</td>
 <td>major</td>
 </tr>
 <tr>
 <td><code>kube_prometheus/kube_prometheus_stack_amp</code></td>
 <td>kube-prometheus-stack</td>
 <td>51.2.0</td>
-<td>95.0.0</td>
+<td>96.2.1</td>
 <td>major</td>
 </tr>
 <tr>
@@ -1922,14 +1915,14 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td><code>linkerd/controlplane</code></td>
 <td>linkerd-control-plane</td>
 <td>2024.7.3</td>
-<td>2026.12.1</td>
+<td>2026.12.3</td>
 <td>major</td>
 </tr>
 <tr>
 <td><code>linkerd/crds</code></td>
 <td>linkerd-crds</td>
 <td>2024.7.3</td>
-<td>2026.12.1</td>
+<td>2026.12.3</td>
 <td>major</td>
 </tr>
 <tr>
@@ -2028,6 +2021,13 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>spark-operator</td>
 <td>2.0.0-rc.0</td>
 <td>2.6.1</td>
+<td>minor</td>
+</tr>
+<tr>
+<td><code>storage/ebs_csi</code></td>
+<td>aws-ebs-csi-driver</td>
+<td>2.69.0</td>
+<td>2.70.0</td>
 <td>minor</td>
 </tr>
 <tr>

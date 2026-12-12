@@ -2077,6 +2077,11 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
   (v1.15.1), <code>autoscaling keda</code> 2.21.1, <code>cluster-autoscaler</code> chart 9.61.0, <code>kube-state-metrics</code> 9.2.0 (v2.21.0) and
   <code>prometheus-node-exporter</code> 6.0.0 (v1.13.1). <code>--use-previous</code> installs the version that was the default until now.</li>
 <li>The IAM policy of the AWS Load Balancer Controller is the one published with v3.7.1.</li>
+<li><code>argo-cd</code> installs chart 10.20.9 (Argo CD v3.6.6), <code>headlamp</code> chart 0.46.0 (v0.46.0) and <code>istio base</code> and
+  <code>istio istiod</code> chart 1.32.1. <code>--use-previous</code> installs the version that was the default until now.</li>
+<li>Libraries: Helm 3.22.2, the Kubernetes client libraries 0.37.1, <code>golang.org/x/oauth2</code> 0.38.0 and
+  <code>google.golang.org/grpc</code> 1.86.0. <code>docker/cli</code>, <code>containerd</code> and <code>spdystream</code> are no longer part of the binary.
+  Building from source now needs Go 1.26.</li>
 <li>The quick start of the README installs the release with Homebrew instead of building from source.</li>
 <li>The release configuration writes the Homebrew formula to the tap of this fork, with <code>eksctl</code> from Homebrew as the
   dependency. It no longer opens a pull request against another tap.</li>
@@ -2086,6 +2091,8 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
 <li>A website at <a href="https://brunokktro.github.io/eksdemo/">brunokktro.github.io/eksdemo</a>: a searchable catalog of every
   application with its options and what was tested, the tutorials, the demo recipes and the get commands.
   It is built from the README, <code>docs/</code> and the <code>eksdemo</code> binary, see <a href="https://github.com/brunokktro/eksdemo/blob/main/website/README.md">website/README.md</a>.</li>
+<li><code>eksdemo delete network-interface &lt;id&gt;</code> deletes a detached network interface. It refuses one that is in use and
+  names what uses it.</li>
 <li>An install stops with a clear message when the cluster already runs the application as an EKS managed add-on.
   This covers <code>metrics-server</code>, which <code>eksctl</code> now installs as an add-on, the EBS, EFS and FSx CSI drivers,
   <code>cert-manager</code>, <code>external-dns</code>, <code>kube-state-metrics</code> and <code>prometheus-node-exporter</code>.</li>
@@ -2093,6 +2100,10 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>install external-dns</code> sets <code>policy: upsert-only</code>. Chart 1.24.0 has no default for it and rejects the install.</li>
+<li><code>delete cluster</code> deletes the network interfaces that the VPC CNI left detached. One of them was enough to make
+  the cluster stack end in <code>DELETE_FAILED</code> on a subnet.</li>
+<li><code>install headlamp</code>, <code>install istio base</code> and <code>install istio istiod</code> download their charts again: the three
+  chart repositories had moved.</li>
 <li>The Homebrew instructions of the README include the <code>brew trust</code> step that Homebrew 7 requires, and the steps to
   move from the upstream formula, which also need <code>eksctl</code> to be installed again. Each path was run in a clean
   container: no <code>eksctl</code>, <code>eksctl</code> from Homebrew, from <code>aws/tap</code>, from <code>weaveworks/tap</code>, and the upstream <code>eksdemo</code>.</li>

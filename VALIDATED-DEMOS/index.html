@@ -770,6 +770,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chart-versions-validated-on-2026-12-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chart versions validated on 2026-12-12
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cluster-deletion-validated-on-2026-12-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cluster deletion validated on 2026-12-12
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1903,6 +1925,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chart-versions-validated-on-2026-12-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chart versions validated on 2026-12-12
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cluster-deletion-validated-on-2026-12-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cluster deletion validated on 2026-12-12
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2175,19 +2219,91 @@ Deployment, DaemonSet and StatefulSet of the release rolled out, a container run
   <code>prometheus-node-exporter</code>.</li>
 <li><strong>The AWS Load Balancer Controller needs eight more IAM actions in v3.7.1.</strong> The policy of the application is
   now the one published with that version.</li>
-<li><strong>Argo CD chart 10.20.9 did not install.</strong> Two attempts failed while Helm created the release secret and the
-  custom resource definitions (<code>http2: client connection lost</code> and a request timeout). The application stays on
-  chart 7.5.2, which the run of 2026-12-10 validated.</li>
+<li><strong>Argo CD chart 10.20.9 did not install on that day.</strong> Two attempts failed while Helm created the release
+  secret and the custom resource definitions (<code>http2: client connection lost</code> and a request timeout). These are
+  the largest requests of the install: the ApplicationSet definition alone is 1.5 MB. The run of 2026-12-12
+  installed the same chart four times out of four, and it is the default since then.</li>
 <li><strong>Uninstalling the AWS Load Balancer Controller right after the application that used it leaves two security
   groups in the VPC</strong>: the one of the load balancer and the shared backend one. Measured with v2.9.0 and with
   v3.7.1, so it does not come from the new version. When the controller stayed installed for two minutes after
   the application was removed, it deleted both, and <code>delete cluster</code> with v3.7.1 still installed left no stack,
   security group or IAM role. Remove the applications first and give the controller time, or delete the cluster
   with the controller in place.</li>
-<li><strong><code>delete cluster</code> can fail on a network interface that the VPC CNI left unattached.</strong> It happened in one of
+<li><strong><code>delete cluster</code> failed on a network interface that the VPC CNI left unattached.</strong> It happened in one of
   the four cluster deletions of the two runs: the cluster stack ended in <code>DELETE_FAILED</code> on a subnet. Deleting the <code>available</code> interface
-  tagged with the cluster name, then the stack again, finished the cleanup.</li>
+  tagged with the cluster name, then the stack again, finished the cleanup. Since the run of 2026-12-12
+  <code>delete cluster</code> deletes such an interface itself.</li>
 </ul>
+<h2 id="chart-versions-validated-on-2026-12-12">Chart versions validated on 2026-12-12<a class="headerlink" href="#chart-versions-validated-on-2026-12-12" title="Permanent link">&para;</a></h2>
+<p>Same kind of cluster and the same checks for every row as on 2026-12-11. The rows from <code>install kro</code> down were run
+with a binary built on the Helm 3.22.2 library, which reads HTTP repositories and OCI registries through new code.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Chart</th>
+<th>Image tag</th>
+<th>Extra check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install headlamp</code></td>
+<td>0.46.0</td>
+<td>v0.46.0</td>
+<td>The page answered HTTP 200 through <code>kubectl port-forward</code>. Installed again with the Helm 3.22.2 library and listed by <code>get application</code></td>
+</tr>
+<tr>
+<td><code>install istio base</code></td>
+<td>1.32.1</td>
+<td></td>
+<td>Installed before <code>istiod</code>, as its custom resource definitions</td>
+</tr>
+<tr>
+<td><code>install istio istiod</code></td>
+<td>1.32.1</td>
+<td>1.32.1</td>
+<td>A pod in a namespace labeled <code>istio-injection=enabled</code> got the <code>istio-proxy</code> sidecar and became Ready. The same pod in a namespace without the label got none</td>
+</tr>
+<tr>
+<td><code>install kro</code></td>
+<td>v0.10.0</td>
+<td>v0.10.0</td>
+<td>Chart from an OCI registry</td>
+</tr>
+<tr>
+<td><code>install karpenter</code></td>
+<td>1.15.4</td>
+<td>1.15.4</td>
+<td>Chart from an OCI registry. The default NodePool was created, and <code>example-inflate --replicas 12</code> made Karpenter add a node with 12 of 12 pods running</td>
+</tr>
+<tr>
+<td><code>install argo-cd -P ...</code></td>
+<td>10.20.9</td>
+<td>v3.6.6</td>
+<td>Installed three times in a row, 35 to 41 seconds each. Every time <code>/healthz</code> answered 200 over HTTPS, the admin login worked with the password of the install and was refused with a wrong one, and the Service was <code>ClusterIP</code>. <code>--use-previous</code> (chart 7.5.2, v2.12.3) passed the same checks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cluster-deletion-validated-on-2026-12-12">Cluster deletion validated on 2026-12-12<a class="headerlink" href="#cluster-deletion-validated-on-2026-12-12" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delete network-interface</code></td>
+<td>A detached interface was deleted. An interface attached to a node was refused with the id of the instance and stayed in use. An unknown id returned an error</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>With Karpenter installed and one of its nodes running, and with a detached interface in a private subnet tagged the way the VPC CNI tags its own: the command deleted that interface and said so, while the cluster stack was still being deleted. An interface with the tag of another cluster was left alone. The cluster stack finished two minutes later, and no stack, network interface, volume, instance, security group, IAM role, queue or VPC of the cluster was left. The control plane log group stayed and was deleted with <code>delete log-group</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="found-and-fixed-by-the-run-of-2026-12-10">Found and fixed by the run of 2026-12-10<a class="headerlink" href="#found-and-fixed-by-the-run-of-2026-12-10" title="Permanent link">&para;</a></h2>
 <p>Running the recipes found defects that reading the code did not:</p>
 <ul>
