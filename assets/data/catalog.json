@@ -1,5 +1,5 @@
 {
- "release": "v0.20.0",
+ "release": "v0.21.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -167,7 +167,7 @@
    "chart": "",
    "version": "v1.0.14",
    "options": [],
-   "tutorial": "auto-mode.md",
+   "tutorial": "nitro-sandbox.md",
    "validated": {
     "date": "2026-12-12",
     "checked": "The controller rolled out. `example-nitro-sandbox --warm-pool 5` had 5 sandboxes ready within seconds. Three claims were each Ready 1.4 seconds after the `apply` returned, code ran in a claimed sandbox, the sandbox had no network, and it was gone 4 seconds after its claim was deleted. Without the controller, the example stopped with the command to run. `uninstall` of the example with a claim still there left only the sandbox of that claim, which went away with the claim. `uninstall` of `agent-sandbox` removed the controller and its 4 custom resource definitions"
@@ -925,8 +925,8 @@
    ],
    "tutorial": "install-game-2048.md",
    "validated": {
-    "date": "2026-12-10",
-    "checked": "Default: Service type `ClusterIP`, HTTP 200 through `kubectl port-forward`, the game plays in a browser. With `--nlb`: an internet-facing NLB answered HTTP 200. With `--public`: Service type `LoadBalancer`, and the internet-facing load balancer answered HTTP 200. Uninstall removed the load balancers"
+    "date": "2026-12-12",
+    "checked": "On Auto Mode, with no AWS Load Balancer Controller: an internet-facing Application Load Balancer with the certificate on its HTTPS listener. The game answered 200 over HTTPS with the certificate checked by the client, and HTTP answered 301 to HTTPS"
    }
   },
   {
@@ -1129,7 +1129,7 @@
      "default": "isolated-sandbox"
     }
    ],
-   "tutorial": "auto-mode.md",
+   "tutorial": "nitro-sandbox.md",
    "validated": {
     "date": "2026-12-12",
     "checked": "Three pods with the same command. `regular` printed the node (`c6a.large`, 2 CPUs, kernel up for 215 s). `sandboxed` and `sandboxed-no-network` printed `c8a.enclave`, 1 CPU, 144 MiB, a kernel up for 12 s and virtual disks. `sandboxed-no-network` had only the loopback address and no route, and could not resolve a name, while `sandboxed` reached a website. With `--cpu 2 --memory 1Gi` the sandbox had 2 CPUs and 1149 MiB"
@@ -1322,8 +1322,8 @@
    "options": [],
    "tutorial": "install-edns.md",
    "validated": {
-    "date": "2026-12-11",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-12",
+    "checked": "Created the records of the two applications below. With the provider setting in the form the chart asks for now, the install printed no deprecation warning, and a record for a third host name was created"
    }
   },
   {
@@ -2311,7 +2311,7 @@
    "tutorial": "install-rancher.md",
    "validated": {
     "date": "2026-12-12",
-    "checked": "With `ingress nginx` and `cert-manager` installed first. The host name of the Ingress was the DNS name of the load balancer of the ingress controller. `/ping` answered 200 after 52 and 91 seconds in two runs, the dashboard page answered, the certificate carried that DNS name, the login with the bootstrap password returned 201 and a wrong password 401, the cluster `local` was `active` with the provider `eks`, and Rancher listed 3 of 3 nodes. With a Service that has no load balancer the install stopped before Helm, with the command to run"
+    "checked": "The Ingress had the host name, `/ping` answered 200 on it, the certificate carried it, the login returned 201 and a wrong password 401, and the cluster `local` was `active`. The first login attempt, made the moment `/ping` answered, got no response"
    }
   },
   {

@@ -370,7 +370,7 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.20.0</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.21.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
         <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 17 demos run on a real cluster.</p>
         <div class="ek-actions">
@@ -414,7 +414,7 @@
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
       <a href="demos/"><strong data-ek-count-to="17">17</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="20">20</strong><span>step-by-step tutorials</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="21">21</strong><span>step-by-step tutorials</span></a>
       <a href="catalog/"><strong data-ek-count-to="84">84</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
@@ -599,6 +599,16 @@
           <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 19h1a1 1 0 0 1 1 1h7v2h-7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1H2v-2h7a1 1 0 0 1 1-1h1v-2H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7zM4 3h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1m5 4h1V5H9zm0 8h1v-2H9zM5 5v2h2V5zm0 8v2h2v-2z"/></svg></span>
           <h3>More than Linux nodes</h3>
           <p>Windows Server node groups, Graviton, Bottlerocket, Ubuntu and clusters ready for EKS Hybrid Nodes.</p>
+        </article>
+        <article>
+          <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8.6 4.5 10 7zm12 9.8L22 14l-1.4 2.5L22 19l-2.5-1.4L17 19l1.4-2.5L17 14zM22 2l-1.4 2.5L22 7l-2.5-1.4L17 7l1.4-2.5L17 2l2.5 1.4zm-8.66 10.78 2.44-2.44-2.12-2.12-2.44 2.44zm1.03-5.49 2.34 2.34c.39.37.39 1.02 0 1.41L5.04 22.71c-.39.39-1.04.39-1.41 0l-2.34-2.34c-.39-.37-.39-1.02 0-1.41L12.96 7.29c.39-.39 1.04-.39 1.41 0"/></svg></span>
+          <h3>EKS Auto Mode</h3>
+          <p><code>create cluster --auto-mode</code>: no node group. A node, a load balancer or a volume appears when a Pod needs it, and a Pod can run in its own Nitro Sandbox.</p>
+        </article>
+        <article>
+          <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg></span>
+          <h3>Driven by an AI agent</h3>
+          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog and the cluster and plans with <code>--dry-run</code>. It changes things only when you allow it.</p>
         </article>
       </div>
     </div>

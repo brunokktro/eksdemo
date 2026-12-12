@@ -663,6 +663,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-applications-on-a-host-name-with-a-public-hosted-zone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: applications on a host name, with a public hosted zone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1529,6 +1540,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../nitro-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nitro Sandboxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../install-rancher/" class="md-nav__link">
         
   
@@ -2154,6 +2193,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-applications-on-a-host-name-with-a-public-hosted-zone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: applications on a host name, with a public hosted zone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#found-and-fixed-by-the-run-of-2026-12-10" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2580,9 +2630,8 @@ eks.19, <code>eksctl</code> 0.234.0, nodes on Bottlerocket). The steps are in <a
 </tr>
 </tbody>
 </table>
-<p>Three things this run did not show:</p>
+<p>Two things this run did not show (the <code>--ingress-host</code> path on Auto Mode was run later the same day, see below):</p>
 <ul>
-<li>The <code>--ingress-host</code> path of the applications (certificate and DNS name) on Auto Mode.</li>
 <li>A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.</li>
 <li><code>delete cluster</code> on a cluster with node groups and Karpenter after the change of the cleanup to the context of
   the cluster. That change is covered by unit tests and by the reproduction in issue 37.</li>
@@ -2592,7 +2641,7 @@ EKS creates it again while the control plane is being deleted. The first cluster
 confirmed the fix.</p>
 <h2 id="validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136">Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36<a class="headerlink" href="#validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136" title="Permanent link">&para;</a></h2>
 <p>One EKS Auto Mode cluster in us-east-1, created with <code>eksdemo create cluster &lt;name&gt; --auto-mode -v 1.36</code>. The
-steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../auto-mode/">auto-mode.md</a> and <a href="../mcp/">mcp.md</a>.</p>
+steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../nitro-sandbox/">nitro-sandbox.md</a> and <a href="../mcp/">mcp.md</a>.</p>
 <table>
 <thead>
 <tr>
@@ -2641,12 +2690,45 @@ steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../a
 </table>
 <p>What this run did not show:</p>
 <ul>
-<li>Rancher on a cluster with node groups, with <code>--hostname</code> and a name of your own, or with another ingress
-  controller.</li>
+<li>Rancher on a cluster with node groups, or with another ingress controller.</li>
 <li>Rancher in a browser: the checks went through its API and the status of its pages.</li>
 <li>The confidential mode of the sandboxes, and Pod Identity or a volume inside a sandbox.</li>
 <li>The MCP server from Claude Code or Cursor.</li>
 </ul>
+<h2 id="validated-on-2026-12-12-applications-on-a-host-name-with-a-public-hosted-zone">Validated on 2026-12-12: applications on a host name, with a public hosted zone<a class="headerlink" href="#validated-on-2026-12-12-applications-on-a-host-name-with-a-public-hosted-zone" title="Permanent link">&para;</a></h2>
+<p>On an EKS Auto Mode cluster (us-east-1, Kubernetes 1.36), with a public hosted zone of the account. Every record
+and the certificate were removed afterwards, and the list of records of the zone was the same as before.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create acm-certificate "*.&lt;name&gt;"</code></td>
+<td>n/a</td>
+<td>The certificate was requested, validated through the hosted zone and issued in under a minute</td>
+</tr>
+<tr>
+<td><code>install external-dns</code></td>
+<td>chart 1.24.0, v0.24.0</td>
+<td>Created the records of the two applications below. With the provider setting in the form the chart asks for now, the install printed no deprecation warning, and a record for a third host name was created</td>
+</tr>
+<tr>
+<td><code>install example-game-2048 -I &lt;host&gt;</code></td>
+<td>NGINX stable</td>
+<td>On Auto Mode, with no AWS Load Balancer Controller: an internet-facing Application Load Balancer with the certificate on its HTTPS listener. The game answered 200 over HTTPS with the certificate checked by the client, and HTTP answered 301 to HTTPS</td>
+</tr>
+<tr>
+<td><code>install rancher --hostname &lt;host&gt;</code></td>
+<td>Rancher v2.16.0</td>
+<td>The Ingress had the host name, <code>/ping</code> answered 200 on it, the certificate carried it, the login returned 201 and a wrong password 401, and the cluster <code>local</code> was <code>active</code>. The first login attempt, made the moment <code>/ping</code> answered, got no response</td>
+</tr>
+</tbody>
+</table>
 <h2 id="found-and-fixed-by-the-run-of-2026-12-10">Found and fixed by the run of 2026-12-10<a class="headerlink" href="#found-and-fixed-by-the-run-of-2026-12-10" title="Permanent link">&para;</a></h2>
 <p>Running the recipes found defects that reading the code did not:</p>
 <ul>
@@ -2674,9 +2756,9 @@ steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../a
   that <code>external-dns</code> writes a record.</li>
 <li><strong>Kubecost.</strong> The three <code>kubecost-*</code> applications install Kubecost 1.103 and were not run. See the note in
   <a href="../install-kubecost/"><code>install-kubecost.md</code></a>.</li>
-<li><strong>Ingress with a hostname.</strong> <code>--ingress-host</code> needs a Route 53 hosted zone and a certificate. The code path did
-  not change in this fork, and it was not run.</li>
-<li><strong>An ALB.</strong> The AWS Load Balancer Controller was validated with an NLB, not with an Ingress.</li>
+<li><strong>Ingress with a hostname on a cluster with node groups.</strong> <code>--ingress-host</code> with the AWS Load Balancer
+  Controller was not run: that controller was validated with an NLB. On EKS Auto Mode the path was run, see the
+  table of 2026-12-12 above.</li>
 <li><strong>Private cluster endpoints with the IDE.</strong> The IDE was only tested against a public endpoint.</li>
 <li><strong>Regions other than us-east-1, and Kubernetes versions other than 1.35.</strong></li>
 </ul>

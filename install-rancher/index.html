@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://brunokktro.github.io/eksdemo/install-rancher/">
       
       
-        <link rel="prev" href="../auto-mode/">
+        <link rel="prev" href="../nitro-sandbox/">
       
       
         <link rel="next" href="../mcp/">
@@ -1377,6 +1377,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../nitro-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nitro Sandboxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2194,13 +2222,18 @@ after the install, and Rancher listed the 3 nodes of the cluster.</p>
 authority, and more than one replica (<code>--replicas 3</code>).</p>
 </blockquote>
 <h2 id="a-host-name-of-your-own">A host name of your own<a class="headerlink" href="#a-host-name-of-your-own" title="Permanent link">&para;</a></h2>
-<p><code>--hostname</code> sets the host name instead of the DNS name of the load balancer. Point that name at the load
-balancer of the ingress controller, for example with a Route 53 alias record:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>rancher<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>-P<span class="w"> </span>&lt;bootstrap-password&gt;<span class="w"> </span>--hostname<span class="w"> </span>rancher.example.com
+<p><code>--hostname</code> sets the host name instead of the DNS name of the load balancer. With ExternalDNS installed, the
+record that points the name at the load balancer of the ingress controller is created for you:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>external-dns<span class="w"> </span>-c<span class="w"> </span>demo
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>rancher<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>-P<span class="w"> </span>&lt;bootstrap-password&gt;<span class="w"> </span>--hostname<span class="w"> </span>rancher.example.com
 </code></pre></div>
+<p>In the run, with a name in a public hosted zone of the account, the record appeared, <code>/ping</code> answered 200 on that
+name and the certificate carried it. The login worked a few minutes later: the first attempt, made the moment
+<code>/ping</code> answered, got no response. The certificate is still the one Rancher issues itself, so the browser still
+warns.</p>
 <p>Another ingress controller works the same way. Name its IngressClass and the Service that owns its load
 balancer: <code>--ingress-class traefik --load-balancer traefik/traefik</code>.</p>
-<p>This path was not run. The run of this tutorial used the default host name.</p>
+<p>Another ingress controller was not run.</p>
 <h2 id="uninstall">Uninstall<a class="headerlink" href="#uninstall" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>rancher<span class="w"> </span>-c<span class="w"> </span>demo
 </code></pre></div>
@@ -2262,7 +2295,7 @@ controller were not touched.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../auto-mode/" class="md-footer__link md-footer__link--prev" aria-label="Previous: EKS Auto Mode">
+          <a href="../nitro-sandbox/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Nitro Sandboxes">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2272,7 +2305,7 @@ controller were not touched.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                EKS Auto Mode
+                Nitro Sandboxes
               </div>
             </div>
           </a>

@@ -16,7 +16,7 @@
         <link rel="prev" href="../hybrid-nodes/">
       
       
-        <link rel="next" href="../install-rancher/">
+        <link rel="next" href="../nitro-sandbox/">
       
       
         
@@ -1508,56 +1508,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="A Pod in its own Nitro Sandbox">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#three-pods-one-difference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Three Pods, one difference
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#size-the-sandbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Size the sandbox
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#a-warm-pool-a-sandbox-in-about-a-second" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A warm pool: a sandbox in about a second
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#any-application-in-a-sandbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Any application in a sandbox
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -1575,6 +1525,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nitro-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nitro Sandboxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2231,56 +2209,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="A Pod in its own Nitro Sandbox">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#three-pods-one-difference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Three Pods, one difference
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#size-the-sandbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Size the sandbox
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#a-warm-pool-a-sandbox-in-about-a-second" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A warm pool: a sandbox in about a second
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#any-application-in-a-sandbox" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Any application in a sandbox
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -2405,7 +2333,11 @@ through it. <code>eksdemo uninstall example-game-2048 -c demo</code> deletes the
 that class by default, so the commands of the <a href="../install-game-2048/">Game 2048 with TLS</a> tutorial apply: skip its
 <code>install aws-lb-controller</code> step and keep the certificate and <code>--ingress-host</code> steps.</p>
 <blockquote>
-<p><strong>What was run:</strong> The Network Load Balancer path was run with <code>--public</code>. For the Application Load Balancer, an Ingress with the class <code>alb</code> and the annotations <code>alb.ingress.kubernetes.io/scheme: internet-facing</code> and <code>alb.ingress.kubernetes.io/target-type: ip</code> was applied by hand in front of the game, without TLS: Auto Mode created an internet-facing Application Load Balancer and the game answered through it. The full <code>--ingress-host</code> path with a certificate and a DNS name was not run on Auto Mode yet.</p>
+<p><strong>What was run:</strong> The Network Load Balancer path with <code>--public</code>, and the Application Load Balancer path with
+<code>--ingress-host</code>: <code>eksdemo create acm-certificate</code>, <code>eksdemo install external-dns</code> and
+<code>eksdemo install example-game-2048 -c demo -I game.&lt;your zone&gt;</code>. Auto Mode created an internet-facing
+Application Load Balancer with the certificate on its HTTPS listener, the game answered 200 over HTTPS with the
+certificate checked, and HTTP was redirected to HTTPS.</p>
 </blockquote>
 <p>Auto Mode reads the settings of a load balancer from the Ingress annotations or from an <code>IngressClassParams</code>
 object. It does not accept annotations on the IngressClass, and a few annotations of the AWS Load Balancer
@@ -2532,121 +2464,15 @@ namespace except the system ones. To let it resize Pods:</p>
 cluster without Auto Mode or older than Kubernetes 1.36.</p>
 <h2 id="a-pod-in-its-own-nitro-sandbox">A Pod in its own Nitro Sandbox<a class="headerlink" href="#a-pod-in-its-own-nitro-sandbox" title="Permanent link">&para;</a></h2>
 <p>A <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html">Nitro Sandbox</a> is a small virtual machine
-for one Pod, on the node. On Auto Mode it takes one line in the Pod: <code>runtimeClassName: isolated-sandbox</code>.
-The demos below follow the blueprints of
-<a href="https://aws-samples.github.io/sample-eks-nitro-sandbox/">aws-samples/sample-eks-nitro-sandbox</a>, which has many
-more: coding agents, CI runners, confidential Pods, storage and network policy. The "hello sandbox" and "warm
-pool" blueprints were run as they are on the cluster of this tutorial first, and then again with the commands
-below.</p>
-<h3 id="three-pods-one-difference">Three Pods, one difference<a class="headerlink" href="#three-pods-one-difference" title="Permanent link">&para;</a></h3>
+for one Pod, on the node. On Auto Mode it takes one line in the Pod, and Auto Mode adds a node that can host it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>pod<span class="w"> </span>--all<span class="w"> </span>--for<span class="o">=</span><span class="nv">condition</span><span class="o">=</span>Ready<span class="w"> </span>--timeout<span class="o">=</span>300s
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>logs<span class="w"> </span>sandboxed
 </code></pre></div>
-<p>The three Pods run the same image and the same command, which prints what the Pod can see of the machine it
-runs on. <code>regular</code> is a normal Pod. <code>sandboxed</code> has the <code>runtimeClassName</code>. <code>sandboxed-no-network</code> also has the
-annotation <code>sandbox.amazonaws.com/network-isolated: "true"</code>. Auto Mode adds a node that can host sandboxes.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$ kubectl -n nitro-sandbox logs regular
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>machine:  c6a.large
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>kernel:   6.18.65, up for 215s when this container started
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>cpus:     2
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>memory:   3791 MiB
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>disks:    dm-0 nvme0n1 nvme1n1 zram0
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>ipv4:     127.0.0.1 192.168.81.183
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>route:    default dev eth0
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>$ kubectl -n nitro-sandbox logs sandboxed
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>machine:  c8a.enclave
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>kernel:   6.18.65, up for 12s when this container started
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>cpus:     1
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>memory:   144 MiB
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>disks:    dm-0 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 vda vdb vdc
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>ipv4:     127.0.0.1 169.254.169.254 192.168.118.243
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>route:    default dev eth0
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>$ kubectl -n nitro-sandbox logs sandboxed-no-network
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>machine:  c8a.enclave
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>kernel:   6.18.65, up for 12s when this container started
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>cpus:     1
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>memory:   144 MiB
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>disks:    dm-0 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 vda vdb vdc
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>ipv4:     127.0.0.1
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>route:    none
-</code></pre></div>
-<p>What to point at:</p>
-<ul>
-<li><strong>Machine.</strong> The regular Pod sees the node, a <code>c6a.large</code>. The sandboxed Pods see a machine of their own,
-  <code>c8a.enclave</code>.</li>
-<li><strong>Kernel.</strong> The kernel of a sandbox booted with the Pod, seconds before the container started. The regular Pod
-  shares the kernel of the node, which was up for minutes. A break-out from a sandboxed container lands in the
-  sandbox, not on the node.</li>
-<li><strong>Disks.</strong> Virtual disks (<code>vda</code>) in the sandbox, the disks of the instance (<code>nvme</code>) in the regular Pod.</li>
-<li><strong>Network.</strong> The third Pod has only the loopback address and no route. It cannot reach anything, and
-  <code>kubectl exec</code> and <code>kubectl logs</code> still work:</li>
-</ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>$ kubectl -n nitro-sandbox exec sandboxed-no-network -- curl -sS -m 5 -o /dev/null https://aws.amazon.com
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>curl: (6) Could not resolve host: aws.amazon.com
-</code></pre></div>
-<blockquote>
-<p><strong>Note:</strong> right after Auto Mode adds a node, <code>kubectl logs</code> may fail with a TLS error for a few seconds.
-The node is still getting its certificate. Run the command again.</p>
-</blockquote>
-<h3 id="size-the-sandbox">Size the sandbox<a class="headerlink" href="#size-the-sandbox" title="Permanent link">&para;</a></h3>
-<p>A sandbox gets the CPU and memory of the Pod. Without requests it is small, as above. Give the Pods a size:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox-big<span class="w"> </span>--cpu<span class="w"> </span><span class="m">2</span><span class="w"> </span>--memory<span class="w"> </span>1Gi
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox-big<span class="w"> </span>logs<span class="w"> </span>sandboxed
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>machine:  c6a.enclave
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>cpus:     2
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>memory:   1149 MiB
-</code></pre></div>
-<h3 id="a-warm-pool-a-sandbox-in-about-a-second">A warm pool: a sandbox in about a second<a class="headerlink" href="#a-warm-pool-a-sandbox-in-about-a-second" title="Permanent link">&para;</a></h3>
-<p>A sandboxed Pod takes a few seconds to start, because its kernel boots first. For an AI agent that runs code
-while a person waits, that is too slow. <a href="https://github.com/kubernetes-sigs/agent-sandbox">agent-sandbox</a>, a
-Kubernetes SIG project, keeps a pool of sandboxes booted and hands one over when asked.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>agent-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>--warm-pool<span class="w"> </span><span class="m">5</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>get<span class="w"> </span>sandboxwarmpool
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>NAME                 READY   DESIRED   AGE
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>nitro-sandbox-pool   5       5         8s
-</code></pre></div>
-<p>The five sandboxes have no network. Claim one, the way an application does for each session or task:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'CLAIM'</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="s">apiVersion: extensions.agents.x-k8s.io/v1beta1</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="s">kind: SandboxClaim</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="s">metadata:</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="s">  name: session-1</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="s">spec:</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="s">  warmPoolRef:</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="s">    name: nitro-sandbox-pool</span>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="s">CLAIM</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>sandboxclaim/session-1<span class="w"> </span>--for<span class="o">=</span><span class="nv">condition</span><span class="o">=</span>Ready<span class="w"> </span>--timeout<span class="o">=</span>60s
-</code></pre></div>
-<p>Three claims in a row were each ready 1.4 seconds after the <code>apply</code> returned, and the pool went back to five.
-Run code in the claimed sandbox:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nv">POD</span><span class="o">=</span><span class="k">$(</span>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>get<span class="w"> </span>sandboxclaim<span class="w"> </span>session-1<span class="w"> </span>-o<span class="w"> </span><span class="nv">jsonpath</span><span class="o">=</span><span class="s1">'{.status.sandbox.name}'</span><span class="k">)</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="nv">$POD</span><span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'print(sum(range(10)))'</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="nv">$POD</span><span class="w"> </span>--<span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import socket; socket.create_connection(("1.1.1.1", 443), timeout=3)'</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>45
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>OSError: [Errno 101] Network is unreachable
-</code></pre></div>
-<p>The code ran and it could not reach the network. Delete the claim and its sandbox is gone, 4 seconds later in
-the run of this tutorial. Nothing of one session is left for the next one:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>delete<span class="w"> </span>sandboxclaim<span class="w"> </span>session-1
-</code></pre></div>
-<p>Delete your claims before <code>eksdemo uninstall example-nitro-sandbox</code>: a claim is yours, not part of the example,
-and its sandbox stays until the claim is deleted.</p>
-<h3 id="any-application-in-a-sandbox">Any application in a sandbox<a class="headerlink" href="#any-application-in-a-sandbox" title="Permanent link">&para;</a></h3>
-<p>The 2048 game has the same switch. Install it twice, without and with the sandbox, each behind a load balancer:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-game-2048<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>-n<span class="w"> </span>game-plain<span class="w"> </span>--public
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-game-2048<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>-n<span class="w"> </span>game-sandbox<span class="w"> </span>--public<span class="w"> </span>--runtime-class<span class="w"> </span>isolated-sandbox
-</code></pre></div>
-<p>Both games answer in the browser. Inside, <code>cat /sys/class/dmi/id/product_name</code> prints the node for the first one
-and <code>c8a.enclave</code> for the second one.</p>
+<p>The demos have a page of their own: <a href="../nitro-sandbox/">Nitro Sandboxes</a>. Three Pods that differ by one line,
+the size of a sandbox, a pool of sandboxes for AI agents that hands one over in about a second, and any
+application in a sandbox.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
 </code></pre></div>
 <p>Auto Mode terminates its nodes with the cluster. <code>delete cluster</code> also deletes the CloudWatch log group of the
 control plane, <code>/aws/eks/demo/cluster</code>. Use <code>--keep-logs</code> to keep it.</p>
@@ -2702,13 +2528,13 @@ control plane, <code>/aws/eks/demo/cluster</code>. Use <code>--keep-logs</code> 
         
         
           
-          <a href="../install-rancher/" class="md-footer__link md-footer__link--next" aria-label="Next: Rancher">
+          <a href="../nitro-sandbox/" class="md-footer__link md-footer__link--next" aria-label="Next: Nitro Sandboxes">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Rancher
+                Nitro Sandboxes
               </div>
             </div>
             <div class="md-footer__button md-icon">

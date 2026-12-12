@@ -1384,6 +1384,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../nitro-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nitro Sandboxes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../install-rancher/" class="md-nav__link">
         
   
@@ -1968,9 +1996,9 @@ eksdemo install example-game-2048 -c demo --public" aria-label="Copy the command
 <article class="ek-demo" id="in-place-pod-resize-and-rightsizing"><header><h3>In-place Pod resize and rightsizing</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen</span></header><p class="ek-shows">The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p><p class="ek-cmds"><code>eksdemo install example-inflate -c demo --replicas 1</code>, <code>kubectl patch --subresource resize</code>, then <code>eksdemo install autoscaling rightsizing -c demo</code> (<a href="../auto-mode/#resize-a-running-pod-in-place">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-inflate -c demo --replicas 1
 kubectl patch --subresource resize
 eksdemo install autoscaling rightsizing -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-inflate">example-inflate</a></li><li><a href="../catalog/#autoscaling-rightsizing">autoscaling-rightsizing</a></li></ul></div></article>
-<article class="ek-demo" id="nitro-sandbox-for-a-pod"><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p><p class="ek-cmds"><code>eksdemo install example-nitro-sandbox -c demo</code> then <code>kubectl -n nitro-sandbox logs sandboxed</code> (<a href="../auto-mode/#a-pod-in-its-own-nitro-sandbox">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nitro-sandbox -c demo
+<article class="ek-demo" id="nitro-sandbox-for-a-pod"><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p><p class="ek-cmds"><code>eksdemo install example-nitro-sandbox -c demo</code> then <code>kubectl -n nitro-sandbox logs sandboxed</code> (<a href="../nitro-sandbox/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nitro-sandbox -c demo
 kubectl -n nitro-sandbox logs sandboxed" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nitro-sandbox">example-nitro-sandbox</a></li></ul></div></article>
-<article class="ek-demo" id="sandboxes-for-ai-agents-in-a-second"><header><h3>Sandboxes for AI agents in a second</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p><p class="ek-cmds"><code>eksdemo install agent-sandbox -c demo</code> then <code>eksdemo install example-nitro-sandbox -c demo --warm-pool 5</code> (<a href="../auto-mode/#a-warm-pool-a-sandbox-in-about-a-second">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install agent-sandbox -c demo
+<article class="ek-demo" id="sandboxes-for-ai-agents-in-a-second"><header><h3>Sandboxes for AI agents in a second</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p><p class="ek-cmds"><code>eksdemo install agent-sandbox -c demo</code> then <code>eksdemo install example-nitro-sandbox -c demo --warm-pool 5</code> (<a href="../nitro-sandbox/#a-warm-pool-a-sandbox-in-about-a-second">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install agent-sandbox -c demo
 eksdemo install example-nitro-sandbox -c demo --warm-pool 5" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#agent-sandbox">agent-sandbox</a></li><li><a href="../catalog/#example-nitro-sandbox">example-nitro-sandbox</a></li></ul></div></article>
 <article class="ek-demo" id="rancher"><header><h3>Rancher</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">Rancher managing the cluster it runs on, with no domain name of your own</p><p class="ek-cmds"><code>eksdemo install ingress nginx -c demo</code>, <code>eksdemo install cert-manager -c demo</code>, <code>eksdemo install rancher -c demo -P &lt;password&gt;</code> (<a href="../install-rancher/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install ingress nginx -c demo
 eksdemo install cert-manager -c demo
