@@ -8,7 +8,8 @@ import (
 type Game2048Options struct {
 	application.ApplicationOptions
 
-	Replicas int
+	Replicas     int
+	RuntimeClass string
 }
 
 func newOptions() (options *Game2048Options, flags cmd.Flags) {
@@ -32,6 +33,14 @@ func newOptions() (options *Game2048Options, flags cmd.Flags) {
 				Description: "number of replicas for the deployment",
 			},
 			Option: &options.Replicas,
+		},
+		&cmd.StringFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name: "runtime-class",
+				Description: "RuntimeClass of the Pods, for example \"isolated-sandbox\" to run each Pod in its own " +
+					"Nitro Sandbox on an EKS Auto Mode cluster",
+			},
+			Option: &options.RuntimeClass,
 		},
 	}
 	return

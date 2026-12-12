@@ -24,6 +24,9 @@ spec:
       labels:
         app.kubernetes.io/name: app-2048
     spec:
+{{- if .RuntimeClass }}
+      runtimeClassName: {{ .RuntimeClass }}
+{{- end }}
       initContainers:
       - image: public.ecr.aws/nginx/nginx:{{ or .Version "stable" }}
         name: fetch-game
