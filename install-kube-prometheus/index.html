@@ -1974,25 +1974,33 @@
 <li><code>kube-prometheus-stack</code> — Kube Prometheus Stack</li>
 <li><code>kube-prometheus-stack-amp</code> — Kube Prometheus Stack using Amazon Managed Prometheus</li>
 </ol>
-<p>There is also a Dashboard for Karpenter available:
-* <code>kube-prometheus-karpenter-dashboards</code> — Karpenter Dashboards and ServiceMonitor</p>
-<p>This tutorial walks through the installation of the Kube Prometheus Stack using Amazon Managed Prometheus. <code>eksdemo</code> will automate the following steps:
-* Create an AMP workspace with alias <code>&lt;cluster-name&gt;-kube-prometheus</code> if one doesn't already exist.
-* Create the Prometheus Server IAM Role (IRSA) to write metrics to AMP
-* Create the Grafana IAM Role (IRSA) to read metrics from AMP
-* Install Kube Prometheus Helm Chart with AMP configuration</p>
-<p>The Kube Prometheus Stack includes:
-* Grafana with over a dozen pre-configured dashboards
-* kube-state-metrics
-* prometheus-node-exporter</p>
-<ol>
-<li><a href="#prerequisites">Prerequisites</a></li>
+<p>There is also a Dashboard for Karpenter available:</p>
+<ul>
+<li><code>kube-prometheus-karpenter-dashboards</code> — Karpenter Dashboards and ServiceMonitor</li>
+</ul>
+<p>This tutorial walks through the installation of the Kube Prometheus Stack using Amazon Managed Prometheus. <code>eksdemo</code> will automate the following steps:</p>
+<ul>
+<li>Create an AMP workspace with alias <code>&lt;cluster-name&gt;-kube-prometheus</code> if one doesn't already exist.</li>
+<li>Create the Prometheus Server IAM Role (IRSA) to write metrics to AMP</li>
+<li>Create the Grafana IAM Role (IRSA) to read metrics from AMP</li>
+<li>Install Kube Prometheus Helm Chart with AMP configuration</li>
+</ul>
+<p>The Kube Prometheus Stack includes:</p>
+<ul>
+<li>Grafana with over a dozen pre-configured dashboards</li>
+<li>kube-state-metrics</li>
+<li>
+<p>prometheus-node-exporter</p>
+</li>
+<li>
+<p><a href="#prerequisites">Prerequisites</a></p>
+</li>
 <li><a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus_1">Install Kube Prometheus Stack using Amazon Managed Prometheus</a></li>
 <li><a href="#optional-inspect-kube-prometheus-stack-iam-roles">(Optional) Inspect Kube Prometheus Stack IAM Roles</a></li>
 <li><a href="#optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace">(Optional) Inspect Kube Prometheus Stack Amazon Managed Prometheus Workspace</a></li>
 <li><a href="#optional-alternate-installation-options">(Optional) Alternate Installation Options</a></li>
 <li><a href="#optional-install-karpenter-dashboards">(Optional) Install Karpenter Dashboards</a></li>
-</ol>
+</ul>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Click on the name of the prerequisites in the list below for a link to detailed instructions.</p>
 <ul>
@@ -2031,21 +2039,27 @@
 <a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --use-previous           use previous working chart/app versions ("34.10.0"/"v0.55.0")
 <a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -v, --version string         application version (default "v0.65.1")
 </code></pre></div>
-<p>The Kube Prometheus Stack specific flag is:
-* <code>--grafana-pass</code> — This flag sets the Grafana admin password</p>
-<p>The <code>eksdemo</code> install of Kube Prometheus Stack using Amazon Managed Prometheus has made the following modifications to the Helm chart defaults:
-* Prometheus Alert Manager is disabled
-* Grafana datasource is configured to use AMP
-* Grafana is configured to use AWS Sigv4 authentication
-* Monitoring of etcd, kube-scheduler and kube-controller-manager is disabled
-* Prometheus is configured to remote-write data to AMP
-* The Prometheus remote-write dashboard is enabled
-* The <code>cleanPrometheusOperatorObjectNames</code> option is used for shorter names for Prometheus Operator resources</p>
+<p>The Kube Prometheus Stack specific flag is:</p>
+<ul>
+<li><code>--grafana-pass</code> — This flag sets the Grafana admin password</li>
+</ul>
+<p>The <code>eksdemo</code> install of Kube Prometheus Stack using Amazon Managed Prometheus has made the following modifications to the Helm chart defaults:</p>
+<ul>
+<li>Prometheus Alert Manager is disabled</li>
+<li>Grafana datasource is configured to use AMP</li>
+<li>Grafana is configured to use AWS Sigv4 authentication</li>
+<li>Monitoring of etcd, kube-scheduler and kube-controller-manager is disabled</li>
+<li>Prometheus is configured to remote-write data to AMP</li>
+<li>The Prometheus remote-write dashboard is enabled</li>
+<li>The <code>cleanPrometheusOperatorObjectNames</code> option is used for shorter names for Prometheus Operator resources</li>
+</ul>
 <p>Let's explore the dry run output with the <code>--dry-run</code> flag. The syntax for the command with all the options is: <strong><code>eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt; --dry-run</code></strong>.</p>
-<p>Please be sure to:
-* Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster
-* Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone
-* Replace <code>&lt;your-password&gt;</code> with a secure password</p>
+<p>Please be sure to:</p>
+<ul>
+<li>Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster</li>
+<li>Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone</li>
+<li>Replace <code>&lt;your-password&gt;</code> with a secure password</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt; --dry-run
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Creating dependency: prometheus-amp-irsa
@@ -2220,13 +2234,17 @@
 <a id="__codelineno-1-172" name="__codelineno-1-172" href="#__codelineno-1-172"></a>  target:
 <a id="__codelineno-1-173" name="__codelineno-1-173" href="#__codelineno-1-173"></a>    name: ".*alertmanager-overview$"
 </code></pre></div>
-<p>In the <code>--dry-run</code> output above, you will notice a placeholder:
-* &lt;-amp_endpoint_url_will_go_here-&gt;
-This will be replaced with the actual AMP Workspace Endpoint URL after the Workspace is created.</p>
-<p>Let's proceed with installing the Kube Prometheus Stack using Amazon Managed Prometheus. Please be sure to:
-* Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster
-* Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone
-* Replace <code>&lt;your-password&gt;</code> with a secure password</p>
+<p>In the <code>--dry-run</code> output above, you will notice a placeholder:</p>
+<ul>
+<li>&lt;-amp_endpoint_url_will_go_here-&gt;
+This will be replaced with the actual AMP Workspace Endpoint URL after the Workspace is created.</li>
+</ul>
+<p>Let's proceed with installing the Kube Prometheus Stack using Amazon Managed Prometheus. Please be sure to:</p>
+<ul>
+<li>Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster</li>
+<li>Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone</li>
+<li>Replace <code>&lt;your-password&gt;</code> with a secure password</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt;
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: prometheus-amp-irsa
@@ -2250,9 +2268,11 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
 <p><img alt="Kube Prometheus Dashboard" src="../images/kube-prometheus.png" title="Kube Prometheus Dashboard" /></p>
 <p>NOTE: It’s possible you may have to wait for DNS to propagate. The time depends on your local ISP and operating system. If you get a DNS resolution error, you can wait and try again later. Or if you’d like to troubleshoot a bit further, see <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-test.html">Checking DNS responses from Route 53</a>.</p>
 <h2 id="optional-inspect-kube-prometheus-stack-iam-roles">(Optional) Inspect Kube Prometheus Stack IAM Roles<a class="headerlink" href="#optional-inspect-kube-prometheus-stack-iam-roles" title="Permanent link">&para;</a></h2>
-<p>The Kube Prometheus Stack using Amazon Managed Prometheus install creates 2 IAM Roles:
-* Prometheus Server IAM Role (IRSA)
-* Grafana IAM Role (IRSA)</p>
+<p>The Kube Prometheus Stack using Amazon Managed Prometheus install creates 2 IAM Roles:</p>
+<ul>
+<li>Prometheus Server IAM Role (IRSA)</li>
+<li>Grafana IAM Role (IRSA)</li>
+</ul>
 <p>Use the <code>eksdemo get iam-role</code> command and the <code>--search</code> flag to find the roles.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get iam-role --search prometheus
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+------------+-----------------------------------------------+
@@ -2333,11 +2353,15 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
 </li>
 </ul>
 <h2 id="optional-install-karpenter-dashboards">(Optional) Install Karpenter Dashboards<a class="headerlink" href="#optional-install-karpenter-dashboards" title="Permanent link">&para;</a></h2>
-<p><code>eksdemo</code> make it easy to add <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/">Karpenter Dashboards</a> to the Kube Prometheus Stack install with a single command that will:
-* Create the Karpenter <code>ServiceMonitor</code> which instructs Prometheus to scrape Karpenter metrics
-* Add the Karpenter Dashboards to the Kube Prometheus Grafana instance:
-    * Karpenter Capacity Dashboard
-    * Karpenter Performance Dashboard</p>
+<p><code>eksdemo</code> make it easy to add <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/">Karpenter Dashboards</a> to the Kube Prometheus Stack install with a single command that will:</p>
+<ul>
+<li>Create the Karpenter <code>ServiceMonitor</code> which instructs Prometheus to scrape Karpenter metrics</li>
+<li>Add the Karpenter Dashboards to the Kube Prometheus Grafana instance:<ul>
+<li>Karpenter Capacity Dashboard</li>
+<li>Karpenter Performance Dashboard</li>
+</ul>
+</li>
+</ul>
 <p>The command is <code>eksdemo install kube-prometheus-karpenter-dashboards -c &lt;cluster-name&gt;</code>. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>» eksdemo install kube-prometheus-karpenter-dashboards -c blue
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Helm installing...

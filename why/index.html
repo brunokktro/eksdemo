@@ -1868,23 +1868,33 @@
 <p><img alt="Architecture of eksdemo: the CLI on your workstation drives eksctl, an embedded Helm library and the AWS SDK; eksctl creates CloudFormation stacks that build the EKS control plane and a managed node group inside a VPC, Helm installs catalog apps such as Karpenter and the AWS Load Balancer Controller, and the SDK creates IAM roles and other dependencies." src="../images/eksdemo-how-it-works.png" /></p>
 <p><em>How eksdemo builds a demo. Source: <a href="../architecture/eksdemo-how-it-works.drawio"><code>docs/architecture/eksdemo-how-it-works.drawio</code></a>.</em></p>
 <p>While creating an EKS cluster is fairly easy thanks to <a href="https://docs.aws.amazon.com/eks/latest/eksctl/what-is-eksctl.html"><code>eksctl</code></a>, manually installing and configuring applications on EKS is complex, time consuming and error-prone. One of the most powerful feature of <code>eksdemo</code> is its extensive application catalog. An application can be installed (including dependencies) with a single command.</p>
-<p>For example, the command: <strong><code>eksdemo install karpenter -c &lt;cluster-name&gt;</code></strong> will:
-1. Create the EC2 Spot Service Linked Role (if it doesn't already exist)
-2. Create the Karpenter Controller IAM Role (IRSA)
-3. Create the Karpenter Node IAM Role
-4. Create an SQS Queue and EventBridge rules for native Spot Termination Handling
-5. Add an entry to the <code>aws-auth</code> ConfigMap for the Karpenter Node IAM Role
-6. Install the Karpenter Helm Chart
-7. Create default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources</p>
+<p>For example, the command: <strong><code>eksdemo install karpenter -c &lt;cluster-name&gt;</code></strong> will:</p>
+<ol>
+<li>Create the EC2 Spot Service Linked Role (if it doesn't already exist)</li>
+<li>Create the Karpenter Controller IAM Role (IRSA)</li>
+<li>Create the Karpenter Node IAM Role</li>
+<li>Create an SQS Queue and EventBridge rules for native Spot Termination Handling</li>
+<li>Add an entry to the <code>aws-auth</code> ConfigMap for the Karpenter Node IAM Role</li>
+<li>Install the Karpenter Helm Chart</li>
+<li>Create default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources</li>
+</ol>
 <h2 id="no-magic">No Magic<a class="headerlink" href="#no-magic" title="Permanent link">&para;</a></h2>
-<p>Application installs are:
-* Transparent
-    * The <code>--dry-run</code> flag prints out all the steps <code>eksdemo</code> will take to create dependencies and install the application
-* Customizable
-    * Each application has optional flags for common configuration options
-    * The <code>--set</code> flag is available to override any settings in a Helm chart's values file 
-* Managed by Helm
-    * <code>eksdemo</code> embeds Helm as a library and it's used to install all applications, even those that don't have a Helm chart</p>
+<p>Application installs are:</p>
+<ul>
+<li>Transparent<ul>
+<li>The <code>--dry-run</code> flag prints out all the steps <code>eksdemo</code> will take to create dependencies and install the application</li>
+</ul>
+</li>
+<li>Customizable<ul>
+<li>Each application has optional flags for common configuration options</li>
+<li>The <code>--set</code> flag is available to override any settings in a Helm chart's values file </li>
+</ul>
+</li>
+<li>Managed by Helm<ul>
+<li><code>eksdemo</code> embeds Helm as a library and it's used to install all applications, even those that don't have a Helm chart</li>
+</ul>
+</li>
+</ul>
 <h2 id="eksdemo-vs-eks-blueprints"><code>eksdemo</code> vs EKS Blueprints<a class="headerlink" href="#eksdemo-vs-eks-blueprints" title="Permanent link">&para;</a></h2>
 <p>Both <code>eksdemo</code> and <a href="https://aws.amazon.com/blogs/containers/bootstrapping-clusters-with-eks-blueprints/">EKS Blueprints</a> automate the creation of EKS clusters and install commonly used applications. Why would you use <code>eksdemo</code> for learning, testing, and demoing EKS?</p>
 <table>

@@ -1970,11 +1970,13 @@
 
 <h1 id="install-amazon-vpc-lattice-gateway-api-controller">Install Amazon VPC Lattice (Gateway API) Controller<a class="headerlink" href="#install-amazon-vpc-lattice-gateway-api-controller" title="Permanent link">&para;</a></h1>
 <p>The <a href="https://github.com/aws/aws-application-networking-k8s">Amazon VPC Lattice Controller</a> is an implementation of the Kubernetes <a href="https://gateway-api.sigs.k8s.io/">Gateway API</a> and orchestrates Amazon VPC Lattice resources using Kubernetes Custom Resources like <code>Gateway</code> and <code>HTTPRoute</code>.</p>
-<p><code>eksdemo</code> makes it easy to use VPC Lattice and a single command will automate the install steps for the VPC Lattice Controller: 
-1. Create the VPC Lattice Controller IAM Role (IRSA)
-2. Add a Security Group Rule to the EKS Cluster Security Group to allow inbound traffic from VPC Lattice
-3. Install the VPC Lattice Controller Helm Chart
-4. Create the VPC Lattice Controller <code>GatewayClass</code> Custom Resource</p>
+<p><code>eksdemo</code> makes it easy to use VPC Lattice and a single command will automate the install steps for the VPC Lattice Controller: </p>
+<ol>
+<li>Create the VPC Lattice Controller IAM Role (IRSA)</li>
+<li>Add a Security Group Rule to the EKS Cluster Security Group to allow inbound traffic from VPC Lattice</li>
+<li>Install the VPC Lattice Controller Helm Chart</li>
+<li>Create the VPC Lattice Controller <code>GatewayClass</code> Custom Resource</li>
+</ol>
 <p>Note: The VPC Lattice Controller is also refered to as the AWS Gateway API Controller.</p>
 <ol>
 <li><a href="#prerequisites">Prerequisites</a></li>
@@ -1993,7 +1995,7 @@
 <h2 id="install-vpc-lattice-gateway-api-controller">Install VPC Lattice (Gateway API) Controller<a class="headerlink" href="#install-vpc-lattice-gateway-api-controller" title="Permanent link">&para;</a></h2>
 <p>This section walks through the process of installing the VPC Lattice Controller. The command for performing the installation is:
 <strong><code>eksdemo install vpc-lattice-controller -c &lt;cluster-name&gt;</code></strong>.</p>
-<p>Let’s expore the command and it’s options by using the -h help shorthand flag.
+<p>Let’s expore the command and it’s options by using the -h help shorthand flag.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install vpc-lattice-controller -h
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Install vpc-lattice-controller
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -2016,11 +2018,13 @@
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --set strings                      set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      --use-previous                     use previous working chart/app versions ("v1.0.4"/"v1.0.4")
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  -v, --version string                   application version (default "v1.0.6")
-</code></pre></div></p>
-<p>The VPC Lattice Controller specific flags are:
-* <code>--default-service-network</code> — this option instructs the VPC Lattice Controller to create a service network with the name provided. The newly created service network will also be associated with cluster VPC.
-* <code>--private-vpc</code> — enables the controller to run in a Private VPC by not using the Resource Groups Tagging API that doesn't yet have support for PrivateLink. This requires a PrivateLink for the VPC Lattice API.
-* <code>--replicas</code> — <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default VPC Lattice Controller Helm chart value of 2 replicas for high availability.</p>
+</code></pre></div>
+<p>The VPC Lattice Controller specific flags are:</p>
+<ul>
+<li><code>--default-service-network</code> — this option instructs the VPC Lattice Controller to create a service network with the name provided. The newly created service network will also be associated with cluster VPC.</li>
+<li><code>--private-vpc</code> — enables the controller to run in a Private VPC by not using the Resource Groups Tagging API that doesn't yet have support for PrivateLink. This requires a PrivateLink for the VPC Lattice API.</li>
+<li><code>--replicas</code> — <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default VPC Lattice Controller Helm chart value of 2 replicas for high availability.</li>
+</ul>
 <p>To make the setup easier, we will use the <code>--default-service-network</code> option to have the VPC Lattice Controller create a service network automatically.</p>
 <p>Next, let's review the dry run output with the <code>--dry-run</code> flag. The syntax for the command is: <strong><code>eksdemo install vpc-lattice-controller -c &lt;cluster-name&gt; --dry-run</code></strong>. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install vpc-lattice-controller -c &lt;cluster-name&gt; --default-service-network my-hotel --dry-run
@@ -2135,11 +2139,13 @@
 <a id="__codelineno-2-110" name="__codelineno-2-110" href="#__codelineno-2-110"></a>spec:
 <a id="__codelineno-2-111" name="__codelineno-2-111" href="#__codelineno-2-111"></a>  controllerName: application-networking.k8s.aws/gateway-api-controller
 </code></pre></div>
-<p>From the <code>--dry-run</code> output above, you can see there are four steps to the install:
-1. Create the VPC Lattice Controller IAM Role (IRSA)
-2. Add a Security Group Rule to the EKS Cluster Security Group to allow inbound traffic from VPC Lattice
-3. Install the VPC Lattice (Gateway API) Controller Helm Chart
-4. Create the VPC Lattice Controller <code>GatewayClass</code> Custom Resource</p>
+<p>From the <code>--dry-run</code> output above, you can see there are four steps to the install:</p>
+<ol>
+<li>Create the VPC Lattice Controller IAM Role (IRSA)</li>
+<li>Add a Security Group Rule to the EKS Cluster Security Group to allow inbound traffic from VPC Lattice</li>
+<li>Install the VPC Lattice (Gateway API) Controller Helm Chart</li>
+<li>Create the VPC Lattice Controller <code>GatewayClass</code> Custom Resource</li>
+</ol>
 <p>After the install is completed, the VPC Lattice Controller will be ready to create and manage VPC Lattice resources using <code>Gateway</code> and <code>HTTPRoute</code> Custom Resources. Let's proceed with installing the VPC Lattice Controller. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install vpc-lattice-controller -c &lt;cluster-name&gt; --default-service-network my-hotel
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 2 dependencies for vpc-lattice-controller
@@ -2185,14 +2191,14 @@
 </code></pre></div>
 <h2 id="verify-the-default-vpc-lattice-service-network">Verify the Default VPC Lattice Service Network<a class="headerlink" href="#verify-the-default-vpc-lattice-service-network" title="Permanent link">&para;</a></h2>
 <p>Using the <code>--default-service-network</code> flag enabled a feature in the VPC Lattice Controller to create and associate a VPC Lattice service network to the cluster VPC. If you choose not to use this flag, you will need to create and associate the service network yourself.</p>
-<p>You can verify the Lattice Service Network with the <code>eksdemo get lattice-service-network</code> command:
+<p>You can verify the Lattice Service Network with the <code>eksdemo get lattice-service-network</code> command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get lattice-service-network
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+------------+----------------------+----------+----------+------+-----------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age     |          Id          |   Name   | Services | VPCs | Auth Type |
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+------------+----------------------+----------+----------+------+-----------+
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 29 seconds | sn-0d1eb7e1dff44ff5b | my-hotel |        0 |    1 | NONE      |
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+------------+----------------------+----------+----------+------+-----------+
-</code></pre></div></p>
+</code></pre></div>
 <p>In the VPCs column, the "1" indicates the service network is associated with a single VPC.</p>
 <h2 id="create-a-vpc-lattice-gateway">Create a VPC Lattice Gateway<a class="headerlink" href="#create-a-vpc-lattice-gateway" title="Permanent link">&para;</a></h2>
 <p>This step will follow the VPC Lattice <a href="https://github.com/aws/aws-application-networking-k8s/blob/main/docs/guides/getstarted.md">Getting Started</a> documentation.</p>
@@ -2201,11 +2207,11 @@
 </code></pre></div>
 <h2 id="create-a-vpc-lattice-service">Create a VPC Lattice Service<a class="headerlink" href="#create-a-vpc-lattice-service" title="Permanent link">&para;</a></h2>
 <p>This step continues the VPC Lattice <a href="https://github.com/aws/aws-application-networking-k8s/blob/main/docs/guides/getstarted.md">Getting Started</a> documentation.</p>
-<p>Deploy the Kubernetes <code>Deployment</code> and <code>Service</code> for the example parking and review applications:
+<p>Deploy the Kubernetes <code>Deployment</code> and <code>Service</code> for the example parking and review applications:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/parking.yaml
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/review.yaml
-</code></pre></div></p>
-<p>You can confirm the example applications are running with <code>kubectl get all</code>.
+</code></pre></div>
+<p>You can confirm the example applications are running with <code>kubectl get all</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» kubectl get all
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>NAME                           READY   STATUS    RESTARTS   AGE
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pod/parking-7c4845bbf9-nkxjq   1/1     Running   0          19s
@@ -2225,31 +2231,35 @@
 <a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>NAME                                 DESIRED   CURRENT   READY   AGE
 <a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>replicaset.apps/parking-7c4845bbf9   2         2         2       19s
 <a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>replicaset.apps/review-5f598cc475    2         2         2       18s
-</code></pre></div></p>
-<p>Deploy the <code>HTTPRoute</code> custom resource named <code>rates</code> that will create a VPC Lattice Service to do path based routing as follows:
-* /parking — will route traffic to the <code>parking</code> service
-* /review — will route traffice to the <code>review</code> service</p>
+</code></pre></div>
+<p>Deploy the <code>HTTPRoute</code> custom resource named <code>rates</code> that will create a VPC Lattice Service to do path based routing as follows:</p>
+<ul>
+<li>/parking — will route traffic to the <code>parking</code> service</li>
+<li>/review — will route traffice to the <code>review</code> service</li>
+</ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/rate-route-path.yaml
 </code></pre></div>
-<p>It will take 20-30 seconds for the VPC Lattice Service to be created. You can view the service with the <code>eksdemo get lattice-service</code> command:
+<p>It will take 20-30 seconds for the VPC Lattice Service to be created. You can view the service with the <code>eksdemo get lattice-service</code> command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» eksdemo get lattice-service
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+-----------+--------+-----------------------+---------------+
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age    | Status |          Id           |     Name      |
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+-----------+--------+-----------------------+---------------+
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>| 2 seconds | ACTIVE | svc-0e3b248e712320f13 | rates-default |
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>+-----------+--------+-----------------------+---------------+
-</code></pre></div></p>
+</code></pre></div>
 <h2 id="test-the-vpc-lattice-service">Test the VPC Lattice Service<a class="headerlink" href="#test-the-vpc-lattice-service" title="Permanent link">&para;</a></h2>
-<p>In this section we will test VPC Lattice Service. First, let's identify the DNS name of the Lattice Service. The information is available in 2 places:
-* The details of the VPC Lattice Service
-* The annotations of the <code>HTTPRoute</code> custom resource</p>
+<p>In this section we will test VPC Lattice Service. First, let's identify the DNS name of the Lattice Service. The information is available in 2 places:</p>
+<ul>
+<li>The details of the VPC Lattice Service</li>
+<li>The annotations of the <code>HTTPRoute</code> custom resource</li>
+</ul>
 <p>You can get the DNS name from the VPC Lattice Service by using the <code>eksdemo get lattice-service &lt;service-id&gt; -o yaml</code> command. Or you can use the following kubectl command retrieve the DNS name from <code>HTTPRoute</code> custom resource:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl get httproute rates -o jsonpath='{.metadata.annotations.application-networking\.k8s\.aws/lattice-assigned-domain-name}{"\n"}'
 </code></pre></div>
 <p>The DNS name will look like: <code>rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws</code>. Then start a curl Pod in your EKS cluster to test the service connectivity.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>kubectl run curl --rm -it --image=alpine/curl -- sh
 </code></pre></div>
-<p>The command above is an interactive session inside the curl Pod and you can test the connectivity by using the curl command to test each path. Some example output below:
+<p>The command above is an interactive session inside the curl Pod and you can test the connectivity by using the curl command to test each path. Some example output below:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>» kubectl run curl --rm -it --image=alpine/curl -- sh
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>If you don't see a command prompt, try pressing enter.
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws/parking
@@ -2260,7 +2270,7 @@
 <a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>Not Found/ # exit
 <a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>Session ended, resume using 'kubectl attach curl -c curl -i -t' command when the pod is running
 <a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>pod "curl" deleted
-</code></pre></div></p>
+</code></pre></div>
 <p>The example above makes a request to the <code>/parking</code> and <code>/review</code> paths and you can see from the output that VPC Lattice is performing path based routing and directing traffic to the correct Pods.</p>
 
 

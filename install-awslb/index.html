@@ -1920,11 +1920,13 @@
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  -v, --version string               application version (default "v2.5.2")
 </code></pre></div>
 <p>The help content provides a lot of valuable information at a glance. The default chart version, application version, namespace, and service account name are included along with optional flags to modify the defaults if desired.</p>
-<p>The AWS Load Balancer Controller specific flags are:
-* <code>--default-ingress-class</code> -- This flag sets the provided <code>alb</code> IngressClass as <a href="https://kubernetes.io/docs/concepts/services-networking/ingress/#default-ingress-class">default IngressClass</a> in cluster.
-* <code>-default-target-type</code> -- You can set the default target type for the load balancer target groups. Options include <code>instance</code> and <code>ip</code>.
-* <code>--disable-webhook</code> -- With the v2.5.0 release, the AWS Load Balancer Controller added a mutating webhook to default a Service of type <code>LoadBalancer</code> to a Network Load Balancer (NLB) from a Classic Load Balancer (CLB). You can disable the webhook using this flag. You will no longer be able to provision a Classic Load Balancer (CLB) from your Kubernetes Service unless you use this flag.
-* <code>--replicas</code> -- <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default AWS Load Balancer Controller Helm chart value of 2 replicas for high availability.</p>
+<p>The AWS Load Balancer Controller specific flags are:</p>
+<ul>
+<li><code>--default-ingress-class</code> -- This flag sets the provided <code>alb</code> IngressClass as <a href="https://kubernetes.io/docs/concepts/services-networking/ingress/#default-ingress-class">default IngressClass</a> in cluster.</li>
+<li><code>-default-target-type</code> -- You can set the default target type for the load balancer target groups. Options include <code>instance</code> and <code>ip</code>.</li>
+<li><code>--disable-webhook</code> -- With the v2.5.0 release, the AWS Load Balancer Controller added a mutating webhook to default a Service of type <code>LoadBalancer</code> to a Network Load Balancer (NLB) from a Classic Load Balancer (CLB). You can disable the webhook using this flag. You will no longer be able to provision a Classic Load Balancer (CLB) from your Kubernetes Service unless you use this flag.</li>
+<li><code>--replicas</code> -- <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default AWS Load Balancer Controller Helm chart value of 2 replicas for high availability.</li>
+</ul>
 <p>A very powerful optional flag is the <code>--dry-run</code> flag. This will print out details about any dependencies and exactly how the application install will take place so there is no mystery about the steps <code>eksdemo</code> is taking to install your application. Let’s use the the <code>--dry-run</code> flag to understand how the AWS Load Balancer Controller will be installed. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install aws-lb-controller -c &lt;cluster-name&gt; --dry-run
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 1 dependencies for aws-lb-controller

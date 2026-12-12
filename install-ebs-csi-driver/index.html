@@ -1883,9 +1883,11 @@
 <h1 id="install-ebs-csi-driver">Install EBS CSI Driver<a class="headerlink" href="#install-ebs-csi-driver" title="Permanent link">&para;</a></h1>
 <p>The <a href="https://github.com/kubernetes-sigs/aws-ebs-csi-driver">Amazon Elastic Block Store (EBS) CSI Driver</a> provides a CSI interface used by Container Orchestrators to manage the lifecycle of Amazon EBS volumes.</p>
 <p>EKS versions 1.23 and higher enable the Kubernetes in-tree to container storage interface (CSI) volume migration feature. This means the EBS CSI Driver is required to dynamically provision EBS volumes in response to a <code>PersistentVolumeClaim</code>.</p>
-<p>The <code>eksdemo</code> install of the EBS CSI Driver includes a gp3 <code>StorageClass</code> and will set it as the default.  List of Storage Classes created:
-* <code>gp3</code> (default)
-* <code>gp3-encrypted</code></p>
+<p>The <code>eksdemo</code> install of the EBS CSI Driver includes a gp3 <code>StorageClass</code> and will set it as the default.  List of Storage Classes created:</p>
+<ul>
+<li><code>gp3</code> (default)</li>
+<li><code>gp3-encrypted</code></li>
+</ul>
 <p>You can disable this with the <code>--no-storageclasses</code> flag.</p>
 <ol>
 <li><a href="#prerequisites">Prerequisites</a></li>
@@ -1900,7 +1902,7 @@
 <h2 id="install-ebs-csi-driver_1">Install EBS CSI Driver<a class="headerlink" href="#install-ebs-csi-driver_1" title="Permanent link">&para;</a></h2>
 <p>This section walks through the process of installing the EBS CSI Driver. The command for performing the installation is:
 <strong><code>eksdemo install storage-ebs-csi -c &lt;cluster-name&gt;</code></strong>.</p>
-<p>Let’s expore the command and it’s options by using the -h help shorthand flag.
+<p>Let’s expore the command and it’s options by using the -h help shorthand flag.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install storage-ebs-csi -h
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Install storage-ebs-csi
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -1922,10 +1924,12 @@
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --use-previous             use previous working chart/app versions ("2.17.1"/"v1.16.1")
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  -v, --version string           application version (default "v1.19.0")
-</code></pre></div></p>
-<p>The EBS CSI Driver specific flags are:
-* <code>--no-storageclasses</code> — This boolean flag disables the creation of the gp3 Storage Classes.
-* <code>--replicas</code> — <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default EBS CSI Driver Helm chart value of 2 replicas for high availability.</p>
+</code></pre></div>
+<p>The EBS CSI Driver specific flags are:</p>
+<ul>
+<li><code>--no-storageclasses</code> — This boolean flag disables the creation of the gp3 Storage Classes.</li>
+<li><code>--replicas</code> — <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default EBS CSI Driver Helm chart value of 2 replicas for high availability.</li>
+</ul>
 <p>Next, let's review the dry run output with the <code>--dry-run</code> flag. The syntax for the command is: <strong><code>eksdemo install storage-ebs-csi -c &lt;cluster-name&gt; --dry-run</code></strong>. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install storage-ebs-csi -c &lt;cluster-name&gt; --dry-run
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 1 dependencies for storage-ebs-csi

@@ -2013,9 +2013,9 @@
 </ol>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
-<p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.
+<p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>» eksdemo create cluster blue
-</code></pre></div></p>
+</code></pre></div>
 <p>See the <a href="../create-cluster/">Create Cluster documentation</a> for configuration options.</p>
 <h2 id="install-karpenter-autoscaler">Install Karpenter Autoscaler<a class="headerlink" href="#install-karpenter-autoscaler" title="Permanent link">&para;</a></h2>
 <p>In this section we walk through the process of installing the Karpenter Autoscaler. The command for performing the installation is: <code>eksdemo install karpenter -c &lt;cluster-name&gt;</code></p>
@@ -2042,22 +2042,28 @@
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --use-previous               use previous working chart/app versions ("1.0.5"/"1.0.5")
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  -v, --version string             application version (default "1.15.4")
 </code></pre></div>
-<p>The Karpenter specific flags are:
-* <code>--ami-family</code> -- This sets the AMI family on the default <code>EC2NodeClass</code>. Options include AL2, AL2023, and Bottlerocket.
-* <code>--consolidate-after</code> -- This indicate how long Karpenter should wait after a pod schedules or is removed from the node before considering the node consolidatable.
-* <code>--enable-spottospot</code> -- As of v0.34.x, <a href="https://karpenter.sh/docs/concepts/disruption/#spot-consolidation">SpotToSpotConsolidation</a> is in ALPHA and disabled by default. This flag enables this feature.
-* <code>--expire-after</code> -- Karpenter will mark nodes as expired and disrupt them after they have lived a set number of seconds. The default of 720 hours is 30 days.
-* <code>--replicas</code> -- <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default Karpenter Helm chart value of 2 replicas for high availability.</p>
-<p>The <code>eksdemo</code> install of Karpenter is identical to the <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/">Getting Started with Karpenter</a> instructions with the following small differences:
-* The Karpenter instructions create a cluster with <code>karpenter.sh/discovery: &lt;cluster-name&gt;</code> tags. This is not required and any <code>eksctl</code> or <code>eksdemo</code> created EKS cluster will work.
-* The IRSA role, Node IAM Role and SQS Queue with EventBridge rules are in separate CloudFormation stacks. The IRSA role is created using <code>eksctl</code>.
-* The SQS Queue name is <code>karpenter-&lt;cluster-name&gt;</code> instead of <code>&lt;cluster-name&gt;</code>.
-* The four EventBridge rule names follow the pattern <code>karpenter-&lt;cluster-name&gt;-&lt;rule-name&gt;</code> instead of the automated CloudFormation generated names.
-* The Karpenter controller deployment defaults to 1 replica instead of 2.
-* There are a few changes to the  default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources:
-    * Support for both <code>on-demand</code> and <code>spot</code> nodes is configured instead of only <code>spot</code>. It will still default to using Spot nodes but you can request <code>on-demand</code> using the <code>karpenter.sh/capacity-type</code> label selector.
-    * The <code>subnetSelector</code> uses <code>eksctl</code> default tags to select only Private subnets.
-    * The <code>securityGroupSelector</code> uses the <code>aws:eks:cluster-name: &lt;cluster-name&gt;</code> tag selector to use the EKS cluster security group.</p>
+<p>The Karpenter specific flags are:</p>
+<ul>
+<li><code>--ami-family</code> -- This sets the AMI family on the default <code>EC2NodeClass</code>. Options include AL2, AL2023, and Bottlerocket.</li>
+<li><code>--consolidate-after</code> -- This indicate how long Karpenter should wait after a pod schedules or is removed from the node before considering the node consolidatable.</li>
+<li><code>--enable-spottospot</code> -- As of v0.34.x, <a href="https://karpenter.sh/docs/concepts/disruption/#spot-consolidation">SpotToSpotConsolidation</a> is in ALPHA and disabled by default. This flag enables this feature.</li>
+<li><code>--expire-after</code> -- Karpenter will mark nodes as expired and disrupt them after they have lived a set number of seconds. The default of 720 hours is 30 days.</li>
+<li><code>--replicas</code> -- <code>eksdemo</code> defaults to only 1 replica for easier log viewing in a demo environment. You can use this flag to increase to the default Karpenter Helm chart value of 2 replicas for high availability.</li>
+</ul>
+<p>The <code>eksdemo</code> install of Karpenter is identical to the <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/">Getting Started with Karpenter</a> instructions with the following small differences:</p>
+<ul>
+<li>The Karpenter instructions create a cluster with <code>karpenter.sh/discovery: &lt;cluster-name&gt;</code> tags. This is not required and any <code>eksctl</code> or <code>eksdemo</code> created EKS cluster will work.</li>
+<li>The IRSA role, Node IAM Role and SQS Queue with EventBridge rules are in separate CloudFormation stacks. The IRSA role is created using <code>eksctl</code>.</li>
+<li>The SQS Queue name is <code>karpenter-&lt;cluster-name&gt;</code> instead of <code>&lt;cluster-name&gt;</code>.</li>
+<li>The four EventBridge rule names follow the pattern <code>karpenter-&lt;cluster-name&gt;-&lt;rule-name&gt;</code> instead of the automated CloudFormation generated names.</li>
+<li>The Karpenter controller deployment defaults to 1 replica instead of 2.</li>
+<li>There are a few changes to the  default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources:<ul>
+<li>Support for both <code>on-demand</code> and <code>spot</code> nodes is configured instead of only <code>spot</code>. It will still default to using Spot nodes but you can request <code>on-demand</code> using the <code>karpenter.sh/capacity-type</code> label selector.</li>
+<li>The <code>subnetSelector</code> uses <code>eksctl</code> default tags to select only Private subnets.</li>
+<li>The <code>securityGroupSelector</code> uses the <code>aws:eks:cluster-name: &lt;cluster-name&gt;</code> tag selector to use the EKS cluster security group.</li>
+</ul>
+</li>
+</ul>
 <p>Optionally, if you want to see details about all the prerequisite items that are created when you install Karpenter, you can run the Karpenter install command with the <code>--dry-run</code> flag to first inspect all the actions that will be performed. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install karpenter -c &lt;cluster-name&gt; --dry-run
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 5 dependencies for karpenter
@@ -2153,7 +2159,7 @@
 <a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a>    - id: ami-0d6c6ac554d62a745
 <a id="__codelineno-2-93" name="__codelineno-2-93" href="#__codelineno-2-93"></a>    - id: ami-0eb2ae1eda347f8cf
 </code></pre></div>
-<p>Now, install Karpenter.
+<p>Now, install Karpenter.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install karpenter -c &lt;cluster-name&gt;
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 5 dependencies for karpenter
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>&lt;snip&gt;
@@ -2174,10 +2180,10 @@
 <a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Creating post-install resource: karpenter-default-nodepool
 <a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Creating NodePool "default"
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Creating EC2NodeClass "default"
-</code></pre></div></p>
+</code></pre></div>
 <h2 id="test-automatic-node-provisioning">Test Automatic Node Provisioning<a class="headerlink" href="#test-automatic-node-provisioning" title="Permanent link">&para;</a></h2>
 <p>The test of automatic node provisioning is identical to the <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/#6-scale-up-deployment">6. Scale up deployment</a> Getting Started instructions. <code>eksdemo</code> uses the same Deployment manifest but uses Helm to install it so it can be managed and uninstalled. Additionally there are a few options. Let's review the help.</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo install example-inflate -h
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo install example-inflate -h
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Install example-inflate
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Usage:
@@ -2192,10 +2198,12 @@
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>      --replicas int       number of replicas for the deployment (default 0)
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>      --spread             use topology spread constraints to spread across zones
 </code></pre></div>
-The Inflate specific flags are:
-* <code>--on-demand</code> -- Requests On-Demand nodes by adding a Node Selector for the <code>karpenter.sh/capacity-type: on-demand</code> label 
-* <code>--replicas</code> -- Sets the number of replicas at install time instead of scaling after install
-* <code>--spread</code> -- Spreads the replicas across availability zones using Topology Spread Constraint and <code>topologyKey: topology.kubernetes.io/zone</code></p>
+<p>The Inflate specific flags are:</p>
+<ul>
+<li><code>--on-demand</code> -- Requests On-Demand nodes by adding a Node Selector for the <code>karpenter.sh/capacity-type: on-demand</code> label </li>
+<li><code>--replicas</code> -- Sets the number of replicas at install time instead of scaling after install</li>
+<li><code>--spread</code> -- Spreads the replicas across availability zones using Topology Spread Constraint and <code>topologyKey: topology.kubernetes.io/zone</code></li>
+</ul>
 <p>Let's test autoscaling with 10 replicas and spread across AZs. We will first review the manifest with the <code>--dry-run</code> flag. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo install example-inflate -c &lt;cluster-name&gt; --replicas 10 --spread --dry-run
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
@@ -2244,7 +2252,7 @@ The Inflate specific flags are:
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>2024/06/06 16:31:26 creating 1 resource(s)
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Using chart version "n/a", installed "example-inflate" version "n/a" in namespace "inflate"
 </code></pre></div>
-<p>[Optional] If you want an interactive way of watching the workload changes, install the EKS Node Viewer from here: https://github.com/awslabs/eks-node-viewer</p>
+<p>[Optional] If you want an interactive way of watching the workload changes, install the EKS Node Viewer from here: <a href="https://github.com/awslabs/eks-node-viewer">https://github.com/awslabs/eks-node-viewer</a></p>
 <p>After that it should show the output of eks-node-viewer like below:
 <img alt="eks node viewer workload changes" src="../images/eks_node_viewer1.png" title="eks_node_viewer_workload_changes" /></p>
 <p>Wait a few moments and then list the EC2 instances in your EKS cluster's VPC using the <code>eksdemo get ec2-instance</code> command. The <code>-c</code> shorthand cluster flag is optional and filters the instance list to your EKS Cluster VPC.</p>
@@ -2268,7 +2276,7 @@ The Inflate specific flags are:
 </code></pre></div>
 <p>You may need to wait a few minutes for Karpenter's consolidation logic to make a decision to replace or terminate nodes. Again, use the <code>eksdemo get ec2-instance</code> command to view the EC2 instances. This time we will use the shorthand alias <code>ec2</code>.</p>
 <p>If you have installed the eks-node-viewer, the output would be like below:
-<img alt="eks_node_viewer_workload_changes" src="../images/eks_node_viewer2.png" title="eks_node_viewer_workload_changes" />
+<img alt="eks_node_viewer_workload_changes" src="../images/eks_node_viewer2.png" title="eks_node_viewer_workload_changes" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» eksdemo get ec2 -c &lt;cluster-name&gt;
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+------------+------------+---------------------+--------------------------------+--------------+------------+
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age     |   State    |         Id          |              Name              |     Type     |    Zone    |
@@ -2280,18 +2288,22 @@ The Inflate specific flags are:
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>| 11 minutes | running    | i-0fdc7907aab2654ea | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2c |
 <a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>+------------+------------+---------------------+--------------------------------+--------------+------------+
 <a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>* Indicates Spot Instance
-</code></pre></div></p>
+</code></pre></div>
 <p>In the example above, Karpenter decided to terminate one of the Spot instances in <code>us-west-2b</code> because there is already a Managed Node Group node running in <code>us-west-2b</code> so the deployment is still spread across AZ's.</p>
 <h2 id="optional-install-karpenter-dashboards">(Optional) Install Karpenter Dashboards<a class="headerlink" href="#optional-install-karpenter-dashboards" title="Permanent link">&para;</a></h2>
-<p>The Karpenter team has created 2 Grafana dashboards that provide a variety of visualization examples of Karpenter metrics:
-* Karpenter Capacity Dashboard
-* Karpenter Performance Dashboard</p>
+<p>The Karpenter team has created 2 Grafana dashboards that provide a variety of visualization examples of Karpenter metrics:</p>
+<ul>
+<li>Karpenter Capacity Dashboard</li>
+<li>Karpenter Performance Dashboard</li>
+</ul>
 <p>If you already have Prometheus Operator installed, you can <a href="../install-kube-prometheus/#optional-install-karpenter-dashboards">Install the Karpenter Dashboards</a>. Otherwise you can use <code>eksdemo</code> to <a href="../install-kube-prometheus/">Install the Kube Prometheus Stack</a> first, which includes Prometheus Operator.</p>
 <p><img alt="Karpenter Performance Dashboard" src="../images/karpenter-perf-dashboard.png" title="Karpenter Performance Dashboard" /></p>
 <h2 id="optional-inspect-karpenter-iam-roles">(Optional) Inspect Karpenter IAM Roles<a class="headerlink" href="#optional-inspect-karpenter-iam-roles" title="Permanent link">&para;</a></h2>
-<p>The Karpenter install process creates 2 IAM Roles:
-* Karpenter Controller IRSA (IAM Role for Service Accounts)
-* Karpenter Node IAM Role</p>
+<p>The Karpenter install process creates 2 IAM Roles:</p>
+<ul>
+<li>Karpenter Controller IRSA (IAM Role for Service Accounts)</li>
+<li>Karpenter Node IAM Role</li>
+</ul>
 <p>Use the <code>eksdemo get iam-role</code> command and the <code>--search</code> flag to find the roles.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>» eksdemo get iam-role --search karpenter
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>+---------+----------------------------------+

@@ -2001,10 +2001,12 @@
 <a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>        route53:
 <a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>          region: us-west-2
 </code></pre></div>
-<p>From the <code>--dry-run</code> output above, you can see there are three steps to the install:
-* Create an IAM Role for Service Accounts (IRSA) for the cert-manager controller
-* Install the cert-manager Helm chart
-* Create a <code>ClusterIssuer</code> custom resource named "letsencrypt-prod"</p>
+<p>From the <code>--dry-run</code> output above, you can see there are three steps to the install:</p>
+<ul>
+<li>Create an IAM Role for Service Accounts (IRSA) for the cert-manager controller</li>
+<li>Install the cert-manager Helm chart</li>
+<li>Create a <code>ClusterIssuer</code> custom resource named "letsencrypt-prod"</li>
+</ul>
 <p>The cert-manager install will be ready to immediately create certificates using Let's Encrypt. The IRSA role enables the controller to update Route 53 with records that Let's Encrypt requires for domain validation. Let's proceed with installing cert-manager. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install cert-manager -c &lt;cluster-name&gt;
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 1 dependencies for cert-manager
