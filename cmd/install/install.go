@@ -3,6 +3,7 @@ package install
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/adot"
+	"github.com/brunokktro/eksdemo/pkg/application/agent_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/argo/cd"
 	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/cluster_autoscaler"
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
@@ -68,6 +69,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(NewInstallAliasCmds(fluxApps, "flux-")...)
 	cmd.AddCommand(goldilocks.NewApp().NewInstallCmd())
 	cmd.AddCommand(harbor.NewApp().NewInstallCmd())
+	cmd.AddCommand(agent_sandbox.NewApp().NewInstallCmd())
 	cmd.AddCommand(headlamp.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallIngressCmd())
 	cmd.AddCommand(NewInstallAliasCmds(ingressControllers, "ingress-")...)

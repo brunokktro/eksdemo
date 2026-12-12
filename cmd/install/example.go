@@ -9,6 +9,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/inflate"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
+	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
 	"github.com/brunokktro/eksdemo/pkg/application/example/sparkpi"
 	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
@@ -59,6 +60,7 @@ func init() {
 		game_2048.NewApp,
 		ghost.New,
 		inflate.NewApp,
+		nitro_sandbox.NewApp,
 		kro_webapp.NewApp,
 		kube_ops_view.NewApp,
 		podinfo.NewApp,
