@@ -778,6 +778,94 @@
    "validated": null
   },
   {
+   "id": "example-dotnet",
+   "command": "eksdemo install example-dotnet -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "dotnet",
+   "desc": "ASP.NET Core sample app on Linux (x86 or Graviton) or Windows nodes",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "arch",
+     "short": "",
+     "type": "string",
+     "desc": "CPU architecture of the nodes that will run the pods: amd64 or arm64 (default is any)",
+     "default": "is any"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "os",
+     "short": "",
+     "type": "string",
+     "desc": "operating system of the nodes that will run the pods (default \"linux\")",
+     "default": "linux"
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of replicas for the deployment (default 1)",
+     "default": "1"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    },
+    {
+     "name": "windows-version",
+     "short": "",
+     "type": "string",
+     "desc": "Windows Server version of the nodes that will run the pods (only with --os windows) (default \"2022\")",
+     "default": "2022"
+    }
+   ],
+   "tutorial": "example-apps.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "The page answered 200 through a Network Load Balancer on both clusters, and through `https://` on Auto Mode, where http was redirected to https"
+   }
+  },
+  {
    "id": "example-eks-workshop",
    "command": "eksdemo install example-eks-workshop -c <cluster>",
    "group": "example",
@@ -1136,6 +1224,80 @@
    }
   },
   {
+   "id": "example-nopcommerce",
+   "command": "eksdemo install example-nopcommerce -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "nopcommerce",
+   "desc": "nopCommerce online store (.NET) with a PostgreSQL database and sample products",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "admin-email",
+     "short": "",
+     "type": "string",
+     "desc": "email of the store administrator, used to log in (default \"admin@example.com\")",
+     "default": "admin@example.com"
+    },
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "password of the store administrator (required)",
+     "default": ""
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "example-apps.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "Auto Mode, with a certificate of ACM and ExternalDNS: the home page and the administrator login worked through `https://`. The images and the two banners carried the host name with `http://`, and the load balancer redirected them to https (301)"
+   }
+  },
+  {
    "id": "example-podinfo",
    "command": "eksdemo install example-podinfo -c <cluster>",
    "group": "example",
@@ -1191,6 +1353,66 @@
    ],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-retail-store",
+   "command": "eksdemo install example-retail-store -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "retail-store",
+   "desc": "Retail Store Sample App (online store with 5 microservices)",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "example-apps.md",
+   "validated": {
+    "date": "2026-12-12",
+    "checked": "Auto Mode, with a certificate of ACM and ExternalDNS: an order was placed through `https://`, and no page had a link to plain http"
+   }
   },
   {
    "id": "example-spark-pi",

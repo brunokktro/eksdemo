@@ -1412,6 +1412,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../example-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real applications (store, .NET)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../install-rancher/" class="md-nav__link">
         
   
@@ -1983,6 +2011,11 @@ eksdemo install example-inflate -c demo --replicas 12" aria-label="Copy the comm
 kubectl -n game-2048 port-forward service/service-2048 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
 <article class="ek-demo" id="sample-app-behind-a-load-balancer"><header><h3>Sample app behind a load balancer</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The AWS Load Balancer Controller creates a Network Load Balancer for the game</p><p class="ek-cmds"><code>eksdemo install aws-lb-controller -c demo</code> then <code>eksdemo install example-game-2048 -c demo --nlb</code> (<a href="../install-game-2048/">tutorial</a> for an ALB with TLS)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install aws-lb-controller -c demo
 eksdemo install example-game-2048 -c demo --nlb" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#aws-lb-controller">aws-lb-controller</a></li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
+<article class="ek-demo" id="online-store-with-microservices"><header><h3>Online store with microservices</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order</p><p class="ek-cmds"><code>eksdemo install example-retail-store -c demo</code> then <code>kubectl -n retail-store port-forward service/ui 8080:80</code>, or add <code>--public</code> for a load balancer (<a href="../example-apps/#retail-store-sample-app">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-retail-store -c demo
+kubectl -n retail-store port-forward service/ui 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-retail-store">example-retail-store</a></li></ul></div></article>
+<article class="ek-demo" id="modern-net-on-linux-graviton-and-windows"><header><h3>Modern .NET on Linux, Graviton and Windows</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod</p><p class="ek-cmds"><code>eksdemo install example-dotnet -c demo</code>, with <code>--arch arm64</code> for Graviton or <code>--os windows</code> for Windows nodes (<a href="../example-apps/#aspnet-core-on-linux-graviton-and-windows">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-dotnet -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-dotnet">example-dotnet</a></li></ul></div></article>
+<article class="ek-demo" id="a-complete-net-store"><header><h3>A complete .NET store</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is</p><p class="ek-cmds"><code>eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;</code> then <code>kubectl -n nopcommerce port-forward service/nopcommerce 8080:80</code> (<a href="../example-apps/#nopcommerce">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;
+kubectl -n nopcommerce port-forward service/nopcommerce 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nopcommerce">example-nopcommerce</a></li></ul></div></article>
 <article class="ek-demo" id="observability"><header><h3>Observability</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Prometheus and Grafana for the cluster, reached through <code>kubectl port-forward</code></p><p class="ek-cmds"><code>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;</code> (<a href="../install-kube-prometheus/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kube-prometheus-stack">kube-prometheus-stack</a></li></ul></div></article>
 <article class="ek-demo" id="gitops"><header><h3>GitOps</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Argo CD running, with the admin login you chose</p><p class="ek-cmds"><code>eksdemo install argo-cd -c demo -P &lt;admin-password&gt;</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install argo-cd -c demo -P &lt;admin-password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#argo-cd">argo-cd</a></li></ul></div></article>
 <article class="ek-demo" id="graviton-nodes"><header><h3>Graviton nodes</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node group)</span></header><p class="ek-shows">arm64 nodes next to the x86 ones</p><p class="ek-cmds"><code>eksdemo create nodegroup graviton -c demo -i m7g.large</code>, or a whole cluster with <code>eksdemo create cluster demo -i m7g.large</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create nodegroup graviton -c demo -i m7g.large

@@ -372,7 +372,7 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.21.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 17 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 20 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -413,9 +413,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="17">17</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="21">21</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="84">84</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="20">20</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="22">22</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="87">87</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -442,6 +442,24 @@
           <h3>Sample app behind a load balancer</h3>
           <p>The AWS Load Balancer Controller creates a Network Load Balancer for the game</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#online-store-with-microservices">
+          <h3>Online store with microservices</h3>
+          <p>The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#modern-net-on-linux-graviton-and-windows">
+          <h3>Modern .NET on Linux, Graviton and Windows</h3>
+          <p>The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#a-complete-net-store">
+          <h3>A complete .NET store</h3>
+          <p>nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</p>
         </a>
         
         <a class="ek-recipe" href="demos/#observability">

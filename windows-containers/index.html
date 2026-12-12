@@ -1499,6 +1499,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../example-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real applications (store, .NET)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../install-rancher/" class="md-nav__link">
         
   
@@ -2128,6 +2156,15 @@ components, a Windows node group, and an IIS sample app that only schedules on W
 <li>The container image must match the Windows Server version of the node. <code>example-windows-iis</code> selects nodes by
   OS and Windows build and uses the matching image tag.</li>
 <li>Windows node groups need an x86_64 instance type. Graviton instance types are rejected.</li>
+<li>Windows nodes have no taint. A Linux Pod that does not select Linux nodes can be scheduled on a Windows node,
+  where it stays in <code>ContainerCreating</code>. In a run on 2026-12-12 that happened to the Pod of
+  <code>eksdemo install aws-lb-controller</code>. Install the Linux applications before you add the Windows node group, or
+  cordon the Windows nodes while you install them. <code>example-retail-store</code>, <code>example-dotnet</code> and
+  <code>example-nopcommerce</code> select Linux nodes by themselves.</li>
+<li>To expose an application on a cluster with Windows nodes, use <code>--nlb</code> with the AWS Load Balancer Controller.
+  The Classic Load Balancer that <code>--public</code> creates without the controller also sends requests through the
+  Windows nodes, and those time out. Both points are tracked in
+  <a href="https://github.com/brunokktro/eksdemo/issues/39">issue 39</a>.</li>
 </ul>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
