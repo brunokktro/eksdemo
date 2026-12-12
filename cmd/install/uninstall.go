@@ -23,6 +23,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
+	"github.com/brunokktro/eksdemo/pkg/application/rancher"
 	sparkoperator "github.com/brunokktro/eksdemo/pkg/application/spark"
 	"github.com/brunokktro/eksdemo/pkg/application/storage/ebs_csi"
 	"github.com/brunokktro/eksdemo/pkg/application/vault"
@@ -71,6 +72,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(harbor.NewApp().NewUninstallCmd())
 	cmd.AddCommand(agent_sandbox.NewApp().NewUninstallCmd())
 	cmd.AddCommand(headlamp.NewApp().NewUninstallCmd())
+	cmd.AddCommand(rancher.NewApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallIngressCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(ingressControllers, "ingress-")...)
 	cmd.AddCommand(NewUninstallIstioCmd())

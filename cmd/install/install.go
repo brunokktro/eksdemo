@@ -23,6 +23,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
+	"github.com/brunokktro/eksdemo/pkg/application/rancher"
 	sparkoperator "github.com/brunokktro/eksdemo/pkg/application/spark"
 	"github.com/brunokktro/eksdemo/pkg/application/storage/ebs_csi"
 	"github.com/brunokktro/eksdemo/pkg/application/vault"
@@ -71,6 +72,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(harbor.NewApp().NewInstallCmd())
 	cmd.AddCommand(agent_sandbox.NewApp().NewInstallCmd())
 	cmd.AddCommand(headlamp.NewApp().NewInstallCmd())
+	cmd.AddCommand(rancher.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallIngressCmd())
 	cmd.AddCommand(NewInstallAliasCmds(ingressControllers, "ingress-")...)
 	cmd.AddCommand(NewInstallIstioCmd())
