@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/brunokktro/eksdemo/pkg/eksctl"
+	"sigs.k8s.io/yaml"
 )
 
 func render(t *testing.T, change func(*ClusterOptions)) string {
@@ -55,5 +56,43 @@ func TestEksctlConfigDefaultIsUnchanged(t *testing.T) {
 	}
 	if strings.Contains(out, "autoModeConfig") {
 		t.Errorf("default config has autoModeConfig:\n%s", out)
+	}
+}
+
+func TestAutoModeClasses(t *testing.T) {
+	docs := strings.Split(strings.TrimPrefix(autoModeClasses, "---\n"), "\n---\n")
+	if len(docs) != 2 {
+		t.Fatalf("got %d documents, want 2", len(docs))
+	}
+
+	type object struct {
+		Kind     string `json:"kind"`
+		Metadata struct {
+			Name        string            `json:"name"`
+			Annotations map[string]string `json:"annotations"`
+		} `json:"metadata"`
+		Spec struct {
+			Controller string `json:"controller"`
+		} `json:"spec"`
+		Provisioner string `json:"provisioner"`
+	}
+
+	var ingressClass, storageClass object
+	if err := yaml.Unmarshal([]byte(docs[0]), &ingressClass); err != nil {
+		t.Fatalf("IngressClass is not valid YAML: %v", err)
+	}
+	if err := yaml.Unmarshal([]byte(docs[1]), &storageClass); err != nil {
+		t.Fatalf("StorageClass is not valid YAML: %v", err)
+	}
+
+	// The names are what the applications of the catalog use by default on a cluster with node groups.
+	if ingressClass.Kind != "IngressClass" || ingressClass.Metadata.Name != "alb" || ingressClass.Spec.Controller != "eks.amazonaws.com/alb" {
+		t.Errorf("unexpected IngressClass: %+v", ingressClass)
+	}
+	if storageClass.Kind != "StorageClass" || storageClass.Metadata.Name != "gp3" || storageClass.Provisioner != "ebs.csi.eks.amazonaws.com" {
+		t.Errorf("unexpected StorageClass: %+v", storageClass)
+	}
+	if storageClass.Metadata.Annotations["storageclass.kubernetes.io/is-default-class"] != "true" {
+		t.Error("the StorageClass is not the default class")
 	}
 }
