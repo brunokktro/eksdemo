@@ -27,8 +27,16 @@ is used here only to identify the project or service. It does not mean that the 
 - `cncf/landscape` holds the logos of the [CNCF Landscape](https://landscape.cncf.io/). Karpenter and Rancher are
   taken from it because it has them as vector files.
 - The .NET logo follows the [.NET brand guidelines](https://github.com/dotnet/brand).
-- kro has no logo here: no logo file was found in its repository or on its site on 2026-12-12, so the card of
-  the kro and ACK demo shows ACK only.
+
+## kro
+
+| File | Project | Copied from | SHA-256 (first 16) |
+|---|---|---|---|
+| `kro.png` | kro | Given by the maintainer of this fork. It is the mark used for kro in [this workshop diagram](https://static.us-east-1.prod.workshops.aws/public/cf3008df-6a7c-4c8d-97da-93b5cdf06d21/static/images/module-03/cnoe-architecture.png) | `45a545eb10025fb9` |
+
+This one is **not** an official logo. The kro project has not published a logo: the choice is open in
+[kubernetes-sigs/kro issue 236](https://github.com/kubernetes-sigs/kro/issues/236), and no logo file was found in
+its repository or on its site on 2026-12-12. When the project publishes one, replace this file with it.
 
 ## AWS services
 
@@ -37,14 +45,17 @@ is used here only to identify the project or service. It does not mean that the 
 | `amazon-eks.svg` | Amazon EKS | `Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-Elastic-Kubernetes-Service_64.svg` | `abda372bab3e7e0e` |
 | `elastic-load-balancing.svg` | Elastic Load Balancing | `Architecture-Service-Icons_07312026/Arch_Networking-Content-Delivery/64/Arch_Elastic-Load-Balancing_64.svg` | `eaaf3465e26d6e7c` |
 | `amazon-ec2.svg` | Amazon EC2 | `Architecture-Service-Icons_07312026/Arch_Compute/64/Arch_Amazon-EC2_64.svg` | `5a7a0cef7a9f44cc` |
+| `amazon-eks-anywhere.svg` | Amazon EKS Anywhere, shown on the EKS Hybrid Nodes card | `Architecture-Service-Icons_07312026/Arch_Containers/64/Arch_Amazon-EKS-Anywhere_64.svg` | `0734e6d771d9ad8b` |
 
 From the icon package of 2026-07-31 on the [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/)
 page, which says: "We allow customers and partners to use these toolkits and assets to create architecture
 diagrams" and "You can also put icons in materials like whitepapers, presentations, data sheets, and posters."
 
 The package has no icon for EKS Auto Mode, EKS Hybrid Nodes, Nitro Sandboxes, Graviton or Windows on EKS, so
-those demos show the icon of Amazon EKS or Amazon EC2. The icon of AWS Nitro Enclaves is not used for the Nitro
-Sandbox demos: it is a different feature.
+those demos show the icon of Amazon EKS or Amazon EC2. EKS Hybrid Nodes is the exception: its card shows the
+icon of Amazon EKS Anywhere, the closest one in the package, because both are EKS on machines that you run.
+They are different products, and the text under the icon says which one it is. The icon of AWS Nitro Enclaves
+is not used for the Nitro Sandbox demos: it is a different feature.
 
 ## Add or change a logo
 
