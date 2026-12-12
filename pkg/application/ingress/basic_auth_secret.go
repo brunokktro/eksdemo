@@ -1,9 +1,9 @@
 package ingress
 
 import (
-	"github.com/awslabs/eksdemo/pkg/manifest"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/manifest"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 type BasicAuthSecretOptions struct {

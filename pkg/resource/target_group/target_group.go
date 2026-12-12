@@ -1,8 +1,8 @@
 package target_group
 
 import (
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 func NewResource() *resource.Resource {

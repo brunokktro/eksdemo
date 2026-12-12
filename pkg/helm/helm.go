@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/chart/loader"

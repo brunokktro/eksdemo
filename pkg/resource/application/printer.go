@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 	"helm.sh/helm/v3/pkg/release"
 )
 

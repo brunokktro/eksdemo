@@ -1,6 +1,6 @@
 # `eksdemo` - kubectl-like CLI for Amazon EKS
 
-> **About this fork.** This is a maintained fork of [awslabs/eksdemo](https://github.com/awslabs/eksdemo), kept current for live EKS demos.
+> **About this fork.** This is a maintained fork of `awslabs/eksdemo`, kept current for live EKS demos. The original repository is archived.
 > Upstream has had no feature commit since February 2025 (last release v0.18.2), while EKS moved to Kubernetes 1.37
 > and stopped publishing Amazon Linux 2 AMIs after 1.32. See [What changed in this fork](#what-changed-in-this-fork).
 
@@ -531,7 +531,7 @@ Find more public workshops in the [AWS Builder Center workshop catalog](https://
 
 ## Support & Feedback
 
-The original `eksdemo` was created and maintained by AWS Solutions Architects at [awslabs/eksdemo](https://github.com/awslabs/eksdemo).
+The original `eksdemo` was created and maintained by AWS Solutions Architects in the `awslabs/eksdemo` repository, which is archived.
 This fork is maintained by the community. It is not an AWS service or an official AWS project, and support is best-effort.
 
 Everyone is welcome to contribute: report a bug, propose an app for the catalog, update a chart version or improve a tutorial.

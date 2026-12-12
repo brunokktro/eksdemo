@@ -1,9 +1,9 @@
 package delete
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/sagemaker/domain"
-	"github.com/awslabs/eksdemo/pkg/resource/sagemaker/userprofile"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/sagemaker/domain"
+	"github.com/brunokktro/eksdemo/pkg/resource/sagemaker/userprofile"
 	"github.com/spf13/cobra"
 )
 

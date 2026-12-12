@@ -13,9 +13,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/spf13/cobra"
 	"sigs.k8s.io/yaml"
 )

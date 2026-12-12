@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/helm"
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
-	"github.com/awslabs/eksdemo/pkg/kustomize"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/helm"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/kustomize"
+	"github.com/brunokktro/eksdemo/pkg/template"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"

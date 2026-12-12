@@ -8,8 +8,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
-	"github.com/awslabs/eksdemo/pkg/printer"
-	"github.com/awslabs/eksdemo/pkg/resource/listener"
+	"github.com/brunokktro/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/resource/listener"
 )
 
 type ListenerRulePrinter struct {

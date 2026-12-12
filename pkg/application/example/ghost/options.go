@@ -3,8 +3,8 @@ package ghost
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/spf13/cobra"
 )
 

@@ -1,10 +1,10 @@
 package kube_state_metrics
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/installer"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/installer"
+	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 // Docs:    https://github.com/kubernetes/kube-state-metrics/tree/main/docs

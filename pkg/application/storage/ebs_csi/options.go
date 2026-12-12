@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 

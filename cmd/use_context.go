@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/awslabs/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/spf13/cobra"
 	"k8s.io/client-go/tools/clientcmd"
 )

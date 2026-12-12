@@ -5,8 +5,8 @@ package vscode
 import (
 	_ "embed"
 
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 // Template is the CloudFormation template of the IDE. It is a plain template with no eksdemo

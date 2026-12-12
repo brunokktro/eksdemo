@@ -5,7 +5,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/awslabs/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/hashicorp/go-version"
 )
 

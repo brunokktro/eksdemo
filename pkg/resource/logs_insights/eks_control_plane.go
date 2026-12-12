@@ -1,9 +1,9 @@
 package logs_insights
 
 import (
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/query"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/query"
 )
 
 const apiServerFilter = `filter @logStream like /^kube-apiserver-[0-9a-f]*$/`

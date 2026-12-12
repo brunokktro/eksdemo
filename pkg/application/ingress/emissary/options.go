@@ -3,9 +3,9 @@ package emissary
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 )
 
 type EmissaryOptions struct {

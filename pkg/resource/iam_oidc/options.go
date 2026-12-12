@@ -3,7 +3,7 @@ package iam_oidc
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 type IamOidcOptions struct {

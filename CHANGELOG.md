@@ -1,11 +1,14 @@
 # Changelog
 
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
-the last upstream release is [v0.18.2](https://github.com/awslabs/eksdemo/releases/tag/v0.18.2).
+the last upstream release is v0.18.2.
 
 ## Unreleased
 
 ### Changed
+
+- The Go module path is `github.com/brunokktro/eksdemo`. Code that imports a package of this repository, and a
+  build that stamps the version with `-ldflags -X`, has to use the new path. `make build` already does.
 
 - The website opens with the demos: what each one shows, its commands and the building blocks it uses. The
   application catalog is now "Building blocks", with one card per `eksdemo install` command, so that a command

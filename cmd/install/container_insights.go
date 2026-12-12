@@ -1,11 +1,11 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/container_insights/adot_collector"
-	"github.com/awslabs/eksdemo/pkg/application/container_insights/cloudwatch_agent"
-	"github.com/awslabs/eksdemo/pkg/application/container_insights/fluent_bit"
-	"github.com/awslabs/eksdemo/pkg/application/container_insights/prometheus"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/container_insights/adot_collector"
+	"github.com/brunokktro/eksdemo/pkg/application/container_insights/cloudwatch_agent"
+	"github.com/brunokktro/eksdemo/pkg/application/container_insights/fluent_bit"
+	"github.com/brunokktro/eksdemo/pkg/application/container_insights/prometheus"
 	"github.com/spf13/cobra"
 )
 

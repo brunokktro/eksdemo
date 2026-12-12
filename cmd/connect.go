@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource/vscode"
+	"github.com/brunokktro/eksdemo/pkg/resource/vscode"
 	"github.com/spf13/cobra"
 )
 

@@ -12,10 +12,10 @@ import (
 	cfntypes "github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
 	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	ssmtypes "github.com/aws/aws-sdk-go-v2/service/ssm/types"
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/cloudformation_stack"
-	"github.com/awslabs/eksdemo/pkg/resource/ssm/session"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/cloudformation_stack"
+	"github.com/brunokktro/eksdemo/pkg/resource/ssm/session"
 	"github.com/spf13/cobra"
 )
 

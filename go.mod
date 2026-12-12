@@ -1,4 +1,4 @@
-module github.com/awslabs/eksdemo
+module github.com/brunokktro/eksdemo
 
 go 1.26.0
 

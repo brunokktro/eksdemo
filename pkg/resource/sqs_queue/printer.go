@@ -8,7 +8,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws/arn"
 	"github.com/aws/aws-sdk-go-v2/service/sqs/types"
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 	"github.com/hako/durafmt"
 )
 

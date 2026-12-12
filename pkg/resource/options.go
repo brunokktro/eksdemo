@@ -5,8 +5,8 @@ import (
 	"hash/fnv"
 
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/version"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/version"
 	"github.com/spf13/cobra"
 )
 

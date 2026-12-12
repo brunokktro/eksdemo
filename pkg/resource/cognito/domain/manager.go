@@ -3,8 +3,8 @@ package domain
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/spf13/cobra"
 )
 

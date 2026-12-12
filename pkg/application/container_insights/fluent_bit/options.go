@@ -1,8 +1,8 @@
 package fluent_bit
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
 )
 
 type FluentBitOptions struct {

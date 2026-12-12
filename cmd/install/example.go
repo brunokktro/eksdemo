@@ -1,18 +1,18 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/example/ascp"
-	"github.com/awslabs/eksdemo/pkg/application/example/eks_workshop"
-	"github.com/awslabs/eksdemo/pkg/application/example/game_2048"
-	"github.com/awslabs/eksdemo/pkg/application/example/ghost"
-	"github.com/awslabs/eksdemo/pkg/application/example/inflate"
-	"github.com/awslabs/eksdemo/pkg/application/example/kro_webapp"
-	"github.com/awslabs/eksdemo/pkg/application/example/kube_ops_view"
-	"github.com/awslabs/eksdemo/pkg/application/example/podinfo"
-	"github.com/awslabs/eksdemo/pkg/application/example/sparkpi"
-	"github.com/awslabs/eksdemo/pkg/application/example/windows_iis"
-	"github.com/awslabs/eksdemo/pkg/application/example/wordpress"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
+	"github.com/brunokktro/eksdemo/pkg/application/example/eks_workshop"
+	"github.com/brunokktro/eksdemo/pkg/application/example/game_2048"
+	"github.com/brunokktro/eksdemo/pkg/application/example/ghost"
+	"github.com/brunokktro/eksdemo/pkg/application/example/inflate"
+	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
+	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
+	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
+	"github.com/brunokktro/eksdemo/pkg/application/example/sparkpi"
+	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
+	"github.com/brunokktro/eksdemo/pkg/application/example/wordpress"
 	"github.com/spf13/cobra"
 )
 

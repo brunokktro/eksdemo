@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/flux/flux_controllers"
-	"github.com/awslabs/eksdemo/pkg/application/flux/flux_sync"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/flux/flux_controllers"
+	"github.com/brunokktro/eksdemo/pkg/application/flux/flux_sync"
 	"github.com/spf13/cobra"
 )
 

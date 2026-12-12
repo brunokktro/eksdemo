@@ -10,7 +10,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudtrail/types"
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 	"github.com/hako/durafmt"
 )
 

@@ -1,15 +1,15 @@
 package create
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/amp"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/ec2"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/ecr"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/efs"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/eks"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/iam"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/rds"
-	"github.com/awslabs/eksdemo/pkg/resource/ack/s3"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/amp"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/ec2"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/ecr"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/efs"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/eks"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/iam"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/rds"
+	"github.com/brunokktro/eksdemo/pkg/resource/ack/s3"
 	"github.com/spf13/cobra"
 )
 

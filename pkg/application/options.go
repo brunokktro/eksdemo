@@ -4,10 +4,10 @@ import (
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/irsa"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 	"github.com/spf13/cobra"
 )
 

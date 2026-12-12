@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 	"github.com/hako/durafmt"
 	v1 "k8s.io/api/core/v1"
 )

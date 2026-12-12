@@ -1,10 +1,10 @@
 package get
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/vpc_lattice/service"
-	"github.com/awslabs/eksdemo/pkg/resource/vpc_lattice/service_network"
-	"github.com/awslabs/eksdemo/pkg/resource/vpc_lattice/target_group"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_lattice/service"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_lattice/service_network"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_lattice/target_group"
 	"github.com/spf13/cobra"
 )
 

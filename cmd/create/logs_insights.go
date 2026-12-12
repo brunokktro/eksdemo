@@ -1,9 +1,9 @@
 package create
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/query"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/query"
 	"github.com/spf13/cobra"
 )
 

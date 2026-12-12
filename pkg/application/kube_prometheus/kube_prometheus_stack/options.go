@@ -1,8 +1,8 @@
 package kube_prometheus_stack
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
 )
 
 type KubePrometheusStackOptions struct {

@@ -1,10 +1,10 @@
 package kyverno
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/installer"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/installer"
+	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 // Docs:    https://kyverno.io/docs/

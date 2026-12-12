@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	api_errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"

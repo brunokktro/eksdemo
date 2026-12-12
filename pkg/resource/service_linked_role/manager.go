@@ -3,9 +3,9 @@ package service_linked_role
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/iam_role"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/iam_role"
 
 	"github.com/spf13/cobra"
 )

@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/crossplane/core"
-	"github.com/awslabs/eksdemo/pkg/application/crossplane/provider"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/crossplane/core"
+	"github.com/brunokktro/eksdemo/pkg/application/crossplane/provider"
 	"github.com/spf13/cobra"
 )
 

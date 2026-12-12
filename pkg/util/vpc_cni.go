@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/yaml"

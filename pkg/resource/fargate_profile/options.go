@@ -1,8 +1,8 @@
 package fargate_profile
 
 import (
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 type FargateProfileOptions struct {

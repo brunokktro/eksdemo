@@ -1,10 +1,10 @@
 package get
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/query"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/results"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/stats"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/query"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/results"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/stats"
 	"github.com/spf13/cobra"
 )
 

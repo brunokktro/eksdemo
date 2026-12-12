@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/linkerd/controlplane"
-	"github.com/awslabs/eksdemo/pkg/application/linkerd/crds"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/linkerd/controlplane"
+	"github.com/brunokktro/eksdemo/pkg/application/linkerd/crds"
 	"github.com/spf13/cobra"
 )
 

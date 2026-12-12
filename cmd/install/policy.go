@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/policy/kyverno"
-	"github.com/awslabs/eksdemo/pkg/application/policy/opa_gatekeeper"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/policy/kyverno"
+	"github.com/brunokktro/eksdemo/pkg/application/policy/opa_gatekeeper"
 	"github.com/spf13/cobra"
 )
 

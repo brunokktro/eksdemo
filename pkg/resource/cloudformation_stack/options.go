@@ -1,7 +1,7 @@
 package cloudformation_stack
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 type CloudFormationOptions struct {

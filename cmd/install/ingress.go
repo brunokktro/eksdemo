@@ -1,10 +1,10 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/ingress/contour"
-	"github.com/awslabs/eksdemo/pkg/application/ingress/emissary"
-	"github.com/awslabs/eksdemo/pkg/application/ingress/nginx"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/ingress/contour"
+	"github.com/brunokktro/eksdemo/pkg/application/ingress/emissary"
+	"github.com/brunokktro/eksdemo/pkg/application/ingress/nginx"
 	"github.com/spf13/cobra"
 )
 

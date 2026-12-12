@@ -1,8 +1,8 @@
 package create
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/k8sgpt/bedrock/claudev2"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/k8sgpt/bedrock/claudev2"
 	"github.com/spf13/cobra"
 )
 

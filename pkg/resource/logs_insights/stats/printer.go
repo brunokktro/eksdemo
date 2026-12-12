@@ -5,7 +5,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
 )

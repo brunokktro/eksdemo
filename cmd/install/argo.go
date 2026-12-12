@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/argo/cd"
-	"github.com/awslabs/eksdemo/pkg/application/argo/workflows"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/argo/cd"
+	"github.com/brunokktro/eksdemo/pkg/application/argo/workflows"
 	"github.com/spf13/cobra"
 )
 

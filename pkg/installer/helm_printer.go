@@ -5,8 +5,8 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/printer"
 )
 
 type HelmPrinter struct {

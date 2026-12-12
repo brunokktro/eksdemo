@@ -1,9 +1,9 @@
 package create
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/crossplane/s3"
-	"github.com/awslabs/eksdemo/pkg/resource/crossplane/vpc"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/crossplane/s3"
+	"github.com/brunokktro/eksdemo/pkg/resource/crossplane/vpc"
 	"github.com/spf13/cobra"
 )
 

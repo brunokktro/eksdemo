@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/version"
+	"github.com/brunokktro/eksdemo/pkg/version"
 	"github.com/spf13/cobra"
 )
 

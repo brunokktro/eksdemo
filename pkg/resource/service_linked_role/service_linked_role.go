@@ -1,8 +1,8 @@
 package service_linked_role
 
 import (
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 func NewResourceWithOptions(options *ServiceLinkedRoleOptions) *resource.Resource {

@@ -1,6 +1,6 @@
 package resource
 
-import "github.com/awslabs/eksdemo/pkg/printer"
+import "github.com/brunokktro/eksdemo/pkg/printer"
 
 type Getter interface {
 	Get(string, printer.Output, Options) error

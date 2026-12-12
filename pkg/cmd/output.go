@@ -1,6 +1,6 @@
 package cmd
 
-import "github.com/awslabs/eksdemo/pkg/printer"
+import "github.com/brunokktro/eksdemo/pkg/printer"
 
 type OutputFlag printer.Output
 

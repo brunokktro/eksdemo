@@ -3,10 +3,10 @@ package installer
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/kubernetes"
-	"github.com/awslabs/eksdemo/pkg/kustomize"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/kustomize"
+	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 type KustomizeInstaller struct {

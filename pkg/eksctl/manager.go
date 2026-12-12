@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/template"
 	"github.com/spf13/cobra"
 )
 

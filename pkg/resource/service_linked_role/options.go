@@ -1,7 +1,7 @@
 package service_linked_role
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
 type ServiceLinkedRoleOptions struct {

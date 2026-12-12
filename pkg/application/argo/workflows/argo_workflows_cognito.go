@@ -7,14 +7,14 @@ import (
 
 	"github.com/Masterminds/goutils"
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/cmd"
-	"github.com/awslabs/eksdemo/pkg/installer"
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/cognito/client"
-	"github.com/awslabs/eksdemo/pkg/resource/cognito/userpool"
-	"github.com/awslabs/eksdemo/pkg/template"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/installer"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/cognito/client"
+	"github.com/brunokktro/eksdemo/pkg/resource/cognito/userpool"
+	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 const appClientName = "argo-workflows"

@@ -9,8 +9,8 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
-	"github.com/awslabs/eksdemo/pkg/printer"
-	"github.com/awslabs/eksdemo/pkg/resource/logs_insights/stats"
+	"github.com/brunokktro/eksdemo/pkg/printer"
+	"github.com/brunokktro/eksdemo/pkg/resource/logs_insights/stats"
 )
 
 type ResultsPrinter struct {

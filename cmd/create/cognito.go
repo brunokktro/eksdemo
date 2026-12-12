@@ -1,10 +1,10 @@
 package create
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource"
-	"github.com/awslabs/eksdemo/pkg/resource/cognito/client"
-	"github.com/awslabs/eksdemo/pkg/resource/cognito/domain"
-	"github.com/awslabs/eksdemo/pkg/resource/cognito/userpool"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/cognito/client"
+	"github.com/brunokktro/eksdemo/pkg/resource/cognito/domain"
+	"github.com/brunokktro/eksdemo/pkg/resource/cognito/userpool"
 	"github.com/spf13/cobra"
 )
 

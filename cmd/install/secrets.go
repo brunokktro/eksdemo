@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/csi/secretsstore"
-	"github.com/awslabs/eksdemo/pkg/application/csi/secretsstore/provideraws"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/csi/secretsstore"
+	"github.com/brunokktro/eksdemo/pkg/application/csi/secretsstore/provideraws"
 	"github.com/spf13/cobra"
 )
 

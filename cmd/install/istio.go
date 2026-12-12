@@ -1,9 +1,9 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/istio/istio_base"
-	"github.com/awslabs/eksdemo/pkg/application/istio/istiod"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/istio/istio_base"
+	"github.com/brunokktro/eksdemo/pkg/application/istio/istiod"
 	"github.com/spf13/cobra"
 )
 

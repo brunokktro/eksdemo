@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/awslabs/eksdemo/cmd/create"
-	del "github.com/awslabs/eksdemo/cmd/delete"
-	"github.com/awslabs/eksdemo/cmd/get"
-	"github.com/awslabs/eksdemo/cmd/install"
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/helm"
+	"github.com/brunokktro/eksdemo/cmd/create"
+	del "github.com/brunokktro/eksdemo/cmd/delete"
+	"github.com/brunokktro/eksdemo/cmd/get"
+	"github.com/brunokktro/eksdemo/cmd/install"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/helm"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

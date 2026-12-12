@@ -3,7 +3,7 @@ package provider
 import (
 	"fmt"
 
-	"github.com/awslabs/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application"
 )
 
 type Options struct {

@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/awslabs/eksdemo/pkg/resource/cluster"
+	"github.com/brunokktro/eksdemo/pkg/resource/cluster"
 	"github.com/spf13/cobra"
 )
 

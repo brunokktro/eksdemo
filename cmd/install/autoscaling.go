@@ -1,10 +1,10 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/autoscaling/cluster_autoscaler"
-	"github.com/awslabs/eksdemo/pkg/application/autoscaling/keda"
-	"github.com/awslabs/eksdemo/pkg/application/autoscaling/vpa"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/cluster_autoscaler"
+	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/keda"
+	"github.com/brunokktro/eksdemo/pkg/application/autoscaling/vpa"
 	"github.com/spf13/cobra"
 )
 

@@ -1,8 +1,8 @@
 package cmd
 
 import (
-	"github.com/awslabs/eksdemo/pkg/aws"
-	"github.com/awslabs/eksdemo/pkg/util"
+	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/util"
 	"github.com/spf13/cobra"
 )
 

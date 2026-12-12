@@ -1,6 +1,6 @@
 package main
 
-import "github.com/awslabs/eksdemo/cmd"
+import "github.com/brunokktro/eksdemo/cmd"
 
 func main() {
 	cmd.Execute()

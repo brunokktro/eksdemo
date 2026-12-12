@@ -1,11 +1,11 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/storage/ebs_csi"
-	"github.com/awslabs/eksdemo/pkg/application/storage/efs_csi"
-	"github.com/awslabs/eksdemo/pkg/application/storage/fsx_lustre_csi"
-	"github.com/awslabs/eksdemo/pkg/application/storage/openebs"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/storage/ebs_csi"
+	"github.com/brunokktro/eksdemo/pkg/application/storage/efs_csi"
+	"github.com/brunokktro/eksdemo/pkg/application/storage/fsx_lustre_csi"
+	"github.com/brunokktro/eksdemo/pkg/application/storage/openebs"
 	"github.com/spf13/cobra"
 )
 

@@ -1,10 +1,10 @@
 package install
 
 import (
-	"github.com/awslabs/eksdemo/pkg/application"
-	"github.com/awslabs/eksdemo/pkg/application/kubecost/kubecost_eks"
-	"github.com/awslabs/eksdemo/pkg/application/kubecost/kubecost_eks_amp"
-	"github.com/awslabs/eksdemo/pkg/application/kubecost/kubecost_vendor"
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/kubecost/kubecost_eks"
+	"github.com/brunokktro/eksdemo/pkg/application/kubecost/kubecost_eks_amp"
+	"github.com/brunokktro/eksdemo/pkg/application/kubecost/kubecost_vendor"
 	"github.com/spf13/cobra"
 )
 
