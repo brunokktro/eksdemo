@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/cilium/cilium
 // Helm:    https://github.com/cilium/cilium/tree/master/install/kubernetes/cilium
 // Repo:    https://quay.io/repository/cilium/cilium
-// Version: Latest is v1.12.6 (as of 01/30/23)
+// Version: Latest is Chart 1.20.5, App v1.20.5 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -40,6 +40,7 @@ image:
 {{- if not .Overlay }}
 cni:
   chainingMode: aws-cni
+  exclusive: false
 {{- end }}
 {{- if .Wireguard }}
 encryption:
@@ -50,7 +51,7 @@ encryption:
 {{- end }}
 {{- if not .Overlay }}
 enableIPv4Masquerade: false
-tunnel: disabled
+routingMode: native
 {{- end }}
 {{- if .Wireguard }}
 l7Proxy: false

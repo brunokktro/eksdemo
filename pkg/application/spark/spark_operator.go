@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubeflow/spark-operator
 // Helm:    https://github.com/kubeflow/spark-operator/tree/master/charts/spark-operator-chart
 // Repo:    https://hub.docker.com/r/kubeflow/spark-operator/
-// Version: Latest is v2.0.0-rc.0 (as of 9/2/24)
+// Version: Latest is Chart 2.6.1, App 2.6.1 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

@@ -128,13 +128,62 @@ Three things this run showed that are not about the charts:
   (`aws ecr-public get-login-password --region us-east-1 | helm registry login public.ecr.aws -u AWS --password-stdin`)
   or `docker logout public.ecr.aws` fixes it. `eksdemo` now recognizes this error, logs out and tries again by
   itself. The check of the error text has a unit test; the retry was not run again against an expired login.
-- `uninstall karpenter` leaves the NodePool and the EC2NodeClass in the cluster. With `--delete-dependencies` the
-  node role stays in the account, and a later `delete cluster` stops after 5 minutes. Delete both objects with
-  `kubectl` before the uninstall. See [issue 40](https://github.com/brunokktro/eksdemo/issues/40).
+- `uninstall karpenter` left the NodePool and the EC2NodeClass in the cluster. With `--delete-dependencies` the
+  node role stayed in the account, and a later `delete cluster` stopped after 5 minutes
+  ([issue 40](https://github.com/brunokktro/eksdemo/issues/40)). Fixed and run again, see the next section.
 
-Not bumped in this run, because the new chart needs more than new values: `falco` (the event generator is a chart
-of its own now), `k8sgpt-operator` (the service account values are gone) and `flux` (it is not installed through
-the Helm installer). The list of what is still behind is in [CATALOG-STATUS.md](CATALOG-STATUS.md).
+Not bumped, because the new chart needs more than new values: `falco` (the event generator is a chart of its own
+now) and `k8sgpt-operator` (the service account values are gone). The list of what is still behind is in
+[CATALOG-STATUS.md](CATALOG-STATUS.md).
+
+## Chart versions validated on 2026-12-13, second run
+
+A second cluster of the same kind (us-east-2, Kubernetes 1.35, three `m5.large`), with the same checks as above.
+
+| Demo | Chart | Image tag | Extra check |
+|---|---|---|---|
+| `install aws-fluent-bit` | 0.59.0 | 3.5.12 | From chart 0.24.0 and image 2.31.5. The image is the AWS for Fluent Bit one, so its tag is not the application version of the chart. It created its two log groups in CloudWatch Logs, with 11 and 13 log streams, one per Pod. The uninstall keeps the log groups |
+| `install container-insights-adot-collector` | 0.22.0 | v0.37.0 | The `fluentbit.enabled` value was removed: the chart no longer has it |
+| `install consul` | 2.1.1 | 2.1.1 | With `install storage ebs-csi` first, for the volume of the server |
+| `install crossplane-core` | 2.5.0 | v2.5.0 | From major 1 to 2. The AWS provider family package was installed after the chart and its Pod ran |
+| `install spark-operator` | 2.6.1 | 2.6.1 | `install example-spark-pi` ran to `COMPLETED` in 65 seconds and the driver printed `Pi is roughly 3.144035720178601` |
+| `install storage-openebs` | 3.10.0 | | |
+| `install linkerd-crds` | 2026.12.3 | | |
+| `install linkerd-control-plane` | 2026.12.3 | edge-26.12.3 | With `linkerd-crds` installed first |
+| `install flux-controllers` | 2.20.0 | | The 6 controllers of Flux v2.10.0 rolled out |
+| `install flux-sync --git-url ...` | 1.16.0 | | With the controllers installed: the kustomization of a public repository was applied, its Deployment had 1 available replica, and the uninstall pruned it |
+| `install ingress-emissary` | 8.12.2 | 3.12.2 | On a cluster that never had Emissary: the install now waits for the Deployment that serves the CRDs |
+| `install kube-prometheus-stack-amp -P ...` | 96.2.1 | v0.95.2 | The 5 workloads rolled out and the workspace of Amazon Managed Service for Prometheus was created. That metrics reach the workspace was not checked |
+| `install cilium` | 1.20.5 | v1.20.5 | Chained to the VPC CNI, with the values the Cilium guide gives for this version (`routingMode: native`, `cni.exclusive: false`). A new Pod resolved a Service name and the agent reported `OK` |
+
+What this run showed besides the versions:
+
+- `install flux-controllers` could not run at all: it stopped with `version is locked and cannot be changed` even
+  without the version flag. `install flux-sync` had a tab character in its values. Both are fixed.
+- `install example-spark-pi` right after `install spark-operator` fails with `x509: certificate signed by unknown
+  authority`: the webhook of the operator is not ready yet. Wait for the Pods of the operator, run
+  `uninstall example-spark-pi` to remove the failed release, and install again.
+- After `uninstall cilium`, new Pods on the same nodes stayed in `ContainerCreating` (seen for 150 seconds with the
+  next test). The cause was not looked at on the nodes. Replace the nodes after removing Cilium.
+- `uninstall crossplane-core` left the Pod of the AWS provider family in the `crossplane` namespace.
+- The Bitnami applications cannot start as they are: `example-wordpress`, `ingress-contour`, `keycloak-amg` and
+  `example-ghost`. Their charts point to images under `docker.io/bitnami`, which answer 404 now (checked for
+  `bitnami/wordpress:6.0.1` and `bitnami/mariadb:10.6.8-debian-11-r20`, the two images of `example-wordpress`; the
+  same tags exist under `bitnamilegacy`). See [issue 42](https://github.com/brunokktro/eksdemo/issues/42).
+
+Not bumped, with the reason: `falco` and `k8sgpt-operator` (above), `kubecost-vendor` (8 of the 11 values it sets
+are gone in chart 2.9.7), `adot-operator` (the operator image of ADOT is at 0.158.0, behind the chart, and 8 image
+tags move together), `harbor` (its test needs an Ingress with a host name) and the three Bitnami charts.
+
+## Karpenter uninstall validated on 2026-12-13
+
+On the cluster of the second run of chart versions, with the fix of
+[issue 40](https://github.com/brunokktro/eksdemo/issues/40):
+
+| What was run | Result |
+|---|---|
+| `install karpenter`, 5 Pods that only fit on a new node, then `uninstall karpenter --delete-dependencies` with the node of Karpenter still running | Returned in 66 seconds. The NodePool, the NodeClaim, the EC2NodeClass, the EC2 instance, the instance profile, the node role, the controller role, the queue, the 4 rules and the 3 stacks were gone |
+| `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 
 ## Cluster deletion validated on 2026-12-12
 

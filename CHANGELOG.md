@@ -26,8 +26,16 @@ Real applications for a demo. The three commands were run on a cluster with mana
   `secrets store-csi-driver-provider-aws` 3.2.0, `storage ebs-csi` 2.70.0, `storage efs-csi` 5.0.0,
   `storage fsx-lustre-csi` 1.20.0, `autoscaling vpa` 5.2.1, `goldilocks` 11.3.2, `example-podinfo` 7.0.0,
   `argo workflows` 2.0.21, `velero` 12.2.5 (AWS plugin v1.14.5), `kube-prometheus stack` 96.2.1 and `vault` 0.35.0.
-  `--use-previous` installs the version each one had before. 20 charts are still behind, see
-  [docs/CATALOG-STATUS.md](docs/CATALOG-STATUS.md).
+  `--use-previous` installs the version each one had before.
+- Thirteen more, tested the same way on a second cluster: `aws-fluent-bit` 0.59.0 (image 3.5.12),
+  `container-insights-adot-collector` 0.22.0, `consul` 2.1.1, `crossplane-core` 2.5.0, `spark-operator` 2.6.1 (it
+  ran the SparkPi example), `storage-openebs` 3.10.0, `linkerd-crds` and `linkerd-control-plane` 2026.12.3,
+  `flux-controllers` 2.20.0 (Flux v2.10.0), `flux-sync` 1.16.0 (it applied a public repository),
+  `ingress-emissary` 8.12.2, `kube-prometheus-stack-amp` 96.2.1 and `cilium` 1.20.5. Cilium chained to the VPC CNI
+  now gets `routingMode: native` and `cni.exclusive: false`, which replaces the `tunnel` value that the chart
+  removed, so `--use-previous` no longer fits Cilium 1.12. The charts still behind are in
+  [docs/CATALOG-STATUS.md](docs/CATALOG-STATUS.md), and the reason for each one is in
+  [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 - Website: each demo card of the home page shows the logo of its project or AWS service, the figure of how
   `eksdemo` builds a demo was redrawn, and the screenshots show the retail store instead of the 2048 game.
 - Website: the home page has a section about the MCP server, right after the numbers, with the command that
@@ -45,10 +53,17 @@ Real applications for a demo. The three commands were run on a cluster with mana
 
 ### Known issue
 
+- `example-wordpress`, `example-ghost`, `ingress-contour` and `keycloak-amg` use Bitnami charts whose images are
+  no longer under `docker.io/bitnami`, so their Pods cannot pull the image
+  ([issue 42](https://github.com/brunokktro/eksdemo/issues/42)).
 - On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows
   node, and the Classic Load Balancer of `--public` loses the requests that go through the Windows nodes
   ([issue 39](https://github.com/brunokktro/eksdemo/issues/39)). The three new examples select Linux nodes.
   `docs/windows-containers.md` says how to avoid both.
+- `eksdemo install flux-controllers` stopped with `version is locked and cannot be changed`, with or without the
+  version flag, so Flux could not be installed. `eksdemo install flux-sync` had a tab character in its values.
+- `eksdemo install ingress-emissary` installed the chart before the Deployment that serves the Emissary CRDs was
+  available, and failed with `no endpoints available for service "emissary-apiext"`. It waits for it now.
 - `eksdemo uninstall karpenter` left the NodePool and the EC2NodeClass in the cluster. With `--delete-dependencies`
   the node role stayed in IAM, held by the instance profile of the EC2NodeClass, and a later `eksdemo delete cluster`
   stopped after 5 minutes, waiting for a controller that was gone. The uninstall now deletes both objects first and

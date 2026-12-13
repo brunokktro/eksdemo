@@ -478,8 +478,8 @@
    "name": "aws-fluent-bit",
    "desc": "AWS Fluent Bit",
    "category": "Observability",
-   "chart": "0.24.0",
-   "version": "2.31.5",
+   "chart": "0.59.0",
+   "version": "3.5.12",
    "options": [
     {
      "name": "read-from-tail",
@@ -490,7 +490,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "From chart 0.24.0 and image 2.31.5. The image is the AWS for Fluent Bit one, so its tag is not the application version of the chart"
+   }
   },
   {
    "id": "aws-lb-controller",
@@ -563,8 +566,8 @@
    "name": "cilium",
    "desc": "eBPF-based Networking, Observability, Security",
    "category": "Networking",
-   "chart": "1.12.6",
-   "version": "v1.12.6",
+   "chart": "1.20.5",
+   "version": "v1.20.5",
    "options": [
     {
      "name": "overlay",
@@ -582,7 +585,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Chained to the VPC CNI, with the values the Cilium guide gives for this version (`routingMode: native`, `cni.exclusive: false`). A new Pod resolved a Service name and the agent reported `OK`"
+   }
   },
   {
    "id": "consul",
@@ -592,8 +598,8 @@
    "name": "consul",
    "desc": "HashiCorp Consul Service-Mesh",
    "category": "Service mesh",
-   "chart": "1.4.1",
-   "version": "v1.18.1",
+   "chart": "2.1.1",
+   "version": "v2.1.1",
    "options": [
     {
      "name": "datacenter",
@@ -632,7 +638,10 @@
     }
    ],
    "tutorial": "install-hashicorp-consul.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "With `install storage ebs-csi` first, for the volume of the server"
+   }
   },
   {
    "id": "container-insights-adot-collector",
@@ -642,11 +651,14 @@
    "name": "adot-collector",
    "desc": "Container Insights ADOT Collector Metrics",
    "category": "Observability",
-   "chart": "0.6.0",
-   "version": "v0.20.0",
+   "chart": "0.22.0",
+   "version": "v0.37.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The `fluentbit.enabled` value was removed: the chart no longer has it"
+   }
   },
   {
    "id": "container-insights-cloudwatch-agent",
@@ -698,8 +710,8 @@
    "name": "core",
    "desc": "Crossplane Core Components",
    "category": "Platform",
-   "chart": "1.16.0",
-   "version": "v1.16.0",
+   "chart": "2.5.0",
+   "version": "v2.5.0",
    "options": [
     {
      "name": "provider-version",
@@ -710,7 +722,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "From major 1 to 2. The AWS provider family package was installed after the chart and its Pod ran"
+   }
   },
   {
    "id": "crossplane-ec2-provider",
@@ -1594,11 +1609,14 @@
    "name": "controllers",
    "desc": "Flux Controllers",
    "category": "GitOps",
-   "chart": "1.0.0",
-   "version": "v0.31.3",
+   "chart": "2.20.0",
+   "version": "v2.10.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The 6 controllers of Flux v2.10.0 rolled out"
+   }
   },
   {
    "id": "flux-sync",
@@ -1608,7 +1626,7 @@
    "name": "sync",
    "desc": "Flux GitRepository to sync with",
    "category": "GitOps",
-   "chart": "1.0.0",
+   "chart": "1.16.0",
    "version": "",
    "options": [
     {
@@ -1634,7 +1652,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "With the controllers installed: the kustomization of a public repository was applied, its Deployment had 1 available replica, and the uninstall pruned it"
+   }
   },
   {
    "id": "goldilocks",
@@ -1814,8 +1835,8 @@
    "name": "emissary",
    "desc": "Open Source API Gateway from Ambassador",
    "category": "Networking",
-   "chart": "8.0.0",
-   "version": "3.0.0",
+   "chart": "8.12.2",
+   "version": "3.12.2",
    "options": [
     {
      "name": "replicas",
@@ -1826,7 +1847,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "On a cluster that never had Emissary: the install now waits for the Deployment that serves the CRDs"
+   }
   },
   {
    "id": "ingress-nginx",
@@ -2118,8 +2142,8 @@
    "name": "stack-amp",
    "desc": "Kube Prometheus Stack using Amazon Managed Prometheus",
    "category": "Observability",
-   "chart": "51.2.0",
-   "version": "v0.68.0",
+   "chart": "96.2.1",
+   "version": "v0.95.2",
    "options": [
     {
      "name": "grafana-pass",
@@ -2172,7 +2196,10 @@
     }
    ],
    "tutorial": "install-kube-prometheus.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The 5 workloads rolled out and the workspace of Amazon Managed Service for Prometheus was created. That metrics reach the workspace was not checked"
+   }
   },
   {
    "id": "kube-state-metrics",
@@ -2391,11 +2418,14 @@
    "name": "control-plane",
    "desc": "Linkerd Service Mesh Control Plane",
    "category": "Service mesh",
-   "chart": "2024.7.3",
-   "version": "edge-24.7.3",
+   "chart": "2026.12.3",
+   "version": "edge-26.12.3",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "With `linkerd-crds` installed first"
+   }
   },
   {
    "id": "linkerd-crds",
@@ -2405,11 +2435,14 @@
    "name": "crds",
    "desc": "Linkerd Service Mesh Custom Resource Definitions",
    "category": "Service mesh",
-   "chart": "2024.7.3",
+   "chart": "2026.12.3",
    "version": "",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "metrics-server",
@@ -2611,11 +2644,14 @@
    "name": "spark-operator",
    "desc": "Kubeflow Spark Operator",
    "category": "AI and data",
-   "chart": "2.0.0-rc.0",
-   "version": "2.0.0-rc.0",
+   "chart": "2.6.1",
+   "version": "2.6.1",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "`install example-spark-pi` ran to `COMPLETED` in 65 seconds and the driver printed `Pi is roughly 3.144035720178601`"
+   }
   },
   {
    "id": "storage-ebs-csi",
@@ -2691,11 +2727,14 @@
    "name": "openebs",
    "desc": "Kubernetes storage simplified",
    "category": "Storage",
-   "chart": "3.3.0",
+   "chart": "3.10.0",
    "version": "",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "vault",

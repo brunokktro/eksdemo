@@ -16,8 +16,8 @@ func NewOptions() (options *FluxSyncOptions, flags cmd.Flags) {
 	options = &FluxSyncOptions{
 		ApplicationOptions: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.0.0",
-				PreviousChart: "0.4.2",
+				LatestChart:   "1.16.0",
+				PreviousChart: "1.0.0",
 			},
 			DisableServiceAccountFlag: true,
 			DisableVersionFlag:        true,

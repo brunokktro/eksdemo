@@ -13,7 +13,7 @@ import (
 // Helm:    https://github.com/openebs/dynamic-localpv-provisioner/tree/develop/deploy/helm/charts
 // Helm:    https://github.com/openebs/node-disk-manager/tree/develop/deploy/helm/charts
 // Repo:    openebs/provisioner-localpv, openebs/node-disk-manager, openebs/node-disk-operator
-// Version: Latest is Chart 3.3.0 (as of 07/30/22)
+// Version: Latest is Chart 3.10.0 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -26,7 +26,7 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace: "openebs",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "3.3.0",
+				LatestChart:   "3.10.0",
 				PreviousChart: "3.3.0",
 			},
 			DisableServiceAccountFlag: true,

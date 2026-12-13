@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/emissary-ingress/emissary
 // Helm:    https://github.com/emissary-ingress/emissary/tree/master/charts/emissary-ingress
 // Repo:    docker.io/emissaryingress/emissary
-// Version: Latest is Chart 8.0.0 and App 3.0.0 (as of 07/10/22)
+// Version: Latest is Chart 8.12.2, App 3.12.2 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

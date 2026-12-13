@@ -28,7 +28,7 @@ Usage:
   eksdemo install consul [flags]
 
 Flags:
-      --chart-version string     chart version (default "1.4.1")
+      --chart-version string     chart version (default "2.1.1")
   -c, --cluster string           cluster to install application (required)
       --dry-run                  don't install, just print out all installation steps
       --enable-ui                Enable Consul UI
@@ -38,7 +38,7 @@ Flags:
       --service-account string   service account name
       --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --use-previous             use previous working chart/app versions ("1.4.0"/"v1.18.0")
-  -v, --version string           application version (default "v1.18.1")
+  -v, --version string           application version (default "v2.1.1")
 
 Global Flags:
       --profile string   use the specific profile from your credential file
@@ -60,8 +60,8 @@ Manifest Installer Dry Run:
 
 Helm Installer Dry Run:
 +---------------------+-------------------------------------+
-| Application Version | v1.18.1                             |
-| Chart Version       | 1.4.1                               |
+| Application Version | v2.1.1                              |
+| Chart Version       | 2.1.1                               |
 | Chart Repository    | https://helm.releases.hashicorp.com |
 | Chart Name          | consul                              |
 | Release Name        | consul                              |

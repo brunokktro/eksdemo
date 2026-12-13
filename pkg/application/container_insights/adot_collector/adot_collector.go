@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/aws-observability/aws-otel-collector
 // Helm:    https://github.com/aws-observability/aws-otel-helm-charts/tree/main/charts/adot-exporter-for-eks-on-ec2
 // Repo:    amazon/aws-otel-collector
-// Version: Latest is Chart 0.6.0, app v0.20.0 (as of 07/30/22)
+// Version: Latest is Chart 0.22.0, App v0.37.0 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -47,8 +47,8 @@ func NewApp() *application.Application {
 			Namespace:      "amazon-metrics",
 			ServiceAccount: "adot-collector-sa",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.6.0",
-				Latest:        "v0.20.0",
+				LatestChart:   "0.22.0",
+				Latest:        "v0.37.0",
 				PreviousChart: "0.6.0",
 				Previous:      "v0.20.0",
 			},
@@ -60,8 +60,6 @@ func NewApp() *application.Application {
 
 const valuesTemplate = `---
 clusterName: {{ .ClusterName }}
-fluentbit:
-  enabled: false
 adotCollector:
   image:
     tag: {{ .Version }}

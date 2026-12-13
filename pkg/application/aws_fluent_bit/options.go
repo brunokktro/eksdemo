@@ -16,10 +16,10 @@ func addOptions(app *application.Application) *application.Application {
 			Namespace:      "logging",
 			ServiceAccount: "fluent-bit",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.24.0",
-				Latest:        "2.31.5",
-				PreviousChart: "0.20.2",
-				Previous:      "2.26.0",
+				LatestChart:   "0.59.0",
+				Latest:        "3.5.12",
+				PreviousChart: "0.24.0",
+				Previous:      "2.31.5",
 			},
 		},
 	}

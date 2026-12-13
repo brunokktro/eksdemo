@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/aws/aws-for-fluent-bit
 // Helm:    https://github.com/fluent/helm-charts/tree/main/charts/fluent-bit
 // Repo:    https://gallery.ecr.aws/aws-observability/aws-for-fluent-bit
-// Version: Latest is 2.31.5 aka Fluent-bit v1.9.10 (as of 3/3/23)
+// Version: Latest is Chart 0.59.0, App 3.5.12 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

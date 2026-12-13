@@ -12,7 +12,7 @@ import (
 // GitHub:  https://github.com/crossplane/crossplane
 // Helm:    https://github.com/crossplane/crossplane/tree/master/cluster/charts/crossplane
 // Repo:    xpkg.upbound.io/crossplane/crossplane
-// Version: Latest is Chart/App v1.16.0 (as of 7/21/24)
+// Version: Latest is Chart 2.5.0, App v2.5.0 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

@@ -3,10 +3,9 @@
 Generated 2026-12-13 by `python3 scripts/check-chart-pins.py --json`. Regenerate it before every release of the fork.
 
 - **64** chart pins in `pkg/application`
-- **20** of the 48 resolvable pins are behind upstream
-- **28** are at the upstream version: `argo/cd`, `argo/workflows`, `autoscaling/cluster_autoscaler`, `autoscaling/keda`, `autoscaling/vpa`, `aws/lbc`, `certmanager`, `csi/secretsstore`, `csi/secretsstore/provideraws`, `example/podinfo`, `externaldns`, `goldilocks`, `headlamp`, `ingress/nginx`, `istio/istio_base`, `istio/istiod`, `kube_prometheus/kube_prometheus_stack`, `kube_state_metrics`, `metrics_server`, `policy/kyverno`, `policy/opa_gatekeeper`, `prometheus_node_exporter`, `rancher`, `storage/ebs_csi`, `storage/efs_csi`, `storage/fsx_lustre_csi`, `vault`, `velero`
+- **8** of the 49 resolvable pins are behind upstream
+- **41** are at the upstream version: `argo/cd`, `argo/workflows`, `autoscaling/cluster_autoscaler`, `autoscaling/keda`, `autoscaling/vpa`, `aws/lbc`, `aws_fluent_bit`, `certmanager`, `cilium`, `consul`, `container_insights/adot_collector`, `crossplane/core`, `csi/secretsstore`, `csi/secretsstore/provideraws`, `example/podinfo`, `externaldns`, `flux/flux_controllers`, `flux/flux_sync`, `goldilocks`, `headlamp`, `ingress/emissary`, `ingress/nginx`, `istio/istio_base`, `istio/istiod`, `kube_prometheus/kube_prometheus_stack`, `kube_prometheus/kube_prometheus_stack_amp`, `kube_state_metrics`, `linkerd/controlplane`, `linkerd/crds`, `metrics_server`, `policy/kyverno`, `policy/opa_gatekeeper`, `prometheus_node_exporter`, `rancher`, `spark`, `storage/ebs_csi`, `storage/efs_csi`, `storage/fsx_lustre_csi`, `storage/openebs`, `vault`, `velero`
 - **15** use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with `helm show chart oci://...`
-- **1** could not be resolved in this run: `ingress/emissary`
 
 A chart behind upstream is not necessarily broken. [`VALIDATED-DEMOS.md`](VALIDATED-DEMOS.md) lists the applications that
 were run on a Kubernetes 1.35 cluster and the chart version each one was run with.
@@ -15,23 +14,11 @@ A chart bump is never only a version change: `values` keys move between majors. 
 
 | App | Chart | Pinned | Upstream | Jump |
 |---|---|---|---|---|
-| `consul` | consul | 1.4.1 | 2.1.1 | major |
-| `crossplane/core` | crossplane | 1.16.0 | 2.5.0 | major |
 | `example/wordpress` | wordpress | 15.0.13 | 34.2.16 | major |
 | `falco` | falco | 1.19.4 | 9.2.2 | major |
-| `flux/flux_controllers` | flux2 | 1.0.0 | 2.20.0 | major |
 | `ingress/contour` | contour | 9.0.3 | 21.1.4 | major |
 | `keycloak_amg` | keycloak | 9.6.8 | 25.2.0 | major |
-| `kube_prometheus/kube_prometheus_stack_amp` | kube-prometheus-stack | 51.2.0 | 96.2.1 | major |
 | `kubecost/kubecost_vendor` | cost-analyzer | 1.103.3 | 2.9.7 | major |
-| `linkerd/controlplane` | linkerd-control-plane | 2024.7.3 | 2026.12.3 | major |
-| `linkerd/crds` | linkerd-crds | 2024.7.3 | 2026.12.3 | major |
 | `adot` | opentelemetry-operator | 0.63.2 | 0.131.0 | minor |
-| `aws_fluent_bit` | fluent-bit | 0.24.0 | 0.59.0 | minor |
-| `cilium` | cilium | 1.12.6 | 1.20.5 | minor |
-| `container_insights/adot_collector` | adot-exporter-for-eks-on-ec2 | 0.6.0 | 0.22.0 | minor |
-| `flux/flux_sync` | flux2-sync | 1.0.0 | 1.16.0 | minor |
 | `harbor` | harbor | 1.9.3 | 1.20.0 | minor |
 | `k8sgpt` | k8sgpt-operator | 0.1.7 | 0.2.29 | minor |
-| `spark` | spark-operator | 2.0.0-rc.0 | 2.6.1 | minor |
-| `storage/openebs` | openebs | 3.3.0 | 3.10.0 | minor |

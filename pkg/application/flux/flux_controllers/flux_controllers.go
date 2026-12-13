@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/fluxcd/flux2/
 // Helm:    https://github.com/fluxcd-community/helm-charts/tree/main/charts/flux2
 // Repo:    ghcr.io/fluxcd/<resource>-controller
-// Version: Latest Chart is 1.0.0, Flux v0.31.3 (as of 07/09/22)
+// Version: Latest Chart is 2.20.0, Flux v2.10.0 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -32,10 +32,10 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.0.0",
-				Latest:        "v0.31.3",
-				PreviousChart: "0.20.0",
-				Previous:      "v0.31.1",
+				LatestChart:   "2.20.0",
+				Latest:        "v2.10.0",
+				PreviousChart: "1.0.0",
+				Previous:      "v0.31.3",
 			},
 			DisableServiceAccountFlag: true,
 			LockVersionFlag:           true,
