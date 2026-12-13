@@ -3,9 +3,10 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
-## Unreleased
+## v0.22.0
 
-Real applications for a demo. The three commands were run on a cluster with managed node groups (Kubernetes
+Released on 2026-12-13. Real applications for a demo, 27 charts on their current version, and fixes for the
+uninstall of Karpenter and the install of Flux. The three new commands were run on a cluster with managed node groups (Kubernetes
 1.35, with x86, Graviton and Windows Server nodes) and on an EKS Auto Mode cluster (Kubernetes 1.36). See
 [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) and the tutorial [docs/example-apps.md](docs/example-apps.md).
 
