@@ -370,7 +370,7 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.21.0</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.22.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
         <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 20 demos run on a real cluster.</p>
         <div class="ek-actions">
@@ -382,6 +382,7 @@
           <code>brew tap brunokktro/tap &amp;&amp; brew trust brunokktro/tap &amp;&amp; brew install brunokktro/tap/eksdemo</code>
           <button type="button" class="ek-copy" data-ek-copy="brew tap brunokktro/tap &amp;&amp; brew trust brunokktro/tap &amp;&amp; brew install brunokktro/tap/eksdemo" aria-label="Copy the install command">Copy</button>
         </div>
+        <p class="ek-hero__mcp"><a href="#ai-agent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg> <span>Or ask your AI agent for the demo: <code>eksdemo mcp</code> is an MCP server built into the CLI</span> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v12l5.5-5.5 1.42 1.42L12 19.84l-7.92-7.92L5.5 10.5 11 16z"/></svg></a></p>
       </div>
 
       <div class="ek-term" data-ek-term aria-label="A demo from start to finish">
@@ -417,6 +418,47 @@
       <a href="tutorials/"><strong data-ek-count-to="22">22</strong><span>step-by-step tutorials</span></a>
       <a href="catalog/"><strong data-ek-count-to="87">87</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
+    </div>
+  </section>
+
+  
+  <section class="ek-section ek-mcp" id="ai-agent">
+    <div class="ek-wrap ek-steps">
+      <div>
+        <p class="ek-kicker ek-mcp__kicker"><img src="assets/logos/mcp.svg" alt="Model Context Protocol" width="28" height="28"> MCP server built in</p>
+        <h2>Ask your AI agent for the demo</h2>
+        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. Kiro, Claude Code or Cursor, like any agent that speaks MCP, finds an application in the catalog, reads a cluster and shows what an install would create. It creates and deletes only when you allow it.</p>
+        <div class="ek-install ek-install--light">
+          <code>eksdemo mcp config</code>
+          <button type="button" class="ek-copy" data-ek-copy="eksdemo mcp config" aria-label="Copy the command">Copy</button>
+        </div>
+        <ul class="ek-mcp__facts">
+          <li><strong>6</strong><span>tools that only read and plan, the default</span></li>
+          <li><strong>+6</strong><span>tools that create and delete, only with <code>--allow-changes</code></span></li>
+          <li><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg></strong><span>no shell: an argument is never run as a command</span></li>
+        </ul>
+        <p class="ek-mcp__ask">Things to ask it</p>
+        <ul class="ek-mcp__asks">
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Which applications does eksdemo have for autoscaling?</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>What is running on the cluster demo? How many nodes, of which instance types?</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Show me what installing Karpenter on the cluster demo would create.</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>What would an EKS Auto Mode cluster on Kubernetes 1.36 look like?</span></li>
+          
+        </ul>
+        <div class="ek-actions">
+          <a class="ek-btn ek-btn--primary" href="mcp/">Connect your agent <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
+        </div>
+      </div>
+      <div class="ek-term" aria-label="A session with a real agent">
+        <div class="ek-term__bar">
+          <span></span><span></span><span></span>
+          <em>a real session: Kiro CLI on the read-only server, asked to find, read, plan and then install</em>
+        </div>
+        <pre class="ek-term__body"><code><span class="ek-line"><span class="ek-prompt">tool</span> @eksdemo/list_applications</span>
+<span class="ek-line"><span class="ek-prompt">tool</span> @eksdemo/get</span>
+<span class="ek-line"><span class="ek-prompt">tool</span> @eksdemo/plan_install</span>
+<span class="ek-out ek-mcp__answer">1. Applications matching &#34;sandbox&#34;: agent-sandbox, example nitro-sandbox</span><span class="ek-out ek-mcp__answer">2. Cluster eksdemo-h: Kubernetes 1.36, status ACTIVE, Auto Mode on (node pools general-purpose and system)</span><span class="ek-out ek-mcp__answer">3. plan_install example nitro-sandbox (dry run): it would create 3 Pods in the nitro-sandbox namespace: regular, sandboxed and sandboxed-no-network</span><span class="ek-out ek-mcp__answer">4. install_application: nothing happened and no call was made. The server only offers read and dry-run tools. None of them can install anything, so nothing changed on eksdemo-h.</span></code></pre>
+      </div>
     </div>
   </section>
 

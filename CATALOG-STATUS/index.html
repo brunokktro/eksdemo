@@ -685,6 +685,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use it from an AI agent (MCP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1451,34 +1479,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    AI agents (MCP server)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -2006,10 +2006,9 @@
 <p>Generated 2026-12-13 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
 <ul>
 <li><strong>64</strong> chart pins in <code>pkg/application</code></li>
-<li><strong>20</strong> of the 48 resolvable pins are behind upstream</li>
-<li><strong>28</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>certmanager</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>goldilocks</code>, <code>headlamp</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_state_metrics</code>, <code>metrics_server</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>vault</code>, <code>velero</code></li>
+<li><strong>8</strong> of the 49 resolvable pins are behind upstream</li>
+<li><strong>41</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>headlamp</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
 <li><strong>15</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
-<li><strong>1</strong> could not be resolved in this run: <code>ingress/emissary</code></li>
 </ul>
 <p>A chart behind upstream is not necessarily broken. <a href="../VALIDATED-DEMOS/"><code>VALIDATED-DEMOS.md</code></a> lists the applications that
 were run on a Kubernetes 1.35 cluster and the chart version each one was run with.</p>
@@ -2026,20 +2025,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 </thead>
 <tbody>
 <tr>
-<td><code>consul</code></td>
-<td>consul</td>
-<td>1.4.1</td>
-<td>2.1.1</td>
-<td>major</td>
-</tr>
-<tr>
-<td><code>crossplane/core</code></td>
-<td>crossplane</td>
-<td>1.16.0</td>
-<td>2.5.0</td>
-<td>major</td>
-</tr>
-<tr>
 <td><code>example/wordpress</code></td>
 <td>wordpress</td>
 <td>15.0.13</td>
@@ -2051,13 +2036,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>falco</td>
 <td>1.19.4</td>
 <td>9.2.2</td>
-<td>major</td>
-</tr>
-<tr>
-<td><code>flux/flux_controllers</code></td>
-<td>flux2</td>
-<td>1.0.0</td>
-<td>2.20.0</td>
 <td>major</td>
 </tr>
 <tr>
@@ -2075,13 +2053,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>major</td>
 </tr>
 <tr>
-<td><code>kube_prometheus/kube_prometheus_stack_amp</code></td>
-<td>kube-prometheus-stack</td>
-<td>51.2.0</td>
-<td>96.2.1</td>
-<td>major</td>
-</tr>
-<tr>
 <td><code>kubecost/kubecost_vendor</code></td>
 <td>cost-analyzer</td>
 <td>1.103.3</td>
@@ -2089,52 +2060,10 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>major</td>
 </tr>
 <tr>
-<td><code>linkerd/controlplane</code></td>
-<td>linkerd-control-plane</td>
-<td>2024.7.3</td>
-<td>2026.12.3</td>
-<td>major</td>
-</tr>
-<tr>
-<td><code>linkerd/crds</code></td>
-<td>linkerd-crds</td>
-<td>2024.7.3</td>
-<td>2026.12.3</td>
-<td>major</td>
-</tr>
-<tr>
 <td><code>adot</code></td>
 <td>opentelemetry-operator</td>
 <td>0.63.2</td>
 <td>0.131.0</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>aws_fluent_bit</code></td>
-<td>fluent-bit</td>
-<td>0.24.0</td>
-<td>0.59.0</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>cilium</code></td>
-<td>cilium</td>
-<td>1.12.6</td>
-<td>1.20.5</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>container_insights/adot_collector</code></td>
-<td>adot-exporter-for-eks-on-ec2</td>
-<td>0.6.0</td>
-<td>0.22.0</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>flux/flux_sync</code></td>
-<td>flux2-sync</td>
-<td>1.0.0</td>
-<td>1.16.0</td>
 <td>minor</td>
 </tr>
 <tr>
@@ -2149,20 +2078,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>k8sgpt-operator</td>
 <td>0.1.7</td>
 <td>0.2.29</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>spark</code></td>
-<td>spark-operator</td>
-<td>2.0.0-rc.0</td>
-<td>2.6.1</td>
-<td>minor</td>
-</tr>
-<tr>
-<td><code>storage/openebs</code></td>
-<td>openebs</td>
-<td>3.3.0</td>
-<td>3.10.0</td>
 <td>minor</td>
 </tr>
 </tbody>

@@ -685,6 +685,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use it from an AI agent (MCP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1451,34 +1479,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../mcp/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    AI agents (MCP server)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../platform-demo-kro-ack/" class="md-nav__link">
         
   
@@ -1782,15 +1782,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#v0220" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        v0.22.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Unreleased">
+    <nav class="md-nav" aria-label="v0.22.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2267,15 +2267,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#v0220" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        v0.22.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Unreleased">
+    <nav class="md-nav" aria-label="v0.22.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2530,8 +2530,9 @@
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
 <p>All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.</p>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
-<p>Real applications for a demo. The three commands were run on a cluster with managed node groups (Kubernetes
+<h2 id="v0220">v0.22.0<a class="headerlink" href="#v0220" title="Permanent link">&para;</a></h2>
+<p>Released on 2026-12-13. Real applications for a demo, 27 charts on their current version, and fixes for the
+uninstall of Karpenter and the install of Flux. The three new commands were run on a cluster with managed node groups (Kubernetes
 1.35, with x86, Graviton and Windows Server nodes) and on an EKS Auto Mode cluster (Kubernetes 1.36). See
 <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a> and the tutorial <a href="../example-apps/">docs/example-apps.md</a>.</p>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
@@ -2551,10 +2552,21 @@ the last upstream release is v0.18.2.</p>
   <code>secrets store-csi-driver-provider-aws</code> 3.2.0, <code>storage ebs-csi</code> 2.70.0, <code>storage efs-csi</code> 5.0.0,
   <code>storage fsx-lustre-csi</code> 1.20.0, <code>autoscaling vpa</code> 5.2.1, <code>goldilocks</code> 11.3.2, <code>example-podinfo</code> 7.0.0,
   <code>argo workflows</code> 2.0.21, <code>velero</code> 12.2.5 (AWS plugin v1.14.5), <code>kube-prometheus stack</code> 96.2.1 and <code>vault</code> 0.35.0.
-  <code>--use-previous</code> installs the version each one had before. 20 charts are still behind, see
-  <a href="../CATALOG-STATUS/">docs/CATALOG-STATUS.md</a>.</li>
+  <code>--use-previous</code> installs the version each one had before.</li>
+<li>Thirteen more, tested the same way on a second cluster: <code>aws-fluent-bit</code> 0.59.0 (image 3.5.12),
+  <code>container-insights-adot-collector</code> 0.22.0, <code>consul</code> 2.1.1, <code>crossplane-core</code> 2.5.0, <code>spark-operator</code> 2.6.1 (it
+  ran the SparkPi example), <code>storage-openebs</code> 3.10.0, <code>linkerd-crds</code> and <code>linkerd-control-plane</code> 2026.12.3,
+  <code>flux-controllers</code> 2.20.0 (Flux v2.10.0), <code>flux-sync</code> 1.16.0 (it applied a public repository),
+  <code>ingress-emissary</code> 8.12.2, <code>kube-prometheus-stack-amp</code> 96.2.1 and <code>cilium</code> 1.20.5. Cilium chained to the VPC CNI
+  now gets <code>routingMode: native</code> and <code>cni.exclusive: false</code>, which replaces the <code>tunnel</code> value that the chart
+  removed, so <code>--use-previous</code> no longer fits Cilium 1.12. The charts still behind are in
+  <a href="../CATALOG-STATUS/">docs/CATALOG-STATUS.md</a>, and the reason for each one is in
+  <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</li>
 <li>Website: each demo card of the home page shows the logo of its project or AWS service, the figure of how
   <code>eksdemo</code> builds a demo was redrawn, and the screenshots show the retail store instead of the 2048 game.</li>
+<li>Website: the home page has a section about the MCP server, right after the numbers, with the command that
+  connects an agent, the tools the server offers and a session with a real agent, all read from
+  <a href="../mcp/">docs/mcp.md</a>. The first screen links to it, and the tutorial moved to "Get started" in the menu.</li>
 <li><a href="../auto-mode/">docs/auto-mode.md</a> has the recommendation of resource optimization and the resize it causes,
   measured after 12 hours.</li>
 </ul>
@@ -2567,10 +2579,24 @@ the last upstream release is v0.18.2.</p>
 </ul>
 <h3 id="known-issue">Known issue<a class="headerlink" href="#known-issue" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>example-wordpress</code>, <code>example-ghost</code>, <code>ingress-contour</code> and <code>keycloak-amg</code> use Bitnami charts whose images are
+  no longer under <code>docker.io/bitnami</code>, so their Pods cannot pull the image
+  (<a href="https://github.com/brunokktro/eksdemo/issues/42">issue 42</a>).</li>
 <li>On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows
   node, and the Classic Load Balancer of <code>--public</code> loses the requests that go through the Windows nodes
   (<a href="https://github.com/brunokktro/eksdemo/issues/39">issue 39</a>). The three new examples select Linux nodes.
   <code>docs/windows-containers.md</code> says how to avoid both.</li>
+<li><code>eksdemo install flux-controllers</code> stopped with <code>version is locked and cannot be changed</code>, with or without the
+  version flag, so Flux could not be installed. <code>eksdemo install flux-sync</code> had a tab character in its values.</li>
+<li><code>eksdemo install ingress-emissary</code> installed the chart before the Deployment that serves the Emissary CRDs was
+  available, and failed with <code>no endpoints available for service "emissary-apiext"</code>. It waits for it now.</li>
+<li><code>eksdemo uninstall karpenter</code> left the NodePool and the EC2NodeClass in the cluster. With <code>--delete-dependencies</code>
+  the node role stayed in IAM, held by the instance profile of the EC2NodeClass, and a later <code>eksdemo delete cluster</code>
+  stopped after 5 minutes, waiting for a controller that was gone. The uninstall now deletes both objects first and
+  waits for Karpenter to terminate its nodes: on a cluster with a node of Karpenter running it returned in 66 seconds
+  and left nothing. <code>delete cluster</code> on a cluster where the Karpenter controller no longer runs removes the
+  finalizers and the instance profile itself, or stops at once when a node of Karpenter still exists
+  (<a href="https://github.com/brunokktro/eksdemo/issues/40">issue 40</a>).</li>
 </ul>
 <h2 id="v0210">v0.21.0<a class="headerlink" href="#v0210" title="Permanent link">&para;</a></h2>
 <p>Released on 2026-12-12. EKS Auto Mode, a server for AI agents, Rancher and Nitro Sandbox demos. The new
