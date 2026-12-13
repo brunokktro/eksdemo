@@ -22,6 +22,17 @@ type KarpenterOptions struct {
 	Replicas         int
 }
 
+// PreDependencies on uninstall removes the NodePools and the EC2NodeClasses while the controller still runs. Left
+// in the cluster, an EC2NodeClass keeps its instance profile, which keeps the node role from being deleted, and its
+// finalizer makes a later `delete cluster` wait for a controller that is gone.
+func (o *KarpenterOptions) PreDependencies(action application.Action) error {
+	if action != application.Uninstall || application.IsAutoMode(o.Cluster) {
+		return o.ApplicationOptions.PreDependencies(action)
+	}
+
+	return DeleteCustomResources(o.KubeContext())
+}
+
 func newOptions() (options *KarpenterOptions, flags cmd.Flags) {
 	options = &KarpenterOptions{
 		ApplicationOptions: application.ApplicationOptions{

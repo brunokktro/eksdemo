@@ -44,6 +44,15 @@ func (c *IAMClient) CreateServiceLinkedRole(name string) error {
 	return err
 }
 
+// Deletes the specified instance profile. The instance profile must not have an associated role.
+func (c *IAMClient) DeleteInstanceProfile(name string) error {
+	_, err := c.Client.DeleteInstanceProfile(context.Background(), &iam.DeleteInstanceProfileInput{
+		InstanceProfileName: aws.String(name),
+	})
+
+	return err
+}
+
 // Deletes the specified role. Unlike the AWS Management Console, when you delete a role programmatically,
 // you must delete the items attached to the role manually, or the deletion fails.
 func (c *IAMClient) DeleteRole(name string) error {
@@ -238,6 +247,16 @@ func (c *IAMClient) PutRolePolicy(roleName, policyName, policyDoc string) error 
 		PolicyDocument: aws.String(policyDoc),
 		PolicyName:     aws.String(policyName),
 		RoleName:       aws.String(roleName),
+	})
+
+	return err
+}
+
+// Removes the specified IAM role from the specified Amazon EC2 instance profile.
+func (c *IAMClient) RemoveRoleFromInstanceProfile(instanceProfileName, roleName string) error {
+	_, err := c.Client.RemoveRoleFromInstanceProfile(context.Background(), &iam.RemoveRoleFromInstanceProfileInput{
+		InstanceProfileName: aws.String(instanceProfileName),
+		RoleName:            aws.String(roleName),
 	})
 
 	return err

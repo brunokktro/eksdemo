@@ -46,6 +46,13 @@ Real applications for a demo. The three commands were run on a cluster with mana
   node, and the Classic Load Balancer of `--public` loses the requests that go through the Windows nodes
   ([issue 39](https://github.com/brunokktro/eksdemo/issues/39)). The three new examples select Linux nodes.
   `docs/windows-containers.md` says how to avoid both.
+- `eksdemo uninstall karpenter` left the NodePool and the EC2NodeClass in the cluster. With `--delete-dependencies`
+  the node role stayed in IAM, held by the instance profile of the EC2NodeClass, and a later `eksdemo delete cluster`
+  stopped after 5 minutes, waiting for a controller that was gone. The uninstall now deletes both objects first and
+  waits for Karpenter to terminate its nodes: on a cluster with a node of Karpenter running it returned in 66 seconds
+  and left nothing. `delete cluster` on a cluster where the Karpenter controller no longer runs removes the
+  finalizers and the instance profile itself, or stops at once when a node of Karpenter still exists
+  ([issue 40](https://github.com/brunokktro/eksdemo/issues/40)).
 
 ## v0.21.0
 
