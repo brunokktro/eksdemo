@@ -33,6 +33,13 @@ Real applications for a demo. The three commands were run on a cluster with mana
 - [docs/auto-mode.md](docs/auto-mode.md) has the recommendation of resource optimization and the resize it causes,
   measured after 12 hours.
 
+### Fixed
+
+- A chart from `public.ecr.aws` (Karpenter, the ACK controllers, the VPC Lattice controller) failed to install with
+  `403 ... Your authorization token has expired` when the workstation had an old Docker login for
+  `public.ecr.aws`. `eksdemo` already logged out and tried again in that case, but it no longer recognized the
+  error message after the move to the Helm 3.22 library.
+
 ### Known issue
 
 - On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows

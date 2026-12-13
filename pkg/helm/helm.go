@@ -180,10 +180,16 @@ func (h *Helm) Install(chart *chart.Chart, kubeContext string) error {
 	return nil
 }
 
+// isECRPublicAuthError is true when ECR Public refused a chart pull because of the login kept on the workstation.
+// An expired login is refused with 403, while no login at all is accepted. The text of the error depends on the
+// registry client: "... 403 Forbidden" with the Helm libraries up to 3.15, and "... response status code 403:
+// denied: Your authorization token has expired. Reauthenticate and try again." since then.
 func (h *Helm) isECRPublicAuthError(err error) bool {
-	return err != nil &&
-		strings.HasPrefix(h.RepositoryURL, "oci://public.ecr.aws") &&
-		strings.HasSuffix(err.Error(), "403 Forbidden")
+	if err == nil || !strings.HasPrefix(h.RepositoryURL, "oci://public.ecr.aws") {
+		return false
+	}
+	msg := err.Error()
+	return strings.HasSuffix(msg, "403 Forbidden") || strings.Contains(msg, "response status code 403")
 }
 
 func List(kubeContext string) ([]*release.Release, error) {
