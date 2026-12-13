@@ -1816,6 +1816,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1855,7 +1866,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1927,7 +1938,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1977,7 +1988,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2290,6 +2301,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2329,7 +2351,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2401,7 +2423,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2451,7 +2473,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2536,6 +2558,13 @@ the last upstream release is v0.18.2.</p>
 <li><a href="../auto-mode/">docs/auto-mode.md</a> has the recommendation of resource optimization and the resize it causes,
   measured after 12 hours.</li>
 </ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A chart from <code>public.ecr.aws</code> (Karpenter, the ACK controllers, the VPC Lattice controller) failed to install with
+  <code>403 ... Your authorization token has expired</code> when the workstation had an old Docker login for
+  <code>public.ecr.aws</code>. <code>eksdemo</code> already logged out and tried again in that case, but it no longer recognized the
+  error message after the move to the Helm 3.22 library.</li>
+</ul>
 <h3 id="known-issue">Known issue<a class="headerlink" href="#known-issue" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows
@@ -2572,7 +2601,7 @@ commands were run on real clusters with Kubernetes 1.36. See <a href="../VALIDAT
 <li>Tutorials: <a href="../auto-mode/">EKS Auto Mode</a>, <a href="../nitro-sandbox/">Nitro Sandboxes</a>,
   <a href="../install-rancher/">Rancher</a> and <a href="../mcp/">AI agents</a>.</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>eksdemo delete cluster &lt;name&gt;</code> removed the Karpenter NodePools, and the nodes, of the cluster the current
   <code>kubectl</code> context pointed to, which could be another cluster. It now uses the context of the cluster it deletes.</li>
@@ -2633,7 +2662,7 @@ See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
   and no other project publishes it. An existing install is removed with <code>helm uninstall core-dump-handler -n
   core-dump-handler</code>, its IAM role with <code>eksdemo delete irsa</code> and its bucket in the Amazon S3 console.</li>
 </ul>
-<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>install external-dns</code> sets <code>policy: upsert-only</code>. Chart 1.24.0 has no default for it and rejects the install.</li>
 <li><code>delete cluster</code> deletes the network interfaces that the VPC CNI left detached. One of them was enough to make
@@ -2672,7 +2701,7 @@ Every recipe in <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a> was ru
 <li>Release binaries for macOS, Linux and Windows, and a Homebrew formula in the
   <a href="https://github.com/brunokktro/homebrew-tap">brunokktro/tap</a> tap.</li>
 </ul>
-<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Karpenter installs on Kubernetes 1.33 and later: version 1.15.4, an Amazon Linux 2023 node class and the
   controller permissions from the current Karpenter documentation.</li>
