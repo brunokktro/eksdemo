@@ -92,3 +92,27 @@ func TestPreDependenciesWithoutAddonName(t *testing.T) {
 		t.Errorf("uninstall: unexpected error %v", err)
 	}
 }
+
+// The defect this guards against: a locked version was refused even when the flag was not used, so the only
+// application with a locked version, flux-controllers, could not be installed at all.
+func TestLockedVersionFlag(t *testing.T) {
+	kubernetesVersion := "1.35"
+	o := &ApplicationOptions{
+		Cluster:         &types.Cluster{Version: &kubernetesVersion},
+		DefaultVersion:  &LatestPrevious{LatestChart: "2.20.0", Latest: "v2.10.0", PreviousChart: "1.0.0", Previous: "v0.31.3"},
+		LockVersionFlag: true,
+	}
+	flag := o.NewVersionFlag()
+
+	if err := flag.Validate(nil, nil); err != nil {
+		t.Fatalf("without the flag: unexpected error: %v", err)
+	}
+	if o.Version != "v2.10.0" {
+		t.Errorf("without the flag: version = %q, want the default v2.10.0", o.Version)
+	}
+
+	o.Version = "v9.9.9"
+	if err := flag.Validate(nil, nil); err == nil {
+		t.Error("with the flag: a locked version was changed")
+	}
+}

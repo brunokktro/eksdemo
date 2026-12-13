@@ -24,6 +24,8 @@ ROOT = __file__.rsplit("/scripts/", 1)[0]
 def pins():
     out = []
     for path in sorted(glob.glob(f"{ROOT}/pkg/application/**/*.go", recursive=True)):
+        if path.endswith("_test.go"):
+            continue  # a test may build its own pin, which is not a chart of the catalog
         src = open(path).read()
         for m in re.finditer(r'LatestChart:\s*"([^"]*)"', src):
             # The pin sits in DefaultVersion, BEFORE the Installer block that names the

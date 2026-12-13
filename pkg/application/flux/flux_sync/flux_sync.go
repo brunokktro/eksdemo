@@ -10,7 +10,7 @@ import (
 // Docs:    https://fluxcd.io/docs/
 // GitHub:  https://github.com/fluxcd/flux2/
 // Helm:    https://github.com/fluxcd-community/helm-charts/tree/main/charts/flux2-sync
-// Version: Latest Chart is 1.0.0 (as of 07/09/22)
+// Version: Latest Chart is 1.16.0 (as of 12/13/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -46,6 +46,6 @@ kustomization:
     # be generated for. Defaults to ‘None’, which translates to
     # the root path of the SourceRef.
     path: {{ .KustomizationPath }}
-	# -- _Optional_ TargetNamespace sets or overrides the namespace in the kustomization.yaml file.
+    # -- _Optional_ TargetNamespace sets or overrides the namespace in the kustomization.yaml file.
     targetNamespace: {{ .TargetNamespace }}
 `

@@ -165,7 +165,8 @@ func (o *ApplicationOptions) NewVersionFlag() *cmd.StringFlag {
 					return fmt.Errorf("%q flag cannot be used with %q flag", "use-previous", "version")
 				}
 
-				if o.LockVersionFlag {
+				// A locked version cannot be chosen with the flag. Without the flag it is the default one, below.
+				if o.LockVersionFlag && o.Version != "" {
 					return fmt.Errorf("version is locked and cannot be changed")
 				}
 
