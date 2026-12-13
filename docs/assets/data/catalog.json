@@ -1,5 +1,5 @@
 {
- "release": "v0.21.0",
+ "release": "v0.22.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -492,7 +492,7 @@
    "tutorial": "",
    "validated": {
     "date": "2026-12-13",
-    "checked": "From chart 0.24.0 and image 2.31.5. The image is the AWS for Fluent Bit one, so its tag is not the application version of the chart"
+    "checked": "From chart 0.24.0 and image 2.31.5. The image is the AWS for Fluent Bit one, so its tag is not the application version of the chart. It created its two log groups in CloudWatch Logs, with 11 and 13 log streams, one per Pod. The uninstall keeps the log groups"
    }
   },
   {
