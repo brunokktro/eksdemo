@@ -1,6 +1,7 @@
 {#-
   Home page. Every number, command and screenshot comes from `config.extra.home`, which website/hooks.py
-  fills from README.md and docs/assets/data/catalog.json. Only the headings and the feature texts live here.
+  fills from README.md, docs/assets/data/catalog.json and docs/mcp.md. Only the headings and the feature texts
+  live here.
 -#}
 {% extends "main.html" %}
 {% set h = config.extra.home %}
@@ -28,6 +29,7 @@
           <code>{{ h.setup[0] | e }}</code>
           <button type="button" class="ek-copy" data-ek-copy="{{ h.setup[0] | e }}" aria-label="Copy the install command">Copy</button>
         </div>
+        <p class="ek-hero__mcp"><a href="#ai-agent">{% include ".icons/material/robot-outline.svg" %} <span>Or ask your AI agent for the demo: <code>eksdemo mcp</code> is an MCP server built into the CLI</span> {% include ".icons/material/arrow-down.svg" %}</a></p>
       </div>
 
       <div class="ek-term" data-ek-term aria-label="A demo from start to finish">
@@ -50,6 +52,42 @@
       <a href="{{ 'tutorials/' | url }}"><strong data-ek-count-to="{{ h.tutorials }}">{{ h.tutorials }}</strong><span>step-by-step tutorials</span></a>
       <a href="{{ 'catalog/' | url }}"><strong data-ek-count-to="{{ h.apps }}">{{ h.apps }}</strong><span>building blocks behind the demos</span></a>
       <a href="{{ 'get-commands/' | url }}"><strong data-ek-count-to="{{ h.gets }}">{{ h.gets }}</strong><span>kubectl-like get commands</span></a>
+    </div>
+  </section>
+
+  {% set m = h.mcp %}
+  <section class="ek-section ek-mcp" id="ai-agent">
+    <div class="ek-wrap ek-steps">
+      <div>
+        <p class="ek-kicker ek-mcp__kicker"><img src="{{ 'assets/logos/mcp.svg' | url }}" alt="Model Context Protocol" width="28" height="28"> MCP server built in</p>
+        <h2>Ask your AI agent for the demo</h2>
+        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. {{ m.agents[:-1] | join(", ") }} or {{ m.agents[-1] }}, like any agent that speaks MCP, finds an application in the catalog, reads a cluster and shows what an install would create. It creates and deletes only when you allow it.</p>
+        <div class="ek-install ek-install--light">
+          <code>{{ m.command | e }}</code>
+          <button type="button" class="ek-copy" data-ek-copy="{{ m.command | e }}" aria-label="Copy the command">Copy</button>
+        </div>
+        <ul class="ek-mcp__facts">
+          <li><strong>{{ m.read_tools | length }}</strong><span>tools that only read and plan, the default</span></li>
+          <li><strong>+{{ m.change_tools | length }}</strong><span>tools that create and delete, only with <code>--allow-changes</code></span></li>
+          <li><strong>{% include ".icons/material/shield-check-outline.svg" %}</strong><span>no shell: an argument is never run as a command</span></li>
+        </ul>
+        <p class="ek-mcp__ask">Things to ask it</p>
+        <ul class="ek-mcp__asks">
+          {% for ask in m.asks %}<li>{% include ".icons/material/message-text-outline.svg" %} <span>{{ ask | e }}</span></li>
+          {% endfor %}
+        </ul>
+        <div class="ek-actions">
+          <a class="ek-btn ek-btn--primary" href="{{ 'mcp/' | url }}">Connect your agent {% include ".icons/material/arrow-right.svg" %}</a>
+        </div>
+      </div>
+      <div class="ek-term" aria-label="A session with a real agent">
+        <div class="ek-term__bar">
+          <span></span><span></span><span></span>
+          <em>a real session: Kiro CLI on the read-only server, asked to find, read, plan and then install</em>
+        </div>
+        <pre class="ek-term__body"><code>{% for line in m.session %}{% if line.tool %}<span class="ek-line"><span class="ek-prompt">tool</span> {{ line.tool | e }}</span>
+{% else %}<span class="ek-out ek-mcp__answer">{{ line.text | e }}</span>{% endif %}{% endfor %}</code></pre>
+      </div>
     </div>
   </section>
 

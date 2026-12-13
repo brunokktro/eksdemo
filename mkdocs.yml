@@ -104,6 +104,7 @@ nav:
   - Get started:
       - Install: install.md
       - Quick start: quick-start.md
+      - Use it from an AI agent (MCP): mcp.md
   - Tutorials:
       - tutorials.md
       - Basics:
@@ -128,7 +129,6 @@ nav:
           - Nitro Sandboxes: nitro-sandbox.md
           - Real applications (store, .NET): example-apps.md
           - Rancher: install-rancher.md
-          - AI agents (MCP server): mcp.md
           - Platform demo with kro and ACK: platform-demo-kro-ack.md
   - Building blocks:
       - Applications: catalog.md

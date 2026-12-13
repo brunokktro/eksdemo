@@ -367,8 +367,40 @@ def pages(sections, anchors, data):
     return out
 
 
+def mcp_home():
+    """The MCP section of the home page, read from docs/mcp.md so that it says what the tutorial says."""
+    parts = {m.group(1): m.group(2) for m in re.finditer(r"^## (.+?)\n(.*?)(?=^## |\Z)", read("docs/mcp.md"), re.M | re.S)}
+
+    def tools(title):
+        return re.findall(r"^\| `([a-z_]+)` \| .+ \|$", parts.get(title, ""), re.M)
+
+    connect = parts.get("Connect an agent", "")
+    command = re.search(r"^\$ (eksdemo mcp config)$", connect, re.M)
+    agents = [a for a in re.findall(r"^\| ([^|`]+?) \| `", connect, re.M)]
+    asks = re.findall(r'^\* "(.+)"$', parts.get("What the agent can do", ""), re.M)
+    session = re.search(r"```\n(.*?)```", parts.get("A session with a real agent", ""), re.S)
+    read_tools, change_tools = tools("What the agent can do"), tools("Allow changes")
+    need(command and agents and asks and session and read_tools and change_tools,
+         "docs/mcp.md lost something the home page shows: the config command, the table of agents, the questions "
+         "to ask, the tables of tools or the session with a real agent")
+
+    # Tool calls one per line, then the answer: one entry per numbered item, its wrapped lines joined.
+    lines = []
+    for line in session.group(1).rstrip().splitlines():
+        tool = re.match(r"\[tool\] Running: (\S+)$", line)
+        if tool:
+            lines.append({"tool": tool.group(1), "text": ""})
+        elif line.startswith(" ") and lines and lines[-1]["text"]:
+            lines[-1]["text"] += " " + line.strip()
+        elif line.strip():
+            lines.append({"tool": "", "text": line})
+
+    return {"command": command.group(1), "agents": agents, "asks": asks, "session": lines,
+            "read_tools": read_tools, "change_tools": change_tools}
+
+
 def home(sections, anchors, data):
-    """Values of the home page template, each one read from the README or from the catalog data."""
+    """Values of the home page template, each one read from the README, the catalog data or docs/mcp.md."""
     quick = re.search(r"```bash\n(.*?)```", sections["Quick start"], re.S)
     need(quick, "the quick start of README.md has no bash block")
     setup, _, demo = quick.group(1).strip().partition("\n\n")
@@ -414,6 +446,7 @@ def home(sections, anchors, data):
         "step_command": command.group(1),
         "steps": [inline(s, anchors) for s in steps],
         "recipes": recipes,
+        "mcp": mcp_home(),
     }
 
 

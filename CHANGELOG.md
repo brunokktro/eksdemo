@@ -30,6 +30,9 @@ Real applications for a demo. The three commands were run on a cluster with mana
   [docs/CATALOG-STATUS.md](docs/CATALOG-STATUS.md).
 - Website: each demo card of the home page shows the logo of its project or AWS service, the figure of how
   `eksdemo` builds a demo was redrawn, and the screenshots show the retail store instead of the 2048 game.
+- Website: the home page has a section about the MCP server, right after the numbers, with the command that
+  connects an agent, the tools the server offers and a session with a real agent, all read from
+  [docs/mcp.md](docs/mcp.md). The first screen links to it, and the tutorial moved to "Get started" in the menu.
 - [docs/auto-mode.md](docs/auto-mode.md) has the recommendation of resource optimization and the resize it causes,
   measured after 12 hours.
 
