@@ -119,14 +119,18 @@ was checked against the default values of the new chart version and of its subch
 | `install kube-prometheus stack -P ...` | 96.2.1 | v0.95.2 | From chart 51.2.0. The 5 workloads of the release rolled out |
 | `install vault` | 0.35.0 | 2.2.2 | With `install storage ebs-csi` first: the Pod ran with its volume bound, `vault status` showed version 2.2.2, sealed and not initialized, and after `vault operator init` and `unseal` the Pod was Ready |
 
-Two things this run showed about the tests, not about the charts:
+Three things this run showed that are not about the charts:
 
 - Vault needs a volume. On a cluster without the EBS CSI driver its Pod stays `Pending`, with the old chart
   (0.28.0) as with the new one. A fresh Vault is sealed, so its Pod is not Ready until it is initialized.
 - `install karpenter` and every other chart from `public.ecr.aws` failed with `403 ... Your authorization token has
   expired` because of an old Docker login for `public.ecr.aws` on the workstation. A new login
   (`aws ecr-public get-login-password --region us-east-1 | helm registry login public.ecr.aws -u AWS --password-stdin`)
-  or `docker logout public.ecr.aws` fixes it.
+  or `docker logout public.ecr.aws` fixes it. `eksdemo` now recognizes this error, logs out and tries again by
+  itself. The check of the error text has a unit test; the retry was not run again against an expired login.
+- `uninstall karpenter` leaves the NodePool and the EC2NodeClass in the cluster. With `--delete-dependencies` the
+  node role stays in the account, and a later `delete cluster` stops after 5 minutes. Delete both objects with
+  `kubectl` before the uninstall. See [issue 40](https://github.com/brunokktro/eksdemo/issues/40).
 
 Not bumped in this run, because the new chart needs more than new values: `falco` (the event generator is a chart
 of its own now), `k8sgpt-operator` (the service account values are gone) and `flux` (it is not installed through
