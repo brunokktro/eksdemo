@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kyverno/kyverno/
 // Helm:    https://github.com/kyverno/kyverno/tree/main/charts/kyverno
 // Repo:    ghcr.io/kyverno/kyverno
-// Version: Latest is Chart 2.5.2, App v1.7.2 (as of 08/08/22)
+// Version: Latest is Chart 3.10.0, App v1.20.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -25,8 +25,8 @@ func NewApp() *application.Application {
 			Namespace:      "kyverno",
 			ServiceAccount: "kyverno",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2.5.2",
-				Latest:        "v1.7.2",
+				LatestChart:   "3.10.0",
+				Latest:        "v1.20.0",
 				PreviousChart: "2.5.2",
 				Previous:      "v1.7.2",
 			},
@@ -45,11 +45,13 @@ func NewApp() *application.Application {
 	return app
 }
 
+// Chart 3 has one section for each controller. Only the admission controller is named here: the others keep
+// the names of the chart. The images are the ones of the chart version, so the version of the application and
+// the chart cannot drift apart.
 const valuesTemplate = `---
 fullnameOverride: kyverno
-rbac:
-  serviceAccount:
-    name: {{ .ServiceAccount }}
-image:
-  tag: {{ .Version }}
+admissionController:
+  rbac:
+    serviceAccount:
+      name: {{ .ServiceAccount }}
 `

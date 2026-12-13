@@ -15,7 +15,7 @@ import (
 // GitHub:  https://github.com/vmware-tanzu/velero-plugin-for-aws
 // Helm:    https://github.com/vmware-tanzu/helm-charts/tree/main/charts/velero
 // Repo:    velero/velero
-// Version: Latest is Chart 5.0.2, app v1.11.1 (as of 9/13/23)
+// Version: Latest is Chart 12.2.5, App v1.18.2 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

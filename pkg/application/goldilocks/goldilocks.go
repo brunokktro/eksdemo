@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/FairwindsOps/goldilocks
 // Helm:    https://github.com/FairwindsOps/charts/tree/master/stable/goldilocks
 // Repo:    us-docker.pkg.dev/fairwinds-ops/oss/goldilocks
-// Version: Latest is chart 8.0.2, app v4.13.0 (as of 8/17/24)
+// Version: Latest is Chart 11.3.2, App v4.16.3 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

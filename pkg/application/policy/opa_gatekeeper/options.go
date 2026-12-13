@@ -16,8 +16,8 @@ func newOptions() (options *GatekeeperOptions, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace: "gatekeeper-system",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "3.9.0",
-				Latest:        "v3.9.0",
+				LatestChart:   "3.24.0",
+				Latest:        "v3.24.0",
 				PreviousChart: "3.9.0",
 				Previous:      "v3.9.0",
 			},

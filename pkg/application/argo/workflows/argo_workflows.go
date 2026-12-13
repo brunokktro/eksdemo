@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/argoproj/argo-workflows
 // Helm:    https://github.com/argoproj/argo-helm/tree/main/charts/argo-workflows
 // Repo:    quay.io/argoproj/argocli, quay.io/argoproj/workflow-controller
-// Version: Latest Chart is 0.32.1, Argo Workflows v3.4.9 (as of 7/29/23)
+// Version: Latest Chart is 2.0.21, Argo Workflows v4.1.7 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

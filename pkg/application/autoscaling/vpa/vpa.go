@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler
 // Helm:    https://github.com/FairwindsOps/charts/tree/master/stable/vpa
 // Repo:    registry.k8s.io/autoscaling/vpa-recommender, registry.k8s.io/autoscaling/vpa-updater
-// Version: Latest is chart 1.7.2, VPA 0.13.0 (as of 4/23/23)
+// Version: Latest is Chart 5.2.1, App 1.7.1 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

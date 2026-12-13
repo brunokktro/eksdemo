@@ -28,10 +28,10 @@ func newOptions() (options *EbsCsiOptions, flags cmd.Flags) {
 			BuiltIntoAutoMode: "Auto Mode creates the EBS volumes itself. Use a StorageClass with provisioner " +
 				"\"ebs.csi.eks.amazonaws.com\"",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2.69.0",
-				Latest:        "v1.69.0",
-				PreviousChart: "2.19.0",
-				Previous:      "v1.19.0",
+				LatestChart:   "2.70.0",
+				Latest:        "v1.70.0",
+				PreviousChart: "2.69.0",
+				Previous:      "v1.69.0",
 			},
 		},
 		NoStorageClasses: false,

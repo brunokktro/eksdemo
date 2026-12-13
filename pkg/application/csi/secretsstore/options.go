@@ -16,8 +16,8 @@ func newOptions() (options *Options, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace: "kube-system",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.4.4",
-				Latest:        "v1.4.4",
+				LatestChart:   "1.6.2",
+				Latest:        "v1.6.2",
 				PreviousChart: "1.4.4",
 				Previous:      "v1.4.4",
 			},

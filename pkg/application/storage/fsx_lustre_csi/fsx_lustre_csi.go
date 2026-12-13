@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/aws-fsx-csi-driver
 // Helm:    https://github.com/kubernetes-sigs/aws-fsx-csi-driver/tree/master/charts/aws-fsx-csi-driver
 // Repo:    amazon/aws-fsx-csi-driver
-// Version: Latest is Chart 1.4.2, App v0.8.2 (as of 07/31/22)
+// Version: Latest is Chart 1.20.0, App v1.12.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -41,10 +41,10 @@ func NewApp() *application.Application {
 			ServiceAccount: "fsx-csi-controller-sa",
 			EksAddonName:   "aws-fsx-csi-driver",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.4.2",
-				Latest:        "v0.8.2",
-				PreviousChart: "1.4.1",
-				Previous:      "v0.8.1",
+				LatestChart:   "1.20.0",
+				Latest:        "v1.12.0",
+				PreviousChart: "1.4.2",
+				Previous:      "v0.8.2",
 			},
 		},
 

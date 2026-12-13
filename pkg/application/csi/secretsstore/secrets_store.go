@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/secrets-store-csi-driver
 // Helm:    https://github.com/kubernetes-sigs/secrets-store-csi-driver/tree/main/charts/secrets-store-csi-driver
 // Repo:    registry.k8s.io/csi-secrets-store/driver
-// Version: Latest is v1.4.4 (as of 8/6/24)
+// Version: Latest is Chart 1.6.2, App v1.6.2 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

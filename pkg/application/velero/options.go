@@ -22,13 +22,13 @@ func newOptions() (options *VeleroOptions, flags cmd.Flags) {
 			Namespace:      "velero",
 			ServiceAccount: "velero-server",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "5.0.2",
-				Latest:        "v1.11.1",
+				LatestChart:   "12.2.5",
+				Latest:        "v1.18.2",
 				PreviousChart: "5.0.2",
 				Previous:      "v1.11.1",
 			},
 		},
-		PluginVersion: "v1.7.1",
+		PluginVersion: "v1.14.5",
 		BucketOptions: &s3_bucket.BucketOptions{
 			CommonOptions: resource.CommonOptions{
 				Name: "velero-s3-bucket",

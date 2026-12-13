@@ -14,10 +14,10 @@ func newOptions() (options *AppOptions, flags cmd.Flags) {
 	options = &AppOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.28.0",
-				Latest:        "v1.16.1",
-				PreviousChart: "0.27.0",
-				Previous:      "v1.15.2",
+				LatestChart:   "0.35.0",
+				Latest:        "v2.2.2",
+				PreviousChart: "0.28.0",
+				Previous:      "v1.16.1",
 			},
 			Namespace: "vault",
 		},

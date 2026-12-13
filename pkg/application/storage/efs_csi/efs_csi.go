@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/aws-efs-csi-driver
 // Helm:    https://github.com/kubernetes-sigs/aws-efs-csi-driver/tree/master/charts/aws-efs-csi-driver
 // Repo:    amazon/aws-efs-csi-driver
-// Version: Latest is Chart 2.5.0, App v1.7.0 (as of 10/11/23)
+// Version: Latest is Chart 5.0.0, App v4.0.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -47,10 +47,10 @@ func NewApp() *application.Application {
 			ServiceAccount: "efs-csi-controller-sa",
 			EksAddonName:   "aws-efs-csi-driver",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2.5.0",
-				Latest:        "v1.7.0",
-				PreviousChart: "2.2.7",
-				Previous:      "v1.4.0",
+				LatestChart:   "5.0.0",
+				Latest:        "v4.0.0",
+				PreviousChart: "2.5.0",
+				Previous:      "v1.7.0",
 			},
 		},
 
@@ -67,10 +67,10 @@ func NewApp() *application.Application {
 }
 
 const valuesTemplate = `---
-replicaCount: 1
 image:
   tag: {{ .Version }}
 controller:
+  replicaCount: 1
   serviceAccount:
     name: {{ .ServiceAccount }}
     annotations:

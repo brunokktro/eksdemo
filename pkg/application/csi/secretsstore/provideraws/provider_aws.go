@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/aws/secrets-store-csi-driver-provider-aws
 // Helm:    https://github.com/aws/secrets-store-csi-driver-provider-aws/tree/main/charts/secrets-store-csi-driver-provider-aws
 // Repo:    https://gallery.ecr.aws/aws-secrets-manager/secrets-store-csi-driver-provider-aws
-// Version: Latest is Chart 0.3.9 (as of 8/7/24)
+// Version: Latest is Chart 3.2.0, App 3.2.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	return &application.Application{
@@ -33,8 +33,8 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.3.9",
-				Latest:        "1.0.r2-72-gfb78a36-2024.05.29.23.03",
+				LatestChart:   "3.2.0",
+				Latest:        "3.2.0",
 				PreviousChart: "0.3.9",
 				Previous:      "1.0.r2-72-gfb78a36-2024.05.29.23.03",
 			},
@@ -50,4 +50,8 @@ image:
   tag: {{ .Version }}
 rbac:
   serviceAccountName: {{ .ServiceAccount }}
+# This chart brings the Secrets Store CSI Driver as a subchart (chart 0.3.9 did not). Here the driver is an application of its
+# own ("eksdemo install secrets store-csi-driver"), so the subchart stays off.
+secrets-store-csi-driver:
+  install: false
 `

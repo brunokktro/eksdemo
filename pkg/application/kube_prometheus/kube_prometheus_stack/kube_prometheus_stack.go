@@ -12,7 +12,7 @@ import (
 // Helm:    https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 // Helm:    https://github.com/grafana/helm-charts/tree/main/charts/grafana
 // Repo:    https://quay.io/prometheus-operator/prometheus-operator
-// Version: Latest is Chart 51.2.0, PromOperator v0.68.0 (as of 10/3/23)
+// Version: Latest is Chart 96.2.1, App v0.95.2 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

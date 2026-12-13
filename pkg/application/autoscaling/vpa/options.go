@@ -15,10 +15,10 @@ func newOptions() (options *VpaOptions, flags cmd.Flags) {
 	options = &VpaOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.7.2",
-				Latest:        "0.13.0",
-				PreviousChart: "1.4.0",
-				Previous:      "0.11.0",
+				LatestChart:   "5.2.1",
+				Latest:        "1.7.1",
+				PreviousChart: "1.7.2",
+				Previous:      "0.13.0",
 			},
 			DisableServiceAccountFlag: true,
 			Namespace:                 "kube-system",

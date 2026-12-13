@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/open-policy-agent/gatekeeper
 // Helm:    https://github.com/open-policy-agent/gatekeeper/tree/master/charts/gatekeeper
 // Repo:    openpolicyagent/gatekeeper
-// Version: Latest is v3.9.0 (as of 07/22/22)
+// Version: Latest is Chart 3.24.0, App v3.24.0 (as of 12/12/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()
@@ -43,6 +43,4 @@ const valuesTemplate = `---
 replicas: {{ .Replicas }}
 image:
   release: {{ .Version }}
-psp:
-  enabled: false
 `
