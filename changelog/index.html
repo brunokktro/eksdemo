@@ -1805,6 +1805,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1855,7 +1866,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1883,7 +1894,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2268,6 +2279,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#known-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2318,7 +2340,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2346,7 +2368,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -2500,6 +2522,20 @@ the last upstream release is v0.18.2.</p>
   sample products. The Pod fills the installation form of nopCommerce by itself and is ready only when the store
   is installed.</li>
 </ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Fourteen applications moved to the current version of their chart, each one with an install test on Kubernetes
+  1.35: <code>policy opa-gatekeeper</code> 3.24.0, <code>policy kyverno</code> 3.10.0, <code>secrets store-csi-driver</code> 1.6.2,
+  <code>secrets store-csi-driver-provider-aws</code> 3.2.0, <code>storage ebs-csi</code> 2.70.0, <code>storage efs-csi</code> 5.0.0,
+  <code>storage fsx-lustre-csi</code> 1.20.0, <code>autoscaling vpa</code> 5.2.1, <code>goldilocks</code> 11.3.2, <code>example-podinfo</code> 7.0.0,
+  <code>argo workflows</code> 2.0.21, <code>velero</code> 12.2.5 (AWS plugin v1.14.5), <code>kube-prometheus stack</code> 96.2.1 and <code>vault</code> 0.35.0.
+  <code>--use-previous</code> installs the version each one had before. 20 charts are still behind, see
+  <a href="../CATALOG-STATUS/">docs/CATALOG-STATUS.md</a>.</li>
+<li>Website: each demo card of the home page shows the logo of its project or AWS service, the figure of how
+  <code>eksdemo</code> builds a demo was redrawn, and the screenshots show the retail store instead of the 2048 game.</li>
+<li><a href="../auto-mode/">docs/auto-mode.md</a> has the recommendation of resource optimization and the resize it causes,
+  measured after 12 hours.</li>
+</ul>
 <h3 id="known-issue">Known issue<a class="headerlink" href="#known-issue" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows
@@ -2545,7 +2581,7 @@ commands were run on real clusters with Kubernetes 1.36. See <a href="../VALIDAT
 <li><code>eksdemo install external-dns</code> printed a deprecation warning of the chart: the provider is now set in the form
   the chart asks for.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
 <p>The AWS SDK module for EKS is 1.107.1 (was 1.41.0), which knows EKS Auto Mode.</p>
@@ -2564,7 +2600,7 @@ commands were run on real clusters with Kubernetes 1.36. See <a href="../VALIDAT
 <p>Released on 2026-12-12. Newer charts and libraries, a website, <code>delete network-interface</code> and a fix of <code>delete cluster</code>.
 Every chart below was installed, checked and uninstalled on a Kubernetes 1.35 cluster.
 See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Newer charts and application versions: <code>aws-lb-controller</code> 3.7.1 (v3.7.1), <code>storage ebs-csi</code> 2.69.0 (v1.69.0),
   <code>metrics-server</code> 3.14.0 (v0.9.0), <code>cert-manager</code> 1.21.3, <code>external-dns</code> 1.24.0 (v0.24.0), <code>ingress nginx</code> 4.15.1

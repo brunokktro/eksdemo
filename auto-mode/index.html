@@ -2486,21 +2486,32 @@ namespace except the system ones. To let it resize Pods:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>clusterresourceoptimizationpolicy<span class="w"> </span>eksdemo<span class="w"> </span>--type<span class="w"> </span>merge<span class="w"> </span>-p<span class="w"> </span><span class="s1">'{"spec":{"mode":"Apply"}}'</span>
 </code></pre></div>
 <blockquote>
-<p><strong>Plan this demo a day ahead:</strong> Resource optimization needs about 12 hours of usage history before it writes the first recommendation. In the run of this tutorial the policy and the <code>ResourceOptimization</code> object were created and switched to <code>Apply</code>, and the object reported "no vertical recommendation exists yet". The recommendation itself and the resize it causes were not seen. To show them, create the cluster and the workload the day before.</p>
+<p><strong>Plan this demo a day ahead:</strong> resource optimization needs about 12 hours of usage history before it writes the first recommendation. Create the cluster and install the workload and the policy the day before.</p>
 </blockquote>
+<p>After 12 hours, the object has a recommendation. In the run of this tutorial, six <code>example-inflate</code> Pods asked for 1 CPU each and used almost none:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$ kubectl -n inflate get resourceoptimization inflate-deploy -o jsonpath='{.status.recommendations[*].verticalRecommendations[*].request}'
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>{"cpu":"500m","memory":"20Mi"}
+</code></pre></div>
+<p>With the policy switched to <code>Apply</code>, the six Pods had the new request 39 seconds later. They are the same Pods: same UID, no restart.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>POD                        UID                                    CPU BEFORE   CPU AFTER   RESTARTS
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>inflate-6f8f969479-5kgrh   2e5a290e-cc74-402a-8011-1a92cb908065   1            500m        0
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>inflate-6f8f969479-9gr95   09f1d8e8-6f95-475b-9730-a8846410d3f2   1            500m        0
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>inflate-6f8f969479-lbt44   010f1c0e-546c-44f0-94e7-bbbc9aa9e593   1            500m        0
+</code></pre></div>
+<p>The memory part of the recommendation was not applied: the container declares no memory request, and the object says so ("this is a recommendation only"). Then Auto Mode followed the smaller Pods: within 8 minutes the <code>c6a.2xlarge</code> that hosted them was replaced by a <code>c6a.xlarge</code>. That second step is the usual node consolidation: the Pods moved to the new node, as new Pods with the request of 500m.</p>
 <p><code>eksdemo uninstall autoscaling rightsizing -c demo</code> deletes the policy. The install stops with a message on a
 cluster without Auto Mode or older than Kubernetes 1.36.</p>
 <h2 id="a-pod-in-its-own-nitro-sandbox">A Pod in its own Nitro Sandbox<a class="headerlink" href="#a-pod-in-its-own-nitro-sandbox" title="Permanent link">&para;</a></h2>
 <p>A <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html">Nitro Sandbox</a> is a small virtual machine
 for one Pod, on the node. On Auto Mode it takes one line in the Pod, and Auto Mode adds a node that can host it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>logs<span class="w"> </span>sandboxed
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>logs<span class="w"> </span>sandboxed
 </code></pre></div>
 <p>The demos have a page of their own: <a href="../nitro-sandbox/">Nitro Sandboxes</a>. Three Pods that differ by one line,
 the size of a sandbox, a pool of sandboxes for AI agents that hands one over in about a second, and any
 application in a sandbox.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
 </code></pre></div>
 <p>Auto Mode terminates its nodes with the cluster. <code>delete cluster</code> also deletes the CloudWatch log group of the
 control plane, <code>/aws/eks/demo/cluster</code>. Use <code>--keep-logs</code> to keep it.</p>

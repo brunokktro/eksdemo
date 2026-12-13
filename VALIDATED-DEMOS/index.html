@@ -630,6 +630,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chart-versions-validated-on-2026-12-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chart versions validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cluster-deletion-validated-on-2026-12-12" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -645,6 +656,17 @@
     <span class="md-ellipsis">
       
         Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-the-recommendation-of-resource-optimization-after-12-hours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: the recommendation of resource optimization, after 12 hours
       
     </span>
   </a>
@@ -2199,6 +2221,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#chart-versions-validated-on-2026-12-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chart versions validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cluster-deletion-validated-on-2026-12-12" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2214,6 +2247,17 @@
     <span class="md-ellipsis">
       
         Validated on 2026-12-12: EKS Auto Mode on Kubernetes 1.36
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-12-the-recommendation-of-resource-optimization-after-12-hours" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-12: the recommendation of resource optimization, after 12 hours
       
     </span>
   </a>
@@ -2592,6 +2636,119 @@ with a binary built on the Helm 3.22.2 library, which reads HTTP repositories an
 </tr>
 </tbody>
 </table>
+<h2 id="chart-versions-validated-on-2026-12-13">Chart versions validated on 2026-12-13<a class="headerlink" href="#chart-versions-validated-on-2026-12-13" title="Permanent link">&para;</a></h2>
+<p>One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three <code>m5.large</code> on Amazon Linux 2023). Each
+application was installed alone with the new pin, every workload of its Helm release had to roll out with the image
+tag of the pin, and the uninstall had to leave no release. Before each bump, every key that the application sets
+was checked against the default values of the new chart version and of its subcharts.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Chart</th>
+<th>Image tag</th>
+<th>Extra check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install policy opa-gatekeeper</code></td>
+<td>3.24.0</td>
+<td>v3.24.0</td>
+<td>The <code>psp.enabled</code> value was removed: the chart no longer has it</td>
+</tr>
+<tr>
+<td><code>install secrets store-csi-driver</code></td>
+<td>1.6.2</td>
+<td>v1.6.2</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install secrets store-csi-driver-provider-aws</code></td>
+<td>3.2.0</td>
+<td>3.2.0</td>
+<td>The new chart brings the CSI driver as a subchart, which chart 0.3.9 did not. It is turned off, because the driver is an application of its own here</td>
+</tr>
+<tr>
+<td><code>install storage ebs-csi</code></td>
+<td>2.70.0</td>
+<td>v1.70.0</td>
+<td>A pod with a volume claim on the <code>gp3</code> class became Ready</td>
+</tr>
+<tr>
+<td><code>install storage efs-csi</code></td>
+<td>5.0.0</td>
+<td>v4.0.0</td>
+<td><code>replicaCount</code> moved to <code>controller.replicaCount</code></td>
+</tr>
+<tr>
+<td><code>install storage fsx-lustre-csi</code></td>
+<td>1.20.0</td>
+<td>v1.12.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install autoscaling vpa</code></td>
+<td>5.2.1</td>
+<td>1.7.1</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install goldilocks</code></td>
+<td>11.3.2</td>
+<td>v4.16.3</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install policy kyverno</code></td>
+<td>3.10.0</td>
+<td>v1.20.0</td>
+<td>Chart 3 has one section for each controller. The service account name moved to <code>admissionController.rbac.serviceAccount.name</code>, and the images are the ones of the chart</td>
+</tr>
+<tr>
+<td><code>install example-podinfo</code></td>
+<td>7.0.0</td>
+<td>7.0.0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install argo workflows</code></td>
+<td>2.0.21</td>
+<td>v4.1.7</td>
+<td></td>
+</tr>
+<tr>
+<td><code>install velero</code></td>
+<td>12.2.5</td>
+<td>v1.18.2</td>
+<td>The default of <code>--plugin-version</code> is now v1.14.5, the AWS plugin for Velero 1.18</td>
+</tr>
+<tr>
+<td><code>install kube-prometheus stack -P ...</code></td>
+<td>96.2.1</td>
+<td>v0.95.2</td>
+<td>From chart 51.2.0. The 5 workloads of the release rolled out</td>
+</tr>
+<tr>
+<td><code>install vault</code></td>
+<td>0.35.0</td>
+<td>2.2.2</td>
+<td>With <code>install storage ebs-csi</code> first: the Pod ran with its volume bound, <code>vault status</code> showed version 2.2.2, sealed and not initialized, and after <code>vault operator init</code> and <code>unseal</code> the Pod was Ready</td>
+</tr>
+</tbody>
+</table>
+<p>Two things this run showed about the tests, not about the charts:</p>
+<ul>
+<li>Vault needs a volume. On a cluster without the EBS CSI driver its Pod stays <code>Pending</code>, with the old chart
+  (0.28.0) as with the new one. A fresh Vault is sealed, so its Pod is not Ready until it is initialized.</li>
+<li><code>install karpenter</code> and every other chart from <code>public.ecr.aws</code> failed with <code>403 ... Your authorization token has
+  expired</code> because of an old Docker login for <code>public.ecr.aws</code> on the workstation. A new login
+  (<code>aws ecr-public get-login-password --region us-east-1 | helm registry login public.ecr.aws -u AWS --password-stdin</code>)
+  or <code>docker logout public.ecr.aws</code> fixes it.</li>
+</ul>
+<p>Not bumped in this run, because the new chart needs more than new values: <code>falco</code> (the event generator is a chart
+of its own now), <code>k8sgpt-operator</code> (the service account values are gone) and <code>flux</code> (it is not installed through
+the Helm installer). The list of what is still behind is in <a href="../CATALOG-STATUS/">CATALOG-STATUS.md</a>.</p>
 <h2 id="cluster-deletion-validated-on-2026-12-12">Cluster deletion validated on 2026-12-12<a class="headerlink" href="#cluster-deletion-validated-on-2026-12-12" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2682,13 +2839,48 @@ eks.19, <code>eksctl</code> 0.234.0, nodes on Bottlerocket). The steps are in <a
 </table>
 <p>Two things this run did not show (the <code>--ingress-host</code> path on Auto Mode was run later the same day, see below):</p>
 <ul>
-<li>A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.</li>
+<li>A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.
+  A third cluster was left running for it, see the next table.</li>
 <li><code>delete cluster</code> on a cluster with node groups and Karpenter after the change of the cleanup to the context of
   the cluster. That change is covered by unit tests and by the reproduction in issue 37.</li>
 </ul>
 <p>Found by this run: deleting the log group of the control plane as soon as <code>eksctl</code> returns does not hold, because
 EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
 confirmed the fix.</p>
+<h2 id="validated-on-2026-12-12-the-recommendation-of-resource-optimization-after-12-hours">Validated on 2026-12-12: the recommendation of resource optimization, after 12 hours<a class="headerlink" href="#validated-on-2026-12-12-the-recommendation-of-resource-optimization-after-12-hours" title="Permanent link">&para;</a></h2>
+<p>A third EKS Auto Mode cluster (us-east-1, Kubernetes 1.36) ran six <code>example-inflate</code> Pods, each asking for 1 CPU,
+with the policy of <code>install autoscaling rightsizing --target-namespace inflate</code> in <code>Recommend</code> mode for 12 hours.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recommendation of <code>autoscaling rightsizing</code></td>
+<td>API <code>eks.amazonaws.com/v1beta1</code> (preview)</td>
+<td>12 hours and 2 minutes after the policy was created, the <code>ResourceOptimization</code> object of the Deployment had a recommendation: CPU request 500m, memory request 20Mi. It said that the memory part is a recommendation only, because the container declares no memory request</td>
+</tr>
+<tr>
+<td>The policy switched to <code>Apply</code></td>
+<td>same</td>
+<td>39 seconds later the six Pods had a CPU request of 500m. Same UID and restart count 0 for the six, before and after</td>
+</tr>
+<tr>
+<td>The nodes follow</td>
+<td>n/a</td>
+<td>Within 8 minutes Auto Mode replaced the <code>c6a.2xlarge</code> of the Pods by a <code>c6a.xlarge</code>, and the Pods moved to it</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>n/a</td>
+<td>Returned in 125 seconds and no load balancer, log group or VPC of the cluster was left</td>
+</tr>
+</tbody>
+</table>
 <h2 id="validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136">Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36<a class="headerlink" href="#validated-on-2026-12-12-rancher-nitro-sandboxes-and-the-mcp-server-on-kubernetes-136" title="Permanent link">&para;</a></h2>
 <p>One EKS Auto Mode cluster in us-east-1, created with <code>eksdemo create cluster &lt;name&gt; --auto-mode -v 1.36</code>. The
 steps are in <a href="../install-rancher/">install-rancher.md</a>, <a href="../nitro-sandbox/">nitro-sandbox.md</a> and <a href="../mcp/">mcp.md</a>.</p>

@@ -2002,8 +2002,12 @@
 <p><img alt="k9s in the IDE terminal listing the pods of all namespaces with their status." src="../images/ide-k9s.png" /></p>
 <p><strong>Your own API.</strong> A <code>WebApp</code> kind built with kro: two instances, their Deployments and Services, and the S3 bucket that ACK created for the one that asked for it.</p>
 <p><img alt="The IDE terminal showing kubectl get for the ResourceGraphDefinition, two WebApp instances, their Deployments and Services, and one ACK Bucket." src="../images/ide-kro.png" /></p>
-<p><strong>The sample app.</strong> <code>example-game-2048</code>, reached through <code>kubectl port-forward</code>.</p>
-<p><img alt="The 2048 game in a browser at localhost." src="../images/game-2048.png" /></p>
+<p><strong>A real application.</strong> <code>example-retail-store</code>: an online store with 5 services and their databases, reached through <code>kubectl port-forward</code>.</p>
+<p><img alt="The home page of the retail store in a browser at localhost: a banner that reads &quot;The most public Secret Shop&quot;, an Explore button and the first products." src="../images/retail-store-home.jpg" /></p>
+<p><strong>Its catalog.</strong> Pick a product, add it to the cart and go through the checkout: an order goes through the five services.</p>
+<p><img alt="The catalog page of the retail store with product categories on the left and six products with their prices and an &quot;Add to Loadout&quot; button." src="../images/retail-store-catalog.jpg" /></p>
+<p><strong>What is behind the store.</strong> The topology page of the same application shows each service, whether it is healthy and the database it uses.</p>
+<p><img alt="The topology page of the retail store listing the Catalog, Carts, Checkout and Orders services, each one marked healthy, with MySQL, DynamoDB, Redis, PostgreSQL and RabbitMQ as their data stores." src="../images/retail-store-topology.png" /></p>
 
 
 

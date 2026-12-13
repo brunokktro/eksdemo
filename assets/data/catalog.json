@@ -248,8 +248,8 @@
    "name": "workflows",
    "desc": "Workflow engine for Kubernetes",
    "category": "GitOps",
-   "chart": "0.32.1",
-   "version": "v3.4.9",
+   "chart": "2.0.21",
+   "version": "v4.1.7",
    "options": [
     {
      "name": "auth-mode",
@@ -302,7 +302,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "argo-workflows-cognito",
@@ -312,8 +315,8 @@
    "name": "workflows-cognito",
    "desc": "Workflow engine for Kubernetes using Cognito for authentication",
    "category": "GitOps",
-   "chart": "0.32.1",
-   "version": "v3.4.9",
+   "chart": "2.0.21",
+   "version": "v4.1.7",
    "options": [
     {
      "name": "auth-mode",
@@ -450,8 +453,8 @@
    "name": "vpa",
    "desc": "Vertical Pod Autoscaler",
    "category": "Autoscaling",
-   "chart": "1.7.2",
-   "version": "0.13.0",
+   "chart": "5.2.1",
+   "version": "1.7.1",
    "options": [
     {
      "name": "admission-controller",
@@ -462,7 +465,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "aws-fluent-bit",
@@ -1305,8 +1311,8 @@
    "name": "podinfo",
    "desc": "Go app w/microservices best practices",
    "category": "Examples",
-   "chart": "6.2.0",
-   "version": "6.2.0",
+   "chart": "7.0.0",
+   "version": "7.0.0",
    "options": [
     {
      "name": "ingress-class",
@@ -1352,7 +1358,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "example-retail-store",
@@ -1635,8 +1644,8 @@
    "name": "goldilocks",
    "desc": "Get your resource requests \"Just Right\"",
    "category": "Autoscaling",
-   "chart": "8.0.2",
-   "version": "v4.13.0",
+   "chart": "11.3.2",
+   "version": "v4.16.3",
    "options": [
     {
      "name": "ingress-class",
@@ -1689,7 +1698,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "harbor",
@@ -2039,8 +2051,8 @@
    "name": "stack",
    "desc": "Kube Prometheus Stack",
    "category": "Observability",
-   "chart": "51.2.0",
-   "version": "v0.68.0",
+   "chart": "96.2.1",
+   "version": "v0.95.2",
    "options": [
     {
      "name": "grafana-pass",
@@ -2094,8 +2106,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-10",
-    "checked": "All pods running. Grafana `/api/health` and Prometheus `/-/ready` answered 200 through port-forward. Services are `ClusterIP`"
+    "date": "2026-12-13",
+    "checked": "From chart 51.2.0. The 5 workloads of the release rolled out"
    }
   },
   {
@@ -2438,11 +2450,14 @@
    "name": "kyverno",
    "desc": "Kubernetes Native Policy Management",
    "category": "Security",
-   "chart": "2.5.2",
-   "version": "v1.7.2",
+   "chart": "3.10.0",
+   "version": "v1.20.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Chart 3 has one section for each controller. The service account name moved to `admissionController.rbac.serviceAccount.name`, and the images are the ones of the chart"
+   }
   },
   {
    "id": "policy-opa-gatekeeper",
@@ -2452,8 +2467,8 @@
    "name": "opa-gatekeeper",
    "desc": "Policy Controller for Kubernetes",
    "category": "Security",
-   "chart": "3.9.0",
-   "version": "v3.9.0",
+   "chart": "3.24.0",
+   "version": "v3.24.0",
    "options": [
     {
      "name": "replicas",
@@ -2464,7 +2479,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The `psp.enabled` value was removed: the chart no longer has it"
+   }
   },
   {
    "id": "prometheus-node-exporter",
@@ -2544,8 +2562,8 @@
    "name": "store-csi-driver",
    "desc": "Integrates secrets stores with K8s via a CSI volume",
    "category": "Security",
-   "chart": "1.4.4",
-   "version": "v1.4.4",
+   "chart": "1.6.2",
+   "version": "v1.6.2",
    "options": [
     {
      "name": "poll-interval",
@@ -2563,7 +2581,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "secrets-store-csi-driver-provider-aws",
@@ -2573,11 +2594,14 @@
    "name": "store-csi-driver-provider-aws",
    "desc": "AWS Secrets Manager and Config Provider for Secret Store CSI Driver",
    "category": "Security",
-   "chart": "0.3.9",
-   "version": "1.0.r2-72-gfb78a36-2024.05.29.23.03",
+   "chart": "3.2.0",
+   "version": "3.2.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The new chart brings the CSI driver as a subchart, which chart 0.3.9 did not. It is turned off, because the driver is an application of its own here"
+   }
   },
   {
    "id": "spark-operator",
@@ -2601,8 +2625,8 @@
    "name": "ebs-csi",
    "desc": "Amazon EBS CSI driver",
    "category": "Storage",
-   "chart": "2.69.0",
-   "version": "v1.69.0",
+   "chart": "2.70.0",
+   "version": "v1.70.0",
    "options": [
     {
      "name": "no-storageclasses",
@@ -2621,8 +2645,8 @@
    ],
    "tutorial": "install-ebs-csi-driver.md",
    "validated": {
-    "date": "2026-12-11",
-    "checked": "A pod with a `PersistentVolumeClaim` on the default `gp3` storage class became Ready and the claim was Bound"
+    "date": "2026-12-13",
+    "checked": "A pod with a volume claim on the `gp3` class became Ready"
    }
   },
   {
@@ -2633,11 +2657,14 @@
    "name": "efs-csi",
    "desc": "Amazon EFS CSI driver",
    "category": "Storage",
-   "chart": "2.5.0",
-   "version": "v1.7.0",
+   "chart": "5.0.0",
+   "version": "v4.0.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "`replicaCount` moved to `controller.replicaCount`"
+   }
   },
   {
    "id": "storage-fsx-lustre-csi",
@@ -2647,11 +2674,14 @@
    "name": "fsx-lustre-csi",
    "desc": "Amazon FSx for Lustre CSI Driver",
    "category": "Storage",
-   "chart": "1.4.2",
-   "version": "v0.8.2",
+   "chart": "1.20.0",
+   "version": "v1.12.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
   },
   {
    "id": "storage-openebs",
@@ -2675,8 +2705,8 @@
    "name": "vault",
    "desc": "HashiCorp Vault Secrets and Encryption Management System",
    "category": "Security",
-   "chart": "0.28.0",
-   "version": "v1.16.1",
+   "chart": "0.35.0",
+   "version": "v2.2.2",
    "options": [
     {
      "name": "replicas",
@@ -2687,7 +2717,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "With `install storage ebs-csi` first: the Pod ran with its volume bound, `vault status` showed version 2.2.2, sealed and not initialized, and after `vault operator init` and `unseal` the Pod was Ready"
+   }
   },
   {
    "id": "velero",
@@ -2697,19 +2730,22 @@
    "name": "velero",
    "desc": "Backup and Migrate Kubernetes Applications",
    "category": "Storage",
-   "chart": "5.0.2",
-   "version": "v1.11.1",
+   "chart": "12.2.5",
+   "version": "v1.18.2",
    "options": [
     {
      "name": "plugin-version",
      "short": "",
      "type": "string",
-     "desc": "aws plugin version (default \"v1.7.1\")",
-     "default": "v1.7.1"
+     "desc": "aws plugin version (default \"v1.14.5\")",
+     "default": "v1.14.5"
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The default of `--plugin-version` is now v1.14.5, the AWS plugin for Velero 1.18"
+   }
   },
   {
    "id": "vpc-lattice-controller",

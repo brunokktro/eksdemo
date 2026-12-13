@@ -566,7 +566,7 @@
           
           <h3>In-place Pod resize and rightsizing</h3>
           <p>The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36). The recommendation comes after about 12 hours of usage</p>
         </a>
         
         <a class="ek-recipe" href="demos/#nitro-sandbox-for-a-pod">
@@ -627,7 +627,7 @@
         <a class="ek-recipe" href="demos/#browser-ide-for-the-demo">
           
           <span class="ek-logos">
-            <img src="assets/logos/amazon-ec2.svg" alt="Amazon EC2" title="Amazon EC2" width="46" height="46" loading="lazy">
+            <img src="assets/logos/code-server.svg" alt="code-server, VS Code in the browser" title="code-server, VS Code in the browser" width="46" height="46" loading="lazy">
           </span>
           
           <h3>Browser IDE for the demo</h3>
@@ -638,7 +638,7 @@
         <a class="ek-recipe" href="demos/#clean-up">
           
           <span class="ek-logos">
-            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+            <img src="assets/logos/cleanup.svg" alt="Clean up" title="Clean up" width="46" height="46" loading="lazy">
           </span>
           
           <h3>Clean up</h3>
@@ -746,7 +746,11 @@
           
           <button type="button" role="tab" id="ek-shot-tab-3" aria-controls="ek-shot-3" aria-selected="false">Your own API</button>
           
-          <button type="button" role="tab" id="ek-shot-tab-4" aria-controls="ek-shot-4" aria-selected="false">The sample app</button>
+          <button type="button" role="tab" id="ek-shot-tab-4" aria-controls="ek-shot-4" aria-selected="false">A real application</button>
+          
+          <button type="button" role="tab" id="ek-shot-tab-5" aria-controls="ek-shot-5" aria-selected="false">Its catalog</button>
+          
+          <button type="button" role="tab" id="ek-shot-tab-6" aria-controls="ek-shot-6" aria-selected="false">What is behind the store</button>
           
         </div>
         
@@ -766,8 +770,18 @@
         </figure>
         
         <figure role="tabpanel" id="ek-shot-4" aria-labelledby="ek-shot-tab-4" hidden>
-          <img src="images/game-2048.png" alt="The 2048 game in a browser at localhost." loading="lazy">
-          <figcaption><code>example-game-2048</code>, reached through <code>kubectl port-forward</code>.</figcaption>
+          <img src="images/retail-store-home.jpg" alt="The home page of the retail store in a browser at localhost: a banner that reads &#34;The most public Secret Shop&#34;, an Explore button and the first products." loading="lazy">
+          <figcaption><code>example-retail-store</code>: an online store with 5 services and their databases, reached through <code>kubectl port-forward</code>.</figcaption>
+        </figure>
+        
+        <figure role="tabpanel" id="ek-shot-5" aria-labelledby="ek-shot-tab-5" hidden>
+          <img src="images/retail-store-catalog.jpg" alt="The catalog page of the retail store with product categories on the left and six products with their prices and an &#34;Add to Loadout&#34; button." loading="lazy">
+          <figcaption>Pick a product, add it to the cart and go through the checkout: an order goes through the five services.</figcaption>
+        </figure>
+        
+        <figure role="tabpanel" id="ek-shot-6" aria-labelledby="ek-shot-tab-6" hidden>
+          <img src="images/retail-store-topology.png" alt="The topology page of the retail store listing the Catalog, Carts, Checkout and Orders services, each one marked healthy, with MySQL, DynamoDB, Redis, PostgreSQL and RabbitMQ as their data stores." loading="lazy">
+          <figcaption>The topology page of the same application shows each service, whether it is healthy and the database it uses.</figcaption>
         </figure>
         
       </div>
@@ -786,7 +800,7 @@
         </ul>
         <p class="ek-note">Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.</p>
       </div>
-      <a class="ek-how__img" href="why/"><img src="images/eksdemo-how-it-works.png" alt="Architecture of eksdemo: the CLI drives eksctl, an embedded Helm library and the AWS SDK to build the cluster, install the applications and create their dependencies." loading="lazy"></a>
+      <a class="ek-how__img" href="why/"><img src="images/eksdemo-how-it-works.png" alt="How eksdemo builds a demo: you, or an AI agent through eksdemo mcp, run the CLI on a laptop or CloudShell. eksctl and CloudFormation build the VPC and the Amazon EKS cluster, with node groups or EKS Auto Mode. The Helm library of the CLI installs the building blocks, such as Karpenter, the AWS Load Balancer Controller, Argo CD, Prometheus, Grafana, kro, ACK and Rancher. What an application needs in AWS (IAM roles, an SQS queue, a certificate, DNS records) is created first. The controllers then create load balancers, nodes and other AWS resources, and the get and delete commands read and remove everything." loading="lazy"></a>
     </div>
   </section>
 
