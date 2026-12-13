@@ -6,6 +6,7 @@
 
 The .drawio files are the editable source; regenerate the PNGs after any change.
 """
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -66,51 +67,136 @@ class Fig:
         (OUT / f"{self.name}.drawio").write_text(xml)
 
 
+# Styles of the "how it works" figure: an AWS Cloud group with the dark corner, a dotted Region, one box for the
+# cluster, numbered badges and a legend with the line types.
+LOGOS = OUT.parent / "assets" / "logos"
+CLOUD = ("outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;shape=mxgraph.aws4.group;"
+         "grIcon=mxgraph.aws4.group_aws_cloud;strokeColor=#232F3E;fillColor=#232F3E08;verticalAlign=top;align=left;"
+         "spacingLeft=30;fontColor=#232F3E;fontFamily=Helvetica;")
+REGION = ("outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;shape=mxgraph.aws4.group;"
+          "grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=#0C7B7D0D;verticalAlign=top;align=left;"
+          "spacingLeft=30;fontColor=#00A4A6;dashed=1;fontFamily=Helvetica;")
+PANEL = ("rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;"
+         "fontStyle=1;arcSize=4;fillColor={fill};strokeColor={stroke};strokeWidth={width};fontColor={color};"
+         "dashed={dashed};fontFamily=Helvetica;")
+CHIP = ("rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#232F3E;fontColor=#232F3E;"
+        "fontSize=11;align=left;verticalAlign=middle;spacingLeft=10;fontFamily=Helvetica;")
+NOTE = "text;html=1;strokeColor=none;fillColor=none;whiteSpace=wrap;fontFamily=Helvetica;align={align};fontSize={size};fontColor={color};fontStyle={bold};"
+IMAGE = ("shape=image;html=1;sketch=0;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;"
+         "imageAspect=1;aspect=fixed;fontSize=11;fontStyle=0;fontColor=#232F3E;fontFamily=Helvetica;image={uri};")
+RIGHT = "labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=8;"
+SHAPE = ("sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;"
+         "verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;"
+         "fillColor={fill};shape=mxgraph.{shape};fontFamily=Helvetica;")
+K8S = ("aspect=fixed;sketch=0;html=1;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;fillColor=#326CE5;"
+       "strokeColor=#ffffff;shape=mxgraph.kubernetes.icon2;prIcon={icon};fontFamily=Helvetica;fontSize=11;fontColor=#232F3E;")
+FLOW = "edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor={color};strokeWidth={width};dashed={dashed};"
+
+
+def logo(name):
+    """A logo of docs/assets/logos as a data URI, in the form draw.io accepts inside a style (no ";base64")."""
+    import base64
+    data = (LOGOS / name).read_bytes()
+    kind = "image/svg+xml" if name.endswith(".svg") else "image/png"
+    return IMAGE.format(uri=f"data:{kind},{base64.b64encode(data).decode()}")
+
+
 def figure_how_it_works():
-    f = Fig("eksdemo-how-it-works", 1160, 700)
-    f.v("How <b>eksdemo</b> builds a demo", TEXT.format(align="left", size=18, color="#232F3E", bold=1), 20, 10, 700, 30)
-    f.v("One CLI drives eksctl, an embedded Helm and the AWS SDK. Every step is visible with --dry-run.",
-        TEXT.format(align="left", size=12, color="#545B64", bold=0), 20, 40, 900, 22)
+    f = Fig("eksdemo-how-it-works", 1205, 905)
+    dark, grey, blue = "#232F3E", "#5F6B7A", "#147EBA"
 
-    # workstation
-    f.v("Your workstation (or CloudShell)", BOX.format(fill="#F2F3F3", stroke="#545B64", dashed=0), 20, 80, 300, 450)
-    cli = f.v(num(1) + "<b>eksdemo</b> CLI<br>create / install / get / delete",
-              BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 45, 120, 250, 60)
-    eksctl = f.v(num(2) + "<b>eksctl</b><br>cluster and node groups", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 220, 250, 55)
-    helm = f.v(num(3) + "<b>Helm</b> (embedded library)<br>every catalog app", BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 315, 250, 55)
-    sdk = f.v(num(4) + "<b>AWS SDK for Go</b><br>IAM, SQS, ACM, Route 53, get commands",
-              BOX.format(fill="#FFFFFF", stroke="#232F3E", dashed=0), 45, 410, 250, 70)
-    f.e(cli, eksctl, ex=(0.5, 1), en=(0.5, 0))
-    f.e(eksctl, helm, ex=(0.5, 1), en=(0.5, 0))
-    f.e(helm, sdk, ex=(0.5, 1), en=(0.5, 0))
+    def link(src, dst, color=dark, width=1.5, dashed=0, ex=None, en=None, pts=None):
+        cid = f.e(src, dst, ex=ex, en=en, pts=pts)
+        style = FLOW.format(color=color, width=width, dashed=dashed)
+        if ex:
+            style += f"exitX={ex[0]};exitY={ex[1]};exitDx=0;exitDy=0;"
+        if en:
+            style += f"entryX={en[0]};entryY={en[1]};entryDx=0;entryDy=0;"
+        f.cells[-1] = re.sub(r'style="[^"]*"', f'style="{style}"', f.cells[-1], count=1)
+        return cid
 
-    # AWS side
-    f.v("AWS account", GROUP.format(gr="group_account", stroke="#E7157B", dashed=0, bold=1), 380, 80, 760, 450)
-    f.v("Region", GROUP.format(gr="group_region", stroke="#00A4A6", dashed=1, bold=0), 400, 115, 720, 400)
-    cfn = f.v("AWS CloudFormation<br>stacks made by eksctl", ICON.format(fill="#E7157B", icon="cloudformation"), 440, 212, 70, 70)
-    iam = f.v("IAM roles<br>(Pod Identity / IRSA)", ICON.format(fill="#DD344C", icon="identity_and_access_management"), 440, 410, 70, 70)
-    f.v("VPC (192.168.0.0/16)", GROUP.format(gr="group_vpc2", stroke="#8C4FFF", dashed=0, bold=0), 580, 150, 520, 345)
-    eks = f.v("Amazon EKS<br>control plane", ICON.format(fill="#ED7100", icon="eks"), 620, 212, 70, 70)
-    ec2 = f.v("Managed node group<br>AL2023 nodes", ICON.format(fill="#ED7100", icon="ec2"), 620, 380, 70, 70)
-    apps = f.v("<b>Catalog apps</b><br>Karpenter, AWS LB Controller,<br>ExternalDNS, Argo CD,<br>kube-prometheus, Istio ...",
-               BOX.format(fill="#FFF8EF", stroke="#FF9900", dashed=0), 790, 200, 280, 100)
-    elb = f.v("Load balancer<br>for the demo app", ICON.format(fill="#8C4FFF", icon="elastic_load_balancing"), 900, 380, 70, 70)
+    f.v("How eksdemo builds a demo", NOTE.format(align="left", size=18, color=dark, bold=1), 20, 12, 700, 26)
+    f.v("One command for each step. The CLI drives eksctl, a Helm library of its own and the AWS SDK, and "
+        "<i>--dry-run</i> prints every step before anything is created.",
+        NOTE.format(align="left", size=12, color=grey, bold=0), 20, 40, 1160, 20)
 
-    f.e(eksctl, cfn, "", ex=(1, 0.5), en=(0, 0.5))
-    f.e(cfn, eks, ex=(1, 0.5), en=(0, 0.5))
-    f.e(eks, ec2, ex=(0.5, 1), en=(0.5, 0))
-    f.e(helm, apps, ex=(1, 0.5), en=(0, 0.5), style="orthogonalEdgeStyle", pts=[(740, 342), (740, 250)], color="#147EBA")
-    f.e(sdk, iam, ex=(1, 0.5), en=(0, 0.5))
-    f.e(apps, elb, ex=(0.5, 1), en=(0.5, 0), dashed=1)
+    # who runs it
+    you = f.v("You", SHAPE.format(fill=dark, shape="aws4.user") + RIGHT, 40, 92, 40, 40)
+    agent = f.v("or an AI agent<br>(<i>eksdemo mcp</i>)", logo("mcp.svg") + RIGHT, 132, 94, 36, 36)
+
+    # the CLI
+    cli = f.v("eksdemo CLI &middot; laptop or CloudShell",
+              PANEL.format(fill="#F4F5F7", stroke=dark, width=1.5, color=dark, dashed=0), 20, 175, 240, 385)
+    eksctl = f.v(num(1) + "<b>eksctl</b><br>the cluster and its node groups", CHIP, 35, 210, 210, 62)
+    helm = f.v(num(2) + "<b>Helm</b>, built into the CLI<br>the applications of the catalog", CHIP, 35, 295, 210, 62)
+    sdk = f.v(num(3) + "<b>AWS SDK for Go</b><br>what an application needs in AWS", CHIP, 35, 380, 210, 62)
+    f.v(num(5) + "<b>get</b> and <b>delete</b><br>read what exists, remove it all", CHIP, 35, 465, 210, 62)
+    link(you, cli, ex=(0.5, 1), en=(0.1667, 0))
+    link(agent, cli, ex=(0.5, 1), en=(0.5417, 0))
+
+    # AWS
+    f.v("AWS Cloud", CLOUD, 290, 80, 895, 585)
+    f.v("Region &middot; one account, one VPC made by eksctl", REGION, 305, 110, 865, 542)
+    cfn = f.v("CloudFormation<br>stacks", ICON.format(fill="#E7157B", icon="cloudformation"), 336, 217, 48, 48)
+    f.v("Amazon EKS cluster &middot; managed node groups or EKS Auto Mode",
+        PANEL.format(fill="#F4F5F7", stroke=dark, width=1.5, color=dark, dashed=0), 430, 175, 725, 385)
+    eks = f.v("control plane", ICON.format(fill="#ED7100", icon="eks"), 452, 217, 48, 48)
+    for x, label in ((560, "Linux x86"), (650, "Graviton"), (740, "Windows")):
+        f.v(label, ICON.format(fill="#ED7100", icon="ec2"), x, 217, 48, 48)
+    f.v("One node group for each kind of node.<br>On Auto Mode there is none: a node appears<br>when a Pod needs it.",
+        NOTE.format(align="left", size=10, color=grey, bold=0), 815, 215, 330, 46)
+
+    blocks = f.v("Building blocks &middot; each one is an <i>eksdemo install</i>",
+                 PANEL.format(fill="#F2FCF3", stroke="#1D8102", width=2, color="#1D8102", dashed=0), 445, 296, 695, 120)
+    block_logos = (("karpenter.svg", "Karpenter"), ("elastic-load-balancing.svg", "AWS LB<br>Controller"), ("argo.svg", "Argo CD"),
+                   ("prometheus.svg", "Prometheus"), ("grafana.svg", "Grafana"), ("kro.png", "kro"), ("ack.png", "ACK"),
+                   ("rancher.svg", "Rancher"))
+    for i, (file, label) in enumerate(block_logos):
+        f.v(label, logo(file), 470 + i * 82, 330, 38, 38)
+
+    f.v("Demo applications",
+        PANEL.format(fill="#FFFFFF", stroke=dark, width=1, color=dark, dashed=0), 445, 432, 330, 112)
+    f.v("Retail store<br>10 Pods", K8S.format(icon="pod"), 480, 464, 38, 38)
+    f.v("ASP.NET Core<br>nopCommerce", logo("dotnet.svg"), 590, 464, 38, 38)
+    f.v("2048 game<br>inflate", K8S.format(icon="deploy"), 700, 464, 38, 38)
+
+    runtime = f.v(num(4) + "Created by the controllers",
+                  PANEL.format(fill="#FFFFFF", stroke="#879196", width=1, color=dark, dashed=1) + "fontSize=11;", 800, 432, 340, 112)
+    f.v("Load<br>balancer", SHAPE.format(fill="#8C4FFF", shape="aws4.network_load_balancer"), 840, 466, 36, 36)
+    f.v("Nodes", ICON.format(fill="#ED7100", icon="ec2"), 950, 466, 36, 36)
+    f.v("S3 bucket", ICON.format(fill="#7AA116", icon="s3"), 1060, 466, 36, 36)
+
+    f.v(num(3) + "<b>What an application needs in AWS, created before it is installed</b>",
+        NOTE.format(align="left", size=11, color=dark, bold=0), 445, 566, 600, 22)
+    iam = f.v("IAM roles<br>Pod Identity or IRSA", ICON.format(fill="#DD344C", icon="identity_and_access_management") + RIGHT, 452, 596, 40, 40)
+    f.v("SQS queue<br>for Karpenter", ICON.format(fill="#E7157B", icon="sqs") + RIGHT, 640, 596, 40, 40)
+    f.v("ACM certificate<br>for a host name", ICON.format(fill="#DD344C", icon="certificate_manager_3") + RIGHT, 810, 596, 40, 40)
+    f.v("Route 53<br>records", ICON.format(fill="#8C4FFF", icon="route_53") + RIGHT, 990, 596, 40, 40)
+
+    link(eksctl, cfn, ex=(1, 0.5), en=(0, 0.5))
+    link(cfn, eks, ex=(1, 0.5), en=(0, 0.5))
+    link(helm, blocks, color=blue, width=3, ex=(1, 0.5), en=(0, 0.25))
+    link(sdk, iam, ex=(1, 0.5), en=(0, 0.5), pts=[(275, 411), (275, 616)])
+    link(blocks, runtime, color=grey, dashed=1, ex=(0.755, 1), en=(0.5, 0))
 
     # legend
-    f.v("<b>How it works</b><br>"
-        + num(1) + "One command per step, the same verbs as kubectl (create, install, get, delete).<br>"
-        + num(2) + "Clusters and node groups are rendered as an eksctl ClusterConfig and applied with eksctl.<br>"
-        + num(3) + "Apps install through Helm, with their IAM role and AWS dependencies created first.<br>"
-        + num(4) + "Dependencies such as IAM roles, SQS queues and certificates use the AWS SDK directly.<br>"
-        + "Solid dark arrow: provisioning. Solid blue arrow: Helm install. Dashed arrow: created by the app at runtime.",
-        BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 20, 545, 1120, 140)
+    f.v("", "rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#00A1C9;strokeWidth=1.5;", 20, 685, 1165, 205)
+    f.v("How it works", NOTE.format(align="left", size=12, color="#008296", bold=1), 36, 693, 300, 20)
+    lines = (
+        "<b>The cluster:</b> eksctl gets a ClusterConfig written by eksdemo, and CloudFormation builds the VPC, the control plane and the node groups.",
+        "<b>The building blocks:</b> each <i>eksdemo install</i> is a Helm release, with values written for EKS. Helm is part of the CLI, there is nothing else to install.",
+        "<b>AWS first:</b> the IAM role, the queue or the certificate that an application needs is created before the application, with eksctl or the AWS SDK.",
+        "<b>The controllers do the rest:</b> Karpenter adds nodes, the load balancer controller creates load balancers, ACK creates AWS resources from Kubernetes objects.",
+        "<b>Present and clean up:</b> the <i>get</i> commands read AWS and the cluster in the style of kubectl, and <i>delete cluster</i> leaves nothing in the account.",
+    )
+    for i, text in enumerate(lines):
+        f.v(num(i + 1) + text, NOTE.format(align="left", size=11, color=dark, bold=0), 36, 717 + i * 25, 1140, 22)
+    for x, label, color, width, dashed in ((40, "provisioning (solid)", dark, 1.5, 0), (300, "Helm install (thick)", blue, 3, 0),
+                                           (560, "created while the cluster runs (dashed)", grey, 1.5, 1)):
+        a = f.v("", "strokeColor=none;fillColor=none;", x, 866, 1, 1)
+        b = f.v("", "strokeColor=none;fillColor=none;", x + 50, 866, 1, 1)
+        link(a, b, color=color, width=width, dashed=dashed)
+        f.v(label, NOTE.format(align="left", size=10, color=dark, bold=0), x + 60, 856, 230, 20)
     f.save()
 
 

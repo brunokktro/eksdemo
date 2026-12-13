@@ -19,6 +19,20 @@ Real applications for a demo. The three commands were run on a cluster with mana
   sample products. The Pod fills the installation form of nopCommerce by itself and is ready only when the store
   is installed.
 
+### Changed
+
+- Fourteen applications moved to the current version of their chart, each one with an install test on Kubernetes
+  1.35: `policy opa-gatekeeper` 3.24.0, `policy kyverno` 3.10.0, `secrets store-csi-driver` 1.6.2,
+  `secrets store-csi-driver-provider-aws` 3.2.0, `storage ebs-csi` 2.70.0, `storage efs-csi` 5.0.0,
+  `storage fsx-lustre-csi` 1.20.0, `autoscaling vpa` 5.2.1, `goldilocks` 11.3.2, `example-podinfo` 7.0.0,
+  `argo workflows` 2.0.21, `velero` 12.2.5 (AWS plugin v1.14.5), `kube-prometheus stack` 96.2.1 and `vault` 0.35.0.
+  `--use-previous` installs the version each one had before. 20 charts are still behind, see
+  [docs/CATALOG-STATUS.md](docs/CATALOG-STATUS.md).
+- Website: each demo card of the home page shows the logo of its project or AWS service, the figure of how
+  `eksdemo` builds a demo was redrawn, and the screenshots show the retail store instead of the 2048 game.
+- [docs/auto-mode.md](docs/auto-mode.md) has the recommendation of resource optimization and the resize it causes,
+  measured after 12 hours.
+
 ### Known issue
 
 - On a cluster with Windows nodes, a Linux Pod that does not select Linux nodes can be scheduled on a Windows

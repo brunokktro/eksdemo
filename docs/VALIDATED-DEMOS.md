@@ -95,6 +95,43 @@ with a binary built on the Helm 3.22.2 library, which reads HTTP repositories an
 | `install karpenter` | 1.15.4 | 1.15.4 | Chart from an OCI registry. The default NodePool was created, and `example-inflate --replicas 12` made Karpenter add a node with 12 of 12 pods running |
 | `install argo-cd -P ...` | 10.20.9 | v3.6.6 | Installed three times in a row, 35 to 41 seconds each. Every time `/healthz` answered 200 over HTTPS, the admin login worked with the password of the install and was refused with a wrong one, and the Service was `ClusterIP`. `--use-previous` (chart 7.5.2, v2.12.3) passed the same checks |
 
+## Chart versions validated on 2026-12-13
+
+One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three `m5.large` on Amazon Linux 2023). Each
+application was installed alone with the new pin, every workload of its Helm release had to roll out with the image
+tag of the pin, and the uninstall had to leave no release. Before each bump, every key that the application sets
+was checked against the default values of the new chart version and of its subcharts.
+
+| Demo | Chart | Image tag | Extra check |
+|---|---|---|---|
+| `install policy opa-gatekeeper` | 3.24.0 | v3.24.0 | The `psp.enabled` value was removed: the chart no longer has it |
+| `install secrets store-csi-driver` | 1.6.2 | v1.6.2 | |
+| `install secrets store-csi-driver-provider-aws` | 3.2.0 | 3.2.0 | The new chart brings the CSI driver as a subchart, which chart 0.3.9 did not. It is turned off, because the driver is an application of its own here |
+| `install storage ebs-csi` | 2.70.0 | v1.70.0 | A pod with a volume claim on the `gp3` class became Ready |
+| `install storage efs-csi` | 5.0.0 | v4.0.0 | `replicaCount` moved to `controller.replicaCount` |
+| `install storage fsx-lustre-csi` | 1.20.0 | v1.12.0 | |
+| `install autoscaling vpa` | 5.2.1 | 1.7.1 | |
+| `install goldilocks` | 11.3.2 | v4.16.3 | |
+| `install policy kyverno` | 3.10.0 | v1.20.0 | Chart 3 has one section for each controller. The service account name moved to `admissionController.rbac.serviceAccount.name`, and the images are the ones of the chart |
+| `install example-podinfo` | 7.0.0 | 7.0.0 | |
+| `install argo workflows` | 2.0.21 | v4.1.7 | |
+| `install velero` | 12.2.5 | v1.18.2 | The default of `--plugin-version` is now v1.14.5, the AWS plugin for Velero 1.18 |
+| `install kube-prometheus stack -P ...` | 96.2.1 | v0.95.2 | From chart 51.2.0. The 5 workloads of the release rolled out |
+| `install vault` | 0.35.0 | 2.2.2 | With `install storage ebs-csi` first: the Pod ran with its volume bound, `vault status` showed version 2.2.2, sealed and not initialized, and after `vault operator init` and `unseal` the Pod was Ready |
+
+Two things this run showed about the tests, not about the charts:
+
+- Vault needs a volume. On a cluster without the EBS CSI driver its Pod stays `Pending`, with the old chart
+  (0.28.0) as with the new one. A fresh Vault is sealed, so its Pod is not Ready until it is initialized.
+- `install karpenter` and every other chart from `public.ecr.aws` failed with `403 ... Your authorization token has
+  expired` because of an old Docker login for `public.ecr.aws` on the workstation. A new login
+  (`aws ecr-public get-login-password --region us-east-1 | helm registry login public.ecr.aws -u AWS --password-stdin`)
+  or `docker logout public.ecr.aws` fixes it.
+
+Not bumped in this run, because the new chart needs more than new values: `falco` (the event generator is a chart
+of its own now), `k8sgpt-operator` (the service account values are gone) and `flux` (it is not installed through
+the Helm installer). The list of what is still behind is in [CATALOG-STATUS.md](CATALOG-STATUS.md).
+
 ## Cluster deletion validated on 2026-12-12
 
 | Command | What was checked |
@@ -124,12 +161,25 @@ eks.19, `eksctl` 0.234.0, nodes on Bottlerocket). The steps are in [auto-mode.md
 Two things this run did not show (the `--ingress-host` path on Auto Mode was run later the same day, see below):
 
 - A recommendation of resource optimization and the resize it causes: it needs about 12 hours of usage history.
+  A third cluster was left running for it, see the next table.
 - `delete cluster` on a cluster with node groups and Karpenter after the change of the cleanup to the context of
   the cluster. That change is covered by unit tests and by the reproduction in issue 37.
 
 Found by this run: deleting the log group of the control plane as soon as `eksctl` returns does not hold, because
 EKS creates it again while the control plane is being deleted. The first cluster showed it, the second one
 confirmed the fix.
+
+## Validated on 2026-12-12: the recommendation of resource optimization, after 12 hours
+
+A third EKS Auto Mode cluster (us-east-1, Kubernetes 1.36) ran six `example-inflate` Pods, each asking for 1 CPU,
+with the policy of `install autoscaling rightsizing --target-namespace inflate` in `Recommend` mode for 12 hours.
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| Recommendation of `autoscaling rightsizing` | API `eks.amazonaws.com/v1beta1` (preview) | 12 hours and 2 minutes after the policy was created, the `ResourceOptimization` object of the Deployment had a recommendation: CPU request 500m, memory request 20Mi. It said that the memory part is a recommendation only, because the container declares no memory request |
+| The policy switched to `Apply` | same | 39 seconds later the six Pods had a CPU request of 500m. Same UID and restart count 0 for the six, before and after |
+| The nodes follow | n/a | Within 8 minutes Auto Mode replaced the `c6a.2xlarge` of the Pods by a `c6a.xlarge`, and the Pods moved to it |
+| `delete cluster` | n/a | Returned in 125 seconds and no load balancer, log group or VPC of the cluster was left |
 
 ## Validated on 2026-12-12: Rancher, Nitro Sandboxes and the MCP server on Kubernetes 1.36
 

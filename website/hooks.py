@@ -46,6 +46,8 @@ LOGOS = {
     "ack": ("ack.png", "AWS Controllers for Kubernetes"),
     "agent-sandbox": ("agent-sandbox.svg", "Agent Sandbox"),
     "argo": ("argo.svg", "Argo"),
+    "cleanup": ("cleanup.svg", "Clean up"),
+    "code-server": ("code-server.svg", "code-server, VS Code in the browser"),
     "dotnet": ("dotnet.svg", ".NET"),
     "ec2": ("amazon-ec2.svg", "Amazon EC2"),
     "eks": ("amazon-eks.svg", "Amazon EKS"),
@@ -82,8 +84,8 @@ DEMO_LOGOS = {
     "Rancher": ["rancher"],
     "An AI agent drives eksdemo": ["mcp"],
     "Your own API with kro and ACK": ["kro", "ack"],
-    "Browser IDE for the demo": ["ec2"],
-    "Clean up": ["eks"],
+    "Browser IDE for the demo": ["code-server"],
+    "Clean up": ["cleanup"],
 }
 
 LIST_ITEM = re.compile(r"^([*+-]|\d+\.) +\S")

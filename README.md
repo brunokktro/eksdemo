@@ -126,7 +126,7 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Windows containers | A Windows Server node group and IIS answering inside a pod | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
 | EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
 | EKS Auto Mode | A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them | `eksdemo create cluster demo --auto-mode -v 1.36`, `eksdemo install example-inflate -c demo --replicas 5`, `eksdemo install example-game-2048 -c demo --public` ([tutorial](docs/auto-mode.md)) | Yes (1.36) |
-| In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes (1.36) for the resize and the policy. The recommendation needs 12 hours of usage and was not seen |
+| In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes (1.36). The recommendation comes after about 12 hours of usage |
 | Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes (1.36) |
 | Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/nitro-sandbox.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes (1.36) |
 | Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes (1.36) |
@@ -142,7 +142,7 @@ Delete the demo cluster the same day. A cluster that is not running cannot drift
 
 ## Why `eksdemo`?
 
-![Architecture of eksdemo: the CLI on your workstation drives eksctl, an embedded Helm library and the AWS SDK; eksctl creates CloudFormation stacks that build the EKS control plane and a managed node group inside a VPC, Helm installs catalog apps such as Karpenter and the AWS Load Balancer Controller, and the SDK creates IAM roles and other dependencies.](docs/images/eksdemo-how-it-works.png)
+![How eksdemo builds a demo: you, or an AI agent through eksdemo mcp, run the CLI on a laptop or CloudShell. eksctl and CloudFormation build the VPC and the Amazon EKS cluster, with node groups or EKS Auto Mode. The Helm library of the CLI installs the building blocks, such as Karpenter, the AWS Load Balancer Controller, Argo CD, Prometheus, Grafana, kro, ACK and Rancher. What an application needs in AWS (IAM roles, an SQS queue, a certificate, DNS records) is created first. The controllers then create load balancers, nodes and other AWS resources, and the get and delete commands read and remove everything.](docs/images/eksdemo-how-it-works.png)
 
 *How eksdemo builds a demo. Source: [`docs/architecture/eksdemo-how-it-works.drawio`](docs/architecture/eksdemo-how-it-works.drawio).*
 
@@ -194,9 +194,17 @@ All taken from a real cluster created with the commands on this page.
 
 ![The IDE terminal showing kubectl get for the ResourceGraphDefinition, two WebApp instances, their Deployments and Services, and one ACK Bucket.](docs/images/ide-kro.png)
 
-**The sample app.** `example-game-2048`, reached through `kubectl port-forward`.
+**A real application.** `example-retail-store`: an online store with 5 services and their databases, reached through `kubectl port-forward`.
 
-![The 2048 game in a browser at localhost.](docs/images/game-2048.png)
+![The home page of the retail store in a browser at localhost: a banner that reads "The most public Secret Shop", an Explore button and the first products.](docs/images/retail-store-home.jpg)
+
+**Its catalog.** Pick a product, add it to the cart and go through the checkout: an order goes through the five services.
+
+![The catalog page of the retail store with product categories on the left and six products with their prices and an "Add to Loadout" button.](docs/images/retail-store-catalog.jpg)
+
+**What is behind the store.** The topology page of the same application shows each service, whether it is healthy and the database it uses.
+
+![The topology page of the retail store listing the Catalog, Carts, Checkout and Orders services, each one marked healthy, with MySQL, DynamoDB, Redis, PostgreSQL and RabbitMQ as their data stores.](docs/images/retail-store-topology.png)
 
 ## Install `eksdemo`
 

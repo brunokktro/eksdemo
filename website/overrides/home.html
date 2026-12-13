@@ -177,7 +177,7 @@
         </ul>
         <p class="ek-note">Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.</p>
       </div>
-      <a class="ek-how__img" href="{{ 'why/' | url }}"><img src="{{ 'images/eksdemo-how-it-works.png' | url }}" alt="Architecture of eksdemo: the CLI drives eksctl, an embedded Helm library and the AWS SDK to build the cluster, install the applications and create their dependencies." loading="lazy"></a>
+      <a class="ek-how__img" href="{{ 'why/' | url }}"><img src="{{ 'images/eksdemo-how-it-works.png' | url }}" alt="How eksdemo builds a demo: you, or an AI agent through eksdemo mcp, run the CLI on a laptop or CloudShell. eksctl and CloudFormation build the VPC and the Amazon EKS cluster, with node groups or EKS Auto Mode. The Helm library of the CLI installs the building blocks, such as Karpenter, the AWS Load Balancer Controller, Argo CD, Prometheus, Grafana, kro, ACK and Rancher. What an application needs in AWS (IAM roles, an SQS queue, a certificate, DNS records) is created first. The controllers then create load balancers, nodes and other AWS resources, and the get and delete commands read and remove everything." loading="lazy"></a>
     </div>
   </section>
 

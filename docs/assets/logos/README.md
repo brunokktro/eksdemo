@@ -19,6 +19,7 @@ is used here only to identify the project or service. It does not mean that the 
 | `grafana.svg` | Grafana | [`grafana/grafana`](https://github.com/grafana/grafana/blob/d7c37f0bb06361a4834cdbdea0fdc27f4cad8cf7/public/img/grafana_icon.svg), `public/img/grafana_icon.svg` at `d7c37f0` | `50806d5a65779e79` |
 | `agent-sandbox.svg` | Agent Sandbox | [`kubernetes-sigs/agent-sandbox`](https://github.com/kubernetes-sigs/agent-sandbox/blob/fc1fc8199862513e767d72be0546c323184c8038/site/assets/icons/color_logo.svg), `site/assets/icons/color_logo.svg` at `fc1fc81` | `f6528c1198739e2d` |
 | `ack.png` | AWS Controllers for Kubernetes (ACK) | [`aws-controllers-k8s/docs`](https://github.com/aws-controllers-k8s/docs/blob/782682e70f1607846c99ff855a33d78345cfaf14/website/static/img/ack-logo.png), `website/static/img/ack-logo.png` at `782682e` | `0a8a77787ba737d7` |
+| `code-server.svg` | code-server | [`coder/code-server`](https://github.com/coder/code-server/blob/89f2357a1bf611f3c3612b842b7b6495a36c1dfb/src/browser/media/favicon.svg), `src/browser/media/favicon.svg` at `89f2357` | `179196a5ec3f20e1` |
 | `dotnet.svg` | .NET | [`dotnet/brand`](https://github.com/dotnet/brand/blob/91845f6ddf2123b3bb1bfd1b6a386d9ce02b43aa/logo/dotnet-logo.svg), `logo/dotnet-logo.svg` at `91845f6` | `f222062c4f59b786` |
 | `mcp.svg` | Model Context Protocol | [`modelcontextprotocol/modelcontextprotocol`](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/f440e1ea5997b8d47a736435652f99ccb7b5eeed/docs/favicon.svg), `docs/favicon.svg` at `f440e1e` | `f6f33e24e95846f9` |
 
@@ -27,6 +28,15 @@ is used here only to identify the project or service. It does not mean that the 
 - `cncf/landscape` holds the logos of the [CNCF Landscape](https://landscape.cncf.io/). Karpenter and Rancher are
   taken from it because it has them as vector files.
 - The .NET logo follows the [.NET brand guidelines](https://github.com/dotnet/brand).
+- The browser IDE of `eksdemo create vscode` is code-server, so its card shows the logo of code-server. The icon
+  of Visual Studio Code is not used: the [brand guidelines](https://code.visualstudio.com/brand) of Microsoft do
+  not allow it to identify another product.
+
+## An icon that is not a logo
+
+| File | What | Copied from | SHA-256 (first 16) |
+|---|---|---|---|
+| `cleanup.svg` | The broom of the Clean up card | `broom.svg` of [Material Design Icons](https://pictogrammers.com/library/mdi/icon/broom/), Apache License 2.0, as shipped with Material for MkDocs | `44e85ebd43b2fcd0` |
 
 ## kro
 
