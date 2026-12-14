@@ -57,6 +57,12 @@ spec:
       nodeSelector:
         kubernetes.io/os: windows
         node.kubernetes.io/windows-build: {{ if eq .WindowsVersion "2025" }}"10.0.26100"{{ else }}"10.0.20348"{{ end }}
+      # The taint that eksdemo puts on Windows node groups, so that Linux Pods stay off them.
+      tolerations:
+      - key: os
+        operator: Equal
+        value: windows
+        effect: NoSchedule
       containers:
       - name: iis
         image: mcr.microsoft.com/windows/servercore/iis:windowsservercore-ltsc{{ .WindowsVersion }}

@@ -83,10 +83,16 @@ managedNodeGroups:
   efaEnabled: true
 {{- end }}
   spot: {{ .Spot }}
-{{- range .Taints }}
+{{- if .NoExternalLoadBalancers }}
+  labels:
+    node.kubernetes.io/exclude-from-external-load-balancers: "true"
+{{- end }}
+{{- if .Taints }}
   taints:
+{{- range .Taints }}
   - key: {{ .Key }}
     value: {{ .Value | printf "%q" }}
     effect: {{ .Effect }}
+{{- end }}
 {{- end }}
 `

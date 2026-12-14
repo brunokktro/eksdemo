@@ -160,6 +160,12 @@ spec:
 {{- end }}
 {{- if eq .OS "windows" }}
         node.kubernetes.io/windows-build: "{{ .WindowsBuild }}"
+      # The taint that eksdemo puts on Windows node groups, so that Linux Pods stay off them.
+      tolerations:
+      - key: os
+        operator: Equal
+        value: windows
+        effect: NoSchedule
 {{- end }}
       containers:
       - name: aspnetapp

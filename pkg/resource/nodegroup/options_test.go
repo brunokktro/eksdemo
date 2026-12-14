@@ -111,3 +111,28 @@ func TestUpdateErrors(t *testing.T) {
 		t.Errorf("updateErrors() = %q, want %q", got, want)
 	}
 }
+
+// Fork issue 39: Linux Pods were scheduled on Windows nodes, where they never start, and a Classic Load Balancer
+// sent requests through them. A Windows node group is tainted and left out of the load balancers by default.
+func TestKeepLinuxPodsOffWindows(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		os       string
+		noTaints bool
+		want     bool
+	}{
+		{"Windows Server 2025", "WindowsServer2025CoreContainer", false, true},
+		{"Windows Server 2022", "WindowsServer2022FullContainer", false, true},
+		{"Windows with --no-taints", "WindowsServer2025CoreContainer", true, false},
+		{"Amazon Linux 2023", "AmazonLinux2023", false, false},
+		{"Bottlerocket", "Bottlerocket", false, false},
+	} {
+		o := &NodegroupOptions{OperatingSystem: tt.os, NoTaints: tt.noTaints}
+		o.keepLinuxPodsOffWindows()
+
+		tainted := len(o.Taints) == 1 && o.Taints[0] == WindowsTaint
+		if tainted != tt.want || o.NoExternalLoadBalancers != tt.want {
+			t.Errorf("%s: taints = %v, left out of load balancers = %v, want both %v", tt.name, o.Taints, o.NoExternalLoadBalancers, tt.want)
+		}
+	}
+}

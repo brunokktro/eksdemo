@@ -47,6 +47,21 @@ var supportedOperatingSystems = []string{
 	"WindowsServer2025FullContainer", "WindowsServer2025CoreContainer",
 }
 
+// WindowsTaint keeps Linux Pods off Windows nodes. A Pod for Windows needs a toleration for it.
+var WindowsTaint = Taint{Key: "os", Value: "windows", Effect: "NoSchedule"}
+
+// keepLinuxPodsOffWindows taints a Windows node group and leaves its nodes out of the load balancers of Services,
+// unless --no-taints is set. Without the taint, a Linux Pod that does not select its operating system can be
+// scheduled on a Windows node, where it never starts. Without the label, a Classic Load Balancer registers the
+// Windows nodes, and the requests that go through them time out.
+func (o *NodegroupOptions) keepLinuxPodsOffWindows() {
+	if !o.IsWindows() || o.NoTaints {
+		return
+	}
+	o.Taints = append(o.Taints, WindowsTaint)
+	o.NoExternalLoadBalancers = true
+}
+
 // IsWindows reports whether the node group runs a Windows Server AMI family.
 func (o *NodegroupOptions) IsWindows() bool {
 	return strings.HasPrefix(o.OperatingSystem, "Windows")
@@ -66,14 +81,16 @@ type NodegroupOptions struct {
 	MaxSize               int
 	NodegroupName         string
 	NoTaints              bool
-	OperatingSystem       string
-	Spot                  bool
-	SpotvCPUs             int
-	SpotMemory            int
-	Taints                []Taint
-	VolumeIOPS            int
-	VolumeSize            int
-	VolumeType            string
+	// The nodes are left out of the load balancers that Kubernetes creates for Services. Set for Windows nodes.
+	NoExternalLoadBalancers bool
+	OperatingSystem         string
+	Spot                    bool
+	SpotvCPUs               int
+	SpotMemory              int
+	Taints                  []Taint
+	VolumeIOPS              int
+	VolumeSize              int
+	VolumeType              string
 
 	UpdateDesired int
 	UpdateMin     int
@@ -189,7 +206,7 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 		&cmd.BoolFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "no-taints",
-				Description: "don't taint nodes with GPUs or Neuron cores",
+				Description: "don't taint nodes with GPUs, Neuron cores or Windows",
 			},
 			Option: &options.NoTaints,
 		},
@@ -290,6 +307,8 @@ func (o *NodegroupOptions) PreCreate() error {
 			return err
 		}
 	}
+
+	o.keepLinuxPodsOffWindows()
 
 	if isNeuron && !o.NoTaints {
 		o.Taints = append(o.Taints, Taint{Key: "aws.amazon.com/neuron", Effect: "NoSchedule"})
