@@ -3,6 +3,45 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## Unreleased
+
+Four more demos, each one run on a real cluster (Kubernetes 1.35). See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `eksdemo install example-crossplane-webapp`: a `WebApp` API built with Crossplane 2. One object becomes a
+  Deployment, a Service and, when asked for, an S3 bucket, all in its namespace and with no claim.
+  `--api-style v1` builds the same API the Crossplane 1 way, with a claim in front of cluster-scoped resources.
+  Tutorial: [docs/platform-demo-crossplane.md](docs/platform-demo-crossplane.md).
+- `eksdemo install flux-tofu-controller`: tofu-controller 0.17.0, which plans and applies OpenTofu modules that
+  Flux fetches from Git, with an IAM role for its runner Pods.
+- `eksdemo install example-opentofu`: an S3 bucket from the OpenTofu module in `examples/opentofu/bucket`.
+  `--manual-approval` makes the plan wait for an approval, and `--git-url`, `--git-branch` and `--module-path`
+  point it to a module of your own. The uninstall destroys the bucket before it removes the source. Tutorial:
+  [docs/opentofu.md](docs/opentofu.md).
+- Two demos made of applications that were already in the catalog: a policy guardrail with Kyverno
+  ([docs/policy-guardrails.md](docs/policy-guardrails.md), with the policy in `examples/kyverno`) and a backup
+  and restore with Velero ([docs/backup-restore.md](docs/backup-restore.md)).
+
+### Changed
+
+- `crossplane-core` installs the AWS provider family 2.10.0, and the `crossplane-ec2-provider`,
+  `crossplane-iam-provider` and `crossplane-s3-provider` applications install version 2.10.0 of their provider,
+  all from `xpkg.crossplane.io/crossplane-contrib`. These versions have the namespaced managed resources of
+  Crossplane 2. `crossplane-core` also creates a `ClusterProviderConfig` named `default` for them.
+- A node group created by `eksdemo` has an encrypted volume. It was not encrypted before, which a security
+  scanner reports.
+- `example-wordpress`, `example-ghost`, `ingress-contour` and `keycloak-amg` take their images from
+  `docker.io/bitnamilegacy`, where Bitnami keeps the old tags, frozen. WordPress was served again with them. What
+  was and was not checked for the other three is in [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md)
+  ([issue 42](https://github.com/brunokktro/eksdemo/issues/42)).
+
+### Fixed
+
+- `eksdemo uninstall policy kyverno` left two webhook configurations of the Kyverno cleanup controller in the
+  cluster, one of them called for every create and update. The uninstall deletes them.
+
 ## v0.22.0
 
 Released on 2026-12-13. Real applications for a demo, 27 charts on their current version, and fixes for the

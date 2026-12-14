@@ -130,6 +130,10 @@ nav:
           - Real applications (store, .NET): example-apps.md
           - Rancher: install-rancher.md
           - Platform demo with kro and ACK: platform-demo-kro-ack.md
+          - Platform demo with Crossplane: platform-demo-crossplane.md
+          - OpenTofu from Git: opentofu.md
+          - Policy guardrails with Kyverno: policy-guardrails.md
+          - Backup and restore with Velero: backup-restore.md
   - Building blocks:
       - Applications: catalog.md
       - Chart versions: CATALOG-STATUS.md

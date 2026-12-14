@@ -163,8 +163,11 @@ What this run showed besides the versions:
 - `install example-spark-pi` right after `install spark-operator` fails with `x509: certificate signed by unknown
   authority`: the webhook of the operator is not ready yet. Wait for the Pods of the operator, run
   `uninstall example-spark-pi` to remove the failed release, and install again.
-- After `uninstall cilium`, new Pods on the same nodes stayed in `ContainerCreating` (seen for 150 seconds with the
-  next test). The cause was not looked at on the nodes. Replace the nodes after removing Cilium.
+- After `uninstall cilium`, new Pods on the same nodes stay in `ContainerCreating`. The uninstall leaves the file
+  `/etc/cni/net.d/05-cilium.conflist` on every node, and it still sends new Pods to the Cilium plugin. On a node
+  where the file was removed a new Pod ran, and on a node that still had it a new Pod did not. Remove it with
+  `kubectl debug node/<node> --image=public.ecr.aws/docker/library/busybox:stable -- rm /host/etc/cni/net.d/05-cilium.conflist`
+  for each node, or replace the nodes.
 - `uninstall crossplane-core` left the Pod of the AWS provider family in the `crossplane` namespace.
 - The Bitnami applications cannot start as they are: `example-wordpress`, `ingress-contour`, `keycloak-amg` and
   `example-ghost`. Their charts point to images under `docker.io/bitnami`, which answer 404 now (checked for
@@ -184,6 +187,71 @@ On the cluster of the second run of chart versions, with the fix of
 |---|---|
 | `install karpenter`, 5 Pods that only fit on a new node, then `uninstall karpenter --delete-dependencies` with the node of Karpenter still running | Returned in 66 seconds. The NodePool, the NodeClaim, the EC2NodeClass, the EC2 instance, the instance profile, the node role, the controller role, the queue, the 4 rules and the 3 stacks were gone |
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
+| On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
+
+## Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup
+
+One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three `m5.xlarge` on Amazon Linux 2023),
+created with the released `eksdemo` 0.22.0 and deleted at the end.
+
+| Demo | Versions | What was checked |
+|---|---|---|
+| `install crossplane-core` | Crossplane 2.5.0, provider family 2.10.0 | The provider family became healthy, and both provider configurations were created: `ProviderConfig` for cluster-scoped managed resources and `ClusterProviderConfig` for the namespaced ones |
+| `install crossplane-s3-provider` | provider-aws-s3 2.10.0 | Healthy 41 seconds after the install, with its IAM role. `uninstall --delete-dependencies` removed the role |
+| `install example-crossplane-webapp` | function-go-templating 0.13.3, function-auto-ready 0.7.5 | Two `WebApp` objects were Ready 10 seconds after the `apply`: Deployments with 2 and 3 replicas, Services that served the page, and an S3 bucket only for the one that asked for it. A change of `replicas` was applied, a deleted Deployment was back after 1 second, and deleting the objects removed the bucket from Amazon S3. With `--api-style v1`, a claim in a namespace was Ready after 4 seconds, with a cluster-scoped composite resource and bucket behind it, and deleting the claim removed everything |
+| `install flux-tofu-controller` | tofu-controller 0.17.0, OpenTofu 1.12.1 | The controller rolled out and the service account of its runner Pods had the IAM role. The runner image has the `tofu` binary and no `terraform` binary |
+| `install example-opentofu` | module `examples/opentofu/bucket` | The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With `--manual-approval` no bucket was created until the plan was approved, then it existed after 27 seconds. `uninstall` waited for the destroy (34 seconds) and left no bucket, no object and no state |
+| `install policy kyverno` | Kyverno 1.20.0 | With the policy of `examples/kyverno/disallow-privileged.yaml`: a privileged Pod was refused with the message of the policy, a Deployment patched to privileged was refused, and a regular Pod ran. `uninstall` left no webhook configuration |
+| `install velero` | Velero 1.18.2 | A backup of the `podinfo` namespace was Completed after 14 seconds with 18 items and 9 files in the bucket. The namespace was deleted, and a restore was Completed after 15 seconds: the Deployment ran again and a ConfigMap created by hand had its content |
+| `install example-wordpress -P ...` | chart 15.0.13, images from `bitnamilegacy` | The home page and the login form were served through the Service |
+| `install kube-prometheus-stack-amp -P ...` | 96.2.1 | 150 seconds after the install, a query to the workspace of Amazon Managed Service for Prometheus returned `kube_pod_info` for 22 Pods |
+
+The Bitnami applications with the frozen images of `docker.io/bitnamilegacy`
+([issue 42](https://github.com/brunokktro/eksdemo/issues/42)):
+
+| Application | Result |
+|---|---|
+| `example-wordpress` | Works, see the table above |
+| `ingress-contour` | The Contour Deployment and the Envoy DaemonSet ran with no restart and no error line in the log. No route was sent through it |
+| `example-ghost` | The Ghost and MySQL Pods became Ready. Ghost refuses a password it considers insecure and then restarts in a loop, with `Sorry, you cannot use an insecure password` only visible with `--set image.debug=true`. The page was not reached from another Pod in the test, and the Ingress was not tested |
+| `keycloak-amg` | Keycloak and PostgreSQL ran, the job that configures the realm ended, and the master realm answered 200. The last step of the install reads the SAML descriptor through the public host name, which the test did not have, so the SAML link with Amazon Managed Grafana was not completed |
+
+These images are WordPress 6.0.1, Contour 1.22.0, Ghost 5.62.0 and Keycloak 18.0.2, from 2022 and 2023, and
+they get no fixes.
+
+What this run showed besides the demos:
+
+- `uninstall example-opentofu` used to remove the Git source together with the request. The controller could
+  not run the destroy without the module, and the bucket stayed in the account. The uninstall now deletes the
+  request first and waits.
+- After `uninstall policy kyverno`, two webhook configurations of the cleanup controller stayed in the
+  cluster, one of them called for every create and update. The uninstall deletes them now.
+- `uninstall velero --delete-dependencies` says that the bucket must be deleted by hand, and returns 0.
+- `uninstall crossplane-core` leaves the Pod of the AWS provider family and 26 custom resource definitions.
+- After `uninstall flux-tofu-controller`, a Secret named `terraform-runner.tls-...` stays in `flux-system`.
+
+## A new cluster, looked at the way a security scanner does, on 2026-12-13
+
+`eksdemo create cluster` with no flags, right after it returned:
+
+| What | Found |
+|---|---|
+| Node image | The nodes ran `amazon-eks-node-al2023-x86_64-standard-1.35-v20261210`, the image that EKS recommended at that moment, built 3 days before. `eksdemo` reads the recommended image when it creates a node group, and Karpenter does the same when it is installed. A node group is not updated afterwards |
+| Pending updates on a node | None, security or other |
+| Instance metadata | IMDSv2 required, hop limit 2 |
+| Public addresses on nodes | None |
+| Node volumes | Not encrypted. Fixed: a node group now has an encrypted volume, checked on a new node group of the same cluster |
+| Kubernetes version | 1.35, the default of `eksdemo`. EKS also offered 1.36 and 1.37, all three in standard support. Choose with `--version` |
+| Add-ons | `coredns`, `kube-proxy` and `metrics-server` at the default version of EKS, `vpc-cni` at the newest |
+| Control plane logs | All five types on |
+| API endpoint | Public, open to `0.0.0.0/0`, no private access |
+| Secrets | No KMS key of your own for envelope encryption |
+| Browser IDE (`create vscode`) | Newest Amazon Linux 2023 image at creation, IMDSv2 required, encrypted volume |
+
+The last two rows of the cluster are what a scanner such as AWS Security Hub reports for a default cluster.
+Both are choices for a demo that is deleted the same day: the endpoint is reached from a laptop, and a KMS key
+costs money and takes at least 7 days to delete. Amazon Inspector was not on in the Region, so there is no list
+of findings by CVE.
 
 ## Cluster deletion validated on 2026-12-12
 

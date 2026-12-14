@@ -84,7 +84,9 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Karpenter | 1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later | **1.15.4**, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation |
 | Exposure of apps | internet-facing load balancer by default | **`ClusterIP` by default**, reached with `kubectl port-forward`. `--public`, `--nlb` or `--ingress-host` expose an app on purpose |
 | 2048 sample | its image is no longer published, the pod stays in `ImagePullBackOff` | the open source game on the official NGINX image, also on Graviton |
-| Platform demo | not in the catalog | `kro` and `example-kro-webapp`: your own API on top of Kubernetes and ACK resources ([tutorial](docs/platform-demo-kro-ack.md)) |
+| Platform demo | not in the catalog | Your own API on top of Kubernetes and AWS resources, built twice: with kro and ACK ([tutorial](docs/platform-demo-kro-ack.md)) and with Crossplane 2 ([tutorial](docs/platform-demo-crossplane.md)) |
+| Infrastructure as code | not in the catalog | `flux-tofu-controller` and `example-opentofu`: an OpenTofu module in Git, planned and applied by the cluster ([tutorial](docs/opentofu.md)) |
+| Crossplane | 1.16.0 with AWS providers 1.9.0 | **2.5.0** with AWS providers 2.10.0, which have the namespaced resources of Crossplane 2 |
 | Build | needs a Go module proxy that still caches a dependency whose repository is gone | the dependency is kept in `third_party/`, the build also works with `GOPROXY=direct` |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py), [`scripts/check-images.py`](scripts/check-images.py), [`scripts/check-links.py`](scripts/check-links.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
@@ -132,6 +134,10 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes (1.36) |
 | An AI agent drives eksdemo | An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them | `eksdemo mcp config`, pasted into the agent ([tutorial](docs/mcp.md)) | Yes (1.36) |
 | Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
+| Your own API with Crossplane | The same `WebApp` kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. `--api-style v1` builds it the Crossplane 1 way, with a claim | `eksdemo install crossplane-core -c demo`, `eksdemo install crossplane-s3-provider -c demo`, `eksdemo install example-crossplane-webapp -c demo` ([tutorial](docs/platform-demo-crossplane.md)). Not in v0.22.0 yet: [build this fork](#build-this-fork) from `main` | Yes |
+| OpenTofu from Git | An OpenTofu module in Git becomes an S3 bucket: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval | `eksdemo install flux-controllers -c demo`, `eksdemo install flux-tofu-controller -c demo`, `eksdemo install example-opentofu -c demo` ([tutorial](docs/opentofu.md)). Not in v0.22.0 yet: [build this fork](#build-this-fork) from `main` | Yes |
+| Policy guardrails | A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs | `eksdemo install policy kyverno -c demo`, then `kubectl apply` of one policy file ([tutorial](docs/policy-guardrails.md)) | Yes |
+| Backup and restore | A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it | `eksdemo install velero -c demo`, `eksdemo install example-podinfo -c demo`, then a `Backup` and a `Restore` ([tutorial](docs/backup-restore.md)) | Yes |
 | Browser IDE for the demo | VS Code in the browser with `kubectl` and the Kubernetes tools, with no inbound access to the instance | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
 | Clean up | Nothing of the demo is left in the account | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
 
@@ -367,6 +373,7 @@ The application catalog includes:
     * `s3-provider` - Crossplane S3 Provider
 * `example` - Example Applications
     * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
+    * `crossplane-webapp` - WebApp API built with Crossplane: Deployment, Service and an optional S3 bucket
     * `dotnet` - ASP.NET Core sample app on Linux (x86 or Graviton) or Windows nodes
     * `eks-workshop` - EKS Workshop Example Microservices
     * `game-2048` - Example Game 2048
@@ -376,6 +383,7 @@ The application catalog includes:
     * `kube-ops-view` - Kubernetes Operational View
     * `nitro-sandbox` - Three Pods side by side: regular, in a Nitro Sandbox, and in a Nitro Sandbox without network
     * `nopcommerce` - nopCommerce online store (.NET) with a PostgreSQL database and sample products
+    * `opentofu` - S3 bucket that OpenTofu creates from a module in Git, through tofu-controller
     * `podinfo` - Go app w/microservices best practices
     * `retail-store` - Retail Store Sample App (online store with 5 microservices)
     * `spark-pi` - Apache Spark SparkPi Example
@@ -386,6 +394,7 @@ The application catalog includes:
 * `flux` - GitOps family of projects
     * `controllers` - Flux Controllers
     * `sync` - Flux GitRepository to sync with
+    * `tofu-controller` - Flux controller that plans and applies OpenTofu modules from Git
 * `goldilocks` - Get your resource requests "Just Right"
 * `harbor` - Cloud Native Registry
 * `headlamp` - An easy-to-use and extensible Kubernetes web UI
@@ -539,6 +548,10 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Install Rancher on Amazon EKS](/docs/install-rancher.md)
 * [Drive eksdemo from an AI agent (MCP server)](/docs/mcp.md)
 * [Platform demo: your own API with kro and ACK](/docs/platform-demo-kro-ack.md)
+* [Platform demo: your own API with Crossplane](/docs/platform-demo-crossplane.md)
+* [OpenTofu from Git, applied by the cluster](/docs/opentofu.md)
+* [Policy guardrails with Kyverno](/docs/policy-guardrails.md)
+* [Backup and restore with Velero](/docs/backup-restore.md)
 
 ## Workshops and learning resources
 

@@ -1,0 +1,31 @@
+# A guardrail for the demo "Policy guardrails": no Pod may ask for privileged mode.
+# It is the baseline rule of the Kubernetes Pod Security Standards, written as a Kyverno ValidatingPolicy that
+# refuses the request (Deny) and tells the user what to change.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-privileged-containers
+  annotations:
+    policies.kyverno.io/title: Disallow privileged containers
+    policies.kyverno.io/category: Pod Security Standards (Baseline)
+spec:
+  validationActions:
+  - Deny
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods"]
+  variables:
+  - name: allContainers
+    expression: >-
+      object.spec.containers
+      + object.spec.?initContainers.orValue([])
+      + object.spec.?ephemeralContainers.orValue([])
+  validations:
+  - expression: >-
+      variables.allContainers.all(c, !c.?securityContext.?privileged.orValue(false))
+    message: >-
+      Privileged mode is not allowed on this cluster. Remove securityContext.privileged
+      from the containers of the Pod.

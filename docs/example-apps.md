@@ -7,7 +7,7 @@ each with one command:
 | Command | What you get | Pods | Ready in |
 |---|---|---|---|
 | `eksdemo install example-retail-store` | The [Retail Store Sample App](https://github.com/aws-containers/retail-store-sample-app): a storefront, 5 services in Java, Go and Node.js, and their databases | 10 | 1 to 3 minutes |
-| `eksdemo install example-dotnet` | The [ASP.NET Core sample](https://github.com/dotnet/dotnet-docker/tree/main/samples/aspnetapp) of Microsoft, the same application on Linux x86, Graviton and Windows nodes | 1 | 10 to 30 seconds on Linux, under a minute on Windows |
+| `eksdemo install example-dotnet` | The [ASP.NET Core sample](https://github.com/dotnet/dotnet-docker/tree/main/samples) of Microsoft, the same application on Linux x86, Graviton and Windows nodes | 1 | 10 to 30 seconds on Linux, under a minute on Windows |
 | `eksdemo install example-nopcommerce` | [nopCommerce](https://www.nopcommerce.com/), a complete store in .NET with a PostgreSQL database, installed with sample products | 1, with 3 containers | 2 minutes |
 
 The three commands are in `eksdemo` since v0.22.0.

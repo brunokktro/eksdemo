@@ -1,0 +1,26 @@
+{#-
+  Every page: the tags that a chat or a social network reads to show a preview of a link to the site.
+  The image is docs/assets/social-card.png, a picture of the first screen of the home page.
+-#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% if page and page.title and not page.is_homepage %}
+    {% set social_title = page.title ~ " | " ~ config.site_name %}
+  {% else %}
+    {% set social_title = config.site_name ~ ": the easy button for Amazon EKS" %}
+  {% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ social_title | e }}">
+  <meta property="og:description" content="{{ config.site_description | e }}">
+  {% if page and page.canonical_url %}<meta property="og:url" content="{{ page.canonical_url }}">{% endif %}
+  <meta property="og:image" content="{{ config.site_url }}assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ social_title | e }}">
+  <meta name="twitter:description" content="{{ config.site_description | e }}">
+  <meta name="twitter:image" content="{{ config.site_url }}assets/social-card.png">
+{% endblock %}
