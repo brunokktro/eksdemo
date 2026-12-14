@@ -3,42 +3,76 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
-## Unreleased
+## v0.23.0
 
-Four more demos, each one run on a real cluster (Kubernetes 1.35). See
-[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+Released on 2026-12-14. Seven demos more, the Bitnami applications on official images, and fixes for what some
+uninstalls left behind. Each demo was run on a real cluster, with Kubernetes 1.35 and 1.37. The default version
+is now 1.37. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
 
 ### Added
 
+- `eksdemo install example-keda-sqs`: workers that KEDA runs from zero on the length of an SQS queue, and stops
+  when the queue is empty. Tutorial: [docs/autoscaling-keda.md](docs/autoscaling-keda.md).
+- `eksdemo install argo-rollouts` (chart 2.44.1, v1.11.0) and `eksdemo install example-rollout`: a canary release
+  that moves 25%, then 50%, then all of the Pods to the new version, with a pause at each step. Tutorial:
+  [docs/argo-rollouts.md](docs/argo-rollouts.md) ([issue 12](https://github.com/brunokktro/eksdemo/issues/12)).
+- `eksdemo install example-pod-identity`: two Pods with the same image, one with an IAM role through EKS Pod
+  Identity and one without. Creates the `eks-pod-identity-agent` add-on when it is missing. Tutorial:
+  [docs/pod-identity.md](docs/pod-identity.md).
 - `eksdemo install example-crossplane-webapp`: a `WebApp` API built with Crossplane 2. One object becomes a
   Deployment, a Service and, when asked for, an S3 bucket, all in its namespace and with no claim.
   `--api-style v1` builds the same API the Crossplane 1 way, with a claim in front of cluster-scoped resources.
   Tutorial: [docs/platform-demo-crossplane.md](docs/platform-demo-crossplane.md).
 - `eksdemo install flux-tofu-controller`: tofu-controller 0.17.0, which plans and applies OpenTofu modules that
   Flux fetches from Git, with an IAM role for its runner Pods.
-- `eksdemo install example-opentofu`: an S3 bucket from the OpenTofu module in `examples/opentofu/bucket`.
-  `--manual-approval` makes the plan wait for an approval, and `--git-url`, `--git-branch` and `--module-path`
-  point it to a module of your own. The uninstall destroys the bucket before it removes the source. Tutorial:
-  [docs/opentofu.md](docs/opentofu.md).
+- `eksdemo install example-opentofu`: a serverless application, an API Gateway HTTP API, a Lambda function and a
+  DynamoDB table, from the OpenTofu module in `examples/opentofu/serverless`. Each call to the API saves an item
+  and answers with it. `--manual-approval` makes the plan wait for an approval, and `--git-url`, `--git-branch`
+  and `--module-path` point it to a module of your own. Tutorial: [docs/opentofu.md](docs/opentofu.md).
 - Two demos made of applications that were already in the catalog: a policy guardrail with Kyverno
   ([docs/policy-guardrails.md](docs/policy-guardrails.md), with the policy in `examples/kyverno`) and a backup
   and restore with Velero ([docs/backup-restore.md](docs/backup-restore.md)).
+- `eksdemo create cluster --public-access-cidrs`: the public endpoint of the API server only answers the
+  addresses you list, and the private endpoint is turned on so that the nodes can join
+  ([issue 44](https://github.com/brunokktro/eksdemo/issues/44)).
 
 ### Changed
 
+- The default Kubernetes version of `create cluster` is 1.37. The core demos were run on it before the change.
+- `example-wordpress` and `example-ghost` are plain manifests on Docker Official Images from
+  `public.ecr.aws/docker/library`: WordPress 7.2.0 with MariaDB 11.8.10, and Ghost 6.83.0 with MySQL 8.4.13.
+  Both create their administrator by themselves. `ingress-contour` installs the chart of the Contour project,
+  0.9.0 with Contour v1.33.8. `keycloak-amg` stays on the frozen `docker.io/bitnamilegacy` images, with the
+  reason in [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) ([issue 42](https://github.com/brunokktro/eksdemo/issues/42)).
+- A Windows node group gets the taint `os=windows:NoSchedule` and the label
+  `node.kubernetes.io/exclude-from-external-load-balancers=true`, so that Linux Pods and load balancers stay off
+  it. `example-windows-iis` and `example-dotnet --os windows` tolerate the taint. `--no-taints` turns it off
+  ([issue 39](https://github.com/brunokktro/eksdemo/issues/39)).
+- `autoscaling-keda` creates an IAM role for the KEDA operator, which can read the attributes of a queue and
+  CloudWatch metrics.
 - `crossplane-core` installs the AWS provider family 2.10.0, and the `crossplane-ec2-provider`,
   `crossplane-iam-provider` and `crossplane-s3-provider` applications install version 2.10.0 of their provider,
   all from `xpkg.crossplane.io/crossplane-contrib`. These versions have the namespaced managed resources of
   Crossplane 2. `crossplane-core` also creates a `ClusterProviderConfig` named `default` for them.
 - A node group created by `eksdemo` has an encrypted volume. It was not encrypted before, which a security
   scanner reports.
-- `example-wordpress`, `example-ghost`, `ingress-contour` and `keycloak-amg` take their images from
-  `docker.io/bitnamilegacy`, where Bitnami keeps the old tags, frozen. WordPress was served again with them. What
-  was and was not checked for the other three is in [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md)
-  ([issue 42](https://github.com/brunokktro/eksdemo/issues/42)).
 
 ### Fixed
 
+Leftovers after an uninstall ([issue 43](https://github.com/brunokktro/eksdemo/issues/43)):
+
+- `eksdemo uninstall cilium` left `/etc/cni/net.d/05-cilium.conflist` on every node, and new Pods stayed in
+  `ContainerCreating`. A short-lived DaemonSet removes the file.
+- `eksdemo uninstall crossplane-core` left the provider family running, with its custom resource definitions.
+  The uninstall deletes the providers and their configurations first, and stops while a managed resource still
+  exists, because what it created would stay in the AWS account.
+- `eksdemo uninstall velero --delete-dependencies` kept the bucket in all cases. It deletes the bucket when it is
+  empty, and keeps it with the command that deletes it when it has backups.
+- `eksdemo uninstall flux-tofu-controller` left the Secret of the runner certificate, `uninstall ingress-contour`
+  the two certificate Secrets of certgen, and `uninstall argo-rollouts` its custom resource definitions.
+- `eksdemo uninstall example-opentofu` of a module that was never applied waited 10 minutes and failed. It now
+  removes the request without a destroy.
+- `example-ghost` restarted in a loop when Ghost refused the password. The setup Job now says why.
 - `eksdemo uninstall policy kyverno` left two webhook configurations of the Kyverno cleanup controller in the
   cluster, one of them called for every create and update. The uninstall deletes them.
 

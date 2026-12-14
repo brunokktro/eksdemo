@@ -189,6 +189,61 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37
+
+Two clusters in us-east-2, created with `eksdemo` and deleted at the end. `eksdemo-a`: Kubernetes 1.35, three
+`m5.xlarge` on Amazon Linux 2023. `eksdemo-b`: Kubernetes 1.37, created with `--public-access-cidrs` set to the
+address of the workstation.
+
+| Demo | Versions | What was checked |
+|---|---|---|
+| `create cluster --public-access-cidrs` | Kubernetes 1.37 | 3 nodes Ready in 18 minutes. The endpoint had public access for the one address given and private access on, and the nodes joined |
+| `install example-keda-sqs` | KEDA chart 2.21.1 | No worker with the queue empty. After 60 messages: the first worker after 19 seconds, 10 at most, and none again after 134 seconds with the queue empty. The uninstall left no queue, no IAM role and no custom resource definition of KEDA |
+| `install argo-rollouts` | chart 2.44.1, v1.11.0 | One controller replica. The uninstall left no Pod and no custom resource definition |
+| `install example-rollout` | podinfo 6.16.0 to 6.17.0 | Four Pods moved 3 + 1, then 2 + 2, then 0 + 4 in 72 seconds. At 2 + 2, 17 of 40 requests to the Service were answered by the old version and 23 by the new one |
+| `install example-pod-identity` | add-on `eks-pod-identity-agent` | Install in 50 seconds, the add-on included. The Pod with the association was `assumed-role/eksdemo-<cluster>-pod-identity` and listed the zones. The other one, on the same image, was the node role and got `UnauthorizedOperation`. No IAM annotation on the service account. The uninstall removed the association and the role |
+| `install example-opentofu` | module `examples/opentofu/serverless`, tofu-controller 0.17.0 | Ready 55 seconds after the install. Four `curl` calls to the API answered with the saved item, and DynamoDB had 4 items. Memory of the function changed by hand from 128 to 512 MB was back to 128 after 91 seconds. With `--manual-approval` nothing existed in AWS until the approval, then the API answered 41 seconds after it. `uninstall` took 46 seconds and left no table, function, role, log group or API |
+| `install example-wordpress -P ...` | WordPress 7.2.0, WP-CLI 3.0.1, MariaDB 11.8.10, from `public.ecr.aws/docker/library` | Ready 34 seconds after the install. The login form answered 200, the right password led to the dashboard and a wrong one showed the form again. The uninstall left nothing in the namespace |
+| `install ingress-contour` | chart 0.9.0, Contour v1.33.8, Envoy v1.38.9 | Routed the Ingress of Ghost by host name, and answered 404 for an unknown host. The uninstall left nothing in the namespace and no load balancer |
+| `install example-ghost -I ... --ingress-class contour` | Ghost 6.83.0, MySQL 8.4.13, from `public.ecr.aws/docker/library` | Ready 75 seconds after the install, with the administrator created by the setup Job. Through Contour: the home page with the blog title, admin login 201, wrong password 422. The uninstall left nothing in the namespace |
+| `create nodegroup --os WindowsServer2022FullContainer` | | The node had the taint `os=windows:NoSchedule` and the label `node.kubernetes.io/exclude-from-external-load-balancers=true`. None of 12 Linux Pods without a node selector went to it |
+| `install example-windows-iis` | | Ran on the Windows node with the taint, and IIS answered 200 through `kubectl port-forward` |
+| `uninstall cilium` | | Before: `05-cilium.conflist` on the nodes. After: only `10-aws.conflist`, and a DaemonSet with a Pod network got a ready Pod with an IP address on every node. The cleanup DaemonSet was gone |
+| `uninstall crossplane-core` | Crossplane 2.5.0 | With a bucket of `example-crossplane-webapp` in the account: the uninstall stopped, named `Bucket/shop-assets` and deleted nothing. With the bucket being deleted: it waited, then removed the providers in 34 seconds. Afterwards no provider, no custom resource definition of the AWS providers and no Pod in `crossplane`. The 21 definitions of Crossplane itself stay, as Helm does with the definitions of a chart |
+| `uninstall velero --delete-dependencies` | Velero 1.18.2 | With a backup in the bucket (9 objects): the bucket was kept and the command that deletes it was printed. With the bucket empty: it was deleted |
+| `install kube-prometheus-stack`, `install argo-cd` | | On Kubernetes 1.37: Grafana health and login 200, Prometheus ready with 31 targets up, Argo CD health 200 and an admin session token |
+
+The demos of [the validation script](#how-to-run-it-again) also passed on Kubernetes 1.37: the AWS Load Balancer
+Controller with the 2048 game behind a Network Load Balancer, Karpenter adding and removing a node, kro with ACK
+and its S3 bucket, a public Service, and a Graviton node group. After that, the default version of
+`create cluster` became 1.37.
+
+The Bitnami applications ([issue 42](https://github.com/brunokktro/eksdemo/issues/42)):
+
+| Application | Now |
+|---|---|
+| `example-wordpress` | Docker Official Images, see above |
+| `example-ghost` | Docker Official Images, see above |
+| `ingress-contour` | The chart of the Contour project, see above |
+| `keycloak-amg` | Still the frozen images of `docker.io/bitnamilegacy`. An official image exists (`quay.io/keycloak/keycloak`), but the application relies on the Bitnami chart and its configuration job to create the SAML link with Amazon Managed Grafana. Moving it means writing that configuration again for current Keycloak and checking the login with a Grafana workspace |
+
+What this run found and fixed:
+
+- `uninstall example-opentofu` of a request whose plan failed waited 10 minutes and failed: the controller cannot
+  destroy what it never applied. The uninstall now reads whether a revision was applied, and when none was it
+  removes the request without a destroy. The state Secret is no signal: the controller writes it even when the
+  plan fails.
+- Flux leaves archives out of what it fetches, so `lambda.zip` was missing. With it, the artifact of the whole
+  repository was 4.3 MB, over the 4 MB that tofu-controller can send to its runner. The source now holds only the
+  directory of the module, with its archives.
+- `uninstall argo-rollouts` left 5 custom resource definitions, and `uninstall ingress-contour` the Secrets
+  `contourcert` and `envoycert`. Both are removed now.
+- `uninstall crossplane-core` refused while a managed resource was still being deleted after its `WebApp` was
+  gone. It now waits for it.
+- An uninstall with `--delete-dependencies` returns before CloudFormation has deleted the IAM role. An install of
+  the same application started right after sees the role as existing and skips it, and the application then
+  runs without a role. Wait a minute between the two.
+
 ## Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup
 
 One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three `m5.xlarge` on Amazon Linux 2023),

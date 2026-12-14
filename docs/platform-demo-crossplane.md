@@ -13,9 +13,6 @@ can be shown side by side. And it comes in two styles:
   resource and a cluster-scoped bucket. Crossplane 2 keeps running APIs built this way, which is what an upgrade
   from Crossplane 1 relies on.
 
-> **Not in a release yet:** the commands of this page are on `main` and come with the release after v0.22.0.
-> Until then, [build this fork](https://github.com/brunokktro/eksdemo#build-this-fork) from `main`.
-
 Everything below was run on 2026-12-13 on a real cluster (us-east-2, Kubernetes 1.35, Crossplane 2.5.0, AWS
 providers 2.10.0). The results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
 

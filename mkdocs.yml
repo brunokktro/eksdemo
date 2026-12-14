@@ -134,6 +134,9 @@ nav:
           - OpenTofu from Git: opentofu.md
           - Policy guardrails with Kyverno: policy-guardrails.md
           - Backup and restore with Velero: backup-restore.md
+          - Scale to zero with KEDA: autoscaling-keda.md
+          - Canary release with Argo Rollouts: argo-rollouts.md
+          - EKS Pod Identity: pod-identity.md
   - Building blocks:
       - Applications: catalog.md
       - Chart versions: CATALOG-STATUS.md

@@ -13,15 +13,21 @@ components, a Windows node group, and an IIS sample app that only schedules on W
 * The container image must match the Windows Server version of the node. `example-windows-iis` selects nodes by
   OS and Windows build and uses the matching image tag.
 * Windows node groups need an x86_64 instance type. Graviton instance types are rejected.
-* Windows nodes have no taint. A Linux Pod that does not select Linux nodes can be scheduled on a Windows node,
-  where it stays in `ContainerCreating`. In a run on 2026-12-12 that happened to the Pod of
-  `eksdemo install aws-lb-controller`. Install the Linux applications before you add the Windows node group, or
-  cordon the Windows nodes while you install them. `example-retail-store`, `example-dotnet` and
-  `example-nopcommerce` select Linux nodes by themselves.
-* To expose an application on a cluster with Windows nodes, use `--nlb` with the AWS Load Balancer Controller.
-  The Classic Load Balancer that `--public` creates without the controller also sends requests through the
-  Windows nodes, and those time out. Both points are tracked in
-  [issue 39](https://github.com/brunokktro/eksdemo/issues/39).
+* A Windows node group gets the taint `os=windows:NoSchedule`, so that a Linux Pod that does not select Linux
+  nodes is not scheduled there, where it would stay in `ContainerCreating`. `example-windows-iis` and
+  `example-dotnet --os windows` tolerate the taint. A Windows application of your own needs the same toleration:
+
+```
+tolerations:
+- key: os
+  value: windows
+  effect: NoSchedule
+```
+
+  `--no-taints` creates the node group without it.
+* The Windows nodes also get the label `node.kubernetes.io/exclude-from-external-load-balancers=true`, so that a
+  load balancer does not send requests through them: those requests time out. Use `--nlb` with the AWS Load
+  Balancer Controller to expose an application on a cluster with Windows nodes.
 
 ## Steps
 

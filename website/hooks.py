@@ -58,6 +58,7 @@ LOGOS = {
     "grafana": ("grafana.svg", "Grafana"),
     "karpenter": ("karpenter.svg", "Karpenter"),
     "kro": ("kro.png", "kro"),
+    "keda": ("keda.svg", "KEDA"),
     "kyverno": ("kyverno.svg", "Kyverno"),
     "kubernetes": ("kubernetes.svg", "Kubernetes"),
     "mcp": ("mcp.svg", "Model Context Protocol"),
@@ -93,6 +94,9 @@ DEMO_LOGOS = {
     "OpenTofu from Git": ["opentofu", "flux"],
     "Policy guardrails": ["kyverno"],
     "Backup and restore": ["velero"],
+    "Scale to zero on a queue": ["keda"],
+    "Canary release": ["argo"],
+    "An IAM role for one Pod": ["eks"],
     "Browser IDE for the demo": ["code-server"],
     "Clean up": ["cleanup"],
 }
