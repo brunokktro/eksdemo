@@ -3,6 +3,7 @@ package opentofu
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/brunokktro/eksdemo/pkg/application"
@@ -14,7 +15,9 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/template"
 	api_errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/dynamic"
 )
 
@@ -57,10 +60,45 @@ func (o *Options) PreDependencies(action application.Action) error {
 	return destroyFirst(client, o.Namespace, 10*time.Minute, 3*time.Second)
 }
 
+// IgnoreRules keep in the artifact of the GitRepository only the directory of the module, with its archives.
+func (o *Options) IgnoreRules() []string {
+	rules := []string{"/*"}
+	dir := ""
+	parts := strings.Split(strings.Trim(strings.TrimPrefix(o.ModulePath, "./"), "/"), "/")
+	for i, part := range parts {
+		dir += "/" + part
+		rules = append(rules, "!"+dir+"/")
+		if i < len(parts)-1 {
+			rules = append(rules, dir+"/*")
+		}
+	}
+	return append(rules, "!*.zip")
+}
+
 func destroyFirst(client dynamic.Interface, namespace string, timeout, interval time.Duration) error {
 	terraforms := client.Resource(terraformsGVR).Namespace(namespace)
 
-	err := terraforms.Delete(context.Background(), objectName, metav1.DeleteOptions{})
+	// Without an applied revision, the module never created anything: a plan that failed, or one that still waits
+	// for an approval. The controller would then try a destroy that cannot work, and the object would never go away.
+	// The state Secret is no signal here: the controller writes it even when the plan fails.
+	obj, err := terraforms.Get(context.Background(), objectName, metav1.GetOptions{})
+	if api_errors.IsNotFound(err) {
+		return deleteState(client, namespace)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to read Terraform object %q: %w", objectName, err)
+	}
+	applied, _, _ := unstructured.NestedString(obj.Object, "status", "lastAppliedRevision")
+	if applied == "" {
+		patch := []byte(`{"spec":{"destroyResourcesOnDeletion":false}}`)
+		_, err = terraforms.Patch(context.Background(), objectName, types.MergePatchType, patch, metav1.PatchOptions{})
+		if err != nil && !api_errors.IsNotFound(err) {
+			return fmt.Errorf("failed to update Terraform object %q: %w", objectName, err)
+		}
+		fmt.Println("The module was never applied, so there is nothing to destroy")
+	}
+
+	err = terraforms.Delete(context.Background(), objectName, metav1.DeleteOptions{})
 	if api_errors.IsNotFound(err) {
 		return deleteState(client, namespace)
 	}
@@ -108,14 +146,14 @@ func NewApp() *application.Application {
 		},
 		GitURL:     "https://github.com/brunokktro/eksdemo",
 		GitBranch:  "main",
-		ModulePath: "./examples/opentofu/bucket",
+		ModulePath: "./examples/opentofu/serverless",
 	}
 
 	return &application.Application{
 		Command: cmd.Command{
 			Parent:      "example",
 			Name:        "opentofu",
-			Description: "S3 bucket that OpenTofu creates from a module in Git, through tofu-controller",
+			Description: "Serverless app (API Gateway, Lambda, DynamoDB) that OpenTofu creates from a module in Git",
 			Aliases:     []string{"tofu"},
 		},
 
@@ -152,7 +190,7 @@ func NewApp() *application.Application {
 			&cmd.StringFlag{
 				CommandFlag: cmd.CommandFlag{
 					Name:        "module-path",
-					Description: "directory of the module in the repository",
+					Description: "directory of the module in the repository (only this directory is fetched)",
 				},
 				Option: &options.ModulePath,
 			},
@@ -177,8 +215,8 @@ func NewApp() *application.Application {
 }
 
 // The GitRepository is the source of the module, the Terraform object is the request to plan and apply it.
-// The bucket name carries the account and the Region because bucket names are global, and starts with the
-// prefix that the IAM role of the runner allows. The state is kept in a Secret of the cluster.
+// The name of the resources starts with the prefix that the IAM role of the runner allows. The state is kept in
+// a Secret of the cluster.
 const manifestTemplate = `---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
@@ -190,6 +228,12 @@ spec:
   url: {{ .GitURL }}
   ref:
     branch: {{ .GitBranch }}
+  # Only the directory of the module: the whole repository would pass the 4 MB that the controller can send to
+  # its runner. And the archives of the module, which Flux leaves out by default (the Lambda function is one).
+  ignore: |
+{{- range .IgnoreRules }}
+    {{ . }}
+{{- end }}
 ---
 apiVersion: infra.contrib.fluxcd.io/v1alpha2
 kind: Terraform
@@ -211,8 +255,8 @@ spec:
     name: example-opentofu
     namespace: {{ .Namespace }}
   vars:
-  - name: bucket_name
-    value: eksdemo-tofu-{{ .Account }}-{{ .Region }}-{{ .ClusterName }}
+  - name: name
+    value: eksdemo-tofu-{{ .ClusterName }}
   - name: region
     value: {{ .Region }}
   - name: cluster

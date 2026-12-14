@@ -59,7 +59,7 @@ func NewApp() *application.Application {
 			Wait: true,
 		},
 
-		Options: &application.ApplicationOptions{
+		Options: &Options{ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
 				LatestChart:   "0.17.0",
 				Latest:        "v0.17.0",
@@ -70,20 +70,58 @@ func NewApp() *application.Application {
 			Namespace:                 "flux-system",
 			// The service account of the runner Pods, which are the ones that call AWS. Used for the IAM role.
 			ServiceAccount: "tf-runner",
-		},
+		}},
 	}
 }
 
 // The runner Pods run "tofu plan" and "tofu apply" with this role. It is scoped to what the example of eksdemo
-// creates: S3 buckets whose name starts with "eksdemo-tofu-". A module of your own needs its own permissions.
+// creates: a DynamoDB table, a Lambda function, its role and its log group, all with a name that starts with
+// "eksdemo-tofu-", and HTTP APIs of API Gateway, whose ARNs have no name to scope by. A module of your own needs
+// its own permissions.
 const runnerPolicyDocument = `
 Version: "2012-10-17"
 Statement:
 - Effect: Allow
-  Action: "s3:*"
+  Action: "dynamodb:*"
+  Resource: "arn:{{ .Partition }}:dynamodb:{{ .Region }}:{{ .Account }}:table/eksdemo-tofu-*"
+- Effect: Allow
+  Action: "lambda:*"
+  Resource: "arn:{{ .Partition }}:lambda:{{ .Region }}:{{ .Account }}:function:eksdemo-tofu-*"
+- Effect: Allow
+  Action: "logs:*"
   Resource:
-  - "arn:{{ .Partition }}:s3:::eksdemo-tofu-*"
-  - "arn:{{ .Partition }}:s3:::eksdemo-tofu-*/*"
+  - "arn:{{ .Partition }}:logs:{{ .Region }}:{{ .Account }}:log-group:/aws/lambda/eksdemo-tofu-*"
+  - "arn:{{ .Partition }}:logs:{{ .Region }}:{{ .Account }}:log-group:/aws/lambda/eksdemo-tofu-*:*"
+- Effect: Allow
+  Action: "logs:DescribeLogGroups"
+  Resource: "*"
+- Effect: Allow
+  Action:
+  - iam:CreateRole
+  - iam:DeleteRole
+  - iam:GetRole
+  - iam:TagRole
+  - iam:UntagRole
+  - iam:UpdateAssumeRolePolicy
+  - iam:PutRolePolicy
+  - iam:GetRolePolicy
+  - iam:DeleteRolePolicy
+  - iam:ListRolePolicies
+  - iam:ListAttachedRolePolicies
+  - iam:ListInstanceProfilesForRole
+  Resource: "arn:{{ .Partition }}:iam::{{ .Account }}:role/eksdemo-tofu-*"
+- Effect: Allow
+  Action: iam:PassRole
+  Resource: "arn:{{ .Partition }}:iam::{{ .Account }}:role/eksdemo-tofu-*"
+  Condition:
+    StringEquals:
+      iam:PassedToService: lambda.amazonaws.com
+- Effect: Allow
+  Action: "apigateway:*"
+  Resource:
+  - "arn:{{ .Partition }}:apigateway:{{ .Region }}::/apis"
+  - "arn:{{ .Partition }}:apigateway:{{ .Region }}::/apis/*"
+  - "arn:{{ .Partition }}:apigateway:{{ .Region }}::/tags/*"
 `
 
 // The AWS primitive modules of the chart are not installed: the example brings its own module.

@@ -1,7 +1,11 @@
 package opentofu
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
+	"io"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -25,13 +29,17 @@ func state() *unstructured.Unstructured {
 	return u
 }
 
-func terraform() *unstructured.Unstructured {
+// terraform is the object of the module; applied says whether tofu-controller ever applied a revision of it.
+func terraform(applied bool) *unstructured.Unstructured {
 	u := &unstructured.Unstructured{}
 	u.SetAPIVersion("infra.contrib.fluxcd.io/v1alpha2")
 	u.SetKind("Terraform")
 	u.SetNamespace(namespace)
 	u.SetName(objectName)
 	u.SetFinalizers([]string{"finalizers.tf.contrib.fluxcd.io"})
+	if applied {
+		_ = unstructured.SetNestedField(u.Object, "main@sha1:abc", "status", "lastAppliedRevision")
+	}
 	return u
 }
 
@@ -64,7 +72,7 @@ func fakeClient(destroys bool, objects ...runtime.Object) *dynamicfake.FakeDynam
 // The defect this guards against: the uninstall removed the GitRepository together with the Terraform object, the
 // controller could not run the destroy without the module, and the bucket stayed in the account.
 func TestDestroyFirstWaitsForTheController(t *testing.T) {
-	client := fakeClient(true, terraform(), state())
+	client := fakeClient(true, terraform(true), state())
 
 	start := time.Now()
 	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
@@ -84,7 +92,7 @@ func TestDestroyFirstWaitsForTheController(t *testing.T) {
 }
 
 func TestDestroyFirstStopsWhenTheDestroyDoesNotEnd(t *testing.T) {
-	client := fakeClient(false, terraform(), state())
+	client := fakeClient(false, terraform(true), state())
 
 	err := destroyFirst(client, namespace, 50*time.Millisecond, 10*time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "still exists") {
@@ -95,8 +103,92 @@ func TestDestroyFirstStopsWhenTheDestroyDoesNotEnd(t *testing.T) {
 	}
 }
 
+// A module whose plan failed, or still waits for an approval, was never applied. The controller cannot destroy
+// what was never created, so the object is told not to destroy before it is deleted. The state Secret is there
+// all the same, as on a real cluster: the controller writes it even when the plan fails.
+func TestDestroyFirstSkipsTheDestroyWhenNeverApplied(t *testing.T) {
+	client := fakeClient(true, terraform(false), state())
+
+	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	var patched bool
+	for _, action := range client.Actions() {
+		if patch, ok := action.(k8stesting.PatchAction); ok && strings.Contains(string(patch.GetPatch()), `"destroyResourcesOnDeletion":false`) {
+			patched = true
+		}
+	}
+	if !patched {
+		t.Error("the object was deleted with destroyResourcesOnDeletion still on")
+	}
+}
+
+// The control of the test above: once applied, the destroy is left on.
+func TestDestroyFirstKeepsTheDestroyWhenApplied(t *testing.T) {
+	client := fakeClient(true, terraform(true), state())
+
+	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	for _, action := range client.Actions() {
+		if _, ok := action.(k8stesting.PatchAction); ok {
+			t.Error("the object with a state was told not to destroy")
+		}
+	}
+}
+
 func TestDestroyFirstWithNothingToDestroy(t *testing.T) {
 	if err := destroyFirst(fakeClient(true), namespace, time.Second, 10*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error with no Terraform object: %v", err)
+	}
+}
+
+// The module ships lambda.zip, built from handler.py by build-zip.py. They must not drift apart: the function
+// that is deployed is the archive, and the file a person reads is handler.py.
+func TestLambdaZipMatchesItsSource(t *testing.T) {
+	dir := "../../../../examples/opentofu/serverless/"
+
+	source, err := os.ReadFile(dir + "handler.py")
+	if err != nil {
+		t.Fatalf("read handler.py: %v", err)
+	}
+
+	archive, err := zip.OpenReader(dir + "lambda.zip")
+	if err != nil {
+		t.Fatalf("open lambda.zip: %v", err)
+	}
+	defer archive.Close()
+
+	if len(archive.File) != 1 || archive.File[0].Name != "handler.py" {
+		t.Fatalf("lambda.zip must hold handler.py and nothing else, it holds %d file(s)", len(archive.File))
+	}
+
+	f, err := archive.File[0].Open()
+	if err != nil {
+		t.Fatalf("open handler.py in lambda.zip: %v", err)
+	}
+	defer f.Close()
+
+	inZip, err := io.ReadAll(f)
+	if err != nil {
+		t.Fatalf("read handler.py in lambda.zip: %v", err)
+	}
+	if !bytes.Equal(inZip, source) {
+		t.Error("lambda.zip is not built from the current handler.py: run examples/opentofu/serverless/build-zip.py")
+	}
+}
+
+// The defect this guards against: the artifact of the whole repository was 4.3 MB, over the 4 MB that
+// tofu-controller can send to its runner, and the plan never started.
+func TestIgnoreRulesKeepOnlyTheModule(t *testing.T) {
+	o := &Options{ModulePath: "./examples/opentofu/serverless"}
+	want := "/* !/examples/ /examples/* !/examples/opentofu/ /examples/opentofu/* !/examples/opentofu/serverless/ !*.zip"
+	if got := strings.Join(o.IgnoreRules(), " "); got != want {
+		t.Errorf("rules = %q, want %q", got, want)
+	}
+	o.ModulePath = "infra/"
+	if got := strings.Join(o.IgnoreRules(), " "); got != "/* !/infra/ !*.zip" {
+		t.Errorf("rules for a top-level module = %q", got)
 	}
 }
