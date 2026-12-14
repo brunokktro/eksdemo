@@ -60,8 +60,14 @@ const keycloakReleaseName = `keycloak-amg`
 
 const valuesTemplate = `---
 fullnameOverride: keycloak
+# Bitnami moved its images out of docker.io/bitnami in 2025. The tags this chart was written for are kept,
+# frozen, under docker.io/bitnamilegacy.
 image:
+  repository: bitnamilegacy/keycloak
   tag: {{ .Version }}
+postgresql:
+  image:
+    repository: bitnamilegacy/postgresql
 auth:
   adminUser: admin
   adminPassword: {{ .AdminPassword }}
@@ -77,6 +83,8 @@ ingress:
   tls: true
 keycloakConfigCli:
   enabled: true
+  image:
+    repository: bitnamilegacy/keycloak-config-cli
   command:
   - java
   - -jar

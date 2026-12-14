@@ -37,11 +37,16 @@ func NewApp() *application.Application {
 
 const valuesTemplate = `---
 fullnameOverride: contour
+# Bitnami moved its images out of docker.io/bitnami in 2025. The tags this chart was written for are kept,
+# frozen, under docker.io/bitnamilegacy.
 contour:
   image:
+    repository: bitnamilegacy/contour
     tag: {{ .Version }}
   replicaCount: {{ .Replicas }}
 envoy:
+  image:
+    repository: bitnamilegacy/envoy
   service:
     annotations: {}
 `

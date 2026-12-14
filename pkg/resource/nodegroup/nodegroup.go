@@ -69,6 +69,7 @@ managedNodeGroups:
 {{- end }}
   volumeSize: {{ .VolumeSize }}
   volumeType: {{ .VolumeType }}
+  volumeEncrypted: true
 {{- if gt .VolumeIOPS 0 }}
   volumeIOPS: {{ .VolumeIOPS }}
 {{- end }}

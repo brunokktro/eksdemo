@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// GitHub: https://github.com/dotnet/dotnet-docker/tree/main/samples/aspnetapp
+// GitHub: https://github.com/dotnet/dotnet-docker/tree/main/samples
 // Image:  https://mcr.microsoft.com/artifact/mar/dotnet/samples
 
 // Microsoft publishes the ASP.NET Core sample as one multi-platform tag for each .NET version. The tag

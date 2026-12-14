@@ -50,7 +50,10 @@ global:
   storageClass: {{ .StorageClass }}
 {{- end }}
 fullnameOverride: wordpress
+# Bitnami moved its images out of docker.io/bitnami in 2025. The tags this chart was written for are kept,
+# frozen, under docker.io/bitnamilegacy.
 image:
+  repository: bitnamilegacy/wordpress
   tag: {{ .Version }}
 wordpressPassword: {{ .WordpressPassword }}
 service:
@@ -69,4 +72,6 @@ ingress:
 {{- end }}
 mariadb:
   fullnameOverride: wordpress-mariadb
+  image:
+    repository: bitnamilegacy/mariadb
 `

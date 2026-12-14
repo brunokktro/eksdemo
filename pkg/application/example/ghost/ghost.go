@@ -49,7 +49,10 @@ global:
   storageClass: {{ .StorageClass }}
 {{- end }}
 fullnameOverride: ghost
+# Bitnami moved its images out of docker.io/bitnami in 2025. The tags this chart was written for are kept,
+# frozen, under docker.io/bitnamilegacy.
 image:
+  repository: bitnamilegacy/ghost
   tag: {{ .Version }}
 ghostPassword: {{ .GhostPassword }}
 ghostHost: {{ .IngressHost }}
@@ -68,4 +71,6 @@ ingress:
   ingressClassName: {{ .IngressClass }}
 mysql:
   fullnameOverride: ghost-mysql
+  image:
+    repository: bitnamilegacy/mysql
 `
