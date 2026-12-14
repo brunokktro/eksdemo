@@ -1629,6 +1629,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1911,15 +1995,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#v0230" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        v0.23.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Unreleased">
+    <nav class="md-nav" aria-label="v0.23.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2446,15 +2530,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#v0230" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Unreleased
+        v0.23.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Unreleased">
+    <nav class="md-nav" aria-label="v0.23.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2759,40 +2843,73 @@
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
 <p>All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.</p>
-<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
-<p>Four more demos, each one run on a real cluster (Kubernetes 1.35). See
-<a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
+<h2 id="v0230">v0.23.0<a class="headerlink" href="#v0230" title="Permanent link">&para;</a></h2>
+<p>Released on 2026-12-14. Seven demos more, the Bitnami applications on official images, and fixes for what some
+uninstalls left behind. Each demo was run on a real cluster, with Kubernetes 1.35 and 1.37. The default version
+is now 1.37. See <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>.</p>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>eksdemo install example-keda-sqs</code>: workers that KEDA runs from zero on the length of an SQS queue, and stops
+  when the queue is empty. Tutorial: <a href="../autoscaling-keda/">docs/autoscaling-keda.md</a>.</li>
+<li><code>eksdemo install argo-rollouts</code> (chart 2.44.1, v1.11.0) and <code>eksdemo install example-rollout</code>: a canary release
+  that moves 25%, then 50%, then all of the Pods to the new version, with a pause at each step. Tutorial:
+  <a href="../argo-rollouts/">docs/argo-rollouts.md</a> (<a href="https://github.com/brunokktro/eksdemo/issues/12">issue 12</a>).</li>
+<li><code>eksdemo install example-pod-identity</code>: two Pods with the same image, one with an IAM role through EKS Pod
+  Identity and one without. Creates the <code>eks-pod-identity-agent</code> add-on when it is missing. Tutorial:
+  <a href="../pod-identity/">docs/pod-identity.md</a>.</li>
 <li><code>eksdemo install example-crossplane-webapp</code>: a <code>WebApp</code> API built with Crossplane 2. One object becomes a
   Deployment, a Service and, when asked for, an S3 bucket, all in its namespace and with no claim.
   <code>--api-style v1</code> builds the same API the Crossplane 1 way, with a claim in front of cluster-scoped resources.
   Tutorial: <a href="../platform-demo-crossplane/">docs/platform-demo-crossplane.md</a>.</li>
 <li><code>eksdemo install flux-tofu-controller</code>: tofu-controller 0.17.0, which plans and applies OpenTofu modules that
   Flux fetches from Git, with an IAM role for its runner Pods.</li>
-<li><code>eksdemo install example-opentofu</code>: an S3 bucket from the OpenTofu module in <code>examples/opentofu/bucket</code>.
-  <code>--manual-approval</code> makes the plan wait for an approval, and <code>--git-url</code>, <code>--git-branch</code> and <code>--module-path</code>
-  point it to a module of your own. The uninstall destroys the bucket before it removes the source. Tutorial:
-  <a href="../opentofu/">docs/opentofu.md</a>.</li>
+<li><code>eksdemo install example-opentofu</code>: a serverless application, an API Gateway HTTP API, a Lambda function and a
+  DynamoDB table, from the OpenTofu module in <code>examples/opentofu/serverless</code>. Each call to the API saves an item
+  and answers with it. <code>--manual-approval</code> makes the plan wait for an approval, and <code>--git-url</code>, <code>--git-branch</code>
+  and <code>--module-path</code> point it to a module of your own. Tutorial: <a href="../opentofu/">docs/opentofu.md</a>.</li>
 <li>Two demos made of applications that were already in the catalog: a policy guardrail with Kyverno
   (<a href="../policy-guardrails/">docs/policy-guardrails.md</a>, with the policy in <code>examples/kyverno</code>) and a backup
   and restore with Velero (<a href="../backup-restore/">docs/backup-restore.md</a>).</li>
+<li><code>eksdemo create cluster --public-access-cidrs</code>: the public endpoint of the API server only answers the
+  addresses you list, and the private endpoint is turned on so that the nodes can join
+  (<a href="https://github.com/brunokktro/eksdemo/issues/44">issue 44</a>).</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>The default Kubernetes version of <code>create cluster</code> is 1.37. The core demos were run on it before the change.</li>
+<li><code>example-wordpress</code> and <code>example-ghost</code> are plain manifests on Docker Official Images from
+  <code>public.ecr.aws/docker/library</code>: WordPress 7.2.0 with MariaDB 11.8.10, and Ghost 6.83.0 with MySQL 8.4.13.
+  Both create their administrator by themselves. <code>ingress-contour</code> installs the chart of the Contour project,
+  0.9.0 with Contour v1.33.8. <code>keycloak-amg</code> stays on the frozen <code>docker.io/bitnamilegacy</code> images, with the
+  reason in <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a> (<a href="https://github.com/brunokktro/eksdemo/issues/42">issue 42</a>).</li>
+<li>A Windows node group gets the taint <code>os=windows:NoSchedule</code> and the label
+  <code>node.kubernetes.io/exclude-from-external-load-balancers=true</code>, so that Linux Pods and load balancers stay off
+  it. <code>example-windows-iis</code> and <code>example-dotnet --os windows</code> tolerate the taint. <code>--no-taints</code> turns it off
+  (<a href="https://github.com/brunokktro/eksdemo/issues/39">issue 39</a>).</li>
+<li><code>autoscaling-keda</code> creates an IAM role for the KEDA operator, which can read the attributes of a queue and
+  CloudWatch metrics.</li>
 <li><code>crossplane-core</code> installs the AWS provider family 2.10.0, and the <code>crossplane-ec2-provider</code>,
   <code>crossplane-iam-provider</code> and <code>crossplane-s3-provider</code> applications install version 2.10.0 of their provider,
   all from <code>xpkg.crossplane.io/crossplane-contrib</code>. These versions have the namespaced managed resources of
   Crossplane 2. <code>crossplane-core</code> also creates a <code>ClusterProviderConfig</code> named <code>default</code> for them.</li>
 <li>A node group created by <code>eksdemo</code> has an encrypted volume. It was not encrypted before, which a security
   scanner reports.</li>
-<li><code>example-wordpress</code>, <code>example-ghost</code>, <code>ingress-contour</code> and <code>keycloak-amg</code> take their images from
-  <code>docker.io/bitnamilegacy</code>, where Bitnami keeps the old tags, frozen. WordPress was served again with them. What
-  was and was not checked for the other three is in <a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>
-  (<a href="https://github.com/brunokktro/eksdemo/issues/42">issue 42</a>).</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<p>Leftovers after an uninstall (<a href="https://github.com/brunokktro/eksdemo/issues/43">issue 43</a>):</p>
 <ul>
+<li><code>eksdemo uninstall cilium</code> left <code>/etc/cni/net.d/05-cilium.conflist</code> on every node, and new Pods stayed in
+  <code>ContainerCreating</code>. A short-lived DaemonSet removes the file.</li>
+<li><code>eksdemo uninstall crossplane-core</code> left the provider family running, with its custom resource definitions.
+  The uninstall deletes the providers and their configurations first, and stops while a managed resource still
+  exists, because what it created would stay in the AWS account.</li>
+<li><code>eksdemo uninstall velero --delete-dependencies</code> kept the bucket in all cases. It deletes the bucket when it is
+  empty, and keeps it with the command that deletes it when it has backups.</li>
+<li><code>eksdemo uninstall flux-tofu-controller</code> left the Secret of the runner certificate, <code>uninstall ingress-contour</code>
+  the two certificate Secrets of certgen, and <code>uninstall argo-rollouts</code> its custom resource definitions.</li>
+<li><code>eksdemo uninstall example-opentofu</code> of a module that was never applied waited 10 minutes and failed. It now
+  removes the request without a destroy.</li>
+<li><code>example-ghost</code> restarted in a loop when Ghost refused the password. The setup Job now says why.</li>
 <li><code>eksdemo uninstall policy kyverno</code> left two webhook configurations of the Kyverno cleanup controller in the
   cluster, one of them called for every create and update. The uninstall deletes them.</li>
 </ul>

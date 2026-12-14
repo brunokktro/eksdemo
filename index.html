@@ -388,9 +388,9 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.22.0</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.23.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 24 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 27 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,9 +432,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="24">24</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="26">26</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="90">90</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="27">27</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="29">29</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="94">94</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -592,7 +592,7 @@
           </span>
           
           <h3>Windows containers</h3>
-          <p>A Windows Server node group and IIS answering inside a pod</p>
+          <p>A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -702,7 +702,7 @@
           </span>
           
           <h3>OpenTofu from Git</h3>
-          <p>An OpenTofu module in Git becomes an S3 bucket: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p>
+          <p>An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers <code>curl</code> and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -725,6 +725,39 @@
           
           <h3>Backup and restore</h3>
           <p>A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#scale-to-zero-on-a-queue">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/keda.svg" alt="KEDA" title="KEDA" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Scale to zero on a queue</h3>
+          <p>No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#canary-release">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Canary release</h3>
+          <p>A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#an-iam-role-for-one-pod">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>An IAM role for one Pod</h3>
+          <p>Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         

@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1879,6 +1890,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2420,6 +2515,17 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37
       
     </span>
   </a>
@@ -3108,6 +3214,144 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137">Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end. <code>eksdemo-a</code>: Kubernetes 1.35, three
+<code>m5.xlarge</code> on Amazon Linux 2023. <code>eksdemo-b</code>: Kubernetes 1.37, created with <code>--public-access-cidrs</code> set to the
+address of the workstation.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Versions</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create cluster --public-access-cidrs</code></td>
+<td>Kubernetes 1.37</td>
+<td>3 nodes Ready in 18 minutes. The endpoint had public access for the one address given and private access on, and the nodes joined</td>
+</tr>
+<tr>
+<td><code>install example-keda-sqs</code></td>
+<td>KEDA chart 2.21.1</td>
+<td>No worker with the queue empty. After 60 messages: the first worker after 19 seconds, 10 at most, and none again after 134 seconds with the queue empty. The uninstall left no queue, no IAM role and no custom resource definition of KEDA</td>
+</tr>
+<tr>
+<td><code>install argo-rollouts</code></td>
+<td>chart 2.44.1, v1.11.0</td>
+<td>One controller replica. The uninstall left no Pod and no custom resource definition</td>
+</tr>
+<tr>
+<td><code>install example-rollout</code></td>
+<td>podinfo 6.16.0 to 6.17.0</td>
+<td>Four Pods moved 3 + 1, then 2 + 2, then 0 + 4 in 72 seconds. At 2 + 2, 17 of 40 requests to the Service were answered by the old version and 23 by the new one</td>
+</tr>
+<tr>
+<td><code>install example-pod-identity</code></td>
+<td>add-on <code>eks-pod-identity-agent</code></td>
+<td>Install in 50 seconds, the add-on included. The Pod with the association was <code>assumed-role/eksdemo-&lt;cluster&gt;-pod-identity</code> and listed the zones. The other one, on the same image, was the node role and got <code>UnauthorizedOperation</code>. No IAM annotation on the service account. The uninstall removed the association and the role</td>
+</tr>
+<tr>
+<td><code>install example-opentofu</code></td>
+<td>module <code>examples/opentofu/serverless</code>, tofu-controller 0.17.0</td>
+<td>Ready 55 seconds after the install. Four <code>curl</code> calls to the API answered with the saved item, and DynamoDB had 4 items. Memory of the function changed by hand from 128 to 512 MB was back to 128 after 91 seconds. With <code>--manual-approval</code> nothing existed in AWS until the approval, then the API answered 41 seconds after it. <code>uninstall</code> took 46 seconds and left no table, function, role, log group or API</td>
+</tr>
+<tr>
+<td><code>install example-wordpress -P ...</code></td>
+<td>WordPress 7.2.0, WP-CLI 3.0.1, MariaDB 11.8.10, from <code>public.ecr.aws/docker/library</code></td>
+<td>Ready 34 seconds after the install. The login form answered 200, the right password led to the dashboard and a wrong one showed the form again. The uninstall left nothing in the namespace</td>
+</tr>
+<tr>
+<td><code>install ingress-contour</code></td>
+<td>chart 0.9.0, Contour v1.33.8, Envoy v1.38.9</td>
+<td>Routed the Ingress of Ghost by host name, and answered 404 for an unknown host. The uninstall left nothing in the namespace and no load balancer</td>
+</tr>
+<tr>
+<td><code>install example-ghost -I ... --ingress-class contour</code></td>
+<td>Ghost 6.83.0, MySQL 8.4.13, from <code>public.ecr.aws/docker/library</code></td>
+<td>Ready 75 seconds after the install, with the administrator created by the setup Job. Through Contour: the home page with the blog title, admin login 201, wrong password 422. The uninstall left nothing in the namespace</td>
+</tr>
+<tr>
+<td><code>create nodegroup --os WindowsServer2022FullContainer</code></td>
+<td></td>
+<td>The node had the taint <code>os=windows:NoSchedule</code> and the label <code>node.kubernetes.io/exclude-from-external-load-balancers=true</code>. None of 12 Linux Pods without a node selector went to it</td>
+</tr>
+<tr>
+<td><code>install example-windows-iis</code></td>
+<td></td>
+<td>Ran on the Windows node with the taint, and IIS answered 200 through <code>kubectl port-forward</code></td>
+</tr>
+<tr>
+<td><code>uninstall cilium</code></td>
+<td></td>
+<td>Before: <code>05-cilium.conflist</code> on the nodes. After: only <code>10-aws.conflist</code>, and a DaemonSet with a Pod network got a ready Pod with an IP address on every node. The cleanup DaemonSet was gone</td>
+</tr>
+<tr>
+<td><code>uninstall crossplane-core</code></td>
+<td>Crossplane 2.5.0</td>
+<td>With a bucket of <code>example-crossplane-webapp</code> in the account: the uninstall stopped, named <code>Bucket/shop-assets</code> and deleted nothing. With the bucket being deleted: it waited, then removed the providers in 34 seconds. Afterwards no provider, no custom resource definition of the AWS providers and no Pod in <code>crossplane</code>. The 21 definitions of Crossplane itself stay, as Helm does with the definitions of a chart</td>
+</tr>
+<tr>
+<td><code>uninstall velero --delete-dependencies</code></td>
+<td>Velero 1.18.2</td>
+<td>With a backup in the bucket (9 objects): the bucket was kept and the command that deletes it was printed. With the bucket empty: it was deleted</td>
+</tr>
+<tr>
+<td><code>install kube-prometheus-stack</code>, <code>install argo-cd</code></td>
+<td></td>
+<td>On Kubernetes 1.37: Grafana health and login 200, Prometheus ready with 31 targets up, Argo CD health 200 and an admin session token</td>
+</tr>
+</tbody>
+</table>
+<p>The demos of <a href="#how-to-run-it-again">the validation script</a> also passed on Kubernetes 1.37: the AWS Load Balancer
+Controller with the 2048 game behind a Network Load Balancer, Karpenter adding and removing a node, kro with ACK
+and its S3 bucket, a public Service, and a Graviton node group. After that, the default version of
+<code>create cluster</code> became 1.37.</p>
+<p>The Bitnami applications (<a href="https://github.com/brunokktro/eksdemo/issues/42">issue 42</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>example-wordpress</code></td>
+<td>Docker Official Images, see above</td>
+</tr>
+<tr>
+<td><code>example-ghost</code></td>
+<td>Docker Official Images, see above</td>
+</tr>
+<tr>
+<td><code>ingress-contour</code></td>
+<td>The chart of the Contour project, see above</td>
+</tr>
+<tr>
+<td><code>keycloak-amg</code></td>
+<td>Still the frozen images of <code>docker.io/bitnamilegacy</code>. An official image exists (<code>quay.io/keycloak/keycloak</code>), but the application relies on the Bitnami chart and its configuration job to create the SAML link with Amazon Managed Grafana. Moving it means writing that configuration again for current Keycloak and checking the login with a Grafana workspace</td>
+</tr>
+</tbody>
+</table>
+<p>What this run found and fixed:</p>
+<ul>
+<li><code>uninstall example-opentofu</code> of a request whose plan failed waited 10 minutes and failed: the controller cannot
+  destroy what it never applied. The uninstall now reads whether a revision was applied, and when none was it
+  removes the request without a destroy. The state Secret is no signal: the controller writes it even when the
+  plan fails.</li>
+<li>Flux leaves archives out of what it fetches, so <code>lambda.zip</code> was missing. With it, the artifact of the whole
+  repository was 4.3 MB, over the 4 MB that tofu-controller can send to its runner. The source now holds only the
+  directory of the module, with its archives.</li>
+<li><code>uninstall argo-rollouts</code> left 5 custom resource definitions, and <code>uninstall ingress-contour</code> the Secrets
+  <code>contourcert</code> and <code>envoycert</code>. Both are removed now.</li>
+<li><code>uninstall crossplane-core</code> refused while a managed resource was still being deleted after its <code>WebApp</code> was
+  gone. It now waits for it.</li>
+<li>An uninstall with <code>--delete-dependencies</code> returns before CloudFormation has deleted the IAM role. An install of
+  the same application started right after sees the role as existing and skips it, and the application then
+  runs without a role. Wait a minute between the two.</li>
+</ul>
 <h2 id="validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup">Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup<a class="headerlink" href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" title="Permanent link">&para;</a></h2>
 <p>One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three <code>m5.xlarge</code> on Amazon Linux 2023),
 created with the released <code>eksdemo</code> 0.22.0 and deleted at the end.</p>

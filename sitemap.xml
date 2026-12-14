@@ -13,7 +13,15 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://brunokktro.github.io/eksdemo/argo-rollouts/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://brunokktro.github.io/eksdemo/auto-mode/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/autoscaling-keda/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
@@ -102,6 +110,10 @@
     </url>
     <url>
          <loc>https://brunokktro.github.io/eksdemo/platform-demo-kro-ack/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/pod-identity/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>

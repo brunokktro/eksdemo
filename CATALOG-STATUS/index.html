@@ -1629,6 +1629,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2132,11 +2216,11 @@
 
 
 <h1 id="catalog-status">Catalog status<a class="headerlink" href="#catalog-status" title="Permanent link">&para;</a></h1>
-<p>Generated 2026-12-13 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
+<p>Generated 2026-12-14 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
 <ul>
 <li><strong>64</strong> chart pins in <code>pkg/application</code></li>
 <li><strong>8</strong> of the 49 resolvable pins are behind upstream</li>
-<li><strong>41</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>headlamp</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
+<li><strong>41</strong> are at the upstream version: <code>argo/rollouts</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>headlamp</code>, <code>ingress/contour</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
 <li><strong>15</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
 </ul>
 <p>A chart behind upstream is not necessarily broken. <a href="../VALIDATED-DEMOS/"><code>VALIDATED-DEMOS.md</code></a> lists the applications that
@@ -2154,24 +2238,10 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 </thead>
 <tbody>
 <tr>
-<td><code>example/wordpress</code></td>
-<td>wordpress</td>
-<td>15.0.13</td>
-<td>34.2.16</td>
-<td>major</td>
-</tr>
-<tr>
 <td><code>falco</code></td>
 <td>falco</td>
 <td>1.19.4</td>
 <td>9.2.2</td>
-<td>major</td>
-</tr>
-<tr>
-<td><code>ingress/contour</code></td>
-<td>contour</td>
-<td>9.0.3</td>
-<td>21.1.4</td>
 <td>major</td>
 </tr>
 <tr>
@@ -2208,6 +2278,20 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>0.1.7</td>
 <td>0.2.29</td>
 <td>minor</td>
+</tr>
+<tr>
+<td><code>argo/cd</code></td>
+<td>argo-cd</td>
+<td>10.20.9</td>
+<td>10.20.12</td>
+<td>patch</td>
+</tr>
+<tr>
+<td><code>argo/workflows</code></td>
+<td>argo-workflows</td>
+<td>2.0.21</td>
+<td>2.0.22</td>
+<td>patch</td>
 </tr>
 </tbody>
 </table>

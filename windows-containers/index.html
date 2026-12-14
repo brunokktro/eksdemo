@@ -1733,6 +1733,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2285,50 +2369,53 @@ components, a Windows node group, and an IIS sample app that only schedules on W
 <li>The container image must match the Windows Server version of the node. <code>example-windows-iis</code> selects nodes by
   OS and Windows build and uses the matching image tag.</li>
 <li>Windows node groups need an x86_64 instance type. Graviton instance types are rejected.</li>
-<li>Windows nodes have no taint. A Linux Pod that does not select Linux nodes can be scheduled on a Windows node,
-  where it stays in <code>ContainerCreating</code>. In a run on 2026-12-12 that happened to the Pod of
-  <code>eksdemo install aws-lb-controller</code>. Install the Linux applications before you add the Windows node group, or
-  cordon the Windows nodes while you install them. <code>example-retail-store</code>, <code>example-dotnet</code> and
-  <code>example-nopcommerce</code> select Linux nodes by themselves.</li>
-<li>To expose an application on a cluster with Windows nodes, use <code>--nlb</code> with the AWS Load Balancer Controller.
-  The Classic Load Balancer that <code>--public</code> creates without the controller also sends requests through the
-  Windows nodes, and those time out. Both points are tracked in
-  <a href="https://github.com/brunokktro/eksdemo/issues/39">issue 39</a>.</li>
+<li>A Windows node group gets the taint <code>os=windows:NoSchedule</code>, so that a Linux Pod that does not select Linux
+  nodes is not scheduled there, where it would stay in <code>ContainerCreating</code>. <code>example-windows-iis</code> and
+  <code>example-dotnet --os windows</code> tolerate the taint. A Windows application of your own needs the same toleration:</li>
 </ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>tolerations:
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>- key: os
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  value: windows
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  effect: NoSchedule
+</code></pre></div>
+<p><code>--no-taints</code> creates the node group without it.
+* The Windows nodes also get the label <code>node.kubernetes.io/exclude-from-external-load-balancers=true</code>, so that a
+  load balancer does not send requests through them: those requests time out. Use <code>--nlb</code> with the AWS Load
+  Balancer Controller to expose an application on a cluster with Windows nodes.</p>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Create the cluster with its default Linux node group.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo create cluster windows-demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>eksdemo create cluster windows-demo
 </code></pre></div>
 <ol>
 <li>Add a Windows node group. Use <code>--dry-run</code> first to see the generated <code>eksctl</code> config.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>eksdemo create nodegroup windows -c windows-demo --os WindowsServer2022FullContainer -i m5.large --nodes 1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>eksdemo create nodegroup windows -c windows-demo --os WindowsServer2022FullContainer -i m5.large --nodes 1
 </code></pre></div>
 <p>Supported values for <code>--os</code>: <code>WindowsServer2022FullContainer</code>, <code>WindowsServer2022CoreContainer</code>,
 <code>WindowsServer2025FullContainer</code>, <code>WindowsServer2025CoreContainer</code>.</p>
 <ol>
 <li>Check that the Windows node joined.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>kubectl get nodes -L kubernetes.io/os,node.kubernetes.io/windows-build
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubectl get nodes -L kubernetes.io/os,node.kubernetes.io/windows-build
 </code></pre></div>
 <ol>
 <li>Install the IIS sample. For Windows Server 2025 nodes add <code>--windows-version 2025</code>.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>eksdemo install example-windows-iis -c windows-demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>eksdemo install example-windows-iis -c windows-demo
 </code></pre></div>
 <p>The first pod start takes several minutes, because the Windows Server Core image is several gigabytes.</p>
 <ol>
 <li>Open the site without exposing it to the internet.</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>kubectl -n windows-iis port-forward svc/windows-iis 8080:80
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl -n windows-iis port-forward svc/windows-iis 8080:80
 </code></pre></div>
 <p>Browse to <code>http://localhost:8080</code> to see the IIS welcome page. The Service is <code>ClusterIP</code>, so nothing is exposed
 outside the cluster.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>eksdemo uninstall example-windows-iis -c windows-demo
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>eksdemo delete cluster windows-demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo uninstall example-windows-iis -c windows-demo
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>eksdemo delete cluster windows-demo
 </code></pre></div>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>

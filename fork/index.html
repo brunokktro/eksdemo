@@ -1629,6 +1629,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2203,7 +2287,7 @@
 <tr>
 <td>Default Kubernetes version</td>
 <td>1.32 (extended support since March 2026)</td>
-<td><strong>1.35</strong></td>
+<td><strong>1.37</strong></td>
 </tr>
 <tr>
 <td><code>--version</code> choices</td>
@@ -2238,7 +2322,7 @@
 <tr>
 <td>Windows containers</td>
 <td><code>--os</code> has no Windows option</td>
-<td>Windows Server 2022 and 2025 node groups, plus the <code>example-windows-iis</code> app (<a href="../windows-containers/">tutorial</a>)</td>
+<td>Windows Server 2022 and 2025 node groups with a taint that keeps Linux Pods off them, plus the <code>example-windows-iis</code> app (<a href="../windows-containers/">tutorial</a>)</td>
 </tr>
 <tr>
 <td>EKS Auto Mode</td>
@@ -2303,12 +2387,32 @@
 <tr>
 <td>Infrastructure as code</td>
 <td>not in the catalog</td>
-<td><code>flux-tofu-controller</code> and <code>example-opentofu</code>: an OpenTofu module in Git, planned and applied by the cluster (<a href="../opentofu/">tutorial</a>)</td>
+<td><code>flux-tofu-controller</code> and <code>example-opentofu</code>: an OpenTofu module in Git, planned and applied by the cluster, that creates a serverless application (<a href="../opentofu/">tutorial</a>)</td>
 </tr>
 <tr>
 <td>Crossplane</td>
 <td>1.16.0 with AWS providers 1.9.0</td>
 <td><strong>2.5.0</strong> with AWS providers 2.10.0, which have the namespaced resources of Crossplane 2</td>
+</tr>
+<tr>
+<td>Scaling and delivery demos</td>
+<td>not in the catalog</td>
+<td><code>example-keda-sqs</code> (workers from zero on an SQS queue, <a href="../autoscaling-keda/">tutorial</a>), <code>argo-rollouts</code> and <code>example-rollout</code> (a canary in steps, <a href="../argo-rollouts/">tutorial</a>), <code>example-pod-identity</code> (an IAM role for one Pod, <a href="../pod-identity/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Bitnami images</td>
+<td><code>docker.io/bitnami</code> images, which Bitnami removed in 2025</td>
+<td><code>example-wordpress</code> and <code>example-ghost</code> on Docker Official Images, <code>ingress-contour</code> on the chart of the Contour project. <code>keycloak-amg</code> stays on the frozen <code>bitnamilegacy</code> images</td>
+</tr>
+<tr>
+<td>API endpoint of the cluster</td>
+<td>open to the internet</td>
+<td><code>create cluster --public-access-cidrs</code> limits it to the addresses you list, and turns on the private endpoint for the nodes</td>
+</tr>
+<tr>
+<td>Leftovers after <code>uninstall</code></td>
+<td>the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket</td>
+<td>removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups)</td>
 </tr>
 <tr>
 <td>Build</td>

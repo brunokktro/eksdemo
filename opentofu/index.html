@@ -1647,6 +1647,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#call-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Call the API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drift" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1753,6 +1764,90 @@
     
   
     Backup and restore with Velero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../autoscaling-keda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale to zero with KEDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-rollouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Canary release with Argo Rollouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pod-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EKS Pod Identity
   
 
     
@@ -2259,6 +2354,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#call-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Call the API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drift" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2346,18 +2452,17 @@ destroys it when the request is deleted.</p>
 <li><a href="https://fluxcd.io/">Flux</a> fetches the module from Git.</li>
 <li><a href="https://flux-iac.github.io/tofu-controller/">tofu-controller</a> runs <code>tofu plan</code> and <code>tofu apply</code> in a Pod, with
   an IAM role of its own, and keeps the state in a Secret of the cluster.</li>
-<li>The module of the example creates one Amazon S3 bucket. It is in this repository:
-  <a href="https://github.com/brunokktro/eksdemo/blob/main/examples/opentofu/bucket/main.tofu"><code>examples/opentofu/bucket/main.tofu</code></a>.</li>
+<li>The module of the example is a small serverless application: an HTTP API in Amazon API Gateway, an AWS Lambda
+  function in Python, and an Amazon DynamoDB table. Each call saves a message in the table and answers with it
+  and with the number of items the table has. The module is in this repository:
+  <a href="https://github.com/brunokktro/eksdemo/tree/main/examples/opentofu/serverless"><code>examples/opentofu/serverless/</code></a>.</li>
 </ul>
-<blockquote>
-<p><strong>Not in a release yet:</strong> the commands of this page are on <code>main</code> and come with the release after v0.22.0.
-Until then, <a href="https://github.com/brunokktro/eksdemo#build-this-fork">build this fork</a> from <code>main</code>.</p>
-</blockquote>
-<p>Everything below was run on 2026-12-13 on a real cluster (us-east-2, Kubernetes 1.35, Flux v2.10.0,
-tofu-controller v0.17.0, OpenTofu v1.12.1). The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
+<p>Everything below was run on 2026-12-14 on a real cluster (us-east-2, Kubernetes 1.35, Flux v2.10.0,
+tofu-controller v0.17.0). The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
 <ol>
 <li><a href="#install">Install</a></li>
 <li><a href="#apply-the-module">Apply the module</a></li>
+<li><a href="#call-the-api">Call the API</a></li>
 <li><a href="#drift">Drift</a></li>
 <li><a href="#approve-a-plan-by-hand">Approve a plan by hand</a></li>
 <li><a href="#clean-up">Clean up</a></li>
@@ -2390,58 +2495,56 @@ tofu-controller v0.17.0, OpenTofu v1.12.1). The results are in <a href="../VALID
 <tbody>
 <tr>
 <td><code>GitRepository</code> <code>example-opentofu</code></td>
-<td>Where the module is: this repository, branch <code>main</code></td>
+<td>Where the module is: this repository, branch <code>main</code>, only the directory of the module</td>
 </tr>
 <tr>
 <td><code>Terraform</code> <code>example-opentofu</code></td>
-<td>The request: plan and apply <code>./examples/opentofu/bucket</code> with these variables, and write the outputs to a Secret</td>
+<td>The request: plan and apply <code>./examples/opentofu/serverless</code> with these variables, and write the outputs to a Secret</td>
 </tr>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubectl -n flux-system get gitrepository,terraform
 </code></pre></div>
-<p>In the run the bucket existed 36 seconds after the install:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>NAME               URL                                     AGE   READY   STATUS
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>example-opentofu   https://github.com/brunokktro/eksdemo   32s   True    stored artifact for revision 'main@sha1:cecfba66...'
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>NAME               READY   STATUS                                     AGE
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>example-opentofu   True    Outputs written: main@sha1:cecfba66...     32s
+<p>In the run the request was Ready 55 seconds after the install, with the table, the function, its role, its log
+group and the API in the account:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>NAME               READY   STATUS                                                        AGE
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>example-opentofu   True    Outputs written: main@sha1:7f8f08b2ca48869ca6d71faadc3bf022ba169eea   55s
 </code></pre></div>
-<p>The outputs of the module are in a Secret, and the state in another one:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>$ kubectl -n flux-system get secret example-opentofu-outputs -o jsonpath='{.data.bucket_arn}' | base64 -d
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>arn:aws:s3:::eksdemo-tofu-&lt;account&gt;-us-east-2-demo
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>$ kubectl -n flux-system get secrets | grep tfstate
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>tfstate-default-example-opentofu
+<h2 id="call-the-api">Call the API<a class="headerlink" href="#call-the-api" title="Permanent link">&para;</a></h2>
+<p>The address of the API is one of the outputs, in a Secret:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>URL=$(kubectl -n flux-system get secret example-opentofu-outputs -o jsonpath='{.data.api_url}' | base64 -d)
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>curl "$URL/?message=hello"
 </code></pre></div>
-<p>And the bucket is in Amazon S3, with the tags that the module gives it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>$ aws s3api get-bucket-tagging --bucket eksdemo-tofu-&lt;account&gt;-&lt;region&gt;-demo
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>eksdemo.io/example=opentofu   eksdemo.io/cluster=demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{"saved": {"id": "75fdfee8-...", "message": "hello", "created": 1797272698, "expires": 1797359098},
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a> "items_in_table": 1, "answered_by": "AWS Lambda, created by OpenTofu"}
 </code></pre></div>
+<p>Call it again with other messages and <code>items_in_table</code> grows. In the run, four calls left four items in the
+table, which the DynamoDB console shows as well.</p>
 <h2 id="drift">Drift<a class="headerlink" href="#drift" title="Permanent link">&para;</a></h2>
-<p>Change the bucket behind the back of the module, for example by removing its tags:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws s3api delete-bucket-tagging --bucket eksdemo-tofu-&lt;account&gt;-&lt;region&gt;-demo
+<p>Change the function behind the back of the module, for example its memory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>aws lambda update-function-configuration --function-name eksdemo-tofu-demo --memory-size 512
 </code></pre></div>
-<p>The controller plans again every minute, sees the difference and applies the module. In the run the tags were
-back 45 seconds later.</p>
+<p>The controller plans again every minute, sees the difference and applies the module. In the run the memory was
+back to 128 MB 91 seconds later.</p>
 <h2 id="approve-a-plan-by-hand">Approve a plan by hand<a class="headerlink" href="#approve-a-plan-by-hand" title="Permanent link">&para;</a></h2>
 <p>With <code>--manual-approval</code> the controller stops after the plan:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>eksdemo uninstall example-opentofu -c demo
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>eksdemo install example-opentofu -c demo --manual-approval
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>kubectl -n flux-system get terraform
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>NAME               READY     STATUS                                                                        AGE
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>example-opentofu   Unknown   Plan generated: set approvePlan: "plan-main-cecfba6625" to approve this plan.   25s
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>NAME               READY     STATUS                                                                         AGE
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>example-opentofu   Unknown   Plan generated: set approvePlan: "plan-main-7f8f08b2ca" to approve this plan.   25s
 </code></pre></div>
-<p>No bucket is created while the plan waits. Approve it by writing its name into the request:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl -n flux-system patch terraform example-opentofu --type merge -p '{"spec":{"approvePlan":"plan-main-cecfba6625"}}'
+<p>Nothing is created in AWS while the plan waits. Approve it by writing its name into the request:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl -n flux-system patch terraform example-opentofu --type merge -p '{"spec":{"approvePlan":"plan-main-7f8f08b2ca"}}'
 </code></pre></div>
-<p>In the run the bucket existed 27 seconds after the approval.</p>
+<p>In the run the application was created and answered 41 seconds after the approval.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>eksdemo uninstall example-opentofu -c demo
 </code></pre></div>
-<p>The uninstall deletes the request first and waits for the controller to run the destroy, about half a minute.
-Only then it removes the Git source and the state. Then uninstall the rest:</p>
+<p>The uninstall deletes the request first and waits for the controller to run the destroy. Only then it removes
+the Git source and the state. In the run it took 46 seconds, and the table, the function, its role, its log
+group and the API were gone. Then uninstall the rest:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>eksdemo uninstall flux-tofu-controller -c demo --delete-dependencies
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>eksdemo uninstall flux-controllers -c demo
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>eksdemo delete cluster demo
@@ -2452,24 +2555,30 @@ Only then it removes the Git source and the state. Then uninstall the rest:</p>
   the history is in Git.</li>
 <li><strong>It is OpenTofu.</strong> The module file ends in <code>.tofu</code>, which only OpenTofu reads, and the image of the runner
   has the <code>tofu</code> binary and no <code>terraform</code> binary.</li>
+<li><strong>A real application.</strong> Three managed services wired together, and <code>curl</code> proves that they work.</li>
 <li><strong>Drift is corrected.</strong> A change made by hand in the console is undone at the next plan.</li>
 <li><strong>A plan can wait for a person.</strong> With <code>--manual-approval</code>, nothing is created until someone approves the
   plan by name.</li>
-<li><strong>Least privilege.</strong> The Pods that run OpenTofu have an IAM role that only allows S3 buckets whose name
-  starts with <code>eksdemo-tofu-</code>.</li>
+<li><strong>Least privilege.</strong> The Pods that run OpenTofu have an IAM role that only allows a table, a function, a role
+  and a log group whose names start with <code>eksdemo-tofu-</code>, and HTTP APIs of API Gateway.</li>
 </ul>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A module of your own: <code>--git-url</code>, <code>--git-branch</code> and <code>--module-path</code> point the example to it. The IAM role
-  of the runner only covers the bucket of the example, so a module that creates anything else needs a role with
-  more permissions.</li>
+<li>The API has no authentication, so that <code>curl</code> works in a demo. It is throttled to 2 requests per second
+  with bursts of 5, and the items expire from the table after a day. Delete the application after the demo.</li>
+<li>A module of your own: <code>--git-url</code>, <code>--git-branch</code> and <code>--module-path</code> point the example to it. Only the
+  directory of the module is fetched, so a module that reads files outside it (<code>../modules</code>) does not work. The
+  IAM role of the runner only covers what the example creates, so a module that creates anything else needs a
+  role with more permissions.</li>
 <li>The repository must be public, or the <code>GitRepository</code> needs a Secret with credentials, which the example
   does not create.</li>
-<li>The module receives three variables: <code>bucket_name</code>, <code>region</code> and <code>cluster</code>.</li>
+<li>The module receives three variables: <code>name</code>, <code>region</code> and <code>cluster</code>.</li>
+<li>The code of the function is <code>handler.py</code>, packed in <code>lambda.zip</code> by <code>build-zip.py</code>. A test of the repository
+  fails when the two differ.</li>
 <li>The object that tofu-controller reconciles is of kind <code>Terraform</code>, a name it keeps from before OpenTofu
   existed.</li>
-<li>After <code>eksdemo uninstall flux-tofu-controller</code>, a Secret named <code>terraform-runner.tls-...</code> stays in the
-  <code>flux-system</code> namespace. It goes away with the namespace or the cluster.</li>
+<li>A request whose plan failed, or that still waits for an approval, is removed by the uninstall without a
+  destroy, since nothing was applied.</li>
 </ul>
 
 
