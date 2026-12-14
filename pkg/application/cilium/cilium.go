@@ -20,14 +20,14 @@ func NewApp() *application.Application {
 			Description: "eBPF-based Networking, Observability, Security",
 		},
 
-		Installer: &installer.HelmInstaller{
+		Installer: &installerWithCleanup{&installer.HelmInstaller{
 			ChartName:     "cilium",
 			ReleaseName:   "cilium",
 			RepositoryURL: "https://helm.cilium.io/",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
 			},
-		},
+		}},
 	}
 	app.Options, app.Flags = newOptions()
 
