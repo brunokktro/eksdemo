@@ -4,6 +4,8 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
@@ -23,6 +25,18 @@ func NewApp() *application.Application {
 			Description: "Kubernetes-based Event Driven Autoscaling",
 		},
 
+		Dependencies: []*resource.Resource{
+			irsa.NewResourceWithOptions(&irsa.IrsaOptions{
+				CommonOptions: resource.CommonOptions{
+					Name: "keda-irsa",
+				},
+				PolicyType: irsa.PolicyDocument,
+				PolicyDocTemplate: &template.TextTemplate{
+					Template: policyDocument,
+				},
+			}),
+		},
+
 		Installer: &installer.HelmInstaller{
 			ChartName:     "keda",
 			ReleaseName:   "autoscaling-keda",
@@ -38,7 +52,22 @@ func NewApp() *application.Application {
 	return app
 }
 
+// What the KEDA operator may read to decide how many replicas a workload needs: the length of SQS queues and
+// CloudWatch metrics. It changes nothing in AWS.
+const policyDocument = `
+Version: "2012-10-17"
+Statement:
+- Effect: Allow
+  Action:
+  - sqs:GetQueueAttributes
+  - cloudwatch:GetMetricData
+  Resource: "*"
+`
+
 const valuesTemplate = `---
 serviceAccount:
-  name: {{ .ServiceAccount }}
+  operator:
+    name: {{ .ServiceAccount }}
+    annotations:
+      {{ .IrsaAnnotation }}
 `

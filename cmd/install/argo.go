@@ -3,6 +3,7 @@ package install
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/argo/cd"
+	"github.com/brunokktro/eksdemo/pkg/application/argo/rollouts"
 	"github.com/brunokktro/eksdemo/pkg/application/argo/workflows"
 	"github.com/spf13/cobra"
 )
@@ -44,6 +45,7 @@ func NewUninstallArgoCmd() *cobra.Command {
 func init() {
 	argoApps = []func() *application.Application{
 		cd.NewApp,
+		rollouts.NewApp,
 		workflows.NewApp,
 		workflows.NewAppWithCognito,
 	}

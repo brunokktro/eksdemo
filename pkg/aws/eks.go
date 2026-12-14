@@ -251,3 +251,56 @@ func (c *EKSClient) DescribeAddonUpdate(clusterName, addonName, updateID string)
 
 	return out.Update, nil
 }
+
+// Creates an Amazon EKS add-on with its default version and configuration.
+func (c *EKSClient) CreateAddon(clusterName, addonName string) error {
+	_, err := c.Client.CreateAddon(context.Background(), &eks.CreateAddonInput{
+		AddonName:   aws.String(addonName),
+		ClusterName: aws.String(clusterName),
+	})
+
+	return err
+}
+
+// Creates an EKS Pod Identity association between a service account in an Amazon EKS cluster and an IAM role.
+func (c *EKSClient) CreatePodIdentityAssociation(clusterName, namespace, serviceAccount, roleArn string) error {
+	_, err := c.Client.CreatePodIdentityAssociation(context.Background(), &eks.CreatePodIdentityAssociationInput{
+		ClusterName:    aws.String(clusterName),
+		Namespace:      aws.String(namespace),
+		ServiceAccount: aws.String(serviceAccount),
+		RoleArn:        aws.String(roleArn),
+	})
+
+	return err
+}
+
+// Deletes an EKS Pod Identity association.
+func (c *EKSClient) DeletePodIdentityAssociation(clusterName, associationID string) error {
+	_, err := c.Client.DeletePodIdentityAssociation(context.Background(), &eks.DeletePodIdentityAssociationInput{
+		AssociationId: aws.String(associationID),
+		ClusterName:   aws.String(clusterName),
+	})
+
+	return err
+}
+
+// Lists the EKS Pod Identity associations of a service account in a cluster.
+func (c *EKSClient) ListPodIdentityAssociations(clusterName, namespace, serviceAccount string) ([]types.PodIdentityAssociationSummary, error) {
+	associations := []types.PodIdentityAssociationSummary{}
+
+	paginator := eks.NewListPodIdentityAssociationsPaginator(c.Client, &eks.ListPodIdentityAssociationsInput{
+		ClusterName:    aws.String(clusterName),
+		Namespace:      aws.String(namespace),
+		ServiceAccount: aws.String(serviceAccount),
+	})
+
+	for paginator.HasMorePages() {
+		out, err := paginator.NextPage(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		associations = append(associations, out.Associations...)
+	}
+
+	return associations, nil
+}

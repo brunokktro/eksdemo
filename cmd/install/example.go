@@ -9,13 +9,16 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/game_2048"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ghost"
 	"github.com/brunokktro/eksdemo/pkg/application/example/inflate"
+	"github.com/brunokktro/eksdemo/pkg/application/example/keda_sqs"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/opentofu"
+	"github.com/brunokktro/eksdemo/pkg/application/example/pod_identity"
 	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
 	"github.com/brunokktro/eksdemo/pkg/application/example/retail_store"
+	"github.com/brunokktro/eksdemo/pkg/application/example/rollout"
 	"github.com/brunokktro/eksdemo/pkg/application/example/sparkpi"
 	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
 	"github.com/brunokktro/eksdemo/pkg/application/example/wordpress"
@@ -70,10 +73,13 @@ func init() {
 		nitro_sandbox.NewApp,
 		nopcommerce.NewApp,
 		opentofu.NewApp,
+		keda_sqs.NewApp,
 		kro_webapp.NewApp,
 		kube_ops_view.NewApp,
+		pod_identity.NewApp,
 		podinfo.NewApp,
 		retail_store.NewApp,
+		rollout.NewApp,
 		sparkpi.NewApp,
 		windows_iis.NewApp,
 		wordpress.NewApp,
