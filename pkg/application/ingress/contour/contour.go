@@ -9,9 +9,9 @@ import (
 
 // Docs:    https://projectcontour.io/docs/
 // GitHub:  https://github.com/projectcontour/contour
-// Helm:    https://github.com/bitnami/charts/tree/master/bitnami/contour
-// Repo:    docker.io/bitnami/contour, docker.io/bitnami/envoy
-// Version: Latest is Chart 9.0.3, Contour v1.22.0 (as of 08/20/22)
+// Helm:    https://github.com/projectcontour/helm-charts/tree/main/charts/contour (the chart of the project)
+// Repo:    ghcr.io/projectcontour/contour, docker.io/envoyproxy/envoy
+// Version: Latest is Chart 0.9.0, Contour v1.33.8 (as of 12/14/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -24,7 +24,7 @@ func NewApp() *application.Application {
 		Installer: &installer.HelmInstaller{
 			ChartName:     "contour",
 			ReleaseName:   "ingress-contour",
-			RepositoryURL: "https://charts.bitnami.com/bitnami",
+			RepositoryURL: "https://projectcontour.github.io/helm-charts",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
 			},
@@ -35,18 +35,11 @@ func NewApp() *application.Application {
 	return app
 }
 
+// The Envoy image is the one the chart version was written for, so the two cannot drift apart.
 const valuesTemplate = `---
 fullnameOverride: contour
-# Bitnami moved its images out of docker.io/bitnami in 2025. The tags this chart was written for are kept,
-# frozen, under docker.io/bitnamilegacy.
 contour:
   image:
-    repository: bitnamilegacy/contour
     tag: {{ .Version }}
   replicaCount: {{ .Replicas }}
-envoy:
-  image:
-    repository: bitnamilegacy/envoy
-  service:
-    annotations: {}
 `

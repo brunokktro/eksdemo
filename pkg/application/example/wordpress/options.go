@@ -8,8 +8,19 @@ import (
 type WordpressOptions struct {
 	application.ApplicationOptions
 
+	CLIVersion        string
+	MariaDBVersion    string
 	StorageClass      string
 	WordpressPassword string
+}
+
+// SiteURL is the address that WP-CLI writes at the install. WordPress then takes the address from each request,
+// so it only matters for the first page.
+func (o *WordpressOptions) SiteURL() string {
+	if o.IngressHost != "" {
+		return "https://" + o.IngressHost
+	}
+	return "http://localhost:8080"
 }
 
 func NewOptions() (options *WordpressOptions, flags cmd.Flags) {
@@ -17,14 +28,14 @@ func NewOptions() (options *WordpressOptions, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			DisableServiceAccountFlag: true,
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "15.0.13",
-				Latest:        "6.0.1",
-				PreviousChart: "15.0.4",
-				Previous:      "6.0.0",
+				Latest:   "7.2.0",
+				Previous: "7.1.5",
 			},
 			ExposeIngressAndLoadBalancer: true,
 			Namespace:                    "wordpress",
 		},
+		CLIVersion:     "3.0.1",
+		MariaDBVersion: "11.8.10",
 	}
 
 	flags = cmd.Flags{

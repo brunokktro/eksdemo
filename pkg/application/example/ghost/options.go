@@ -11,8 +11,10 @@ import (
 type Options struct {
 	application.ApplicationOptions
 
-	StorageClass  string
+	AdminEmail    string
 	GhostPassword string
+	MySQLVersion  string
+	StorageClass  string
 }
 
 func newOptions() (options *Options, flags cmd.Flags) {
@@ -20,28 +22,28 @@ func newOptions() (options *Options, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			DisableServiceAccountFlag: true,
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "19.5.5",
-				Latest:        "5.62.0",
-				PreviousChart: "19.5.5",
-				Previous:      "5.62.0",
+				Latest:   "6.83.0",
+				Previous: "6.82.0",
 			},
 			ExposeIngressOnly: true,
 			Namespace:         "ghost",
 		},
+		AdminEmail:   "admin@example.com",
+		MySQLVersion: "8.4.13",
 	}
 
 	flags = cmd.Flags{
 		&cmd.StringFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "storage-class",
-				Description: "StorageClass for WordPress and MariaDB Persistent Volumes",
+				Description: "StorageClass for Ghost and MySQL Persistent Volumes",
 			},
 			Option: &options.StorageClass,
 		},
 		&cmd.StringFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "ghost-pass",
-				Description: "Ghost admin password",
+				Description: "Ghost admin password, at least 10 characters and not a common one: Ghost refuses those",
 				Required:    true,
 				Shorthand:   "P",
 				Validate: func(_ *cobra.Command, _ []string) error {

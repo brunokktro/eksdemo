@@ -15,7 +15,7 @@ import (
 // Repo:    https://gallery.ecr.aws/kubecost/cost-model
 // Repo:    https://gallery.ecr.aws/kubecost/frontend
 // Repo:    https://gallery.ecr.aws/kubecost/prometheus
-// Repo:    https://gallery.ecr.aws/bitnami/configmap-reload
+// Repo:    https://github.com/jimmidyson/configmap-reload (ghcr.io/jimmidyson/configmap-reload)
 // Version: Latest is Chart/App 1.103.3 (as of 5/24/23)
 
 func NewApp() *application.Application {
@@ -97,8 +97,8 @@ prometheus:
     prometheus:
       enabled: false
       image:
-        repository: public.ecr.aws/bitnami/configmap-reload
-        tag: 0.7.1
+        repository: ghcr.io/jimmidyson/configmap-reload
+        tag: v0.15.0
   nodeExporter:
     enabled: {{ .EnableNodeExporter }}
     fullnameOverride: kubecost-prometheus-node-exporter

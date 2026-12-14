@@ -15,10 +15,10 @@ func newOptions() (options *ContourOptions, flags cmd.Flags) {
 	options = &ContourOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "9.0.3",
-				Latest:        "1.22.0",
-				PreviousChart: "9.0.3",
-				Previous:      "1.22.0",
+				LatestChart:   "0.9.0",
+				Latest:        "v1.33.8",
+				PreviousChart: "0.9.0",
+				Previous:      "v1.33.8",
 			},
 			DisableServiceAccountFlag: true,
 			Namespace:                 "projectcontour",
