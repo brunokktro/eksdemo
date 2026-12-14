@@ -116,6 +116,17 @@ secretsEncryption:
 vpc:
   cidr: {{ .VpcCidr }}
   hostnameType: {{ .HostnameType }}
+{{- if .PublicAccessCIDRs }}
+  # The nodes are in private subnets and would reach a restricted public endpoint through the NAT gateway,
+  # whose address is not in the list. With private access they reach it inside the VPC.
+  clusterEndpoints:
+    publicAccess: true
+    privateAccess: true
+  publicAccessCIDRs:
+{{- range .PublicAccessCIDRs }}
+  - {{ . }}
+{{- end }}
+{{- end }}
 
 {{- if .Zones }}
 availabilityZones:

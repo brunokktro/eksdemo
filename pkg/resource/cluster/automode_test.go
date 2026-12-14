@@ -96,3 +96,29 @@ func TestAutoModeClasses(t *testing.T) {
 		t.Error("the StorageClass is not the default class")
 	}
 }
+
+// A restricted public endpoint needs private access too: the nodes are in private subnets and reach the public
+// endpoint through the NAT gateway, whose address is not in the list, so they would never join.
+func TestEksctlConfigPublicAccessCIDRs(t *testing.T) {
+	out := render(t, func(o *ClusterOptions) { o.PublicAccessCIDRs = []string{"203.0.113.10/32", "198.51.100.0/24"} })
+
+	var config struct {
+		VPC struct {
+			ClusterEndpoints  map[string]bool `json:"clusterEndpoints"`
+			PublicAccessCIDRs []string        `json:"publicAccessCIDRs"`
+		} `json:"vpc"`
+	}
+	if err := yaml.Unmarshal([]byte(out), &config); err != nil {
+		t.Fatalf("config is not YAML: %v\n%s", err, out)
+	}
+	if len(config.VPC.PublicAccessCIDRs) != 2 || config.VPC.PublicAccessCIDRs[0] != "203.0.113.10/32" {
+		t.Errorf("publicAccessCIDRs = %v, want the two CIDRs", config.VPC.PublicAccessCIDRs)
+	}
+	if !config.VPC.ClusterEndpoints["publicAccess"] || !config.VPC.ClusterEndpoints["privateAccess"] {
+		t.Errorf("clusterEndpoints = %v, want public and private access", config.VPC.ClusterEndpoints)
+	}
+
+	if def := render(t, func(o *ClusterOptions) {}); strings.Contains(def, "clusterEndpoints") || strings.Contains(def, "publicAccessCIDRs") {
+		t.Errorf("default config restricts the endpoint:\n%s", def)
+	}
+}

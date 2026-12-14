@@ -43,6 +43,7 @@ type ClusterOptions struct {
 	KeepLogs             bool
 	HybridGatewayID      string
 	HybridNodeCIDRs      []string
+	PublicAccessCIDRs    []string
 	HybridPodCIDRs       []string
 	IPv6                 bool
 	KMSKeyAlias          string
@@ -66,7 +67,7 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 	options := &ClusterOptions{
 		CommonOptions: resource.CommonOptions{
 			ClusterFlagDisabled: true,
-			KubernetesVersion:   "1.35",
+			KubernetesVersion:   "1.37",
 		},
 
 		HostnameType:     string(types.HostnameTypeResourceName),
@@ -228,6 +229,22 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 				Description: "list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c",
 			},
 			Option: &options.Zones,
+		},
+		&cmd.StringSliceFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name: "public-access-cidrs",
+				Description: "CIDRs allowed to reach the public API endpoint, for example your own address with /32 " +
+					"(default is open to the internet). Also turns on private access for the nodes",
+				Validate: func(_ *cobra.Command, _ []string) error {
+					for _, cidr := range options.PublicAccessCIDRs {
+						if _, _, err := net.ParseCIDR(cidr); err != nil {
+							return fmt.Errorf("%q in --public-access-cidrs is not a CIDR such as 203.0.113.10/32", cidr)
+						}
+					}
+					return nil
+				},
+			},
+			Option: &options.PublicAccessCIDRs,
 		},
 		&cmd.StringSliceFlag{
 			CommandFlag: cmd.CommandFlag{
