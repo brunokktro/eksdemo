@@ -34,5 +34,5 @@ kind: Provider
 metadata:
   name: upbound-provider-family-aws
 spec:
-  package: xpkg.upbound.io/upbound/provider-family-aws:{{ .Version }}
+  package: xpkg.crossplane.io/crossplane-contrib/provider-family-aws:{{ .Version }}
 `

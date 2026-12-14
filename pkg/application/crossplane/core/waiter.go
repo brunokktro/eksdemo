@@ -47,6 +47,23 @@ func waitForProviderConfigCRD() *resource.Resource {
 	}
 }
 
+// The ClusterProviderConfig is what the namespaced managed resources of Crossplane 2 use.
+func waitForClusterProviderConfigCRD() *resource.Resource {
+	return &resource.Resource{
+		Options: &resource.CommonOptions{
+			Name: "wait-for-cluster-provider-config-crd",
+		},
+
+		Manager: &WaitManager{
+			CRD:         "ClusterProviderConfig",
+			Group:       "aws.m.upbound.io",
+			Resource:    "clusterproviderconfigs",
+			Version:     "v1beta1",
+			WaitSeconds: 200,
+		},
+	}
+}
+
 type WaitManager struct {
 	CRD         string
 	DryRun      bool

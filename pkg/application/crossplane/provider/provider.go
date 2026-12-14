@@ -85,7 +85,7 @@ kind: Provider
 metadata:
   name: provider-aws-{{ .ProviderName }}
 spec:
-  package: xpkg.upbound.io/upbound/provider-aws-{{ .ProviderName }}:{{ .Version }}
+  package: xpkg.crossplane.io/crossplane-contrib/provider-aws-{{ .ProviderName }}:{{ .Version }}
   runtimeConfigRef:
     name: aws-{{ .ProviderName }}
 `

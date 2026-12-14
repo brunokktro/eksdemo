@@ -1,0 +1,222 @@
+package opentofu
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/crossplane/core"
+	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/installer"
+	"github.com/brunokktro/eksdemo/pkg/kubernetes"
+	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/template"
+	api_errors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/client-go/dynamic"
+)
+
+// The name of the GitRepository and of the Terraform object of the example.
+const objectName = "example-opentofu"
+
+// The Secret in which tofu-controller keeps the OpenTofu state of the object, in the workspace "default".
+const stateSecretName = "tfstate-default-" + objectName
+
+var (
+	terraformsGVR = schema.GroupVersionResource{Group: "infra.contrib.fluxcd.io", Version: "v1alpha2", Resource: "terraforms"}
+	secretsGVR    = schema.GroupVersionResource{Version: "v1", Resource: "secrets"}
+)
+
+// Docs: https://flux-iac.github.io/tofu-controller/use-tf-controller/
+// Docs: https://opentofu.org/docs/
+
+type Options struct {
+	application.ApplicationOptions
+
+	GitURL       string
+	GitBranch    string
+	ModulePath   string
+	ManualAccept bool
+}
+
+// PreDependencies on uninstall deletes the Terraform object and waits until tofu-controller has destroyed what the
+// module created. The uninstall that follows removes the GitRepository, and without the module the controller
+// cannot run the destroy: the object would stay with its finalizer and the bucket would stay in the account.
+func (o *Options) PreDependencies(action application.Action) error {
+	if action != application.Uninstall {
+		return o.ApplicationOptions.PreDependencies(action)
+	}
+
+	client, err := kubernetes.DynamicClient(o.KubeContext())
+	if err != nil {
+		return fmt.Errorf("failed creating kubernetes dynamic client: %w", err)
+	}
+
+	return destroyFirst(client, o.Namespace, 10*time.Minute, 3*time.Second)
+}
+
+func destroyFirst(client dynamic.Interface, namespace string, timeout, interval time.Duration) error {
+	terraforms := client.Resource(terraformsGVR).Namespace(namespace)
+
+	err := terraforms.Delete(context.Background(), objectName, metav1.DeleteOptions{})
+	if api_errors.IsNotFound(err) {
+		return deleteState(client, namespace)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to delete Terraform object %q: %w", objectName, err)
+	}
+
+	fmt.Printf("Waiting up to %s for tofu-controller to destroy what the module created...", timeout)
+	deadline := time.Now().Add(timeout)
+
+	for {
+		_, err := terraforms.Get(context.Background(), objectName, metav1.GetOptions{})
+		if api_errors.IsNotFound(err) {
+			fmt.Println("done")
+			return deleteState(client, namespace)
+		}
+
+		if time.Now().After(deadline) {
+			fmt.Println()
+			return fmt.Errorf("the Terraform object %q still exists after %s, so the resources of the module were not "+
+				"destroyed. The GitRepository was kept, because the destroy needs it. See what the controller says with "+
+				"`kubectl -n %s describe terraform %s`, then run the uninstall again", objectName, timeout, namespace, objectName)
+		}
+
+		time.Sleep(interval)
+	}
+}
+
+// deleteState removes the state that tofu-controller leaves behind. It runs only when the Terraform object is gone,
+// which means that the destroy ended and the state describes nothing.
+func deleteState(client dynamic.Interface, namespace string) error {
+	err := client.Resource(secretsGVR).Namespace(namespace).Delete(context.Background(), stateSecretName, metav1.DeleteOptions{})
+	if err != nil && !api_errors.IsNotFound(err) {
+		return fmt.Errorf("failed to delete the state Secret %q: %w", stateSecretName, err)
+	}
+	return nil
+}
+
+func NewApp() *application.Application {
+	options := &Options{
+		ApplicationOptions: application.ApplicationOptions{
+			DisableServiceAccountFlag: true,
+			DisableVersionFlag:        true,
+			Namespace:                 "flux-system",
+		},
+		GitURL:     "https://github.com/brunokktro/eksdemo",
+		GitBranch:  "main",
+		ModulePath: "./examples/opentofu/bucket",
+	}
+
+	return &application.Application{
+		Command: cmd.Command{
+			Parent:      "example",
+			Name:        "opentofu",
+			Description: "S3 bucket that OpenTofu creates from a module in Git, through tofu-controller",
+			Aliases:     []string{"tofu"},
+		},
+
+		Dependencies: []*resource.Resource{
+			{
+				Options: &resource.CommonOptions{
+					Name: "check-for-tofu-controller",
+				},
+				Manager: &core.CheckResourceManager{
+					Name:     "tofu-controller",
+					Message:  "please install \"flux-controllers\" and \"flux-tofu-controller\" first",
+					Group:    "infra.contrib.fluxcd.io",
+					Resource: "terraforms",
+					Version:  "v1alpha2",
+				},
+			},
+		},
+
+		Flags: cmd.Flags{
+			&cmd.StringFlag{
+				CommandFlag: cmd.CommandFlag{
+					Name:        "git-url",
+					Description: "Git repository that has the OpenTofu module",
+				},
+				Option: &options.GitURL,
+			},
+			&cmd.StringFlag{
+				CommandFlag: cmd.CommandFlag{
+					Name:        "git-branch",
+					Description: "branch of the Git repository",
+				},
+				Option: &options.GitBranch,
+			},
+			&cmd.StringFlag{
+				CommandFlag: cmd.CommandFlag{
+					Name:        "module-path",
+					Description: "directory of the module in the repository",
+				},
+				Option: &options.ModulePath,
+			},
+			&cmd.BoolFlag{
+				CommandFlag: cmd.CommandFlag{
+					Name:        "manual-approval",
+					Description: "stop after the plan and wait for an approval, instead of applying it",
+				},
+				Option: &options.ManualAccept,
+			},
+		},
+
+		Installer: &installer.ManifestInstaller{
+			AppName: "example-opentofu",
+			ResourceTemplate: &template.TextTemplate{
+				Template: manifestTemplate,
+			},
+		},
+
+		Options: options,
+	}
+}
+
+// The GitRepository is the source of the module, the Terraform object is the request to plan and apply it.
+// The bucket name carries the account and the Region because bucket names are global, and starts with the
+// prefix that the IAM role of the runner allows. The state is kept in a Secret of the cluster.
+const manifestTemplate = `---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: example-opentofu
+  namespace: {{ .Namespace }}
+spec:
+  interval: 1m
+  url: {{ .GitURL }}
+  ref:
+    branch: {{ .GitBranch }}
+---
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: example-opentofu
+  namespace: {{ .Namespace }}
+spec:
+  interval: 1m
+  retryInterval: 20s
+{{- if .ManualAccept }}
+  approvePlan: ""
+{{- else }}
+  approvePlan: auto
+{{- end }}
+  destroyResourcesOnDeletion: true
+  path: {{ .ModulePath }}
+  sourceRef:
+    kind: GitRepository
+    name: example-opentofu
+    namespace: {{ .Namespace }}
+  vars:
+  - name: bucket_name
+    value: eksdemo-tofu-{{ .Account }}-{{ .Region }}-{{ .ClusterName }}
+  - name: region
+    value: {{ .Region }}
+  - name: cluster
+    value: {{ .ClusterName }}
+  writeOutputsToSecret:
+    name: example-opentofu-outputs
+`

@@ -41,6 +41,7 @@ func NewApp() *application.Application {
 			waitForProviderCRD(),
 			providerFamilyAWS(options),
 			waitForProviderConfigCRD(),
+			waitForClusterProviderConfigCRD(),
 			defaultProviderConfig(),
 		},
 	}

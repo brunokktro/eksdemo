@@ -22,7 +22,7 @@ func newOptions() (options *Options, flags cmd.Flags) {
 			DisableServiceAccountFlag: true,
 			Namespace:                 "crossplane",
 		},
-		ProviderVersion: "v1.9.0",
+		ProviderVersion: "v2.10.0",
 	}
 
 	flags = cmd.Flags{

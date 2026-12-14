@@ -15,8 +15,8 @@ func newOptions(provider string) *Options {
 	return &Options{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				Latest:   "v1.9.0",
-				Previous: "v1.8.0",
+				Latest:   "v2.10.0",
+				Previous: "v1.9.0",
 			},
 			DisableServiceAccountFlag: true,
 			Namespace:                 "crossplane",

@@ -4,6 +4,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/flux/flux_controllers"
 	"github.com/brunokktro/eksdemo/pkg/application/flux/flux_sync"
+	"github.com/brunokktro/eksdemo/pkg/application/flux/tofu_controller"
 	"github.com/spf13/cobra"
 )
 
@@ -45,5 +46,6 @@ func init() {
 	fluxApps = []func() *application.Application{
 		flux_controllers.NewApp,
 		flux_sync.NewApp,
+		tofu_controller.NewApp,
 	}
 }
