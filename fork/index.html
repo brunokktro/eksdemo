@@ -61,6 +61,23 @@
 
     
     
+  
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eksdemo">
+  <meta property="og:title" content="What changed in this fork | eksdemo">
+  <meta property="og:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta property="og:url" content="https://brunokktro.github.io/eksdemo/fork/">
+  <meta property="og:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What changed in this fork | eksdemo">
+  <meta name="twitter:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta name="twitter:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+
   </head>
   
   
@@ -1500,6 +1517,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform-demo-crossplane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform demo with Crossplane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentofu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTofu from Git
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with Kyverno
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup and restore with Velero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2169,7 +2298,17 @@
 <tr>
 <td>Platform demo</td>
 <td>not in the catalog</td>
-<td><code>kro</code> and <code>example-kro-webapp</code>: your own API on top of Kubernetes and ACK resources (<a href="../platform-demo-kro-ack/">tutorial</a>)</td>
+<td>Your own API on top of Kubernetes and AWS resources, built twice: with kro and ACK (<a href="../platform-demo-kro-ack/">tutorial</a>) and with Crossplane 2 (<a href="../platform-demo-crossplane/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Infrastructure as code</td>
+<td>not in the catalog</td>
+<td><code>flux-tofu-controller</code> and <code>example-opentofu</code>: an OpenTofu module in Git, planned and applied by the cluster (<a href="../opentofu/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Crossplane</td>
+<td>1.16.0 with AWS providers 1.9.0</td>
+<td><strong>2.5.0</strong> with AWS providers 2.10.0, which have the namespaced resources of Crossplane 2</td>
 </tr>
 <tr>
 <td>Build</td>

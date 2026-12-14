@@ -717,14 +717,14 @@
      "name": "provider-version",
      "short": "",
      "type": "string",
-     "desc": "version of provider-family-aws (default \"v1.9.0\")",
-     "default": "v1.9.0"
+     "desc": "version of provider-family-aws (default \"v2.10.0\")",
+     "default": "v2.10.0"
     }
    ],
-   "tutorial": "",
+   "tutorial": "platform-demo-crossplane.md",
    "validated": {
     "date": "2026-12-13",
-    "checked": "From major 1 to 2. The AWS provider family package was installed after the chart and its Pod ran"
+    "checked": "The provider family became healthy, and both provider configurations were created: `ProviderConfig` for cluster-scoped managed resources and `ClusterProviderConfig` for the namespaced ones"
    }
   },
   {
@@ -736,7 +736,7 @@
    "desc": "Crossplane EC2 Provider",
    "category": "Platform",
    "chart": "",
-   "version": "v1.9.0",
+   "version": "v2.10.0",
    "options": [],
    "tutorial": "",
    "validated": null
@@ -750,7 +750,7 @@
    "desc": "Crossplane IAM Provider",
    "category": "Platform",
    "chart": "",
-   "version": "v1.9.0",
+   "version": "v2.10.0",
    "options": [],
    "tutorial": "",
    "validated": null
@@ -764,10 +764,13 @@
    "desc": "Crossplane S3 Provider",
    "category": "Platform",
    "chart": "",
-   "version": "v1.9.0",
+   "version": "v2.10.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Healthy 41 seconds after the install, with its IAM role. `uninstall --delete-dependencies` removed the role"
+   }
   },
   {
    "id": "example-ascp",
@@ -797,6 +800,31 @@
    ],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-crossplane-webapp",
+   "command": "eksdemo install example-crossplane-webapp -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "crossplane-webapp",
+   "desc": "WebApp API built with Crossplane: Deployment, Service and an optional S3 bucket",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "api-style",
+     "short": "",
+     "type": "string",
+     "desc": "v2: a namespaced WebApp with namespaced resources behind it. v1: the Crossplane 1 way, a claim in front of cluster-scoped resources (default \"v2\")",
+     "default": "v2"
+    }
+   ],
+   "tutorial": "platform-demo-crossplane.md",
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "Two `WebApp` objects were Ready 10 seconds after the `apply`: Deployments with 2 and 3 replicas, Services that served the page, and an S3 bucket only for the one that asked for it. A change of `replicas` was applied, a deleted Deployment was back after 1 second, and deleting the objects removed the bucket from Amazon S3. With `--api-style v1`, a claim in a namespace was Ready after 4 seconds, with a cluster-scoped composite resource and bucket behind it, and deleting the claim removed everything"
+   }
   },
   {
    "id": "example-dotnet",
@@ -1319,6 +1347,52 @@
    }
   },
   {
+   "id": "example-opentofu",
+   "command": "eksdemo install example-opentofu -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "opentofu",
+   "desc": "S3 bucket that OpenTofu creates from a module in Git, through tofu-controller",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "git-branch",
+     "short": "",
+     "type": "string",
+     "desc": "branch of the Git repository (default \"main\")",
+     "default": "main"
+    },
+    {
+     "name": "git-url",
+     "short": "",
+     "type": "string",
+     "desc": "Git repository that has the OpenTofu module (default \"https://github.com/brunokktro/eksdemo\")",
+     "default": "https://github.com/brunokktro/eksdemo"
+    },
+    {
+     "name": "manual-approval",
+     "short": "",
+     "type": "bool",
+     "desc": "stop after the plan and wait for an approval, instead of applying it",
+     "default": ""
+    },
+    {
+     "name": "module-path",
+     "short": "",
+     "type": "string",
+     "desc": "directory of the module in the repository (default \"./examples/opentofu/bucket\")",
+     "default": "./examples/opentofu/bucket"
+    }
+   ],
+   "tutorial": "opentofu.md",
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With `--manual-approval` no bucket was created until the plan was approved, then it existed after 27 seconds. `uninstall` waited for the destroy (34 seconds) and left no bucket, no object and no state"
+   }
+  },
+  {
    "id": "example-podinfo",
    "command": "eksdemo install example-podinfo -c <cluster>",
    "group": "example",
@@ -1553,7 +1627,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The home page and the login form were served through the Service"
+   }
   },
   {
    "id": "external-dns",
@@ -1655,6 +1732,23 @@
    "validated": {
     "date": "2026-12-13",
     "checked": "With the controllers installed: the kustomization of a public repository was applied, its Deployment had 1 available replica, and the uninstall pruned it"
+   }
+  },
+  {
+   "id": "flux-tofu-controller",
+   "command": "eksdemo install flux-tofu-controller -c <cluster>",
+   "group": "flux",
+   "group_desc": "GitOps family of projects",
+   "name": "tofu-controller",
+   "desc": "Flux controller that plans and applies OpenTofu modules from Git",
+   "category": "GitOps",
+   "chart": "0.17.0",
+   "version": "v0.17.0",
+   "options": [],
+   "tutorial": "opentofu.md",
+   "validated": {
+    "date": "2026-12-13",
+    "checked": "The controller rolled out and the service account of its runner Pods had the IAM role. The runner image has the `tofu` binary and no `terraform` binary"
    }
   },
   {
@@ -2198,7 +2292,7 @@
    "tutorial": "install-kube-prometheus.md",
    "validated": {
     "date": "2026-12-13",
-    "checked": "The 5 workloads rolled out and the workspace of Amazon Managed Service for Prometheus was created. That metrics reach the workspace was not checked"
+    "checked": "150 seconds after the install, a query to the workspace of Amazon Managed Service for Prometheus returned `kube_pod_info` for 22 Pods"
    }
   },
   {
@@ -2486,10 +2580,10 @@
    "chart": "3.10.0",
    "version": "v1.20.0",
    "options": [],
-   "tutorial": "",
+   "tutorial": "policy-guardrails.md",
    "validated": {
     "date": "2026-12-13",
-    "checked": "Chart 3 has one section for each controller. The service account name moved to `admissionController.rbac.serviceAccount.name`, and the images are the ones of the chart"
+    "checked": "With the policy of `examples/kyverno/disallow-privileged.yaml`: a privileged Pod was refused with the message of the policy, a Deployment patched to privileged was refused, and a regular Pod ran. `uninstall` left no webhook configuration"
    }
   },
   {
@@ -2780,10 +2874,10 @@
      "default": "v1.14.5"
     }
    ],
-   "tutorial": "",
+   "tutorial": "backup-restore.md",
    "validated": {
     "date": "2026-12-13",
-    "checked": "The default of `--plugin-version` is now v1.14.5, the AWS plugin for Velero 1.18"
+    "checked": "A backup of the `podinfo` namespace was Completed after 14 seconds with 18 items and 9 files in the bucket. The namespace was deleted, and a restore was Completed after 15 seconds: the Deployment ran again and a ConfigMap created by hand had its content"
    }
   },
   {

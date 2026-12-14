@@ -61,6 +61,23 @@
 
     
     
+  
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eksdemo">
+  <meta property="og:title" content="What was run and checked | eksdemo">
+  <meta property="og:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta property="og:url" content="https://brunokktro.github.io/eksdemo/VALIDATED-DEMOS/">
+  <meta property="og:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What was run and checked | eksdemo">
+  <meta name="twitter:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta name="twitter:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+
   </head>
   
   
@@ -656,6 +673,28 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-new-cluster-looked-at-the-way-a-security-scanner-does-on-2026-12-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A new cluster, looked at the way a security scanner does, on 2026-12-13
       
     </span>
   </a>
@@ -1728,6 +1767,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform-demo-crossplane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform demo with Crossplane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentofu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTofu from Git
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with Kyverno
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup and restore with Velero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2269,6 +2420,28 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-new-cluster-looked-at-the-way-a-security-scanner-does-on-2026-12-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A new cluster, looked at the way a security scanner does, on 2026-12-13
       
     </span>
   </a>
@@ -2896,8 +3069,11 @@ now) and <code>k8sgpt-operator</code> (the service account values are gone). The
 <li><code>install example-spark-pi</code> right after <code>install spark-operator</code> fails with <code>x509: certificate signed by unknown
   authority</code>: the webhook of the operator is not ready yet. Wait for the Pods of the operator, run
   <code>uninstall example-spark-pi</code> to remove the failed release, and install again.</li>
-<li>After <code>uninstall cilium</code>, new Pods on the same nodes stayed in <code>ContainerCreating</code> (seen for 150 seconds with the
-  next test). The cause was not looked at on the nodes. Replace the nodes after removing Cilium.</li>
+<li>After <code>uninstall cilium</code>, new Pods on the same nodes stay in <code>ContainerCreating</code>. The uninstall leaves the file
+  <code>/etc/cni/net.d/05-cilium.conflist</code> on every node, and it still sends new Pods to the Cilium plugin. On a node
+  where the file was removed a new Pod ran, and on a node that still had it a new Pod did not. Remove it with
+  <code>kubectl debug node/&lt;node&gt; --image=public.ecr.aws/docker/library/busybox:stable -- rm /host/etc/cni/net.d/05-cilium.conflist</code>
+  for each node, or replace the nodes.</li>
 <li><code>uninstall crossplane-core</code> left the Pod of the AWS provider family in the <code>crossplane</code> namespace.</li>
 <li>The Bitnami applications cannot start as they are: <code>example-wordpress</code>, <code>ingress-contour</code>, <code>keycloak-amg</code> and
   <code>example-ghost</code>. Their charts point to images under <code>docker.io/bitnami</code>, which answer 404 now (checked for
@@ -2926,8 +3102,172 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 <td><code>install karpenter</code> again, then <code>helm uninstall karpenter</code> by hand, which leaves the EC2NodeClass with its finalizer and no controller, then <code>delete cluster</code></td>
 <td><code>delete cluster</code> printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster</td>
 </tr>
+<tr>
+<td>On the cluster of the third run: <code>install karpenter</code>, a node of Karpenter running, then <code>helm uninstall karpenter</code> by hand, then <code>delete cluster</code></td>
+<td>It stopped after 2 seconds with <code>the Karpenter controller is not running and 1 NodeClaim(s) exist</code>, and marked nothing for deletion. After <code>eksdemo install karpenter</code> again, <code>delete cluster</code> went through</td>
+</tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup">Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup<a class="headerlink" href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" title="Permanent link">&para;</a></h2>
+<p>One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three <code>m5.xlarge</code> on Amazon Linux 2023),
+created with the released <code>eksdemo</code> 0.22.0 and deleted at the end.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Versions</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install crossplane-core</code></td>
+<td>Crossplane 2.5.0, provider family 2.10.0</td>
+<td>The provider family became healthy, and both provider configurations were created: <code>ProviderConfig</code> for cluster-scoped managed resources and <code>ClusterProviderConfig</code> for the namespaced ones</td>
+</tr>
+<tr>
+<td><code>install crossplane-s3-provider</code></td>
+<td>provider-aws-s3 2.10.0</td>
+<td>Healthy 41 seconds after the install, with its IAM role. <code>uninstall --delete-dependencies</code> removed the role</td>
+</tr>
+<tr>
+<td><code>install example-crossplane-webapp</code></td>
+<td>function-go-templating 0.13.3, function-auto-ready 0.7.5</td>
+<td>Two <code>WebApp</code> objects were Ready 10 seconds after the <code>apply</code>: Deployments with 2 and 3 replicas, Services that served the page, and an S3 bucket only for the one that asked for it. A change of <code>replicas</code> was applied, a deleted Deployment was back after 1 second, and deleting the objects removed the bucket from Amazon S3. With <code>--api-style v1</code>, a claim in a namespace was Ready after 4 seconds, with a cluster-scoped composite resource and bucket behind it, and deleting the claim removed everything</td>
+</tr>
+<tr>
+<td><code>install flux-tofu-controller</code></td>
+<td>tofu-controller 0.17.0, OpenTofu 1.12.1</td>
+<td>The controller rolled out and the service account of its runner Pods had the IAM role. The runner image has the <code>tofu</code> binary and no <code>terraform</code> binary</td>
+</tr>
+<tr>
+<td><code>install example-opentofu</code></td>
+<td>module <code>examples/opentofu/bucket</code></td>
+<td>The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With <code>--manual-approval</code> no bucket was created until the plan was approved, then it existed after 27 seconds. <code>uninstall</code> waited for the destroy (34 seconds) and left no bucket, no object and no state</td>
+</tr>
+<tr>
+<td><code>install policy kyverno</code></td>
+<td>Kyverno 1.20.0</td>
+<td>With the policy of <code>examples/kyverno/disallow-privileged.yaml</code>: a privileged Pod was refused with the message of the policy, a Deployment patched to privileged was refused, and a regular Pod ran. <code>uninstall</code> left no webhook configuration</td>
+</tr>
+<tr>
+<td><code>install velero</code></td>
+<td>Velero 1.18.2</td>
+<td>A backup of the <code>podinfo</code> namespace was Completed after 14 seconds with 18 items and 9 files in the bucket. The namespace was deleted, and a restore was Completed after 15 seconds: the Deployment ran again and a ConfigMap created by hand had its content</td>
+</tr>
+<tr>
+<td><code>install example-wordpress -P ...</code></td>
+<td>chart 15.0.13, images from <code>bitnamilegacy</code></td>
+<td>The home page and the login form were served through the Service</td>
+</tr>
+<tr>
+<td><code>install kube-prometheus-stack-amp -P ...</code></td>
+<td>96.2.1</td>
+<td>150 seconds after the install, a query to the workspace of Amazon Managed Service for Prometheus returned <code>kube_pod_info</code> for 22 Pods</td>
+</tr>
+</tbody>
+</table>
+<p>The Bitnami applications with the frozen images of <code>docker.io/bitnamilegacy</code>
+(<a href="https://github.com/brunokktro/eksdemo/issues/42">issue 42</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>example-wordpress</code></td>
+<td>Works, see the table above</td>
+</tr>
+<tr>
+<td><code>ingress-contour</code></td>
+<td>The Contour Deployment and the Envoy DaemonSet ran with no restart and no error line in the log. No route was sent through it</td>
+</tr>
+<tr>
+<td><code>example-ghost</code></td>
+<td>The Ghost and MySQL Pods became Ready. Ghost refuses a password it considers insecure and then restarts in a loop, with <code>Sorry, you cannot use an insecure password</code> only visible with <code>--set image.debug=true</code>. The page was not reached from another Pod in the test, and the Ingress was not tested</td>
+</tr>
+<tr>
+<td><code>keycloak-amg</code></td>
+<td>Keycloak and PostgreSQL ran, the job that configures the realm ended, and the master realm answered 200. The last step of the install reads the SAML descriptor through the public host name, which the test did not have, so the SAML link with Amazon Managed Grafana was not completed</td>
+</tr>
+</tbody>
+</table>
+<p>These images are WordPress 6.0.1, Contour 1.22.0, Ghost 5.62.0 and Keycloak 18.0.2, from 2022 and 2023, and
+they get no fixes.</p>
+<p>What this run showed besides the demos:</p>
+<ul>
+<li><code>uninstall example-opentofu</code> used to remove the Git source together with the request. The controller could
+  not run the destroy without the module, and the bucket stayed in the account. The uninstall now deletes the
+  request first and waits.</li>
+<li>After <code>uninstall policy kyverno</code>, two webhook configurations of the cleanup controller stayed in the
+  cluster, one of them called for every create and update. The uninstall deletes them now.</li>
+<li><code>uninstall velero --delete-dependencies</code> says that the bucket must be deleted by hand, and returns 0.</li>
+<li><code>uninstall crossplane-core</code> leaves the Pod of the AWS provider family and 26 custom resource definitions.</li>
+<li>After <code>uninstall flux-tofu-controller</code>, a Secret named <code>terraform-runner.tls-...</code> stays in <code>flux-system</code>.</li>
+</ul>
+<h2 id="a-new-cluster-looked-at-the-way-a-security-scanner-does-on-2026-12-13">A new cluster, looked at the way a security scanner does, on 2026-12-13<a class="headerlink" href="#a-new-cluster-looked-at-the-way-a-security-scanner-does-on-2026-12-13" title="Permanent link">&para;</a></h2>
+<p><code>eksdemo create cluster</code> with no flags, right after it returned:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node image</td>
+<td>The nodes ran <code>amazon-eks-node-al2023-x86_64-standard-1.35-v20261210</code>, the image that EKS recommended at that moment, built 3 days before. <code>eksdemo</code> reads the recommended image when it creates a node group, and Karpenter does the same when it is installed. A node group is not updated afterwards</td>
+</tr>
+<tr>
+<td>Pending updates on a node</td>
+<td>None, security or other</td>
+</tr>
+<tr>
+<td>Instance metadata</td>
+<td>IMDSv2 required, hop limit 2</td>
+</tr>
+<tr>
+<td>Public addresses on nodes</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Node volumes</td>
+<td>Not encrypted. Fixed: a node group now has an encrypted volume, checked on a new node group of the same cluster</td>
+</tr>
+<tr>
+<td>Kubernetes version</td>
+<td>1.35, the default of <code>eksdemo</code>. EKS also offered 1.36 and 1.37, all three in standard support. Choose with <code>--version</code></td>
+</tr>
+<tr>
+<td>Add-ons</td>
+<td><code>coredns</code>, <code>kube-proxy</code> and <code>metrics-server</code> at the default version of EKS, <code>vpc-cni</code> at the newest</td>
+</tr>
+<tr>
+<td>Control plane logs</td>
+<td>All five types on</td>
+</tr>
+<tr>
+<td>API endpoint</td>
+<td>Public, open to <code>0.0.0.0/0</code>, no private access</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>No KMS key of your own for envelope encryption</td>
+</tr>
+<tr>
+<td>Browser IDE (<code>create vscode</code>)</td>
+<td>Newest Amazon Linux 2023 image at creation, IMDSv2 required, encrypted volume</td>
+</tr>
+</tbody>
+</table>
+<p>The last two rows of the cluster are what a scanner such as AWS Security Hub reports for a default cluster.
+Both are choices for a demo that is deleted the same day: the endpoint is reached from a laptop, and a KMS key
+costs money and takes at least 7 days to delete. Amazon Inspector was not on in the Region, so there is no list
+of findings by CVE.</p>
 <h2 id="cluster-deletion-validated-on-2026-12-12">Cluster deletion validated on 2026-12-12<a class="headerlink" href="#cluster-deletion-validated-on-2026-12-12" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

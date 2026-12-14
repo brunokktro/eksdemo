@@ -61,6 +61,23 @@
 
     
     
+  
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eksdemo">
+  <meta property="og:title" content="Demos | eksdemo">
+  <meta property="og:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta property="og:url" content="https://brunokktro.github.io/eksdemo/demos/">
+  <meta property="og:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Demos | eksdemo">
+  <meta name="twitter:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta name="twitter:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+
   </head>
   
   
@@ -1517,6 +1534,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform-demo-crossplane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform demo with Crossplane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentofu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTofu from Git
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../policy-guardrails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with Kyverno
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup and restore with Velero
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2040,6 +2169,16 @@ eksdemo install rancher -c demo -P &lt;password&gt;" aria-label="Copy the comman
 <article class="ek-demo" id="your-own-api-with-kro-and-ack"><header><h3>Your own API with kro and ACK</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p><p class="ek-cmds"><code>eksdemo install kro -c demo</code>, <code>eksdemo install ack-s3-controller -c demo</code>, <code>eksdemo install example-kro-webapp -c demo</code> (<a href="../platform-demo-kro-ack/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kro -c demo
 eksdemo install ack-s3-controller -c demo
 eksdemo install example-kro-webapp -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kro">kro</a></li><li><a href="../catalog/#ack-s3-controller">ack-s3-controller</a></li><li><a href="../catalog/#example-kro-webapp">example-kro-webapp</a></li></ul></div></article>
+<article class="ek-demo" id="your-own-api-with-crossplane"><header><h3>Your own API with Crossplane</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The same <code>WebApp</code> kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. <code>--api-style v1</code> builds it the Crossplane 1 way, with a claim</p><p class="ek-cmds"><code>eksdemo install crossplane-core -c demo</code>, <code>eksdemo install crossplane-s3-provider -c demo</code>, <code>eksdemo install example-crossplane-webapp -c demo</code> (<a href="../platform-demo-crossplane/">tutorial</a>). Not in v0.22.0 yet: <a href="../fork/#build-this-fork">build this fork</a> from <code>main</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install crossplane-core -c demo
+eksdemo install crossplane-s3-provider -c demo
+eksdemo install example-crossplane-webapp -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#crossplane-core">crossplane-core</a></li><li><a href="../catalog/#crossplane-s3-provider">crossplane-s3-provider</a></li><li><a href="../catalog/#example-crossplane-webapp">example-crossplane-webapp</a></li></ul></div></article>
+<article class="ek-demo" id="opentofu-from-git"><header><h3>OpenTofu from Git</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">An OpenTofu module in Git becomes an S3 bucket: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p><p class="ek-cmds"><code>eksdemo install flux-controllers -c demo</code>, <code>eksdemo install flux-tofu-controller -c demo</code>, <code>eksdemo install example-opentofu -c demo</code> (<a href="../opentofu/">tutorial</a>). Not in v0.22.0 yet: <a href="../fork/#build-this-fork">build this fork</a> from <code>main</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install flux-controllers -c demo
+eksdemo install flux-tofu-controller -c demo
+eksdemo install example-opentofu -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#flux-controllers">flux-controllers</a></li><li><a href="../catalog/#flux-tofu-controller">flux-tofu-controller</a></li><li><a href="../catalog/#example-opentofu">example-opentofu</a></li></ul></div></article>
+<article class="ek-demo" id="policy-guardrails"><header><h3>Policy guardrails</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p><p class="ek-cmds"><code>eksdemo install policy kyverno -c demo</code>, then <code>kubectl apply</code> of one policy file (<a href="../policy-guardrails/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install policy kyverno -c demo
+kubectl apply" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#policy-kyverno">policy-kyverno</a></li></ul></div></article>
+<article class="ek-demo" id="backup-and-restore"><header><h3>Backup and restore</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it</p><p class="ek-cmds"><code>eksdemo install velero -c demo</code>, <code>eksdemo install example-podinfo -c demo</code>, then a <code>Backup</code> and a <code>Restore</code> (<a href="../backup-restore/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install velero -c demo
+eksdemo install example-podinfo -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#velero">velero</a></li><li><a href="../catalog/#example-podinfo">example-podinfo</a></li></ul></div></article>
 <article class="ek-demo" id="browser-ide-for-the-demo"><header><h3>Browser IDE for the demo</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">VS Code in the browser with <code>kubectl</code> and the Kubernetes tools, with no inbound access to the instance</p><p class="ek-cmds"><code>eksdemo create vscode demo-ide -c demo</code> then <code>eksdemo connect vscode demo-ide</code> (<a href="../vscode-ide/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create vscode demo-ide -c demo
 eksdemo connect vscode demo-ide" aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
 <article class="ek-demo" id="clean-up"><header><h3>Clean up</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Nothing of the demo is left in the account</p><p class="ek-cmds"><code>eksdemo delete vscode demo-ide</code> then <code>eksdemo delete cluster demo</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo delete vscode demo-ide

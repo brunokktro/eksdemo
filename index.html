@@ -59,6 +59,24 @@
 
     
     
+  
+  
+    
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eksdemo">
+  <meta property="og:title" content="eksdemo: the easy button for Amazon EKS">
+  <meta property="og:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta property="og:url" content="https://brunokktro.github.io/eksdemo/">
+  <meta property="og:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="eksdemo: the easy button for Amazon EKS">
+  <meta name="twitter:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
+  <meta name="twitter:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
+
   <style>.md-main { display: none; }</style>
 
   </head>
@@ -372,7 +390,7 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.22.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 20 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 24 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -414,9 +432,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="20">20</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="22">22</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="87">87</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="24">24</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="26">26</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="90">90</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -663,6 +681,50 @@
           
           <h3>Your own API with kro and ACK</h3>
           <p>A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#your-own-api-with-crossplane">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/crossplane.svg" alt="Crossplane" title="Crossplane" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Your own API with Crossplane</h3>
+          <p>The same <code>WebApp</code> kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. <code>--api-style v1</code> builds it the Crossplane 1 way, with a claim</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#opentofu-from-git">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/opentofu.svg" alt="OpenTofu" title="OpenTofu" width="46" height="46" loading="lazy"><img src="assets/logos/flux.svg" alt="Flux" title="Flux" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>OpenTofu from Git</h3>
+          <p>An OpenTofu module in Git becomes an S3 bucket: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#policy-guardrails">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kyverno.svg" alt="Kyverno" title="Kyverno" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Policy guardrails</h3>
+          <p>A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#backup-and-restore">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/velero.svg" alt="Velero" title="Velero" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Backup and restore</h3>
+          <p>A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
