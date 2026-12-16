@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/argoproj/argo-cd
 // Helm:    https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd
 // Repo:    quay.io/argoproj/argocd
-// Version: Latest Chart is 7.5.2, Argo CD v2.12.3 (as of 9/8/24)
+// Version: Latest Chart is 10.20.12, Argo CD v3.6.6 (as of 12/16/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -21,13 +21,16 @@ func NewApp() *application.Application {
 			Description: "Declarative continuous deployment for Kubernetes",
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName:     "argo-cd",
-			ReleaseName:   "argo-cd",
-			RepositoryURL: "https://argoproj.github.io/argo-helm",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName:     "argo-cd",
+				ReleaseName:   "argo-cd",
+				RepositoryURL: "https://argoproj.github.io/argo-helm",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
 			},
+			After: cleanup,
 		},
 	}
 	app.Options, app.Flags = newOptions()
