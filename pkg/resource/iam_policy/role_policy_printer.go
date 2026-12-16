@@ -129,9 +129,11 @@ func (p *RolePolicyPrinter) decodePolicyDocuments() error {
 }
 
 func (p *RolePolicyPrinter) prettyPrintPolicyDocuments() error {
+	// One buffer per document: a shared buffer made each document start with the text of the ones before it.
 	var prettyJSON bytes.Buffer
 
 	for i, pol := range p.InlinePolicies {
+		prettyJSON.Reset()
 		err := json.Indent(&prettyJSON, []byte(p.InlinePolicies[i].PolicyDocument), "", "    ")
 		if err != nil {
 			return fmt.Errorf("failed to marshal JSON for inline policy %q: %w", pol.Name, err)
@@ -141,6 +143,7 @@ func (p *RolePolicyPrinter) prettyPrintPolicyDocuments() error {
 	}
 
 	for i, pol := range p.ManagedPolicies {
+		prettyJSON.Reset()
 		err := json.Indent(&prettyJSON, []byte(aws.ToString(p.ManagedPolicies[i].PolicyVersion.Document)), "", "    ")
 		if err != nil {
 			return fmt.Errorf("failed to marshal JSON for managed policy %q: %w",
