@@ -1,5 +1,5 @@
 {
- "release": "v0.23.0",
+ "release": "v0.24.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -150,11 +150,14 @@
    "name": "adot-operator",
    "desc": "AWS Distro for OpenTelemetry (ADOT) Operator",
    "category": "Observability",
-   "chart": "0.63.2",
-   "version": "0.102.0",
+   "chart": "0.122.1",
+   "version": "0.158.0",
    "options": [],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook"
+   }
   },
   {
    "id": "agent-sandbox",
@@ -181,7 +184,7 @@
    "name": "cd",
    "desc": "Declarative continuous deployment for Kubernetes",
    "category": "GitOps",
-   "chart": "10.20.9",
+   "chart": "10.20.12",
    "version": "v3.6.6",
    "options": [
     {
@@ -236,8 +239,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-14",
-    "checked": "On Kubernetes 1.37: Grafana health and login 200, Prometheus ready with 31 targets up, Argo CD health 200 and an admin session token"
+    "date": "2026-12-16",
+    "checked": "Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing"
    }
   },
   {
@@ -265,7 +268,7 @@
    "name": "workflows",
    "desc": "Workflow engine for Kubernetes",
    "category": "GitOps",
-   "chart": "2.0.21",
+   "chart": "2.0.22",
    "version": "v4.1.7",
    "options": [
     {
@@ -320,8 +323,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-16",
+    "checked": "UI answered, a workflow ran to `Succeeded`, the uninstall left nothing"
    }
   },
   {
@@ -332,7 +335,7 @@
    "name": "workflows-cognito",
    "desc": "Workflow engine for Kubernetes using Cognito for authentication",
    "category": "GitOps",
-   "chart": "2.0.21",
+   "chart": "2.0.22",
    "version": "v4.1.7",
    "options": [
     {
@@ -1765,26 +1768,39 @@
    "name": "falco",
    "desc": "Cloud Native Runtime Security",
    "category": "Security",
-   "chart": "1.19.4",
-   "version": "0.32.0",
+   "chart": "9.2.2",
+   "version": "0.45.2",
+   "options": [],
+   "tutorial": "",
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "0 alerts before the generator and 94 after 75 seconds"
+   }
+  },
+  {
+   "id": "falco-event-generator",
+   "command": "eksdemo install falco-event-generator -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "falco-event-generator",
+   "desc": "Suspicious actions on purpose, in a loop, for Falco to detect",
+   "category": "Security",
+   "chart": "0.4.0",
+   "version": "0.13.0",
    "options": [
-    {
-     "name": "event-generator",
-     "short": "",
-     "type": "bool",
-     "desc": "enable the event generator deployment",
-     "default": ""
-    },
     {
      "name": "replicas",
      "short": "",
      "type": "int",
-     "desc": "replica count for event generator deployment (default 1)",
+     "desc": "number of event generator Pods (default 1)",
      "default": "1"
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "0 alerts before the generator and 94 after 75 seconds"
+   }
   },
   {
    "id": "flux-controllers",
@@ -1934,8 +1950,8 @@
    "name": "harbor",
    "desc": "Cloud Native Registry",
    "category": "Platform",
-   "chart": "1.9.3",
-   "version": "v2.5.3",
+   "chart": "1.20.0",
+   "version": "v2.16.0",
    "options": [
     {
      "name": "admin-pass",
@@ -1966,20 +1982,6 @@
      "default": ""
     },
     {
-     "name": "notary",
-     "short": "",
-     "type": "bool",
-     "desc": "enable notary",
-     "default": ""
-    },
-    {
-     "name": "notary-host",
-     "short": "",
-     "type": "string",
-     "desc": "hostname for notary (required when Notary is enabled)",
-     "default": ""
-    },
-    {
      "name": "target-type",
      "short": "",
      "type": "string",
@@ -1988,7 +1990,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "Over HTTPS: ping `Pong`, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login"
+   }
   },
   {
    "id": "headlamp",
@@ -2124,11 +2129,22 @@
    "name": "k8sgpt-operator",
    "desc": "K8sGPT Operator",
    "category": "AI and data",
-   "chart": "0.1.7",
-   "version": "v0.1.7",
-   "options": [],
+   "chart": "0.2.29",
+   "version": "v0.2.29",
+   "options": [
+    {
+     "name": "bedrock-model",
+     "short": "",
+     "type": "string",
+     "desc": "also create a K8sGPT object that analyzes the cluster with this Amazon Bedrock model, for example us.anthropic.claude-haiku-4-5-20251001-v1:0",
+     "default": ""
+    }
+   ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates"
+   }
   },
   {
    "id": "karpenter",
@@ -2431,8 +2447,8 @@
    "name": "eks",
    "desc": "EKS optimized bundle of Kubecost",
    "category": "Observability",
-   "chart": "1.103.3",
-   "version": "1.103.3",
+   "chart": "3.3.2",
+   "version": "3.3.2",
    "options": [
     {
      "name": "ingress-class",
@@ -2463,13 +2479,6 @@
      "default": ""
     },
     {
-     "name": "node-exporter",
-     "short": "",
-     "type": "bool",
-     "desc": "install prometheus node exporter (not installed by default)",
-     "default": ""
-    },
-    {
      "name": "public",
      "short": "",
      "type": "bool",
@@ -2485,7 +2494,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "UI 200. 14 namespaces with cost 17 minutes after the install"
+   }
   },
   {
    "id": "kubecost-eks-amp",
@@ -2495,8 +2507,8 @@
    "name": "eks-amp",
    "desc": "EKS optimized Kubecost using Amazon Managed Prometheus",
    "category": "Observability",
-   "chart": "1.103.3",
-   "version": "1.103.3",
+   "chart": "2.8.4",
+   "version": "2.8.4",
    "options": [
     {
      "name": "ingress-class",
@@ -2556,7 +2568,10 @@
     }
    ],
    "tutorial": "install-kubecost.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "Behind Ingress NGINX: 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the Amazon Managed Prometheus workspace. The uninstall deleted the workspace and both IAM roles"
+   }
   },
   {
    "id": "kubecost-vendor",
@@ -2566,8 +2581,8 @@
    "name": "vendor",
    "desc": "Vendor distribution of Kubecost",
    "category": "Observability",
-   "chart": "1.103.3",
-   "version": "1.103.3",
+   "chart": "3.3.2",
+   "version": "3.3.2",
    "options": [
     {
      "name": "ingress-class",
@@ -2613,7 +2628,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "UI 200. The allocation API had data about 19 minutes after the install (`kubecost`, `kube-system` and idle cost)"
+   }
   },
   {
    "id": "linkerd-control-plane",

@@ -258,29 +258,29 @@ The tutorials ([issue 36](https://github.com/brunokktro/eksdemo/issues/36)):
 |---|---|
 | Create a cluster | The cluster was created in 966 seconds with the command of the page |
 | ACM certificate | Requested, validated through the hosted zone and `ISSUED` when the command returned. Before the fix it returned at `PENDING_VALIDATION` |
-| AWS Load Balancer Controller, ExternalDNS | Controller running, records written to the hosted zone |
-| Game 2048 with TLS | An ALB with the ACM certificate: HTTPS 200 with the certificate checked, HTTP 301 to HTTPS |
-| Ingress NGINX, cert-manager | An NLB with two target groups of type `ip`. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200 |
-| EBS CSI Driver | A PersistentVolumeClaim of `gp3` became `Bound` |
-| Karpenter | 10 Pods ran 35 seconds after the scale up, with 1 NodeClaim (a Spot `c8i.xlarge`). 118 seconds after the scale down there were 0. The node role has an EKS access entry and no entry in `aws-auth` |
-| Kube Prometheus Stack with Amazon Managed Prometheus | Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held `kube_pod_info` of 8 namespaces. The two Karpenter dashboards were in Grafana |
-| Kubecost with Amazon Managed Prometheus | Over HTTPS 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the workspace |
-| VPC Lattice controller | `/parking` and `/review` through the Lattice service went to the right Pods |
-| HashiCorp Consul | UI over HTTPS 200, 3 server peers and a leader |
+| `install aws-lb-controller`, `install external-dns` | Controller running, records written to the hosted zone |
+| `install example-game-2048` with TLS | An ALB with the ACM certificate: HTTPS 200 with the certificate checked, HTTP 301 to HTTPS |
+| `install ingress nginx`, `install cert-manager` | An NLB with two target groups of type `ip`. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200 |
+| `install storage ebs-csi` | A PersistentVolumeClaim of `gp3` became `Bound` |
+| `install karpenter` | 10 Pods ran 35 seconds after the scale up, with 1 NodeClaim (a Spot `c8i.xlarge`). 118 seconds after the scale down there were 0. The node role has an EKS access entry and no entry in `aws-auth` |
+| `install kube-prometheus stack-amp`, `install kube-prometheus karpenter-dashboards` | Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held `kube_pod_info` of 8 namespaces. The two Karpenter dashboards were in Grafana |
+| `install kubecost eks-amp` | Over HTTPS 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the workspace |
+| `install vpc-lattice-controller` | `/parking` and `/review` through the Lattice service went to the right Pods |
+| `install consul` | UI over HTTPS 200, 3 server peers and a leader |
 
 The chart bumps ([issue 1](https://github.com/brunokktro/eksdemo/issues/1)), each one installed, checked and uninstalled:
 
 | Application | Versions | What was checked |
 |---|---|---|
-| `argo cd` | chart 10.20.12, v3.6.6 | Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing |
-| `argo workflows` | chart 2.0.22, v4.1.7 | UI answered, a workflow ran to `Succeeded`, the uninstall left nothing |
-| `falco` and `falco-event-generator` | chart 9.2.2 (0.45.2), generator chart 0.4.0 | 0 alerts before the generator and 94 after 75 seconds |
-| `adot-operator` | chart 0.122.1, operator 0.158.0 | The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook |
-| `k8sgpt-operator --bedrock-model` | chart 0.2.29, K8sGPT 0.4.41 | A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates |
-| `harbor` | chart 1.20.0, Harbor 2.16.0 | Over HTTPS: ping `Pong`, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login |
-| `kubecost vendor` | chart 3.3.2 | UI 200. The allocation API had data about 19 minutes after the install (`kubecost`, `kube-system` and idle cost) |
-| `kubecost eks` | chart 3.3.2 | UI 200. 14 namespaces with cost 17 minutes after the install |
-| `kubecost eks-amp` | chart 2.8.4 | See the Kubecost tutorial above |
+| `install argo cd` | chart 10.20.12, v3.6.6 | Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing |
+| `install argo workflows` | chart 2.0.22, v4.1.7 | UI answered, a workflow ran to `Succeeded`, the uninstall left nothing |
+| `install falco`, `install falco-event-generator` | chart 9.2.2 (0.45.2), generator chart 0.4.0 | 0 alerts before the generator and 94 after 75 seconds |
+| `install adot-operator` | chart 0.122.1, operator 0.158.0 | The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook |
+| `install k8sgpt-operator --bedrock-model` | chart 0.2.29, K8sGPT 0.4.41 | A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates |
+| `install harbor` | chart 1.20.0, Harbor 2.16.0 | Over HTTPS: ping `Pong`, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login |
+| `install kubecost vendor` | chart 3.3.2 | UI 200. The allocation API had data about 19 minutes after the install (`kubecost`, `kube-system` and idle cost) |
+| `install kubecost eks` | chart 3.3.2 | UI 200. 14 namespaces with cost 17 minutes after the install |
+| `install kubecost eks-amp` | chart 2.8.4 | Behind Ingress NGINX: 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the Amazon Managed Prometheus workspace. The uninstall deleted the workspace and both IAM roles |
 
 Found and fixed by this run:
 
