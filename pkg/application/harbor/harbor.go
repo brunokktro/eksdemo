@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/goharbor/harbor
 // Helm:    https://github.com/goharbor/harbor-helm
 // Repo:    goharbor/harbor-core, goharbor/harbor-portal, goharbor/registry-photon
-// Version: Latest is Chart 1.9.3, App v2.5.3 (as of 08/14/22)
+// Version: Latest is Chart 1.20.0, App v2.16.0 (as of 12/16/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -36,15 +36,14 @@ func NewApp() *application.Application {
 	return app
 }
 
+// Harbor removed ChartMuseum in 2.8 and Notary in 2.9, and the chart has no values for them any more. Charts are
+// stored as OCI artifacts, and signatures with Cosign or Notation.
 const valuesTemplate = `---
 expose:
   type: ingress
   ingress:
     hosts:
       core: {{ .IngressHost }}
-    {{- if .NotaryEnabled }}
-      notary: {{ .NotaryHost }}
-    {{- end }}
     className: {{ .IngressClass }}
     annotations:
       {{- .IngressAnnotations | nindent 6 }}
@@ -66,22 +65,9 @@ registry:
   controller:
     image:
       tag: {{ .Version }}
-chartmuseum:
-  image:
-    tag: {{ .Version }}
 trivy:
   image:
     tag: {{ .Version }}
-notary:
-  enabled: {{ .NotaryEnabled }}
-{{- if .NotaryEnabled }}
-  server:
-    image:
-      tag: {{ .Version }}
-  signer:
-    image:
-      tag: {{ .Version }}
-{{- end }}
 database:
   internal:
     image:
