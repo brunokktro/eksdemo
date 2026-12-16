@@ -81,7 +81,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | `delete cluster` leftovers | the log group of the control plane stays in the account, and the Karpenter cleanup uses the current `kubectl` context | deletes the log group after the control plane is gone (`--keep-logs` keeps it) and cleans up in the cluster it deletes |
 | EKS Hybrid Nodes | not supported | `--hybrid-node-cidrs`, `--hybrid-pod-cidrs` and `--hybrid-gateway` on `create cluster` ([tutorial](docs/hybrid-nodes.md)) |
 | Browser IDE | instructions for AWS Cloud9, which no longer accepts new customers | `eksdemo create vscode`: VS Code in the browser with the Kubernetes tools preinstalled, no inbound access, stops when idle ([tutorial](docs/vscode-ide.md)) |
-| Karpenter | 1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later | **1.15.4**, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation |
+| Karpenter | 1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later | **1.15.4**, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation, and the node role joins the cluster through an EKS access entry, not the retired `aws-auth` ConfigMap |
 | Exposure of apps | internet-facing load balancer by default | **`ClusterIP` by default**, reached with `kubectl port-forward`. `--public`, `--nlb` or `--ingress-host` expose an app on purpose |
 | 2048 sample | its image is no longer published, the pod stays in `ImagePullBackOff` | the open source game on the official NGINX image, also on Graviton |
 | Platform demo | not in the catalog | Your own API on top of Kubernetes and AWS resources, built twice: with kro and ACK ([tutorial](docs/platform-demo-kro-ack.md)) and with Crossplane 2 ([tutorial](docs/platform-demo-crossplane.md)) |
@@ -90,14 +90,14 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Scaling and delivery demos | not in the catalog | `example-keda-sqs` (workers from zero on an SQS queue, [tutorial](docs/autoscaling-keda.md)), `argo-rollouts` and `example-rollout` (a canary in steps, [tutorial](docs/argo-rollouts.md)), `example-pod-identity` (an IAM role for one Pod, [tutorial](docs/pod-identity.md)) |
 | Bitnami images | `docker.io/bitnami` images, which Bitnami removed in 2025 | `example-wordpress` and `example-ghost` on Docker Official Images, `ingress-contour` on the chart of the Contour project. `keycloak-amg` stays on the frozen `bitnamilegacy` images |
 | API endpoint of the cluster | open to the internet | `create cluster --public-access-cidrs` limits it to the addresses you list, and turns on the private endpoint for the nodes |
-| Leftovers after `uninstall` | the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket | removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups) |
+| Leftovers after `uninstall` | the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket, the objects of the hook Jobs of Argo CD and ADOT, the volumes of Kubecost 3, the ACL token and the volumes of Consul | removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups), and the rest by a step that runs after the Helm uninstall |
 | Build | needs a Go module proxy that still caches a dependency whose repository is gone | the dependency is kept in `third_party/`, the build also works with `GOPROXY=direct` |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py), [`scripts/check-images.py`](scripts/check-images.py), [`scripts/check-links.py`](scripts/check-links.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
-**Known gap:** most Helm charts in the catalog are pinned to 2023 and 2024 versions. [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md)
-lists every chart that is behind upstream, and [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md) lists what was run on a real
-Kubernetes 1.35 cluster and what was not. Bump charts one app at a time and test the install, because `values` keys change
-between major versions.
+**Known gap:** [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) lists the chart pins that are behind upstream, 10 of the
+50 that the script can resolve on 2026-12-16, and [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md) lists what was run on a real
+cluster and what was not. Bump charts one app at a time and test the install, because `values` keys change between major
+versions.
 
 ### Build this fork
 

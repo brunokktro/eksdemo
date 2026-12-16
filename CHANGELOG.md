@@ -3,6 +3,56 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.24.0
+
+Released on 2026-12-16. The five charts that needed code are bumped, 13 tutorials were run again from the first
+command to the last with their real outputs, and Karpenter no longer writes to the `aws-auth` ConfigMap. Each
+change was run on a real cluster, see [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `eksdemo install falco-event-generator` (chart 0.4.0): suspicious actions on purpose, in a loop, for Falco to
+  detect, with `--replicas`. The chart of Falco no longer carries it.
+- `eksdemo install k8sgpt-operator --bedrock-model <id>`: also creates a `K8sGPT` object that analyzes the
+  cluster with that Amazon Bedrock model, with the IAM role in the object.
+- A step that runs after an uninstall, for what Helm leaves in the cluster.
+
+### Changed
+
+- Argo CD chart 10.20.12 and Argo Workflows chart 2.0.22. The application versions stay at v3.6.6 and v4.1.7.
+  Argo Workflows now creates the service account `argo-workflow` and runs workflows in the namespace it manages
+  ([issue 1](https://github.com/brunokktro/eksdemo/issues/1)).
+- Falco chart 9.2.2 (0.45.2). The flags `--event-generator` and `--replicas` of `falco` are removed, see
+  `falco-event-generator`.
+- K8sGPT operator chart 0.2.29. The IAM role trusts the service account `k8sgpt-<namespace>` that the operator
+  creates.
+- Harbor chart 1.20.0 (2.16.0). Notary and ChartMuseum are gone from Harbor, and so are `--notary` and
+  `--notary-host`.
+- ADOT operator chart 0.122.1 (0.158.0), with the images of the EKS add-on v0.158.0-eksbuild.2. The chart
+  generates the webhook certificates, so it does not need cert-manager.
+- `kubecost-vendor` and `kubecost-eks` install Kubecost 3.3.2 from the `kubecost` chart. Kubecost 3 has no
+  Prometheus, so `kubecost-eks` loses `--node-exporter`. `kubecost-eks-amp` stays on `cost-analyzer` 2.8.4: chart
+  2.9 did not install, and 3 has no Prometheus to write to Amazon Managed Prometheus.
+- Karpenter: the access of the node role to the cluster is an EKS access entry (`EC2_LINUX`) in the stack of the
+  role, not an entry in `aws-auth`. The install is refused, before anything is created, on a cluster that only
+  reads that ConfigMap.
+- The tutorials of [issue 36](https://github.com/brunokktro/eksdemo/issues/36): create a cluster, ACM
+  certificate, AWS Load Balancer Controller, ExternalDNS, Game 2048, Ingress NGINX, cert-manager, EBS CSI Driver,
+  Karpenter, Kube Prometheus Stack, Kubecost, VPC Lattice and Consul. Every output is the one of the run of
+  2026-12-16. Ingress NGINX says that its project is retired and what to use instead, and the application stays
+  in the catalog. The VPC Lattice tutorial uses the example files of the version of the controller and has a Clean
+  Up section. The Consul tutorial warns about the Gateway API CRDs.
+
+### Fixed
+
+- `create acm-certificate` returned at `PENDING_VALIDATION`. It waits for `ISSUED`.
+- `get iam-policy -o yaml` printed the first managed policy in front of the second one.
+- Uninstalls that left objects behind: Argo CD (the Redis Secret and the objects of a hook Job), ADOT (a Secret
+  and a service account), Kubecost 3 (four EBS volumes, two of 32 GiB) and Consul (the ACL token and the volumes of
+  the servers, which made a second install in the same namespace never finish).
+- K8sGPT operator 0.2.29 panics on a `K8sGPT` object that has `extraOptions` and no `backstage` block. The object
+  that `eksdemo` creates sets it.
+
 ## v0.23.0
 
 Released on 2026-12-14. Seven demos more, the Bitnami applications on official images, and fixes for what some
