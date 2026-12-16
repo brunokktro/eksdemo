@@ -9,12 +9,12 @@ import (
 
 // Docs:    https://falco.org/docs/
 // GitHub:  https://github.com/falcosecurity/falco
-// Helm:    https://github.com/falcosecurity/charts/tree/master/falco
+// Helm:    https://github.com/falcosecurity/charts/tree/master/charts/falco
 // Repo:    falcosecurity/falco
-// Version: Latest is 0.32.0 (as of 06/23/22)
+// Version: Latest is Chart 9.2.2, Falco 0.45.2 (as of 12/16/26)
 
 func NewApp() *application.Application {
-	app := &application.Application{
+	return &application.Application{
 		Command: cmd.Command{
 			Name:        "falco",
 			Description: "Cloud Native Runtime Security",
@@ -29,16 +29,25 @@ func NewApp() *application.Application {
 				Template: valuesTemplate,
 			},
 		},
+
+		Options: &application.ApplicationOptions{
+			Namespace:      "falco",
+			ServiceAccount: "falco",
+			DefaultVersion: &application.LatestPrevious{
+				LatestChart:   "9.2.2",
+				Latest:        "0.45.2",
+				PreviousChart: "1.19.4",
+				Previous:      "0.32.0",
+			},
+		},
 	}
-	return addOptions(app)
 }
 
+// tty makes Falco write each alert to its log as it happens, instead of in blocks: a demo reads the log.
 const valuesTemplate = `---
 image:
   tag: {{ .Version }}
 serviceAccount:
   name: {{ .ServiceAccount }}
-fakeEventGenerator:
-  enabled: {{ .EventGenerator }}
-  replicas: {{ .Replicas }}
+tty: true
 `
