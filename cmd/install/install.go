@@ -66,6 +66,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(NewInstallAliasCmds(exampleApps, "ex-")...)
 	cmd.AddCommand(externaldns.New().NewInstallCmd())
 	cmd.AddCommand(falco.NewApp().NewInstallCmd())
+	cmd.AddCommand(falco.NewEventGeneratorApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallFluxCmd())
 	cmd.AddCommand(NewInstallAliasCmds(fluxApps, "flux-")...)
 	cmd.AddCommand(goldilocks.NewApp().NewInstallCmd())

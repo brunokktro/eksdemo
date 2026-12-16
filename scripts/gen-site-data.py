@@ -31,7 +31,7 @@ CATEGORIES = {
     "Service mesh": ["istio", "linkerd", "consul"],
     "Observability": ["adot-operator", "aws-fluent-bit", "container-insights", "kube-prometheus", "kube-state-metrics",
                       "prometheus-node-exporter", "metrics-server", "kubecost"],
-    "Security": ["cert-manager", "falco", "policy", "secrets", "vault", "keycloak-amg"],
+    "Security": ["cert-manager", "falco", "falco-event-generator", "policy", "secrets", "vault", "keycloak-amg"],
     "GitOps": ["argo", "flux"],
     "Platform": ["ack", "crossplane", "kro", "headlamp", "harbor", "rancher"],
     "Storage": ["storage", "velero"],

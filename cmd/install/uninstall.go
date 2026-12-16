@@ -66,6 +66,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(NewUninstallAliasCmds(exampleApps, "ex-")...)
 	cmd.AddCommand(externaldns.New().NewUninstallCmd())
 	cmd.AddCommand(falco.NewApp().NewUninstallCmd())
+	cmd.AddCommand(falco.NewEventGeneratorApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallFluxCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(fluxApps, "flux-")...)
 	cmd.AddCommand(goldilocks.NewApp().NewUninstallCmd())
