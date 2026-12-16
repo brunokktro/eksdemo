@@ -156,9 +156,36 @@ func (m *Manager) validate(cert *types.CertificateDetail) error {
 		fmt.Println()
 		return err
 	}
+
+	// The waiter above ends when the domain is validated. ACM takes a few seconds more to issue the certificate,
+	// and until then a load balancer cannot use it.
+	if err := waitUntilIssued(m.acmClient.DescribeCertificate, awssdk.ToString(cert.CertificateArn), 3*time.Minute, 2*time.Second); err != nil {
+		fmt.Println()
+		return err
+	}
 	fmt.Println("done")
 
 	return nil
+}
+
+func waitUntilIssued(describe func(arn string) (*types.CertificateDetail, error), arn string, timeout, interval time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		cert, err := describe(arn)
+		if err != nil {
+			return fmt.Errorf("failed to describe the certificate: %w", err)
+		}
+		switch cert.Status {
+		case types.CertificateStatusIssued:
+			return nil
+		case types.CertificateStatusFailed, types.CertificateStatusValidationTimedOut:
+			return fmt.Errorf("the certificate was not issued, its status is %s: %s", cert.Status, cert.FailureReason)
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("the domain is validated, but after %s the status of the certificate is still %s", timeout, cert.Status)
+		}
+		time.Sleep(interval)
+	}
 }
 
 func createChange(name, value, zoneId *string, recType types.RecordType) route53types.Change {
