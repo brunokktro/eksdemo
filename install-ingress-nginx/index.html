@@ -2336,11 +2336,15 @@
 
 <h1 id="install-ingress-nginx">Install Ingress NGINX<a class="headerlink" href="#install-ingress-nginx" title="Permanent link">&para;</a></h1>
 <p><a href="https://github.com/kubernetes/ingress-nginx">ingress-nginx</a> is an <a href="https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/">Ingress controller</a> for Kubernetes using <a href="https://nginx.org/">NGINX</a> as a reverse proxy and load balancer.</p>
+<blockquote>
+<p><strong>A retired project.</strong> The Kubernetes project retired Ingress NGINX. Best-effort maintenance ended in March 2026, and there are no more releases, bug fixes or security updates (<a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">announcement</a>). Installs that exist keep working and the chart is still available, so <code>eksdemo</code> still installs it for a demo. For anything that has to stay in production, use the AWS Load Balancer Controller with an ALB (see <a href="../install-game-2048/">Game 2048 with TLS</a>), another Ingress controller from the <a href="https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/">Kubernetes list</a>, or <a href="https://gateway-api.sigs.k8s.io/">Gateway API</a>.</p>
+</blockquote>
 <ol>
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#install-ingress-nginx_1">Install Ingress NGINX</a></li>
 <li><a href="#inspect-ingress-nginx-load-balancer">(Optional) Inspect Ingress NGINX Load Balancer</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2355,8 +2359,8 @@
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Helm Installer Dry Run:
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>+---------------------+--------------------------------------------+
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>| Application Version | v1.8.0                                     |
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>| Chart Version       | 4.7.0                                      |
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>| Application Version | v1.15.1                                    |
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>| Chart Version       | 4.15.1                                     |
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>| Chart Repository    | https://kubernetes.github.io/ingress-nginx |
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>| Chart Name          | ingress-nginx                              |
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>| Release Name        | ingress-nginx                              |
@@ -2368,7 +2372,7 @@
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>---
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>controller:
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  image:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    tag: v1.8.0
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    tag: v1.15.1
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  replicaCount: 1
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  service:
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    annotations:
@@ -2384,68 +2388,64 @@
 <p>The <code>service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing</code> annotation is added to make sure the load balancer is Internet facing in case you are running the AWS Load Balancer Controller v2.5.0 with it's default webhook that would make the load balancer internal.</p>
 <p>When you are ready to continue, proceed with installing Ingress NGINX. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install ingress-nginx -c &lt;cluster-name&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Downloading Chart: https://github.com/kubernetes/ingress-nginx/releases/download/helm-chart-4.7.0/ingress-nginx-4.7.0.tgz
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Downloading Chart: https://github.com/kubernetes/ingress-nginx/releases/download/helm-chart-4.15.1/ingress-nginx-4.15.1.tgz
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Helm installing...
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2023/05/31 19:48:55 creating 1 resource(s)
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2023/05/31 19:48:56 Starting delete for "ingress-nginx-admission" ServiceAccount
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>&lt;snip&gt;
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2023/05/31 19:49:17 Watching for changes to Job ingress-nginx-admission-patch with timeout of 5m0s
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2023/05/31 19:49:17 Add/Modify event for ingress-nginx-admission-patch: ADDED
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2023/05/31 19:49:17 ingress-nginx-admission-patch: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2023/05/31 19:49:19 Add/Modify event for ingress-nginx-admission-patch: MODIFIED
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2023/05/31 19:49:19 ingress-nginx-admission-patch: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2023/05/31 19:49:19 Add/Modify event for ingress-nginx-admission-patch: MODIFIED
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2023/05/31 19:49:19 ingress-nginx-admission-patch: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>2023/05/31 19:49:21 Add/Modify event for ingress-nginx-admission-patch: MODIFIED
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2023/05/31 19:49:21 ingress-nginx-admission-patch: Jobs active: 0, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2023/05/31 19:49:21 Add/Modify event for ingress-nginx-admission-patch: MODIFIED
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>2023/05/31 19:49:21 Starting delete for "ingress-nginx-admission" ServiceAccount
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>2023/05/31 19:49:21 Starting delete for "ingress-nginx-admission" ClusterRole
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>2023/05/31 19:49:21 Starting delete for "ingress-nginx-admission" ClusterRoleBinding
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>2023/05/31 19:49:22 Starting delete for "ingress-nginx-admission" Role
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>2023/05/31 19:49:22 Starting delete for "ingress-nginx-admission" RoleBinding
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>2023/05/31 19:49:22 Starting delete for "ingress-nginx-admission-patch" Job
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>Using chart version "4.7.0", installed "ingress-nginx" version "v1.8.0" in namespace "ingress-nginx"
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>NOTES:
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>The ingress-nginx controller has been installed.
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>It may take a few minutes for the LoadBalancer IP to be available.
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>You can watch the status by running 'kubectl --namespace ingress-nginx get services -o wide -w ingress-nginx-controller'
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>An example Ingress that makes use of the controller:
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>&lt;snip&gt;
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026/12/16 09:32:46 creating 1 resource(s)
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026/12/16 09:32:47 Starting delete for "ingress-nginx-admission" ServiceAccount
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026/12/16 09:32:47 Ignoring delete failure for "ingress-nginx-admission" /v1, Kind=ServiceAccount: serviceaccounts "ingress-nginx-admission" not found
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026/12/16 09:32:47 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2026/12/16 09:32:49 creating 1 resource(s)
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2026/12/16 09:32:49 Starting delete for "ingress-nginx-admission" ClusterRole
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026/12/16 09:32:49 Ignoring delete failure for "ingress-nginx-admission" rbac.authorization.k8s.io/v1, Kind=ClusterRole: clusterroles.rbac.authorization.k8s.io "ingress-nginx-admission" not found
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026/12/16 09:32:49 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2026/12/16 09:32:50 creating 1 resource(s)
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2026/12/16 09:32:50 Starting delete for "ingress-nginx-admission" ClusterRoleBinding
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>&lt;snip&gt;
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  apiVersion: v1
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  kind: Secret
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  metadata:
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    name: example-tls
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    namespace: foo
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>  data:
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    tls.crt: &lt;base64 encoded cert&gt;
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    tls.key: &lt;base64 encoded key&gt;
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  type: kubernetes.io/tls
 </code></pre></div>
 <h2 id="inspect-ingress-nginx-load-balancer">Inspect Ingress NGINX Load Balancer<a class="headerlink" href="#inspect-ingress-nginx-load-balancer" title="Permanent link">&para;</a></h2>
 <p>The install of Ingress NGINX includes a Kubernetes Service of type <code>LoadBalancer</code> that is configured to deploy a NLB. To inspect the load balancer use the <code>eksdemo get load-balancer</code> command.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get load-balancer
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+--------+--------+----------------------------------+------+-------+-----+-----+
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|  Age   | State  |               Name               | Type | Stack | AZs | SGs |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+--------+--------+----------------------------------+------+-------+-----+-----+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 1 hour | active | a932c2d30be6840c999e3db32f5a1a8c | NLB  | ipv4  |   3 |   0 |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>+--------+--------+----------------------------------+------+-------+-----+-----+
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>* Indicates internal load balancer
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Age    | State  |               Name               | Type | Stack | AZs | SGs |
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 2 minutes | active | k8s-ingressn-ingressn-adb2295945 | NLB  | ipv4  |   3 |   2 |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 6 minutes | active | k8s-game2048-ingress2-dc2f335cd7 | ALB  | ipv4  |   3 |   2 |
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>* Indicates internal load balancer
 </code></pre></div>
 <p>To view the listener configuration use the <code>eksdemo get listener -L &lt;load-balancer-name&gt;</code> command. Replace <code>&lt;load-balancer-name&gt;</code> with the name of your load balancer.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get listener -L &lt;load-balancer-name&gt;
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+------------------+-----------+------------------------+----------------------------------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|        Id        | Prot:Port | Default Certificate Id |          Default Action          |
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+------------------+-----------+------------------------+----------------------------------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 6393b01308b4db1d | TCP:80    | -                      | forward to                       |
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>|                  |           |                        | k8s-ingressn-ingressn-7d96c6eb1d |
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 66818ac60b4dbcef | TCP:80    | -                      | forward to                       |
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>|                  |           |                        | k8s-ingressn-ingressn-1e70c6707b |
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>+------------------+-----------+------------------------+----------------------------------+
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>| 646991b32c3d03f3 | TCP:443   | -                      | forward to                       |
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>|                  |           |                        | k8s-ingressn-ingressn-4d2db6f2f0 |
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>| 8af66ce7669db0ef | TCP:443   | -                      | forward to                       |
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>|                  |           |                        | k8s-ingressn-ingressn-c5635298ed |
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>+------------------+-----------+------------------------+----------------------------------+
 </code></pre></div>
 <p>The load balancer is configured to listen on both port 80 and port 443. Each port forwards to a different target group. To see more details about the target groups, use the <code>eksdemo get target-group</code> command.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get target-group
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+----------------------------------+----------+------------+----------------------------------+
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|               Name               |   Type   | Proto:Port |          Load Balancer           |
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+----------------------------------+----------+------------+----------------------------------+
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| k8s-ingressn-ingressn-4d2db6f2f0 | instance | TCP:30970  | a932c2d30be6840c999e3db32f5a1a8c |
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| k8s-ingressn-ingressn-7d96c6eb1d | instance | TCP:31976  | a932c2d30be6840c999e3db32f5a1a8c |
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>+----------------------------------+----------+------------+----------------------------------+
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+----------------------------------+------+------------+----------------------------------+
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|               Name               | Type | Proto:Port |          Load Balancer           |
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+----------------------------------+------+------------+----------------------------------+
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| k8s-game2048-service2-6ea699c577 | ip   | HTTP1:80   | k8s-game2048-ingress2-dc2f335cd7 |
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| k8s-ingressn-ingressn-1e70c6707b | ip   | TCP:1      | k8s-ingressn-ingressn-adb2295945 |
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>| k8s-ingressn-ingressn-c5635298ed | ip   | TCP:1      | k8s-ingressn-ingressn-adb2295945 |
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>+----------------------------------+------+------------+----------------------------------+
 </code></pre></div>
-<p>The install of Ingress NGINX configures the NLB to use the <code>Instance</code> target type. The Kubernetes service sets up a NodePort on each worker node. From the output above we can see that port 80 on the NLB forwards to port 31976 on the EC2 instance. And port 443 on the NLB forwards to port 30970 on the instance.</p>
+<p>In the output above the NLB has two target groups of type <code>ip</code>, one for port 80 and one for port 443. The AWS Load Balancer Controller registers the IP addresses of the Pods of the controller in them. The first row of <code>eksdemo get target-group</code> and the Application Load Balancer in the list of load balancers belong to the Game 2048 of the previous tutorial.</p>
 
 
 

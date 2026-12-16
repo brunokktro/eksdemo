@@ -2318,6 +2318,7 @@
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#install-the-aws-load-balancer-controller">Install the AWS Load Balancer Controller</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2337,10 +2338,10 @@
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  aws-lb-controller, aws-lb, awslb
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Flags:
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      --chart-version string         chart version (default "1.5.3")
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      --chart-version string         chart version (default "3.7.1")
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  -c, --cluster string               cluster to install application (required)
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      --default-ingress-class        set the alb IngressClass as the default for the cluster
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>      --default-target-type string   set the default target type for target groups (default "instance")
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>      --default-target-type string   set the default target type for target groups (default "ip")
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>      --disable-webhook              disable the webhook so the in-tree controller can provision CLBs
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>      --dry-run                      don't install, just print out all installation steps
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  -h, --help                         help for aws-lb-controller
@@ -2348,8 +2349,12 @@
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      --replicas int                 number of replicas for the controller deployment (default 1)
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --service-account string       service account name (default "aws-load-balancer-controller")
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      --set strings                  set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      --use-previous                 use previous working chart/app versions ("1.4.8"/"v2.4.7")
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  -v, --version string               application version (default "v2.5.2")
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      --use-previous                 use previous working chart/app versions ("1.9.0"/"v2.9.0")
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  -v, --version string               application version (default "v3.7.1")
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>Global Flags:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The help content provides a lot of valuable information at a glance. The default chart version, application version, namespace, and service account name are included along with optional flags to modify the defaults if desired.</p>
 <p>The AWS Load Balancer Controller specific flags are:</p>
@@ -2372,45 +2377,48 @@
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>metadata:
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  name: blue
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  region: us-west-2
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>iam:
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  withOIDC: true
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  serviceAccounts:
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  - metadata:
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>      name: aws-load-balancer-controller
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>      namespace: awslb
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    roleName: eksdemo.blue.awslb.aws-load-balancer-controller
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    roleOnly: true
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    attachPolicy:
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>      &lt;snip&gt;
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>Helm Installer Dry Run:
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>+---------------------+----------------------------------+
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>| Application Version | v2.5.2                           |
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>| Chart Version       | 1.5.3                            |
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>| Chart Repository    | https://aws.github.io/eks-charts |
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>| Chart Name          | aws-load-balancer-controller     |
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>| Release Name        | aws-lb-controller                |
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>| Namespace           | awslb                            |
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>| Wait                | false                            |
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>+---------------------+----------------------------------+
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>Set Values: []
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>Values File:
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>---
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>replicaCount: 1
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>image:
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>  tag: v2.5.2
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>fullnameOverride: aws-load-balancer-controller
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>clusterName: blue
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>serviceAccount:
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>  annotations:
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.awslb.aws-load-balancer-controller
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>  name: aws-load-balancer-controller
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>region: us-west-2
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>vpcId: vpc-08a68dc8b440fec75
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>defaultTargetType: instance
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>enableServiceMutatorWebhook: true
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  region: us-east-2
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  tags:
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>iam:
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  withOIDC: true
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  serviceAccounts:
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  - metadata:
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>      name: aws-load-balancer-controller
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>      namespace: awslb
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    roleName: eksdemo.us-east-2.blue.awslb.aws-load-balancer-controller
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    roleOnly: true
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    attachPolicy:
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>      &lt;snip&gt;
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>Helm Installer Dry Run:
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>+---------------------+----------------------------------+
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>| Application Version | v3.7.1                           |
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>| Chart Version       | 3.7.1                            |
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>| Chart Repository    | https://aws.github.io/eks-charts |
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>| Chart Name          | aws-load-balancer-controller     |
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>| Release Name        | aws-lb-controller                |
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>| Namespace           | awslb                            |
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>| Wait                | false                            |
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>+---------------------+----------------------------------+
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>Set Values: []
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>Values File:
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>---
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>replicaCount: 1
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>image:
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>  tag: v3.7.1
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>fullnameOverride: aws-load-balancer-controller
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>clusterName: blue
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>serviceAccount:
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>  annotations:
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.awslb.aws-load-balancer-controller
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>  name: aws-load-balancer-controller
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>region: us-east-2
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>vpcId: vpc-0cf7e00d56394c57c
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>defaultTargetType: ip
+<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>enableServiceMutatorWebhook: true
 </code></pre></div>
 <p>From the <code>--dry-run</code> output above, you can see that there is one dependency — an IAM Role. This role is associated with the AWS Load Balancer Controller’s service account. This is security best practices feature for EKS called <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IAM Roles for Service Accounts (IRSA)</a>. <code>eksdemo</code> uses <code>eksctl</code> to create the IAM Role and the dry run output includes the exact configuration that will be used.</p>
 <p>Additionally, the output includes details on how the application will be installed. Most applications, including the AWS Load Balancer Controller, are installed using a Helm chart. The dry run information for Helm installs includes 3 sections:</p>
@@ -2424,20 +2432,22 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install aws-lb-controller -c &lt;cluster-name&gt;
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 1 dependencies for aws-lb-controller
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Creating dependency: aws-lb-controller-irsa
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2023-01-30 21:49:52 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/cluster-autoscaler) will be excluded
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2023-01-30 21:49:52 [ℹ]  1 iamserviceaccount (awslb/aws-load-balancer-controller) was excluded (based on the include/exclude rules)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2023-01-30 21:49:52 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2023-01-30 21:49:52 [ℹ]  no tasks
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Downloading Chart: https://aws.github.io/eks-charts/aws-load-balancer-controller-1.5.3.tgz
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2026-12-16 09:26:24 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2026-12-16 09:26:24 [ℹ]  1 iamserviceaccount (awslb/aws-load-balancer-controller) was excluded (based on the include/exclude rules)
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2026-12-16 09:26:24 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2026-12-16 09:26:24 [ℹ]  no tasks
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Downloading Chart: https://aws.github.io/eks-charts/aws-load-balancer-controller-3.7.1.tgz
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>Helm installing...
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2023/01/30 21:49:54 creating 2 resource(s)
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2023/01/30 21:49:54 Clearing discovery cache
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2023/01/30 21:49:54 beginning wait for 2 resources with timeout of 1m0s
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>2023/01/30 21:50:02 creating 1 resource(s)
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>2023/01/30 21:50:03 creating 12 resource(s)
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Using chart version "1.5.3", installed "aws-lb-controller" version "v2.5.2" in namespace "awslb"
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>NOTES:
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>AWS Load Balancer controller installed!
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2026/12/16 09:26:26 creating 4 resource(s)
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2026/12/16 09:26:27 creating 3 resource(s)
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2026/12/16 09:26:27 beginning wait for 7 resources with timeout of 1m0s
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>2026/12/16 09:26:28 wait for resources succeeded within 1s
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>2026/12/16 09:26:28 Clearing REST mapper cache
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>2026/12/16 09:26:35 creating 1 resource(s)
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>2026/12/16 09:26:35 creating 12 resource(s)
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Using chart version "3.7.1", installed "aws-lb-controller" version "v3.7.1" in namespace "awslb"
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>NOTES:
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>AWS Load Balancer controller installed!
 </code></pre></div>
 
 

@@ -2429,7 +2429,7 @@
 <li>Create the Karpenter Controller IAM Role (IRSA)</li>
 <li>Create the Karpenter Node IAM Role</li>
 <li>Create an SQS Queue and EventBridge rules for native Spot Termination Handling</li>
-<li>Add an entry to the <code>aws-auth</code> ConfigMap for the Karpenter Node IAM Role</li>
+<li>Create an EKS access entry for the Karpenter Node IAM Role, so that the nodes that Karpenter launches can join the cluster</li>
 <li>Install the Karpenter Helm Chart</li>
 <li>Create default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources</li>
 </ol>
@@ -2443,6 +2443,7 @@
 <li><a href="#optional-inspect-karpenter-iam-roles">(Optional) Inspect Karpenter IAM Roles</a></li>
 <li><a href="#optional-inspect-karpenter-sqs-queue-and-eventbridge-rules">(Optional) Inspect Karpenter SQS Queue and EventBridge Rules</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2473,10 +2474,14 @@
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      --set strings                set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --use-previous               use previous working chart/app versions ("1.0.5"/"1.0.5")
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  -v, --version string             application version (default "1.15.4")
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Global Flags:
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The Karpenter specific flags are:</p>
 <ul>
-<li><code>--ami-family</code> -- This sets the AMI family on the default <code>EC2NodeClass</code>. Options include AL2, AL2023, and Bottlerocket.</li>
+<li><code>--ami-family</code> -- This sets the AMI family on the default <code>EC2NodeClass</code>. Options include AL2023, the default, and Bottlerocket.</li>
 <li><code>--consolidate-after</code> -- This indicate how long Karpenter should wait after a pod schedules or is removed from the node before considering the node consolidatable.</li>
 <li><code>--enable-spottospot</code> -- As of v0.34.x, <a href="https://karpenter.sh/docs/concepts/disruption/#spot-consolidation">SpotToSpotConsolidation</a> is in ALPHA and disabled by default. This flag enables this feature.</li>
 <li><code>--expire-after</code> -- Karpenter will mark nodes as expired and disrupt them after they have lived a set number of seconds. The default of 720 hours is 30 days.</li>
@@ -2489,6 +2494,7 @@
 <li>The SQS Queue name is <code>karpenter-&lt;cluster-name&gt;</code> instead of <code>&lt;cluster-name&gt;</code>.</li>
 <li>The four EventBridge rule names follow the pattern <code>karpenter-&lt;cluster-name&gt;-&lt;rule-name&gt;</code> instead of the automated CloudFormation generated names.</li>
 <li>The Karpenter controller deployment defaults to 1 replica instead of 2.</li>
+<li>The access of the node role to the cluster is an EKS access entry, in the same CloudFormation stack as the role. It replaces the entry of the <code>aws-auth</code> ConfigMap, which EKS deprecated. A cluster that only reads that ConfigMap (authentication mode <code>CONFIG_MAP</code>) is refused before anything is created, with the command that changes the mode.</li>
 <li>There are a few changes to the  default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources:<ul>
 <li>Support for both <code>on-demand</code> and <code>spot</code> nodes is configured instead of only <code>spot</code>. It will still default to using Spot nodes but you can request <code>on-demand</code> using the <code>karpenter.sh/capacity-type</code> label selector.</li>
 <li>The <code>subnetSelector</code> uses <code>eksctl</code> default tags to select only Private subnets.</li>
@@ -2498,120 +2504,55 @@
 </ul>
 <p>Optionally, if you want to see details about all the prerequisite items that are created when you install Karpenter, you can run the Karpenter install command with the <code>--dry-run</code> flag to first inspect all the actions that will be performed. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install karpenter -c &lt;cluster-name&gt; --dry-run
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 5 dependencies for karpenter
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>&lt;snip&gt;
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Helm Installer Dry Run:
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>+---------------------+------------------------------------------+
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>| Application Version | 1.15.4                                    |
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>| Chart Version       | 1.15.4                                    |
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>| Chart Repository    | oci://public.ecr.aws/karpenter/karpenter |
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>| Chart Name          | karpenter                                |
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>| Release Name        | karpenter                                |
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>| Namespace           | karpenter                                |
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>| Wait                | true                                     |
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>+---------------------+------------------------------------------+
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>Set Values: []
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>Values File:
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>---
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>serviceAccount:
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  name: karpenter
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  annotations:
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.karpenter.karpenter
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>replicas: 1
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>controller:
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  image:
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    tag: 1.15.4
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  resources:
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>    requests:
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>      cpu: "1"
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>      memory: "1Gi"
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>settings:
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>  clusterName: blue
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>  interruptionQueue: karpenter-blue
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>  featureGates:
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    # -- spotToSpotConsolidation is ALPHA and is disabled by default.
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    # Setting this to true will enable spot replacement consolidation for both single and multi-node consolidation.
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>    spotToSpotConsolidation: false
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>Creating 1 post-install resources for karpenter
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>Creating post-install resource: karpenter-default-nodepool
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>Kubernetes Resource Manager Dry Run:
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>---
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>apiVersion: karpenter.sh/v1
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>kind: NodePool
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>metadata:
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>  name: default
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>spec:
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>  template:
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>    spec:
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>      requirements:
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>        - key: kubernetes.io/arch
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>          operator: In
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>          values: ["amd64"]
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>        - key: kubernetes.io/os
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>          operator: In
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>          values: ["linux"]
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>        - key: karpenter.sh/capacity-type
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>          operator: In
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>          values: ["on-demand", "spot"]
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>        - key: karpenter.k8s.aws/instance-category
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>          operator: In
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>          values: ["c", "m", "r"]
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>        - key: karpenter.k8s.aws/instance-generation
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>          operator: Gt
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>          values: ["2"]
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>      nodeClassRef:
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>        group: karpenter.k8s.aws
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>        kind: EC2NodeClass
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>        name: default
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>      expireAfter: 720h
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>  limits:
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>    cpu: 1000
-<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>  disruption:
-<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>    consolidationPolicy: WhenEmptyOrUnderutilized
-<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>    consolidateAfter: 1m
-<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>---
-<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>apiVersion: karpenter.k8s.aws/v1
-<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>kind: EC2NodeClass
-<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a>metadata:
-<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a>  name: default
-<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a>spec:
-<a id="__codelineno-2-81" name="__codelineno-2-81" href="#__codelineno-2-81"></a>  amiFamily: AL2023
-<a id="__codelineno-2-82" name="__codelineno-2-82" href="#__codelineno-2-82"></a>  role: KarpenterNodeRole-blue
-<a id="__codelineno-2-83" name="__codelineno-2-83" href="#__codelineno-2-83"></a>  subnetSelectorTerms:
-<a id="__codelineno-2-84" name="__codelineno-2-84" href="#__codelineno-2-84"></a>    - tags:
-<a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>        Name: eksctl-blue-cluster/SubnetPrivate*
-<a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a>  securityGroupSelectorTerms:
-<a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a>    - tags:
-<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>        aws:eks:cluster-name: blue
-<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>  tags:
-<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>    eksdemo.io/version: v0.16.0
-<a id="__codelineno-2-91" name="__codelineno-2-91" href="#__codelineno-2-91"></a>  amiSelectorTerms:
-<a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a>    - id: ami-0d6c6ac554d62a745
-<a id="__codelineno-2-93" name="__codelineno-2-93" href="#__codelineno-2-93"></a>    - id: ami-0eb2ae1eda347f8cf
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 4 dependencies for karpenter
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: ec2-spot-service-linked-role
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Service Linked Role "AWSServiceRoleForEC2Spot" already exists
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Creating dependency: karpenter-irsa
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Eksctl Resource Manager Dry Run:
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>eksctl create iamserviceaccount -f - --approve
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>---
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>apiVersion: eksctl.io/v1alpha5
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>kind: ClusterConfig
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>metadata:
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>&lt;snip&gt;
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    - tags:
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        Name: eksctl-blue-cluster/SubnetPrivate*
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  securityGroupSelectorTerms:
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    - tags:
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>        aws:eks:cluster-name: blue
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  tags:
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  amiSelectorTerms:
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    - id: ami-0852e0271ec5adb8e
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    - id: ami-0d9584205ea778f80
 </code></pre></div>
 <p>Now, install Karpenter.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install karpenter -c &lt;cluster-name&gt;
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 5 dependencies for karpenter
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>&lt;snip&gt;
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Downloading Chart: oci://public.ecr.aws/karpenter/karpenter:1.15.4
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Helm installing...
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024/08/17 17:45:41 creating 1 resource(s)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2024/08/17 17:45:42 creating 1 resource(s)
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2024/08/17 17:45:42 creating 1 resource(s)
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2024/08/17 17:45:42 beginning wait for 3 resources with timeout of 1m0s
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2024/08/17 17:45:43 Clearing REST mapper cache
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2024/08/17 17:45:45 creating 1 resource(s)
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024/08/17 17:45:46 creating 16 resource(s)
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>2024/08/17 17:45:47 beginning wait for 16 resources with timeout of 5m0s
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 4 dependencies for karpenter
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Creating dependency: ec2-spot-service-linked-role
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Service Linked Role "AWSServiceRoleForEC2Spot" already exists
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Creating dependency: karpenter-irsa
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2026-12-16 09:54:53 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2026-12-16 09:54:53 [ℹ]  1 iamserviceaccount (karpenter/karpenter) was excluded (based on the include/exclude rules)
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2026-12-16 09:54:53 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2026-12-16 09:54:53 [ℹ]  no tasks
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Creating dependency: karpenter-node-role
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Creating CloudFormation stack "eksdemo-blue-karpenter-node-role" (can take 1+ min)............done
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>Creating dependency: karpenter-sqs-queue
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Creating CloudFormation stack "eksdemo-blue-karpenter-sqs-queue" (can take 1+ min).......................done
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>&lt;snip&gt;
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>2024/08/17 17:46:02 beginning wait for 1 resources to be deleted with timeout of 5m0s
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Using chart version "1.15.4", installed "karpenter" version "1.15.4" in namespace "karpenter"
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>Creating 1 post-install resources for karpenter
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>Creating post-install resource: karpenter-default-nodepool
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Creating NodePool "default"
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Creating EC2NodeClass "default"
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>2026/12/16 09:56:36 Clearing REST mapper cache
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>2026/12/16 09:56:39 creating 1 resource(s)
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>2026/12/16 09:56:39 creating 13 resource(s)
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>2026/12/16 09:56:41 beginning wait for 13 resources with timeout of 5m0s
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2026/12/16 09:56:41 wait for resources succeeded within 1s
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>Using chart version "1.15.4", installed "karpenter" version "1.15.4" in namespace "karpenter"
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>Creating 1 post-install resources for karpenter
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>Creating post-install resource: karpenter-default-nodepool
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>Creating NodePool "default"
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>Creating EC2NodeClass "default"
 </code></pre></div>
 <h2 id="test-automatic-node-provisioning">Test Automatic Node Provisioning<a class="headerlink" href="#test-automatic-node-provisioning" title="Permanent link">&para;</a></h2>
 <p>The test of automatic node provisioning is identical to the <a href="https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/#6-scale-up-deployment">6. Scale up deployment</a> Getting Started instructions. <code>eksdemo</code> uses the same Deployment manifest but uses Helm to install it so it can be managed and uninstalled. Additionally there are a few options. Let's review the help.</p>
@@ -2629,6 +2570,10 @@
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>      --on-demand          request on-demand instances using karpenter node selector
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>      --replicas int       number of replicas for the deployment (default 0)
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>      --spread             use topology spread constraints to spread across zones
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>Global Flags:
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The Inflate specific flags are:</p>
 <ul>
@@ -2680,8 +2625,8 @@
 <p>Now, remove the <code>--dry-run</code> flag and install the Inflate app to trigger an autoscaling event.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>» eksdemo install example-inflate -c &lt;cluster-name&gt; --replicas 10 --spread
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>Helm installing...
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>2024/06/06 16:31:26 creating 1 resource(s)
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>2024/06/06 16:31:26 creating 1 resource(s)
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>2026/12/16 09:57:09 creating 1 resource(s)
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>2026/12/16 09:57:10 creating 1 resource(s)
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Using chart version "n/a", installed "example-inflate" version "n/a" in namespace "inflate"
 </code></pre></div>
 <p>[Optional] If you want an interactive way of watching the workload changes, install the EKS Node Viewer from here: <a href="https://github.com/awslabs/eks-node-viewer">https://github.com/awslabs/eks-node-viewer</a></p>
@@ -2689,18 +2634,17 @@
 <img alt="eks node viewer workload changes" src="../images/eks_node_viewer1.png" title="eks_node_viewer_workload_changes" /></p>
 <p>Wait a few moments and then list the EC2 instances in your EKS cluster's VPC using the <code>eksdemo get ec2-instance</code> command. The <code>-c</code> shorthand cluster flag is optional and filters the instance list to your EKS Cluster VPC.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» eksdemo get ec2-instance -c &lt;cluster-name&gt;
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>+-----------+---------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>|    Age    |  State  |         Id          |              Name              |     Type     |    Zone    |
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>+-----------+---------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>| 5 hours   | running | i-0700781fbdfc33254 | blue-main-Node                 | t3.large     | us-west-2d |
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>| 1 minute  | running | i-0b9d97609d89c4e87 | karpenter.sh/provisioner-na... | *c5ad.xlarge | us-west-2d |
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>| 5 hours   | running | i-0f4aef0997638970d | blue-main-Node                 | t3.large     | us-west-2b |
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>| 1 minute  | running | i-01833ebd5a38c541c | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2b |
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>| 1 minute  | running | i-0fdc7907aab2654ea | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2c |
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>+-----------+---------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>* Indicates Spot Instance
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>+------------+---------+---------------------+--------------------------------+-------------+------------+
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>|    Age     |  State  |         Id          |              Name              |    Type     |    Zone    |
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>+------------+---------+---------------------+--------------------------------+-------------+------------+
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>| 31 seconds | running | i-0c2cf930c296b5d3e | i-0c2cf930c296b5d3e.us-east... | *c8i.xlarge | us-east-2a |
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>| 34 minutes | running | i-00ec4b1dae4d3d648 | blue-main-Node                 | t3.xlarge   | us-east-2a |
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>| 34 minutes | running | i-0bdab0ddf090ff393 | blue-main-Node                 | t3.xlarge   | us-east-2c |
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>| 34 minutes | running | i-01048393994a08dc3 | blue-main-Node                 | t3.xlarge   | us-east-2b |
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>+------------+---------+---------------------+--------------------------------+-------------+------------+
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>* Indicates Spot Instance
 </code></pre></div>
-<p>In the example above, you can see that Karpenter has created 3 Spot instances all in separate availability zones: <code>us-west-2b</code>, <code>us-west-2c</code> and <code>us-west-2d</code>. The 10 pods are spread across all 3 AZ's due to the topology spread constraints.</p>
+<p>In the example above, Karpenter created one Spot instance, a <code>c8i.xlarge</code> in <code>us-east-2a</code>, next to the three nodes of the managed node group. The 10 pods are spread across the three Availability Zones, 4 in <code>us-east-2a</code> and 3 in each of the others, because of the topology spread constraints.</p>
 <h2 id="test-node-consolidation">Test Node Consolidation<a class="headerlink" href="#test-node-consolidation" title="Permanent link">&para;</a></h2>
 <p>To test consolidation, let's reduce the number of replicas for the Inflate deployment from 10 to 5.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>» kubectl -n inflate scale deploy/inflate --replicas 5
@@ -2710,18 +2654,15 @@
 <p>If you have installed the eks-node-viewer, the output would be like below:
 <img alt="eks_node_viewer_workload_changes" src="../images/eks_node_viewer2.png" title="eks_node_viewer_workload_changes" /></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» eksdemo get ec2 -c &lt;cluster-name&gt;
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+------------+------------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age     |   State    |         Id          |              Name              |     Type     |    Zone    |
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+------------+------------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>| 6 hours    | running    | i-0700781fbdfc33254 | blue-main-Node                 | t3.large     | us-west-2d |
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>| 11 minutes | running    | i-0b9d97609d89c4e87 | karpenter.sh/provisioner-na... | *c5ad.xlarge | us-west-2d |
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>| 6 hours    | running    | i-0f4aef0997638970d | blue-main-Node                 | t3.large     | us-west-2b |
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>| 11 minutes | terminated | i-01833ebd5a38c541c | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2b |
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>| 11 minutes | running    | i-0fdc7907aab2654ea | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2c |
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>+------------+------------+---------------------+--------------------------------+--------------+------------+
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>* Indicates Spot Instance
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+------------+---------+---------------------+----------------+-----------+------------+
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age     |  State  |         Id          |      Name      |   Type    |    Zone    |
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+------------+---------+---------------------+----------------+-----------+------------+
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>| 37 minutes | running | i-00ec4b1dae4d3d648 | blue-main-Node | t3.xlarge | us-east-2a |
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>| 37 minutes | running | i-0bdab0ddf090ff393 | blue-main-Node | t3.xlarge | us-east-2c |
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>| 37 minutes | running | i-01048393994a08dc3 | blue-main-Node | t3.xlarge | us-east-2b |
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>+------------+---------+---------------------+----------------+-----------+------------+
 </code></pre></div>
-<p>In the example above, Karpenter decided to terminate one of the Spot instances in <code>us-west-2b</code> because there is already a Managed Node Group node running in <code>us-west-2b</code> so the deployment is still spread across AZ's.</p>
+<p>In the example above, Karpenter terminated its only node, the Spot instance of <code>us-east-2a</code>: the 5 pods that are left fit on the three managed nodes, so the deployment is still spread across the Availability Zones. The instance shows as <code>terminated</code> for a while before it leaves the list.</p>
 <h2 id="optional-install-karpenter-dashboards">(Optional) Install Karpenter Dashboards<a class="headerlink" href="#optional-install-karpenter-dashboards" title="Permanent link">&para;</a></h2>
 <p>The Karpenter team has created 2 Grafana dashboards that provide a variety of visualization examples of Karpenter metrics:</p>
 <ul>
@@ -2738,23 +2679,24 @@
 </ul>
 <p>Use the <code>eksdemo get iam-role</code> command and the <code>--search</code> flag to find the roles.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>» eksdemo get iam-role --search karpenter
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>+---------+----------------------------------+
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>|   Age   |              Role                |
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>+---------+----------------------------------+
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>| 7 hours | eksdemo.blue.karpenter.karpenter |
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>| 6 hours | KarpenterNodeRole-blue           |
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>+---------+----------------------------------+
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>+------------+-------------------------------------------------+
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>|    Age     |                      Role                       |
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>+------------+-------------------------------------------------+
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>| 40 minutes | eksdemo.us-east-2.blue.karpenter.karpenter      |
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>| 40 minutes | eksdemo.us-east-2.eksdemo-c.karpenter.karpenter |
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>| 6 minutes  | KarpenterNodeRole-blue                          |
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>+------------+-------------------------------------------------+
 </code></pre></div>
-<p><code>eksdemo</code> uses a specific naming convention for IRSA roles: <code>eksdemo.&lt;cluster-name&gt;.&lt;namespace&gt;.&lt;serviceaccount-name&gt;</code>. To view the permissions assigned to the role, use the <code>eksdemo get iam-policy</code> command and the <code>--role</code> command which lists only the policies assigned to the role. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>» eksdemo get iam-policy --role eksdemo.&lt;cluster-name&gt;.karpenter.karpenter
+<p><code>eksdemo</code> uses a specific naming convention for IRSA roles: <code>eksdemo.&lt;region&gt;.&lt;cluster-name&gt;.&lt;namespace&gt;.&lt;serviceaccount-name&gt;</code>. Replace <code>&lt;region&gt;</code> with the Region of your cluster, for example <code>us-east-2</code>. To view the permissions assigned to the role, use the <code>eksdemo get iam-policy</code> command and the <code>--role</code> command which lists only the policies assigned to the role. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>» eksdemo get iam-policy --role eksdemo.&lt;region&gt;.&lt;cluster-name&gt;.karpenter.karpenter
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>+-----------------------------------------------------------------+--------+-------------+
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>|                               Name                              |  Type  | Description |
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>|                              Name                               |  Type  | Description |
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>+-----------------------------------------------------------------+--------+-------------+
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>| eksctl-blue-addon-iamserviceaccount-karpenter-karpenter-Policy1 | Inline |             |
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>+-----------------------------------------------------------------+--------+-------------+
 </code></pre></div>
 <p>To view the details of the policy, including the policy document, you can use the <code>--output</code> flag or <code>-o</code> shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>» eksdemo get iam-policy --role eksdemo.&lt;cluster-name&gt;.karpenter.karpenter -o yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>» eksdemo get iam-policy --role eksdemo.&lt;region&gt;.&lt;cluster-name&gt;.karpenter.karpenter -o yaml
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>InlinePolicies:
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>- Name: eksctl-blue-addon-iamserviceaccount-karpenter-karpenter-Policy1
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  PolicyDocument: |-
@@ -2767,24 +2709,17 @@
 <a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>                    "ec2:CreateFleet"
 <a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>                ],
 <a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>                "Resource": [
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>                    "arn:aws:ec2:us-west-2::image/*",
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>                    "arn:aws:ec2:us-west-2::snapshot/*",
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>                    "arn:aws:ec2:us-west-2:*:security-group/*",
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>                    "arn:aws:ec2:us-west-2:*:subnet/*"
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>                ],
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>&lt;snip&gt;
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>            },
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>            {
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>                "Action": "eks:DescribeCluster",
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>                "Resource": "arn:aws:eks:us-east-2:123456789012:cluster/blue",
 <a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>                "Effect": "Allow",
-<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>                "Sid": "AllowScopedEC2InstanceAccessActions"
-<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>            },
-<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>            &lt;snip&gt;
-<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>            {
-<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>                "Action": "eks:DescribeCluster",
-<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>                "Resource": "arn:aws:eks:us-west-2:123456789012:cluster/blue",
-<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>                "Effect": "Allow",
-<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>                "Sid": "AllowAPIServerEndpointDiscovery"
-<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>            }
-<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>        ]
-<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>    }
-<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>ManagedPolicies: []
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>                "Sid": "AllowAPIServerEndpointDiscovery"
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>            }
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>        ]
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>    }
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>ManagedPolicies: []
 </code></pre></div>
 <p>Next, let's inspect the Karpenter Node IAM Role. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>» eksdemo get iam-policy --role KarpenterNodeRole-&lt;cluster-name&gt;
@@ -2817,6 +2752,29 @@
 </code></pre></div>
 <p>If you want to view the policy document details you can run the above command again adding <code>-o yaml</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>» eksdemo get iam-policy --role KarpenterNodeRole-&lt;cluster-name&gt; -o yaml
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>InlinePolicies: []
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>ManagedPolicies:
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>- Policy:
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    Arn: arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    AttachmentCount: 11
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    CreateDate: "2019-03-15T17:22:12Z"
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    DefaultVersionId: v2
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    Description: The policy for Amazon EC2 Role to enable AWS Systems Manager service
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>      core functionality.
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    IsAttachable: true
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>    Path: /
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    PermissionsBoundaryUsageCount: 0
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>&lt;snip&gt;
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>                      "ec2:DescribeVpcs",
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>                      "eks:DescribeCluster",
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>                      "eks-auth:AssumeRoleForPodIdentity"
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>                  ],
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>                  "Resource": "*"
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>              }
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>          ]
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>      }
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>    IsDefaultVersion: true
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>    VersionId: v3
 </code></pre></div>
 <h2 id="optional-inspect-karpenter-sqs-queue-and-eventbridge-rules">(Optional) Inspect Karpenter SQS Queue and EventBridge Rules<a class="headerlink" href="#optional-inspect-karpenter-sqs-queue-and-eventbridge-rules" title="Permanent link">&para;</a></h2>
 <p>The Karpenter install process creates an SQS queue with EventBridge rules to support Native Spot Termination Handling. Use the <code>eksdemo get sqs-queue</code> command to inspect the SQS queue that was created.</p>
@@ -2824,7 +2782,7 @@
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>+-----------+----------------+----------+----------+-----------+
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>|    Age    |      Name      |   Type   | Messages | In Flight |
 <a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>+-----------+----------------+----------+----------+-----------+
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>| 7 minutes | karpenter-blue | Standard |        0 |         0 |
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>| 5 minutes | karpenter-blue | Standard |        0 |         0 |
 <a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>+-----------+----------------+----------+----------+-----------+
 </code></pre></div>
 <p>To view all the attributes of the SQS queue use the <code>-o yaml</code> output option. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
@@ -2833,32 +2791,32 @@
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    ApproximateNumberOfMessages: "0"
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    ApproximateNumberOfMessagesDelayed: "0"
 <a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    ApproximateNumberOfMessagesNotVisible: "0"
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    CreatedTimestamp: "1723941870"
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    CreatedTimestamp: "1797425726"
 <a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    DelaySeconds: "0"
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    LastModifiedTimestamp: "1723941871"
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    MaximumMessageSize: "262144"
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    LastModifiedTimestamp: "1797425727"
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    MaximumMessageSize: "1048576"
 <a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    MessageRetentionPeriod: "300"
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>    Policy: '{"Version":"2008-10-17","Id":"EC2InterruptionPolicy","Statement":[{"Effect":"Allow","Principal":{"Service":["events.amazonaws.com","sqs.amazonaws.com"]},"Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-west-2:123456789012:karpenter-blue"},{"Sid":"DenyHTTP","Effect":"Deny","Principal":"*","Action":"sqs:*","Resource":"arn:aws:sqs:us-west-2:123456789012:karpenter-blue","Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}'
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>    QueueArn: arn:aws:sqs:us-west-2:123456789012:karpenter-blue
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>    Policy: '{"Version":"2008-10-17","Id":"EC2InterruptionPolicy","Statement":[{"Effect":"Allow","Principal":{"Service":["sqs.amazonaws.com","events.amazonaws.com"]},"Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-east-2:123456789012:karpenter-blue"},{"Sid":"DenyHTTP","Effect":"Deny","Principal":"*","Action":"sqs:*","Resource":"arn:aws:sqs:us-east-2:123456789012:karpenter-blue","Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}'
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>    QueueArn: arn:aws:sqs:us-east-2:123456789012:karpenter-blue
 <a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>    ReceiveMessageWaitTimeSeconds: "0"
 <a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>    SqsManagedSseEnabled: "true"
 <a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>    VisibilityTimeout: "30"
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>  Url: https://sqs.us-west-2.amazonaws.com/123456789012/karpenter-blue
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>  Url: https://sqs.us-east-2.amazonaws.com/123456789012/karpenter-blue
 </code></pre></div>
 <p>To support Native Node Termination Handling, four EventBridge event patterns are routed the SQS queue. Use the <code>eksdemo get event-rule [NAME_PREFIX]</code> command to inspect the rules that were created.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>» eksdemo get event-rule karpenter
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>+---------+-------------------------------------+----------+
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>| Status  |                Name                 |   Type   |
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>+---------+-------------------------------------+----------+
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>| ENABLED | karpenter-blue-InstanceStateChange  | Standard |
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>| ENABLED | karpenter-blue-Rebalance            | Standard |
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>| ENABLED | karpenter-blue-ScheduledChange      | Standard |
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>| ENABLED | karpenter-blue-SpotInterruption     | Standard |
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>+---------+-------------------------------------+----------+
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>+---------+------------------------------------+----------+
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>| Status  |                Name                |   Type   |
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>+---------+------------------------------------+----------+
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>| ENABLED | karpenter-blue-InstanceStateChange | Standard |
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>| ENABLED | karpenter-blue-Rebalance           | Standard |
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>| ENABLED | karpenter-blue-ScheduledChange     | Standard |
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>| ENABLED | karpenter-blue-SpotInterruption    | Standard |
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>+---------+------------------------------------+----------+
 </code></pre></div>
 <p>To see more details about the event pattern filter, use the <code>-o yaml</code> output option. Let's take a look at the InstanceStateChange rule. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>» eksdemo get event-rule karpenter-&lt;cluster-name&gt;-InstanceStateChange -o yaml
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>- Arn: arn:aws:events:us-west-2:123456789012:rule/karpenter-blue-InstanceStateChange
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>- Arn: arn:aws:events:us-east-2:123456789012:rule/karpenter-blue-InstanceStateChange
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>  Description: null
 <a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>  EventBusName: default
 <a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>  EventPattern: '{"detail-type":["EC2 Instance State-change Notification"],"source":["aws.ec2"]}'

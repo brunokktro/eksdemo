@@ -2365,6 +2365,7 @@
 <li><a href="#optional-inspect-the-acm-certificate">(Optional) Inspect the ACM Certificate</a></li>
 <li><a href="#optional-inspect-the-hosted-zone-records">(Optional) Inspect the Hosted Zone Records</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>You need an domain that you own configured as a hosted zone in Route 53. If you have a domain but it's not yet configured as a hosted zone, follow the following steps.</p>
 <ol>
@@ -2375,34 +2376,33 @@
 <p>The instructions below and in the following sections will refer to the domain as <code>&lt;example.com&gt;</code>. Please replace all instances of <code>example.com</code> with your Route 53 Hosted Zone.</p>
 <p>Use the <strong><code>eksdemo create acm-certificate</code></strong> command to request an ACM certificate and automatically validate the certificate by adding a CNAME record to the Route 53 hosted zone. In this tutorial we will create a wildcard certificate that can be used across many application installs. <strong>Replace <code>&lt;example.com&gt;</code> with your Route 53 Hosted Zone.</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>» eksdemo create acm-certificate "*.&lt;example.com&gt;"
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Creating ACM Certificate request for: *.example.com......done
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Created ACM Certificate Id: 2df5cee5-cf53-44db-8857-e99ace4884f8
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Creating ACM Certificate request for: *.example.com.......done
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Created ACM Certificate Id: baa65e17-1b00-40cf-a5c4-1ada7a98ebce
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Validating domain "*.example.com" using hosted zone "example.com"
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Waiting for certificate to be issued........done
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Waiting for certificate to be issued.......done
 </code></pre></div>
 <p><code>eksdemo</code> requests the ACM certificate, adds the necessary CNAME record entries to your Hosted Zone to validate the certificate and waits for the certificate to be issued.</p>
 <h2 id="optional-inspect-the-acm-certificate">(Optional) Inspect the ACM Certificate<a class="headerlink" href="#optional-inspect-the-acm-certificate" title="Permanent link">&para;</a></h2>
 <p>Use the <strong><code>eksdemo get acm-certificate</code></strong> command to view your ACM certificates.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo get acm-certificate
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>+-----------+--------------------------------------+----------------+--------+--------+
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>|    Age    |                  Id                  |      Name      | Status | In Use |
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>+-----------+--------------------------------------+----------------+--------+--------+
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>| 43 weeks  | c67f9618-9302-4ae5-a93e-dc641903d411 | blue.eks.dev   | ISSUED | Yes    |
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>| 2 minutes | 2df5cee5-cf53-44db-8857-e99ace4884f8 | *.example.com  | ISSUED | No     |
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>+-----------+--------------------------------------+----------------+--------+--------+
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>+------------+--------------------------------------+---------------+--------+--------+
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>|    Age     |                  Id                  |     Name      | Status | In Use |
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>+------------+--------------------------------------+---------------+--------+--------+
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>| 32 seconds | baa65e17-1b00-40cf-a5c4-1ada7a98ebce | *.example.com | ISSUED | No     |
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>+------------+--------------------------------------+---------------+--------+--------+
 </code></pre></div>
 <p>To view the details of the ACM certificate, use the <code>-o yaml</code> output option. Remember to replace <code>&lt;example.com&gt;</code> with your Route 53 Hosted Zone.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo get acm "*.&lt;example.com&gt;" -o yaml
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>- CertificateArn: arn:aws:acm:us-west-2:123456789012:certificate/2df5cee5-cf53-44db-8857-e99ace4884f8
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>- CertificateArn: arn:aws:acm:us-east-2:123456789012:certificate/baa65e17-1b00-40cf-a5c4-1ada7a98ebce
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  CertificateAuthorityArn: null
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  CreatedAt: "2023-01-31T03:31:52.809Z"
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  CreatedAt: "2026-12-16T14:11:19.157Z"
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  DomainName: '*.example.com'
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  DomainValidationOptions:
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  - DomainName: '*.example.com'
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    ResourceRecord:
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>      Name: _d10591305d885fa85023860ca8f99d07.example.com.
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>      Name: _5bfd226fb6d6c96ac664c9bab3629ee5.example.com.
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>      Type: CNAME
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>      Value: _354518f41374633f455edd1a64448c41.ndlxkpgcgs.acm-validations.aws.
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>      Value: _845988a951df17bbf40e3808f902035e.wzccmgtwzk.acm-validations.aws.
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    ValidationDomain: '*.example.com'
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    ValidationEmails: null
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    ValidationMethod: DNS
@@ -2410,58 +2410,70 @@
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  ExtendedKeyUsages:
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  - Name: TLS_WEB_SERVER_AUTHENTICATION
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    OID: 1.3.6.1.5.5.7.3.1
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  - Name: TLS_WEB_CLIENT_AUTHENTICATION
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    OID: 1.3.6.1.5.5.7.3.2
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>  FailureReason: ""
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  ImportedAt: null
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  InUseBy: []
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  IssuedAt: "2023-01-31T03:32:14.016Z"
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  Issuer: Amazon
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>  KeyAlgorithm: RSA-2048
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  KeyUsages:
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>  - Name: DIGITAL_SIGNATURE
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>  - Name: KEY_ENCIPHERMENT
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>  NotAfter: "2024-03-01T23:59:59Z"
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>  NotBefore: "2023-01-31T00:00:00Z"
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>  Options:
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>    CertificateTransparencyLoggingPreference: ENABLED
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>  RenewalEligibility: INELIGIBLE
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>  RenewalSummary: null
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>  RevocationReason: ""
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>  RevokedAt: null
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>  Serial: 0d:3e:51:36:a1:8b:2c:9e:95:65:13:d7:fe:2c:97:7c
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>  SignatureAlgorithm: SHA256WITHRSA
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>  Status: ISSUED
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>  Subject: CN=*.example.com
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>  SubjectAlternativeNames:
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>  - '*.example.com'
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>  Type: AMAZON_ISSUED
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  FailureReason: ""
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  ImportedAt: null
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>  InUseBy: []
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  IssuedAt: "2026-12-16T14:11:48.939Z"
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  Issuer: Amazon
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  KeyAlgorithm: RSA-2048
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  KeyUsages:
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>  - Name: DIGITAL_SIGNATURE
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  - Name: KEY_ENCIPHERMENT
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>  NotAfter: "2027-07-02T14:11:37Z"
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>  NotBefore: "2026-12-16T13:11:37Z"
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>  Options:
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    CertificateTransparencyLoggingPreference: ENABLED
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>  RenewalEligibility: INELIGIBLE
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>  RenewalSummary: null
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>  RevocationReason: ""
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>  RevokedAt: null
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>  Serial: 41:ca:79:f0:b4:b8:d1:41:9a:e4:ef:27:3d:64:30:8f
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>  SignatureAlgorithm: SHA256WITHRSA
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>  Status: ISSUED
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>  Subject: CN=*.example.com
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>  SubjectAlternativeNames:
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>  - '*.example.com'
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>  Type: AMAZON_ISSUED
 </code></pre></div>
 <h2 id="optional-inspect-the-hosted-zone-records">(Optional) Inspect the Hosted Zone Records<a class="headerlink" href="#optional-inspect-the-hosted-zone-records" title="Permanent link">&para;</a></h2>
 <p>Use the <strong><code>eksdemo get hosted-zone</code></strong> command to view your Route 53 hosted zones.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get hosted-zone
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+------------------------+--------+---------+-----------------------+
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|          Name          |  Type  | Records |        Zone Id        |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+------------------------+--------+---------+-----------------------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| example.com            | Public |       3 | Z00613681GX1IL06L0N2S |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| eks.dev                | Public |       6 | Z02488393MP7RTN49WZYP |
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>| myalias.people.aws.dev | Public |       3 | Z04452933E7K9NRVVP5UC |
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>+------------------------+--------+---------+-----------------------+
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+-------------+--------+---------+-----------------------+
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Name     |  Type  | Records |        Zone Id        |
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-------------+--------+---------+-----------------------+
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| example.com | Public |      22 | Z02271251XK7NRZXF49A8 |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>+-------------+--------+---------+-----------------------+
 </code></pre></div>
 <p>To view the DNS records in the hosted zone, use the <strong><code>eksdemo get dns-record -z &lt;hosted-zone&gt;</code></strong> command. Remember to replace <code>&lt;example.com&gt;</code> with your Route 53 Hosted Zone.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get dns-records -z &lt;example.com&gt;
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------------------------------------------+-------+----------------------------------------------+
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|                     Name                      | Type  |                    Value                     |
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------------------------------------------+-------+----------------------------------------------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| example.com                                   | NS    | ns-1234.awsdns-98.co.uk.                     |
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>|                                               |       | ns-5678.awsdns-76.org.                       |
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>|                                               |       | ns-123.awsdns-45.net.                        |
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>|                                               |       | ns-45.awsdns-67.com.                         |
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>| example.com                                   | SOA   | ns-1234.awsdns-98.co.uk.                     |
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>|                                               |       | awsdns-hostmaster.amazon.com.                |
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>|                                               |       | 1 7200 900 1209600 86400                     |
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>| _d10591305d885fa85023860ca8f99d07.example.com | CNAME | _354518f41374633f455edd1a64448c41.ndlxkpg... |
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>+-----------------------------------------------+-------+----------------------------------------------+
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|                     Name                      | Type  |        Value         |
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| example.com                                   | NS    | ns-1605.awsdns-08... |
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>|                                               |       | ns-141.awsdns-17.... |
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>|                                               |       | ns-944.awsdns-54.... |
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>|                                               |       | ns-1075.awsdns-06... |
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>| example.com                                   | SOA   | ns-1605.awsdns-08... |
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>|                                               |       | awsdns-hostmaster... |
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>|                                               |       | 1 7200 900 120960... |
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>| a-game2048.example.com                        | TXT   | "heritage=externa... |
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>| a-harbor.example.com                          | TXT   | "heritage=externa... |
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>| a-kprom.example.com                           | TXT   | "heritage=externa... |
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>| a-kubecost.example.com                        | TXT   | "heritage=externa... |
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>| aaaa-harbor.example.com                       | TXT   | "heritage=externa... |
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>| aaaa-kprom.example.com                        | TXT   | "heritage=externa... |
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>| aaaa-kubecost.example.com                     | TXT   | "heritage=externa... |
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>| game2048.example.com                          | A     | k8s-ingressn-ingr... |
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>| game2048.example.com                          | AAAA  | k8s-ingressn-ingr... |
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>| harbor.example.com                            | A     | k8s-ingressn-ingr... |
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>| harbor.example.com                            | AAAA  | k8s-ingressn-ingr... |
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>| kprom.example.com                             | A     | k8s-monitori-graf... |
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>| kprom.example.com                             | AAAA  | k8s-monitori-graf... |
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>| kubecost.example.com                          | A     | k8s-ingressn-ingr... |
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a>| kubecost.example.com                          | AAAA  | k8s-ingressn-ingr... |
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a>+-----------------------------------------------+-------+----------------------+
 </code></pre></div>
 <p>To view details and the raw API output you can re-run the command with the <code>-o yaml</code> output flag. You can also choose to delete the CNAME validation record with the <strong><code>eksdemo delete dns-record &lt;name&gt;</code></strong> command. Note this will prevent the certificate from being automatically renewed.</p>
 

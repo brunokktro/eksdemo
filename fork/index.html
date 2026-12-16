@@ -2367,7 +2367,7 @@
 <tr>
 <td>Karpenter</td>
 <td>1.0.5, with an Amazon Linux 2 node class: the install fails on 1.33 and later</td>
-<td><strong>1.15.4</strong>, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation</td>
+<td><strong>1.15.4</strong>, Amazon Linux 2023 node class, controller permissions from the current Karpenter documentation, and the node role joins the cluster through an EKS access entry, not the retired <code>aws-auth</code> ConfigMap</td>
 </tr>
 <tr>
 <td>Exposure of apps</td>
@@ -2411,8 +2411,8 @@
 </tr>
 <tr>
 <td>Leftovers after <code>uninstall</code></td>
-<td>the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket</td>
-<td>removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups)</td>
+<td>the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket, the objects of the hook Jobs of Argo CD and ADOT, the volumes of Kubecost 3, the ACL token and the volumes of Consul</td>
+<td>removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups), and the rest by a step that runs after the Helm uninstall</td>
 </tr>
 <tr>
 <td>Build</td>
@@ -2426,10 +2426,10 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Known gap:</strong> most Helm charts in the catalog are pinned to 2023 and 2024 versions. <a href="../CATALOG-STATUS/"><code>docs/CATALOG-STATUS.md</code></a>
-lists every chart that is behind upstream, and <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a> lists what was run on a real
-Kubernetes 1.35 cluster and what was not. Bump charts one app at a time and test the install, because <code>values</code> keys change
-between major versions.</p>
+<p><strong>Known gap:</strong> <a href="../CATALOG-STATUS/"><code>docs/CATALOG-STATUS.md</code></a> lists the chart pins that are behind upstream, 10 of the
+50 that the script can resolve on 2026-12-16, and <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a> lists what was run on a real
+cluster and what was not. Bump charts one app at a time and test the install, because <code>values</code> keys change between major
+versions.</p>
 <h2 id="build-this-fork">Build this fork<a class="headerlink" href="#build-this-fork" title="Permanent link">&para;</a></h2>
 <p>Release binaries and a Homebrew formula are in <a href="../install/">Install <code>eksdemo</code></a>. To build from source, use Go (version from <code>go.mod</code>) and keep <code>eksctl</code> 0.205.0 or later on your path.
 <code>make build</code> stamps the version and commit into the binary. A plain <code>go build</code> also works and reports the version <code>dev</code>.</p>

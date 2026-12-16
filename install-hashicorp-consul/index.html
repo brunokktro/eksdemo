@@ -2330,6 +2330,7 @@
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#install-hashicorp-consul">Install HashiCorp Consul</a> — Will use optional configuration flags to specify an Ingress with TLS</li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Click on the name of the prerequisites in the list below for a link to detailed instructions.</p>
 <ul>
@@ -2337,6 +2338,9 @@
 <li><a href="../install-awslb/">AWS Load Balancer Controller</a> — Consul can expose the UI through a k8s service, which is accessed through a an AWS LoadBalancer. If you plan to use the Web UI when installing Consul, this addon is required.</li>
 </ul>
 <h3 id="install-hashicorp-consul">Install HashiCorp Consul<a class="headerlink" href="#install-hashicorp-consul" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><strong>Gateway API CRDs.</strong> The Consul chart installs the Custom Resource Definitions of the Gateway API. In a cluster where the <a href="../install-vpc-lattice-controller/">VPC Lattice controller</a> was installed before, the install stops with <code>CustomResourceDefinition "gatewayclasses.gateway.networking.k8s.io" ... exists and cannot be imported into the current release</code>, because the CRDs belong to the other release. Remove them first, as in the Clean Up section of the VPC Lattice tutorial.</p>
+</blockquote>
 <p><a href="https://www.hashicorp.com/products/consul">HashiCorp Consul</a> is a popular Service Networking/Mesh product. </p>
 <p>In this section we will walk through the process of installing HashiCorp Consul. The command for performing the installation is <strong><code>eksdemo install consul -c &lt;cluster-name&gt; --namespace consul --enable-ui --replicas &lt;1 or 3&gt;</code></strong></p>
 <p>Let’s learn a bit more about the command and it’s options before we continue by using the <code>-h</code> help shorthand flag.</p>
@@ -2349,26 +2353,29 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Flags:
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>      --chart-version string     chart version (default "2.1.1")
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  -c, --cluster string           cluster to install application (required)
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>      --dry-run                  don't install, just print out all installation steps
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      --enable-ui                Enable Consul UI
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  -h, --help                     help for consul
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  -n, --namespace string         namespace to install
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>      --replicas int             1 or 3 replicas (default 1)
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>      --service-account string   service account name
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>      --use-previous             use previous working chart/app versions ("1.4.0"/"v1.18.0")
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  -v, --version string           application version (default "v2.1.1")
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>Global Flags:
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>      --datacenter string        Specify Consul Datacenter (default "dc1")
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      --dry-run                  don't install, just print out all installation steps
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>      --enable-api-gw            Enable Consul API Gateway
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>      --enable-mesh              Enable Consul Service Mesh
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>      --enable-ui                Enable Consul UI
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  -h, --help                     help for consul
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  -n, --namespace string         namespace to install (default "consul")
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>      --replicas int             1 or 3 replicas (default 1)
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --service-account string   service account name
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --use-previous             use previous working chart/app versions ("1.4.1"/"v1.18.1")
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>  -v, --version string           application version (default "v2.1.1")
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>Global Flags:
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>You’ll notice above there is an optional <code>--replicas</code> flag with a default of 1. If you decide to run 3 replicas, the EKS cluster you provisioned must have at least 3 nodes. Consul servers have a podAntiAffinity configured on the stateful set using <code>topologyKey: kubernetes.io/hostname</code>. </p>
 <p>Lastly if you want to expose the Consul UI through a LoadBalancer, the <code>--enable-ui</code> flag must be set. This will create an external facing NLB with cross-AZ enabled on port 443/TCP. Consul is configured to deploy using a self-signed certificate. When you access the NLB endpoint your browser will complain about the certificate, use your browser bypass method to access. ie. Type <code>thisisunsafe</code> for Chrome.</p>
 <p>If you do not expose the Consul UI through a LoadBalancer, you can port-forward to the consul-server k8s service with the following command.</p>
-<p><code>kubectl port-forward service/consul-server --namespace consul 8501:8501</code></p>
+<p><code>kubectl port-forward service/consul-consul-server --namespace consul 8501:8501</code>, and open <code>https://localhost:8501/ui/</code>.</p>
 <p>Manifest Installer Dry Run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install consul -c istio-demo --enable-ui --namespace consul --replicas 3 --dry-run
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install consul -c &lt;cluster-name&gt; --enable-ui --namespace consul --replicas 3 --dry-run
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Helm Installer Dry Run:
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>+---------------------+-------------------------------------+
@@ -2386,46 +2393,40 @@
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>global:
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  # The main enabled/disabled setting.
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  # If true, servers, clients, Consul DNS and the Consul UI will be enabled.
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  # Namespace
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  namespace: consul
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  # The prefix used for all resources created in the Helm chart.
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  name: consul
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  # The name of the datacenter that the agents should register as.
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  datacenter: dc1
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  # Enables TLS across the cluster to verify authenticity of the Consul servers and clients.
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>  tls:
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    enabled: true
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  # Enables ACLs across the cluster to secure access to data and APIs.
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  acls:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  # If true, automatically manage ACL tokens and policies for all Consul components.
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    manageSystemACLs: true
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a># Configures values that configure the Consul server cluster.
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>server:
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  enabled: true
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>  # The number of server agents to run. This determines the fault tolerance of the cluster.
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>  replicas: 3
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  # Contains values that configure the Consul UI.
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>ui:
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  enabled: true
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  # Registers a Kubernetes Service for the Consul UI as a LoadBalancer.
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>  service:
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    type: LoadBalancer
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>    annotations: |
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>      service.beta.kubernetes.io/aws-load-balancer-type: "external"
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>      service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>      service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>      service.beta.kubernetes.io/aws-load-balancer-attributes: "load_balancing.cross_zone.enabled=true"
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  enabled: true
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  # The prefix used for all resources created in the Helm chart.
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  name: null
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  # The name of the datacenter that the agents should register as.
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  datacenter: dc1
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  # Enables TLS across the cluster to verify authenticity of the Consul servers and clients.
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  tls:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    enabled: true
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>  # Enables ACLs across the cluster to secure access to data and APIs.
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  acls:
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  # If true, automatically manage ACL tokens and policies for all Consul components.
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    manageSystemACLs: true
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a># Configures values that configure the Consul server cluster.
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>server:
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>  enabled: true
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  # The number of server agents to run. This determines the fault tolerance of the cluster.
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>  replicas: 3
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>  # Contains values that configure the Consul UI.
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>ui:
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>  enabled: true
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  # Registers a Kubernetes Service for the Consul UI as a LoadBalancer.
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  service:
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    type: LoadBalancer
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    annotations: |
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>      service.beta.kubernetes.io/aws-load-balancer-type: "external"
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>      service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>      service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>      service.beta.kubernetes.io/aws-load-balancer-attributes: "load_balancing.cross_zone.enabled=true"
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>
 <a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a># Configures and installs the automatic Consul Connect sidecar injector.
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>connectInject:
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>  enabled: true
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>apiGateway:
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>  manageExternalCRDs: true
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a># Configures and installs the automatic Consul Connect sidecar injector.
 </code></pre></div>
 
 

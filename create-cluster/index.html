@@ -2233,11 +2233,12 @@
 <li>VPC CNI is configured as a Managed Add-on and configured with IRSA, with network policy enabled</li>
 <li>t3.large instances used by default instead of m5.large for cost savings, but can be easily changed with the <code>--instance</code> flag or the shorthand <code>-i</code></li>
 <li>To create a Fargate profile that selects workloads in the “fargate” namespace, use the <code>--fargate</code> boolean flag</li>
-<li>Choose a supported EKS version with the <code>--version</code> flag or the shorthand <code>-v</code> like <code>-v 1.29</code></li>
-<li>Using a different OS like Bottlerocket or AL2023 is as easy as <code>--os bottlerocket</code> or <code>--os amazonlinux2023</code></li>
+<li>Choose a supported EKS version with the <code>--version</code> flag or the shorthand <code>-v</code> like <code>-v 1.36</code>. The default is 1.37</li>
+<li>Nodes run Amazon Linux 2023 by default. Using a different OS like Bottlerocket or Ubuntu is as easy as <code>--os bottlerocket</code> or <code>--os ubuntu2404</code></li>
 <li>To use IPv6 networking, set the <code>--ipv6</code> boolean flag</li>
 <li>If you need to further customize the config, add the <code>--dry-run</code> flag and it will output the eksctl YAML config file and you can copy/paste it into a file, make your edits and run <code>eksctl create cluster -f cluster.yaml</code></li>
 </ul>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, with <code>eksdemo</code> 0.23.0.</p>
 <p>In this section we will walk through the process of creating an Amazon EKS cluster using <code>eksdemo</code> that highlights some of the benefits from the list above. First, review the usage and options of the <strong><code>eksdemo create cluster</code></strong> command using the help flag <code>--help</code> or the shorthand <code>-h</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>» eksdemo create cluster -h
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Create EKS Cluster
@@ -2249,35 +2250,47 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  cluster, clusters
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Flags:
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      --disable-network-policy   don't enable network policy for Amazon VPC CNI
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>      --dry-run                  don't create, just print out all creation steps
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>      --encrypt-secrets string   alias of KMS key to encrypt secrets
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>      --fargate                  create a Fargate profile
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  -h, --help                     help for cluster
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  -H, --hostname-type string     type of hostname to use for EC2 instances (default "resource-name")
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  -i, --instance string          instance type (default "t3.large")
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --ipv6                     use IPv6 networking
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --kubeconfig string        path to write kubeconfig (default "/Users/jsmith/.kube/config")
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --max int                  max nodes (default 10)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --min int                  min nodes
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --no-roles                 don't create IAM roles
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --no-taints                don't taint nodes with GPUs or Neuron cores
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -N, --nodes int                desired number of nodes (default 2)
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>      --os string                Operating System (default "AmazonLinux2")
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>      --prefix-assignment        configure VPC CNI for prefix assignment
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --private                  private cluster (includes ECR, S3, and other VPC endpoints)
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>  -v, --version string           Kubernetes version (default "1.30")
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --vpc-cidr string          CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      --zones strings            list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>Global Flags:
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      --addons strings                   list of addons to use. examples: metrics-server,eks-pod-identity-agent,aws-ebs-csi-driver
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>      --auto-mode                        create an EKS Auto Mode cluster: no node group, AWS runs compute, load balancing and block storage
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>      --capacity-reservation-id string   capacity reservation ID for ODCR or ML Capacity Blocks
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>      --disable-network-policy           don't enable network policy for Amazon VPC CNI
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>      --dry-run                          don't create, just print out all creation steps
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --enable-efa                       Enable Elastic Fabric Adapter
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>      --encrypt-secrets string           alias of KMS key to encrypt secrets
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --fargate                          create a Fargate profile
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  -h, --help                             help for cluster
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>  -H, --hostname-type string             type of hostname to use for EC2 instances (default "resource-name")
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --hybrid-gateway string            transit gateway (tgw-...) or virtual private gateway (vgw-...) to attach to the VPC for EKS Hybrid Nodes
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --hybrid-node-cidrs strings        on-premises node CIDRs; enables EKS Hybrid Nodes (remoteNetworkConfig)
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --hybrid-pod-cidrs strings         on-premises pod CIDRs for EKS Hybrid Nodes (requires --hybrid-node-cidrs)
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -i, --instance string                  instance type (default "t3.large")
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>      --ipv6                             use IPv6 networking
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>      --kubeconfig string                path to write kubeconfig (default "/Users/jsmith/.kube/config")
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --max int                          max nodes (default 10)
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --min int                          min nodes
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --no-roles                         don't create IAM roles
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      --no-taints                        don't taint nodes with GPUs, Neuron cores or Windows
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>  -N, --nodes int                        desired number of nodes (default 2)
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>      --os string                        Operating System (default "AmazonLinux2023")
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>      --prefix-assignment                configure VPC CNI for prefix assignment
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>      --private                          private cluster (includes ECR, S3, and other VPC endpoints)
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>      --public-access-cidrs strings      CIDRs allowed to reach the public API endpoint, for example your own address with /32 (default is open to the internet). Also turns on private access for the nodes
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>      --timeout duration                 maximum waiting time for any long-running operation
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>  -v, --version string                   Kubernetes version (default "1.37")
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>      --volume-iops int                  IOPS for io1/io2 volumes
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>      --volume-size int                  volume size in GiB (default 80)
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>      --volume-type string               volume type (one of gp2/gp3/io1/io2/sc1/st1 etc) (default "gp3")
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>      --vpc-cidr string                  CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>      --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>Global Flags:
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>In this example, we would like the following customizations:</p>
 <ul>
 <li>Name our cluster “blue”</li>
-<li>Use Bottlerocket nodes instead of Amazon Linux 2</li>
+<li>Use Bottlerocket nodes instead of Amazon Linux 2023</li>
 <li>Use <code>t3.xlarge</code> instances instead t3.large</li>
 <li>Create a Managed Node Group with 3 nodes instances instead of 2</li>
 </ul>
@@ -2293,103 +2306,128 @@
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>metadata:
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  name: blue
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  region: us-west-2
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  version: "1.30"
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>addons:
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>- name: vpc-cni
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  version: latest
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  configurationValues: |-
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    enableNetworkPolicy: "true"
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    env:
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      ENABLE_PREFIX_DELEGATION: "false"
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>cloudWatch:
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  clusterLogging:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    enableTypes: ["*"]
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>iam:
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>  withOIDC: true
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>  serviceAccounts:
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  - metadata:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>      name: aws-load-balancer-controller
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>      namespace: awslb
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>    roleName: eksdemo.blue.awslb.aws-load-balancer-controller
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    roleOnly: true
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    attachPolicy:
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>      &lt;snip&gt;
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>  - metadata:
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>      name: ebs-csi-controller-sa
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>      namespace: kube-system
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>    roleName: eksdemo.blue.kube-system.ebs-csi-controller-sa
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    roleOnly: true
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    attachPolicyARNs:
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>    - arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  - metadata:
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>      name: external-dns
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>      namespace: external-dns
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>    roleName: eksdemo.blue.external-dns.external-dns
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>    roleOnly: true
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    attachPolicy:
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>      &lt;snip&gt;
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>  - metadata:
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>      name: karpenter
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>      namespace: karpenter
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>    roleName: eksdemo.blue.karpenter.karpenter
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>    roleOnly: true
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>    attachPolicy:
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>      &lt;snip&gt;
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>vpc:
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>  cidr: 192.168.0.0/16
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>  hostnameType: resource-name
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>managedNodeGroups:
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>- name: main
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>  amiFamily: Bottlerocket
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>  desiredCapacity: 3
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>  iam:
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>    attachPolicyARNs:
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>    - arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>    - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>    - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>  instanceType: t3.xlarge
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>  minSize: 0
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>  maxSize: 10
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>  privateNetworking: true
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>  spot: false
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  region: us-east-2
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  version: "1.37"
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  tags:
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    eksdemo.io/version: 0.23.0
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>addons:
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>- name: vpc-cni
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  version: latest
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  configurationValues: |-
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    enableNetworkPolicy: "true"
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    env:
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      ENABLE_PREFIX_DELEGATION: "false"
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>cloudWatch:
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  clusterLogging:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    enableTypes: ["*"]
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>iam:
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>  withOIDC: true
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  serviceAccounts:
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  - metadata:
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>      name: aws-load-balancer-controller
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>      namespace: awslb
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    roleName: eksdemo.us-east-2.blue.awslb.aws-load-balancer-controller
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    roleOnly: true
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    attachPolicy:
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>      &lt;snip&gt;
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  - metadata:
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>      name: ebs-csi-controller-sa
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>      namespace: kube-system
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>    roleName: eksdemo.us-east-2.blue.kube-system.ebs-csi-controller-sa
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    roleOnly: true
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    attachPolicyARNs:
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    - arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>  - metadata:
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>      name: external-dns
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>      namespace: external-dns
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    roleName: eksdemo.us-east-2.blue.external-dns.external-dns
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>    roleOnly: true
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>    attachPolicy:
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>      Version: '2012-10-17'
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>      Statement:
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>      - Effect: Allow
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>        Action:
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>        - route53:ChangeResourceRecordSets
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>        Resource:
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>        - arn:aws:route53:::hostedzone/*
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>      - Effect: Allow
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>        Action:
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>        - route53:ListHostedZones
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>        - route53:ListResourceRecordSets
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>        - route53:ListTagsForResource
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>        Resource:
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>        - "*"
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>  - metadata:
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>      name: karpenter
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>      namespace: karpenter
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>    roleName: eksdemo.us-east-2.blue.karpenter.karpenter
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>    roleOnly: true
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>    attachPolicy:
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>      &lt;snip&gt;
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>vpc:
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>  cidr: 192.168.0.0/16
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>  hostnameType: resource-name
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>managedNodeGroups:
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>- name: main
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>  amiFamily: Bottlerocket
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>  desiredCapacity: 3
+<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>  iam:
+<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>    attachPolicyARNs:
+<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>    - arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
+<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>    - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>    - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>  instanceType: t3.xlarge
+<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>  minSize: 0
+<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>  maxSize: 10
+<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>  volumeSize: 80
+<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>  volumeType: gp3
+<a id="__codelineno-1-93" name="__codelineno-1-93" href="#__codelineno-1-93"></a>  volumeEncrypted: true
+<a id="__codelineno-1-94" name="__codelineno-1-94" href="#__codelineno-1-94"></a>  privateNetworking: true
+<a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>  spot: false
 </code></pre></div>
-<p>You’ll notice that <code>eksdemo</code> automatically creates the IAM Roles used for IRSA for the most commonly deployed applications: AWS Load Balancer Controller, Cluster Autoscaler, ExternalDNS and Karpenter. This speeds up installation of the applications later as you don’t have to wait for CloudFormation to create the IAM Roles. To opt out, you can use the <code>--no-roles</code> flag.</p>
+<p>You’ll notice that <code>eksdemo</code> automatically creates the IAM Roles used for IRSA for the most commonly deployed applications: AWS Load Balancer Controller, EBS CSI Driver, ExternalDNS and Karpenter. This speeds up installation of the applications later as you don’t have to wait for CloudFormation to create the IAM Roles. To opt out, you can use the <code>--no-roles</code> flag.</p>
 <p>After reviewing the output above, go ahead and create your cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo create cluster blue --os bottlerocket -i t3.xlarge -N 3
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2024-07-30 18:52:39 [ℹ]  eksctl version 0.180.0
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2024-07-30 18:52:39 [ℹ]  using region us-west-2
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2024-07-30 18:52:39 [ℹ]  setting availability zones to [us-west-2c us-west-2a us-west-2d]
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2024-07-30 18:52:39 [ℹ]  subnets for us-west-2c - public:192.168.0.0/19 private:192.168.96.0/19
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2024-07-30 18:52:39 [ℹ]  subnets for us-west-2a - public:192.168.32.0/19 private:192.168.128.0/19
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2024-07-30 18:52:39 [ℹ]  subnets for us-west-2d - public:192.168.64.0/19 private:192.168.160.0/19
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2024-07-30 18:52:39 [ℹ]  nodegroup "main" will use "" [Bottlerocket/1.30]
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2024-07-30 18:52:39 [ℹ]  using Kubernetes version 1.30
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2024-07-30 18:52:39 [ℹ]  creating EKS cluster "blue" in "us-west-2" region with managed nodes
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2024-07-30 18:52:39 [ℹ]  1 nodegroup (main) was included (based on the include/exclude rules)
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>&lt;snip&gt;
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2024-07-30 19:09:37 [ℹ]  waiting for CloudFormation stack "eksctl-blue-nodegroup-main"
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>2024-07-30 19:09:37 [ℹ]  waiting for the control plane to become ready
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2024-07-30 19:09:38 [✔]  saved kubeconfig as "/Users/awsuser/.kube/config"
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2024-07-30 19:09:38 [ℹ]  no tasks
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>2024-07-30 19:09:38 [✔]  all EKS cluster resources for "blue" have been created
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>2024-07-30 19:09:38 [✔]  created 1 managed nodegroup(s) in cluster "blue"
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>2024-07-30 19:09:40 [ℹ]  kubectl command should work with "/Users/awsuser/.kube/config", try 'kubectl get nodes'
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>2024-07-30 19:09:40 [✔]  EKS cluster "awsuser" in "us-west-2" region is ready
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>2026-12-16 09:09:19 [ℹ]  eksctl version 0.234.0-dev+b2b0d187d.2026-12-10T00:15:47Z
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2026-12-16 09:09:19 [ℹ]  using region us-east-2
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026-12-16 09:09:20 [ℹ]  setting availability zones to [us-east-2b us-east-2c us-east-2a]
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026-12-16 09:09:20 [ℹ]  subnets for us-east-2b - public:192.168.0.0/19 private:192.168.96.0/19
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026-12-16 09:09:20 [ℹ]  subnets for us-east-2c - public:192.168.32.0/19 private:192.168.128.0/19
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026-12-16 09:09:20 [ℹ]  subnets for us-east-2a - public:192.168.64.0/19 private:192.168.160.0/19
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2026-12-16 09:09:20 [ℹ]  nodegroup "main" will use "" [Bottlerocket/1.37]
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2026-12-16 09:09:20 [!]  Auto Mode will be enabled by default in an upcoming release of eksctl. This means managed node groups and managed networking add-ons will no longer be created by default. To maintain current behavior, explicitly set 'autoModeConfig.enabled: false' in your cluster configuration. Learn more: https://eksctl.io/usage/auto-mode/
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026-12-16 09:09:20 [ℹ]  using Kubernetes version 1.37
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026-12-16 09:09:20 [ℹ]  creating EKS cluster "blue" in "us-east-2" region with managed nodes
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2026-12-16 09:09:20 [ℹ]  1 nodegroup (main) was included (based on the include/exclude rules)
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2026-12-16 09:09:20 [ℹ]  will create a CloudFormation stack for cluster itself and 1 managed nodegroup stack(s)
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>&lt;snip&gt;
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2026-12-16 09:25:13 [ℹ]  waiting for the control plane to become ready
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2026-12-16 09:25:14 [✔]  saved kubeconfig as "/Users/jsmith/.kube/config"
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>2026-12-16 09:25:14 [ℹ]  no tasks
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>2026-12-16 09:25:14 [✔]  all EKS cluster resources for "blue" have been created
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>2026-12-16 09:25:14 [✔]  created 1 managed nodegroup(s) in cluster "blue"
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>2026-12-16 09:25:15 [ℹ]  creating addon: metrics-server
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>2026-12-16 09:25:15 [ℹ]  successfully created addon: metrics-server
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>2026-12-16 09:25:16 [✖]  getting kubectl version: error running `kubectl version`: exit status 1
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>2026-12-16 09:25:16 [ℹ]  cluster should be functional despite missing (or misconfigured) client binaries
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>2026-12-16 09:25:16 [✔]  EKS cluster "blue" in "us-east-2" region is ready
 </code></pre></div>
-<p>To view the status and info about your cluster you can run the <strong><code>eksdemo get cluster</code></strong> command.</p>
+<p>At the end <code>eksctl</code> checks the <code>kubectl</code> of your machine. In this run that check failed, which is what the two lines about client binaries say. The cluster was ready all the same, as the last line says, and <code>kubectl get nodes</code> worked right after.</p>
+<p>To view the status and info about your cluster you can run the <strong><code>eksdemo get cluster</code></strong> command. It lists every cluster of the Region: <code>eksdemo-c</code> is another cluster of the account of this run.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get cluster
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+------------+--------+---------+---------+----------+----------+
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Age     | Status | Cluster | Version | Platform | Endpoint |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+------------+--------+---------+---------+----------+----------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 3 weeks    | ACTIVE | green   |    1.28 | eks.16   | Public   |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 20 minutes | ACTIVE | *blue   |    1.30 | eks.5    | Public   |
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+------------+--------+---------+---------+----------+----------+
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+------------+--------+-----------+---------+----------+----------+
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Age     | Status |  Cluster  | Version | Platform | Endpoint |
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+------------+--------+-----------+---------+----------+----------+
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 15 minutes | ACTIVE | *blue     |    1.37 | eks.9    | Public   |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 14 minutes | ACTIVE | eksdemo-c |    1.37 | eks.9    | Public   |
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+------------+--------+-----------+---------+----------+----------+
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>* Indicates current context in local kubeconfig
 </code></pre></div>
 <p>To view detail on the node group, use the <strong><code>eksdemo get nodegroup</code></strong> command. For this get command and many others, there is a required <code>--cluster &lt;cluster-name&gt;</code> flag.</p>
@@ -2397,19 +2435,19 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------+--------+------+-------+-----+-----+-----------------+-----------+-------------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age    | Status | Name | Nodes | Min | Max |     Version     |   Type    | Instance(s) |
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------+--------+------+-------+-----+-----+-----------------+-----------+-------------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 5 minutes | ACTIVE | main |     3 |   0 |  10 | 1.20.5-a3e8bda1 | ON_DEMAND | t3.xlarge   |
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 2 minutes | ACTIVE | main |     3 |   0 |  10 | 1.71.0-3041e2d2 | ON_DEMAND | t3.xlarge   |
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+-----------+--------+------+-------+-----+-----+-----------------+-----------+-------------+
 </code></pre></div>
 <p>To view detail on the nodes, use the <strong><code>eksdemo get node</code></strong> command. Here we’ll use the <code>-c</code> flag which is the shorthand version of the <code>--cluster</code> flag.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get node -c blue
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+-----------+-----------------------+---------------------+-----------+------------+-----------+
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|    Age    |         Name          |     Instance Id     |   Type    |    Zone    | Nodegroup |
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+-----------+-----------------------+---------------------+-----------+------------+-----------+
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| 5 minutes | i-058de3c37e4d56968.* | i-058de3c37e4d56968 | t3.xlarge | us-west-2b | main      |
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| 5 minutes | i-05e74a812e705a2b4.* | i-05e74a812e705a2b4 | t3.xlarge | us-west-2c | main      |
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>| 5 minutes | i-0d14753576296c6e0.* | i-0d14753576296c6e0 | t3.xlarge | us-west-2a | main      |
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>+-----------+-----------------------+---------------------+-----------+------------+-----------+
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>* Names end with "us-west-2.compute.internal"
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+----------+-----------------------+---------------------+-----------+------------+-----------+
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|   Age    |         Name          |     Instance Id     |   Type    |    Zone    | Nodegroup |
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+----------+-----------------------+---------------------+-----------+------------+-----------+
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| 1 minute | i-00ec4b1dae4d3d648.* | i-00ec4b1dae4d3d648 | t3.xlarge | us-east-2a | main      |
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>| 1 minute | i-01048393994a08dc3.* | i-01048393994a08dc3 | t3.xlarge | us-east-2b | main      |
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>| 1 minute | i-0bdab0ddf090ff393.* | i-0bdab0ddf090ff393 | t3.xlarge | us-east-2c | main      |
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>+----------+-----------------------+---------------------+-----------+------------+-----------+
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>* Names end with "us-east-2.compute.internal"
 </code></pre></div>
 <p>Congratulations, your EKS cluster with 3 Bottlerocket <code>t3.xlarge</code> nodes is now ready!  In the future if you want to see more detail from a get command you can use <code>-o yaml</code> or <code>-o json</code> and you will see the raw AWS API response in full. For example, you can try running <strong><code>eksdemo get cluster blue -o yaml</code></strong>. You can also run <strong><code>eksdemo get</code></strong> to see all the options available.</p>
 

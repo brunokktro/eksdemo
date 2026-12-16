@@ -2306,7 +2306,7 @@
 <li>Create the Karpenter Controller IAM Role (IRSA)</li>
 <li>Create the Karpenter Node IAM Role</li>
 <li>Create an SQS Queue and EventBridge rules for native Spot Termination Handling</li>
-<li>Add an entry to the <code>aws-auth</code> ConfigMap for the Karpenter Node IAM Role</li>
+<li>Create an EKS access entry for the Karpenter Node IAM Role, in the same CloudFormation stack as the role</li>
 <li>Install the Karpenter Helm Chart</li>
 <li>Create default Karpenter <code>NodePool</code> and <code>EC2NodeClass</code> Custom Resources</li>
 </ol>

@@ -691,6 +691,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-16-the-tutorials-five-chart-bumps-and-karpenter-with-access-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-16: the tutorials, five chart bumps, and Karpenter with access entries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2533,6 +2544,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-16-the-tutorials-five-chart-bumps-and-karpenter-with-access-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-16: the tutorials, five chart bumps, and Karpenter with access entries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3352,6 +3374,142 @@ and its S3 bucket, a public Service, and a Graviton node group. After that, the 
   the same application started right after sees the role as existing and skips it, and the application then
   runs without a role. Wait a minute between the two.</li>
 </ul>
+<h2 id="validated-on-2026-12-16-the-tutorials-five-chart-bumps-and-karpenter-with-access-entries">Validated on 2026-12-16: the tutorials, five chart bumps, and Karpenter with access entries<a class="headerlink" href="#validated-on-2026-12-16-the-tutorials-five-chart-bumps-and-karpenter-with-access-entries" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-2. <code>blue</code> was created the way the <a href="../create-cluster/">Create a cluster</a> tutorial says:
+Bottlerocket, 3 x <code>t3.xlarge</code>, and every tutorial below was run on it from the first command to the last, with the
+outputs of that run now in the tutorial. <code>eksdemo-c</code>: Kubernetes 1.37, 3 x <code>m5.xlarge</code> on Amazon Linux 2023, for
+the chart bumps. The hosts were under a test sub-domain of a public hosted zone, and the records and the
+certificate were removed at the end.</p>
+<p>The tutorials (<a href="https://github.com/brunokktro/eksdemo/issues/36">issue 36</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Tutorial</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a cluster</td>
+<td>The cluster was created in 966 seconds with the command of the page</td>
+</tr>
+<tr>
+<td>ACM certificate</td>
+<td>Requested, validated through the hosted zone and <code>ISSUED</code> when the command returned. Before the fix it returned at <code>PENDING_VALIDATION</code></td>
+</tr>
+<tr>
+<td><code>install aws-lb-controller</code>, <code>install external-dns</code></td>
+<td>Controller running, records written to the hosted zone</td>
+</tr>
+<tr>
+<td><code>install example-game-2048</code> with TLS</td>
+<td>An ALB with the ACM certificate: HTTPS 200 with the certificate checked, HTTP 301 to HTTPS</td>
+</tr>
+<tr>
+<td><code>install ingress nginx</code>, <code>install cert-manager</code></td>
+<td>An NLB with two target groups of type <code>ip</code>. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200</td>
+</tr>
+<tr>
+<td><code>install storage ebs-csi</code></td>
+<td>A PersistentVolumeClaim of <code>gp3</code> became <code>Bound</code></td>
+</tr>
+<tr>
+<td><code>install karpenter</code></td>
+<td>10 Pods ran 35 seconds after the scale up, with 1 NodeClaim (a Spot <code>c8i.xlarge</code>). 118 seconds after the scale down there were 0. The node role has an EKS access entry and no entry in <code>aws-auth</code></td>
+</tr>
+<tr>
+<td><code>install kube-prometheus stack-amp</code>, <code>install kube-prometheus karpenter-dashboards</code></td>
+<td>Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held <code>kube_pod_info</code> of 8 namespaces. The two Karpenter dashboards were in Grafana</td>
+</tr>
+<tr>
+<td><code>install kubecost eks-amp</code></td>
+<td>Over HTTPS 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the workspace</td>
+</tr>
+<tr>
+<td><code>install vpc-lattice-controller</code></td>
+<td><code>/parking</code> and <code>/review</code> through the Lattice service went to the right Pods</td>
+</tr>
+<tr>
+<td><code>install consul</code></td>
+<td>UI over HTTPS 200, 3 server peers and a leader</td>
+</tr>
+</tbody>
+</table>
+<p>The chart bumps (<a href="https://github.com/brunokktro/eksdemo/issues/1">issue 1</a>), each one installed, checked and uninstalled:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Versions</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install argo cd</code></td>
+<td>chart 10.20.12, v3.6.6</td>
+<td>Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing</td>
+</tr>
+<tr>
+<td><code>install argo workflows</code></td>
+<td>chart 2.0.22, v4.1.7</td>
+<td>UI answered, a workflow ran to <code>Succeeded</code>, the uninstall left nothing</td>
+</tr>
+<tr>
+<td><code>install falco</code>, <code>install falco-event-generator</code></td>
+<td>chart 9.2.2 (0.45.2), generator chart 0.4.0</td>
+<td>0 alerts before the generator and 94 after 75 seconds</td>
+</tr>
+<tr>
+<td><code>install adot-operator</code></td>
+<td>chart 0.122.1, operator 0.158.0</td>
+<td>The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook</td>
+</tr>
+<tr>
+<td><code>install k8sgpt-operator --bedrock-model</code></td>
+<td>chart 0.2.29, K8sGPT 0.4.41</td>
+<td>A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates</td>
+</tr>
+<tr>
+<td><code>install harbor</code></td>
+<td>chart 1.20.0, Harbor 2.16.0</td>
+<td>Over HTTPS: ping <code>Pong</code>, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login</td>
+</tr>
+<tr>
+<td><code>install kubecost vendor</code></td>
+<td>chart 3.3.2</td>
+<td>UI 200. The allocation API had data about 19 minutes after the install (<code>kubecost</code>, <code>kube-system</code> and idle cost)</td>
+</tr>
+<tr>
+<td><code>install kubecost eks</code></td>
+<td>chart 3.3.2</td>
+<td>UI 200. 14 namespaces with cost 17 minutes after the install</td>
+</tr>
+<tr>
+<td><code>install kubecost eks-amp</code></td>
+<td>chart 2.8.4</td>
+<td>Behind Ingress NGINX: 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the Amazon Managed Prometheus workspace. The uninstall deleted the workspace and both IAM roles</td>
+</tr>
+</tbody>
+</table>
+<p>Found and fixed by this run:</p>
+<ul>
+<li><code>create acm-certificate</code> returned at <code>PENDING_VALIDATION</code>.</li>
+<li><code>get iam-policy -o yaml</code> printed the first managed policy in front of the second one.</li>
+<li>The uninstall of Argo CD left the Redis Secret and the objects of a hook Job. The uninstall of ADOT left a Secret
+  and a service account. The uninstall of the Kubecost 3 applications left four EBS volumes, two of 32 GiB.</li>
+<li>The uninstall of Consul left the ACL token and the volumes of the servers, and a second install in the same
+  namespace never finished: the <code>acl-init</code> Job retried for ever.</li>
+<li>Argo Workflows could not run a workflow (<code>workflowtaskresults</code> forbidden), and K8sGPT could not read its IAM
+  role, because the operator names the service account <code>k8sgpt-&lt;namespace&gt;</code>.</li>
+<li>K8sGPT operator 0.2.29 panics when the <code>K8sGPT</code> object has <code>extraOptions</code> and no <code>backstage</code> block, and no
+  result is ever created. The object that <code>eksdemo</code> creates sets it.</li>
+<li>The Gateway API examples of the VPC Lattice tutorial on the <code>main</code> branch do not apply to the controller
+  version <code>eksdemo</code> installs. The tutorial uses the files of the <code>v1.0.6</code> tag.</li>
+<li>Kubecost <code>cost-analyzer</code> 2.9.7 did not install: it needs a federated store and the <code>finopsagent</code>, and it stopped
+  with "Cluster ID is set in two places". <code>kubecost-vendor</code> and <code>kubecost-eks</code> moved to the <code>kubecost</code> chart
+  3.3.2, and <code>kubecost-eks-amp</code> stays on 2.8.4.</li>
+</ul>
 <h2 id="validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup">Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup<a class="headerlink" href="#validated-on-2026-12-13-third-run-crossplane-opentofu-guardrails-backup" title="Permanent link">&para;</a></h2>
 <p>One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three <code>m5.xlarge</code> on Amazon Linux 2023),
 created with the released <code>eksdemo</code> 0.22.0 and deleted at the end.</p>
@@ -3868,8 +4026,8 @@ failed for that reason and passed on a second try.</p>
 <li><strong>The applications of the 2026-12-11 table doing their job.</strong> Apart from the three rows with an extra check,
   that run proves that the new chart installs and its pods run, not that <code>cert-manager</code> issues a certificate or
   that <code>external-dns</code> writes a record.</li>
-<li><strong>Kubecost.</strong> The three <code>kubecost-*</code> applications install Kubecost 1.103 and were not run. See the note in
-  <a href="../install-kubecost/"><code>install-kubecost.md</code></a>.</li>
+<li><strong>Kubecost with an Ingress.</strong> The three <code>kubecost-*</code> applications were run on 2026-12-16, with a
+  <code>ClusterIP</code> Service or behind Ingress NGINX. <code>kubecost-eks</code> and <code>kubecost-vendor</code> with <code>-I</code> and an ALB were not.</li>
 <li><strong>Ingress with a hostname on a cluster with node groups.</strong> <code>--ingress-host</code> with the AWS Load Balancer
   Controller was not run: that controller was validated with an NLB. On EKS Auto Mode the path was run, see the
   table of 2026-12-12 above.</li>

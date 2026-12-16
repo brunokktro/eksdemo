@@ -2342,6 +2342,7 @@
 <li><a href="#install-cert-manager_1">Install cert-manager</a></li>
 <li><a href="#optional-create-a-certificate">(Optional) Create a certificate</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2364,74 +2365,76 @@
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>metadata:
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  name: blue
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-west-2
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>iam:
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  withOIDC: true
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  serviceAccounts:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  - metadata:
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      name: cert-manager
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      namespace: cert-manager
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    roleName: eksdemo.blue.cert-manager.cert-manager
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    roleOnly: true
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    attachPolicy:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>      Version: '2012-10-17'
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>      Statement:
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      - Effect: Allow
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        Action:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        - route53:GetChange
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        Resource: arn:aws:route53:::change/*
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>      - Effect: Allow
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        Action:
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        - route53:ChangeResourceRecordSets
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        - route53:ListResourceRecordSets
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        Resource: arn:aws:route53:::hostedzone/*
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>      - Effect: Allow
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        Action: route53:ListHostedZonesByName
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        Resource: "*"
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-east-2
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  tags:
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>iam:
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  withOIDC: true
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  serviceAccounts:
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  - metadata:
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      name: cert-manager
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      namespace: cert-manager
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    roleName: eksdemo.us-east-2.blue.cert-manager.cert-manager
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    roleOnly: true
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    attachPolicy:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      Version: '2012-10-17'
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>      Statement:
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>      - Effect: Allow
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        Action:
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        - route53:GetChange
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        Resource: arn:aws:route53:::change/*
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>      - Effect: Allow
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        Action:
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        - route53:ChangeResourceRecordSets
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        - route53:ListResourceRecordSets
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        Resource: arn:aws:route53:::hostedzone/*
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>      - Effect: Allow
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>        Action: route53:ListHostedZonesByName
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>        Resource: "*"
 <a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>Helm Installer Dry Run:
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>+---------------------+----------------------------+
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>| Application Version | v1.12.1                    |
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>| Chart Version       | 1.12.1                     |
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>| Chart Repository    | https://charts.jetstack.io |
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>| Chart Name          | cert-manager               |
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>| Release Name        | cert-manager               |
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>| Namespace           | cert-manager               |
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>| Wait                | false                      |
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>+---------------------+----------------------------+
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>Set Values: []
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>Values File:
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>---
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>installCRDs: true
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>replicaCount: 1
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>serviceAccount:
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>  name: cert-manager
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>  annotations:
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.cert-manager.cert-manager
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>image:
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>  tag: v1.12.1
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>Creating 1 post-install resources for cert-manager
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>Creating post-install resource: cert-manager-cluster-issuer
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>Kubernetes Resource Manager Dry Run:
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>---
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>apiVersion: cert-manager.io/v1
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>kind: ClusterIssuer
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>metadata:
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>  name: letsencrypt-prod
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>spec:
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>  acme:
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>    server: https://acme-v02.api.letsencrypt.org/directory
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>    privateKeySecretRef:
-<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>      name: letsencrypt-prod
-<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>    solvers:
-<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>    - dns01:
-<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>        route53:
-<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>          region: us-west-2
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>Helm Installer Dry Run:
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>+---------------------+----------------------------+
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>| Application Version | v1.21.3                    |
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>| Chart Version       | 1.21.3                     |
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>| Chart Repository    | https://charts.jetstack.io |
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>| Chart Name          | cert-manager               |
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>| Release Name        | cert-manager               |
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>| Namespace           | cert-manager               |
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>| Wait                | false                      |
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>+---------------------+----------------------------+
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>Set Values: []
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>Values File:
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>---
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>crds:
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>  enabled: true
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>replicaCount: 1
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>image:
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>  tag: v1.21.3
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>serviceAccount:
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>  name: cert-manager
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>  annotations:
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.cert-manager.cert-manager
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>Creating 1 post-install resources for cert-manager
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>Creating post-install resource: cert-manager-cluster-issuer
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>Kubernetes Resource Manager Dry Run:
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>---
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>apiVersion: cert-manager.io/v1
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>kind: ClusterIssuer
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>metadata:
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>  name: letsencrypt-prod
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>spec:
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>  acme:
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>    server: https://acme-v02.api.letsencrypt.org/directory
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>    privateKeySecretRef:
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>      name: letsencrypt-prod
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>    solvers:
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>    - dns01:
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>        route53:
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>          region: us-east-2
 </code></pre></div>
 <p>From the <code>--dry-run</code> output above, you can see there are three steps to the install:</p>
 <ul>
@@ -2443,65 +2446,79 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install cert-manager -c &lt;cluster-name&gt;
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 1 dependencies for cert-manager
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: cert-manager-irsa
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2023-05-30 16:39:59 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2023-05-30 16:39:59 [ℹ]  1 iamserviceaccount (cert-manager/cert-manager) was included (based on the include/exclude rules)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2023-05-30 16:39:59 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2023-05-30 16:39:59 [ℹ]  1 task: { create IAM role for serviceaccount "cert-manager/cert-manager" }
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2023-05-30 16:39:59 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2023-05-30 16:40:00 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2023-05-30 16:40:00 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2023-05-30 16:40:30 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2023-05-30 16:41:18 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Downloading Chart: https://charts.jetstack.io/charts/cert-manager-v1.12.1.tgz
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026-12-16 09:36:02 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026-12-16 09:36:02 [ℹ]  1 iamserviceaccount (cert-manager/cert-manager) was included (based on the include/exclude rules)
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026-12-16 09:36:02 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026-12-16 09:36:02 [ℹ]  1 task: { create IAM role for serviceaccount "cert-manager/cert-manager" }
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2026-12-16 09:36:02 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2026-12-16 09:36:02 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026-12-16 09:36:02 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026-12-16 09:36:33 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2026-12-16 09:37:31 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Downloading Chart: https://charts.jetstack.io/charts/cert-manager-v1.21.3.tgz
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>Helm installing...
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2023/05/30 16:41:23 creating 1 resource(s)
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2023/05/30 16:41:23 creating 45 resource(s)
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>2023/05/30 16:41:25 Starting delete for "cert-manager-startupapicheck" ServiceAccount
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>2023/05/30 16:41:25 Ignoring delete failure for "cert-manager-startupapicheck" /v1, Kind=ServiceAccount: serviceaccounts "cert-manager-startupapicheck" not found
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>2023/05/30 16:41:25 creating 1 resource(s)
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>2023/05/30 16:41:25 Starting delete for "cert-manager-startupapicheck:create-cert" Role
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>2023/05/30 16:41:25 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=Role: roles.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>2023/05/30 16:41:26 creating 1 resource(s)
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>2023/05/30 16:41:26 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>2023/05/30 16:41:26 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=RoleBinding: rolebindings.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>2023/05/30 16:41:26 creating 1 resource(s)
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>2023/05/30 16:41:26 Starting delete for "cert-manager-startupapicheck" Job
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>2023/05/30 16:41:26 Ignoring delete failure for "cert-manager-startupapicheck" batch/v1, Kind=Job: jobs.batch "cert-manager-startupapicheck" not found
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>2023/05/30 16:41:27 creating 1 resource(s)
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>2023/05/30 16:41:27 Watching for changes to Job cert-manager-startupapicheck with timeout of 5m0s
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>2023/05/30 16:41:27 Add/Modify event for cert-manager-startupapicheck: ADDED
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>2023/05/30 16:41:27 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>2023/05/30 16:41:32 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>2023/05/30 16:41:32 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>2023/05/30 16:41:37 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>2023/05/30 16:41:37 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>2023/05/30 16:41:38 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>2023/05/30 16:41:38 cert-manager-startupapicheck: Jobs active: 0, jobs failed: 0, jobs succeeded: 0
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>2023/05/30 16:41:38 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck" ServiceAccount
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck:create-cert" Role
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck" Job
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>Using chart version "v1.12.1", installed "cert-manager" version "v1.12.1" in namespace "cert-manager"
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>NOTES:
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>cert-manager v1.12.1 has been deployed successfully!
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>In order to begin issuing certificates, you will need to set up a ClusterIssuer
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>or Issuer resource (for example, by creating a 'letsencrypt-staging' issuer).
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>More information on the different types of issuers and how to configure them
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>can be found in our documentation:
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>https://cert-manager.io/docs/configuration/
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2026/12/16 09:37:43 creating 1 resource(s)
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2026/12/16 09:37:45 creating 46 resource(s)
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>2026/12/16 09:37:48 Starting delete for "cert-manager-startupapicheck" ServiceAccount
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>2026/12/16 09:37:48 Ignoring delete failure for "cert-manager-startupapicheck" /v1, Kind=ServiceAccount: serviceaccounts "cert-manager-startupapicheck" not found
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>2026/12/16 09:37:48 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>2026/12/16 09:37:49 creating 1 resource(s)
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>2026/12/16 09:37:49 Starting delete for "cert-manager-startupapicheck:create-cert" Role
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>2026/12/16 09:37:49 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=Role: roles.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>2026/12/16 09:37:49 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>2026/12/16 09:37:50 creating 1 resource(s)
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>2026/12/16 09:37:50 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>2026/12/16 09:37:51 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=RoleBinding: rolebindings.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>2026/12/16 09:37:51 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>2026/12/16 09:37:52 creating 1 resource(s)
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>2026/12/16 09:37:52 Starting delete for "cert-manager-startupapicheck" Job
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>2026/12/16 09:37:52 Ignoring delete failure for "cert-manager-startupapicheck" batch/v1, Kind=Job: jobs.batch "cert-manager-startupapicheck" not found
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>2026/12/16 09:37:52 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>2026/12/16 09:37:53 creating 1 resource(s)
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>2026/12/16 09:37:53 Watching for changes to Job cert-manager-startupapicheck with timeout of 5m0s
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>2026/12/16 09:37:53 Add/Modify event for cert-manager-startupapicheck: ADDED
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>2026/12/16 09:37:53 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>2026/12/16 09:37:56 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>2026/12/16 09:37:56 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>2026/12/16 09:38:02 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>2026/12/16 09:38:02 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>2026/12/16 09:38:03 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>2026/12/16 09:38:03 cert-manager-startupapicheck: Jobs active: 0, jobs failed: 0, jobs succeeded: 0
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>2026/12/16 09:38:03 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>2026/12/16 09:38:03 Starting delete for "cert-manager-startupapicheck" Job
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>2026/12/16 09:38:03 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>2026/12/16 09:38:03 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>2026/12/16 09:38:04 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>2026/12/16 09:38:04 Starting delete for "cert-manager-startupapicheck:create-cert" Role
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>2026/12/16 09:38:04 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>2026/12/16 09:38:04 Starting delete for "cert-manager-startupapicheck" ServiceAccount
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>2026/12/16 09:38:05 beginning wait for 1 resources to be deleted with timeout of 5m0s
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>Using chart version "v1.21.3", installed "cert-manager" version "v1.21.3" in namespace "cert-manager"
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>NOTES:
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>cert-manager v1.21.3 has been deployed successfully!
 <a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>For information on how to configure cert-manager to automatically provision
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>Certificates for Ingress resources, take a look at the `ingress-shim`
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>documentation:
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>https://cert-manager.io/docs/usage/ingress/
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>Creating 1 post-install resources for cert-manager
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>Creating post-install resource: cert-manager-cluster-issuer
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>Creating ClusterIssuer "letsencrypt-prod"
+<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>In order to begin issuing certificates, you will need to set up a ClusterIssuer
+<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>or Issuer resource (for example, by creating a 'letsencrypt-staging' issuer).
+<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>
+<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>More information on the different types of issuers and how to configure them
+<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>can be found in our documentation:
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>https://cert-manager.io/docs/configuration/
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>For information on how to configure cert-manager to automatically provision
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>Certificates for Ingress resources, take a look at the `ingress-shim`
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>documentation:
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>https://cert-manager.io/docs/usage/ingress/
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>For information on how to configure cert-manager to automatically provision
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>Certificates for Gateway API resources, take a look at the `gateway resource`
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>documentation:
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>https://cert-manager.io/docs/usage/gateway/
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>Creating 1 post-install resources for cert-manager
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>Creating post-install resource: cert-manager-cluster-issuer
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>Creating ClusterIssuer "letsencrypt-prod"
 </code></pre></div>
 <h2 id="optional-create-a-certificate">(Optional) Create a certificate<a class="headerlink" href="#optional-create-a-certificate" title="Permanent link">&para;</a></h2>
 <p>To test the cert-manager install you can create a test certificate. You will need a Route 53 hosted zone configured with a domain that you own. Choose a domain you would like for your certificate. Replace <code>&lt;example.com&gt;</code> with you domain.</p>
@@ -2525,27 +2542,32 @@
 <p>You can run <code>kubectl get cert</code> to view the status of your Certificate.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» kubectl get cert
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>NAME   READY   SECRET          AGE
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>test   False   test-cert-tls   33s
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>test   False   test-cert-tls   4s
 </code></pre></div>
 <p>It will take a few minutes for Let's Encrypt to validate the certificate. Confirm that the Route 53 records were created for validations using the <strong><code>eksdemo get dns-record -z &lt;hosted-zone&gt;</code></strong> command. Below we use the <code>records</code> alias for the command. Replace <example.com> with you domain.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>» eksdemo get records -z &lt;example.com&gt;
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>+----------------------------------+-------+----------------------------------------------+
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>|               Name               | Type  |                    Value                     |
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>+----------------------------------+-------+----------------------------------------------+
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>| example.com                      | NS    | ns-1234.awsdns-98.co.uk.                     |
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>|                                  |       | ns-5678.awsdns-76.org.                       |
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>|                                  |       | ns-123.awsdns-45.net.                        |
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>|                                  |       | ns-45.awsdns-67.com.                         |
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>| example.com                      | SOA   | ns-1234.awsdns-98.co.uk.                     |
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>|                                  |       | awsdns-hostmaster.amazon.com.                |
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>|                                  |       | 1 7200 900 1209600 86400                     |
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>| _acme-challenge.test.example.com | CNAME | _354518f41374633f455edd1a64448c41.ndlxkpg... |
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>+----------------------------------+-------+----------------------------------------------+
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>|                     Name                      | Type  |        Value         |
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>| example.com                                   | NS    | ns-1605.awsdns-08... |
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>|                                               |       | ns-141.awsdns-17.... |
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>|                                               |       | ns-944.awsdns-54.... |
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>|                                               |       | ns-1075.awsdns-06... |
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>| example.com                                   | SOA   | ns-1605.awsdns-08... |
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>|                                               |       | awsdns-hostmaster... |
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>|                                               |       | 1 7200 900 120960... |
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>| a-game2048.example.com                        | TXT   | "heritage=externa... |
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>| game2048.example.com                          | A     | k8s-game2048-ingr... |
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>| game2048.example.com                          | AAAA  | k8s-game2048-ingr... |
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>| _acme-challenge.test.example.com              | TXT   | "dIaJ5GUWjEwtyko_... |
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>+-----------------------------------------------+-------+----------------------+
 </code></pre></div>
 <p>The record starting with <code>_acme-challenge</code> is the validation record. cert-manager will delete it after the certificate is created. After a few minutes check the Certificate again.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» kubectl get cert
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>NAME   READY   SECRET          AGE
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>test   True    test-cert-tls   4m59s
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>test   True    test-cert-tls   101s
 </code></pre></div>
 <p>Congratulations, the certificate was created!</p>
 

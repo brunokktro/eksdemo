@@ -1410,6 +1410,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clean-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean Up
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2375,6 +2386,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clean-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean Up
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2414,10 +2436,12 @@
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#install-amazon-vpc-lattice-gateway-api-controller">Install VPC Lattice (Gateway API) Controller</a></li>
 <li><a href="#verify-the-default-vpc-lattice-service-network">Verify the Default VPC Lattice Service Network</a></li>
-<li><a href="#verify-the-default-vpc-lattice-service-network">Verify the Default VPC Lattice Service Network</a></li>
+<li><a href="#create-a-vpc-lattice-gateway">Create a VPC Lattice Gateway</a></li>
 <li><a href="#create-a-vpc-lattice-service">Create a VPC Lattice Service</a></li>
 <li><a href="#test-the-vpc-lattice-service">Test the VPC Lattice Service</a></li>
+<li><a href="#clean-up">Clean Up</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2450,6 +2474,10 @@
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --set strings                      set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
 <a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      --use-previous                     use previous working chart/app versions ("v1.0.4"/"v1.0.4")
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  -v, --version string                   application version (default "v1.0.6")
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>Global Flags:
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The VPC Lattice Controller specific flags are:</p>
 <ul>
@@ -2471,105 +2499,74 @@
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>metadata:
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  name: blue
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  region: us-west-2
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>iam:
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  withOIDC: true
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  serviceAccounts:
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  - metadata:
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>      name: gateway-api-controller
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>      namespace: vpc-lattice
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    roleName: eksdemo.blue.vpc-lattice.gateway-api-controller
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    roleOnly: true
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    attachPolicy:
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>      Version: '2012-10-17'
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>      Statement:
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>      - Effect: Allow
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>        Action:
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>        - vpc-lattice:*
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        - ec2:DescribeVpcs
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>        - ec2:DescribeSubnets
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        - ec2:DescribeTags
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>        - ec2:DescribeSecurityGroups
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>        - logs:CreateLogDelivery
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>        - logs:GetLogDelivery
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        - logs:DescribeLogGroups
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>        - logs:PutResourcePolicy
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>        - logs:DescribeResourcePolicies
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>        - logs:UpdateLogDelivery
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>        - logs:DeleteLogDelivery
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>        - logs:ListLogDeliveries
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>        - tag:GetResources
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>        - firehose:TagDeliveryStream
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>        - s3:GetBucketPolicy
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>        - s3:PutBucketPolicy
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>        Resource: "*"
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>      - Effect: Allow
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>        Action: iam:CreateServiceLinkedRole
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>        Resource: arn:aws:iam::*:role/aws-service-role/vpc-lattice.amazonaws.com/AWSServiceRoleForVpcLattice
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>        Condition:
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>          StringLike:
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>            iam:AWSServiceName: vpc-lattice.amazonaws.com
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>      - Effect: Allow
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>        Action: iam:CreateServiceLinkedRole
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>        Resource: arn:aws:iam::*:role/aws-service-role/delivery.logs.amazonaws.com/AWSServiceRoleForLogDelivery
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>        Condition:
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>          StringLike:
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>            iam:AWSServiceName: delivery.logs.amazonaws.com
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>Creating dependency: amazon-vpc-lattice-security-group-rule
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>CloudFormation Resource Manager Dry Run:
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>Stack name "eksdemo-blue-amazon-vpc-lattice-security-group-rule" template:
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>AWSTemplateFormatVersion: "2010-09-09"
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>Description: Allow traffic to Amazon EKS nodes from Amazon VPC Lattice
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>Resources:
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>  GatewayApiControllerVpcLatticeIngressRule:
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>    Type: AWS::EC2::SecurityGroupIngress
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>    Properties:
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>      Description: Allow traffic from Amazon VPC Lattice
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>      GroupId: sg-099fc7d2678b381e4
-<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>      IpProtocol: -1
-<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>      SourcePrefixListId: pl-0721453c7ac4ec009
-<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>
-<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>
-<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>Helm Installer Dry Run:
-<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>+---------------------+----------------------------------------------------------------------------------+
-<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a>| Application Version | v1.0.6                                                                           |
-<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a>| Chart Version       | v1.0.6                                                                           |
-<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a>| Chart Repository    | oci://public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller-chart |
-<a id="__codelineno-2-81" name="__codelineno-2-81" href="#__codelineno-2-81"></a>| Chart Name          |                                                                                  |
-<a id="__codelineno-2-82" name="__codelineno-2-82" href="#__codelineno-2-82"></a>| Release Name        | vpc-lattice-controller                                                           |
-<a id="__codelineno-2-83" name="__codelineno-2-83" href="#__codelineno-2-83"></a>| Namespace           | vpc-lattice                                                                      |
-<a id="__codelineno-2-84" name="__codelineno-2-84" href="#__codelineno-2-84"></a>| Wait                | false                                                                            |
-<a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>+---------------------+----------------------------------------------------------------------------------+
-<a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a>Set Values: []
-<a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a>Values File:
-<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>---
-<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>fullnameOverride: gateway-api-controller
-<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>image:
-<a id="__codelineno-2-91" name="__codelineno-2-91" href="#__codelineno-2-91"></a>  tag: v1.0.6
-<a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a>deployment:
-<a id="__codelineno-2-93" name="__codelineno-2-93" href="#__codelineno-2-93"></a>  replicas: 1
-<a id="__codelineno-2-94" name="__codelineno-2-94" href="#__codelineno-2-94"></a>serviceAccount:
-<a id="__codelineno-2-95" name="__codelineno-2-95" href="#__codelineno-2-95"></a>  annotations:
-<a id="__codelineno-2-96" name="__codelineno-2-96" href="#__codelineno-2-96"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.vpc-lattice.gateway-api-controller
-<a id="__codelineno-2-97" name="__codelineno-2-97" href="#__codelineno-2-97"></a>  name: gateway-api-controller
-<a id="__codelineno-2-98" name="__codelineno-2-98" href="#__codelineno-2-98"></a>defaultServiceNetwork: my-hotel
-<a id="__codelineno-2-99" name="__codelineno-2-99" href="#__codelineno-2-99"></a>
-<a id="__codelineno-2-100" name="__codelineno-2-100" href="#__codelineno-2-100"></a>Creating 1 post-install resources for vpc-lattice-controller
-<a id="__codelineno-2-101" name="__codelineno-2-101" href="#__codelineno-2-101"></a>Creating post-install resource: amazon-vpc-lattice-gateway-class
-<a id="__codelineno-2-102" name="__codelineno-2-102" href="#__codelineno-2-102"></a>
-<a id="__codelineno-2-103" name="__codelineno-2-103" href="#__codelineno-2-103"></a>Kubernetes Resource Manager Dry Run:
-<a id="__codelineno-2-104" name="__codelineno-2-104" href="#__codelineno-2-104"></a>---
-<a id="__codelineno-2-105" name="__codelineno-2-105" href="#__codelineno-2-105"></a># Create a new Gateway Class for AWS VPC lattice provider
-<a id="__codelineno-2-106" name="__codelineno-2-106" href="#__codelineno-2-106"></a>apiVersion: gateway.networking.k8s.io/v1beta1
-<a id="__codelineno-2-107" name="__codelineno-2-107" href="#__codelineno-2-107"></a>kind: GatewayClass
-<a id="__codelineno-2-108" name="__codelineno-2-108" href="#__codelineno-2-108"></a>metadata:
-<a id="__codelineno-2-109" name="__codelineno-2-109" href="#__codelineno-2-109"></a>  name: amazon-vpc-lattice
-<a id="__codelineno-2-110" name="__codelineno-2-110" href="#__codelineno-2-110"></a>spec:
-<a id="__codelineno-2-111" name="__codelineno-2-111" href="#__codelineno-2-111"></a>  controllerName: application-networking.k8s.aws/gateway-api-controller
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  region: us-east-2
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  tags:
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    eksdemo.io/version: 0.24.0-dev9
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>iam:
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  withOIDC: true
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  serviceAccounts:
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  - metadata:
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>      name: gateway-api-controller
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>      namespace: vpc-lattice
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    roleName: eksdemo.us-east-2.blue.vpc-lattice.gateway-api-controller
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    roleOnly: true
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    attachPolicy:
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>      &lt;snip&gt;
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>Creating dependency: amazon-vpc-lattice-security-group-rule
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>CloudFormation Resource Manager Dry Run:
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>Stack name "eksdemo-blue-amazon-vpc-lattice-security-group-rule" template:
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>AWSTemplateFormatVersion: "2010-09-09"
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>Description: Allow traffic to Amazon EKS nodes from Amazon VPC Lattice
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>Resources:
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>  GatewayApiControllerVpcLatticeIngressRule:
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>    Type: AWS::EC2::SecurityGroupIngress
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>    Properties:
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>      Description: Allow traffic from Amazon VPC Lattice
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>      GroupId: sg-05f69e9c723d134d1
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>      IpProtocol: -1
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>      SourcePrefixListId: pl-0a29265a06ed0e2f4
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>Helm Installer Dry Run:
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>+---------------------+----------------------------------------------------------------------------------+
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>| Application Version | v1.0.6                                                                           |
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>| Chart Version       | v1.0.6                                                                           |
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>| Chart Repository    | oci://public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller-chart |
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>| Chart Name          |                                                                                  |
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>| Release Name        | vpc-lattice-controller                                                           |
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>| Namespace           | vpc-lattice                                                                      |
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>| Wait                | false                                                                            |
+<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>+---------------------+----------------------------------------------------------------------------------+
+<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>Set Values: []
+<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>Values File:
+<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>---
+<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>fullnameOverride: gateway-api-controller
+<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>image:
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>  tag: v1.0.6
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>deployment:
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>  replicas: 1
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>serviceAccount:
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>  annotations:
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.vpc-lattice.gateway-api-controller
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>  name: gateway-api-controller
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>defaultServiceNetwork: my-hotel
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>Creating 1 post-install resources for vpc-lattice-controller
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>Creating post-install resource: amazon-vpc-lattice-gateway-class
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>Kubernetes Resource Manager Dry Run:
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>---
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a># Create a new Gateway Class for AWS VPC lattice provider
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>apiVersion: gateway.networking.k8s.io/v1beta1
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>kind: GatewayClass
+<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>metadata:
+<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a>  name: amazon-vpc-lattice
+<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a>spec:
+<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a>  controllerName: application-networking.k8s.aws/gateway-api-controller
 </code></pre></div>
 <p>From the <code>--dry-run</code> output above, you can see there are four steps to the install:</p>
 <ol>
@@ -2582,44 +2579,52 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install vpc-lattice-controller -c &lt;cluster-name&gt; --default-service-network my-hotel
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 2 dependencies for vpc-lattice-controller
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Creating dependency: vpc-lattice-controller-irsa
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2024-07-25 13:18:53 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2024-07-25 13:18:53 [ℹ]  1 iamserviceaccount (vpc-lattice/gateway-api-controller) was included (based on the include/exclude rules)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2024-07-25 13:18:53 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2024-07-25 13:18:53 [ℹ]  1 task: { create IAM role for serviceaccount "vpc-lattice/gateway-api-controller" }
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2024-07-25 13:18:53 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2024-07-25 13:18:53 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2024-07-25 13:18:54 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2024-07-25 13:19:24 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2024-07-25 13:20:07 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2026-12-16 10:43:07 [ℹ]  9 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa,kubecost/kubecost-cost-analyzer,kubecost/kubecost-prometheus-server,monitoring/prometheus-grafana,monitoring/prometheus-prometheus) will be excluded
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2026-12-16 10:43:07 [ℹ]  1 iamserviceaccount (vpc-lattice/gateway-api-controller) was included (based on the include/exclude rules)
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2026-12-16 10:43:07 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2026-12-16 10:43:07 [ℹ]  1 task: { create IAM role for serviceaccount "vpc-lattice/gateway-api-controller" }
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2026-12-16 10:43:07 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2026-12-16 10:43:07 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2026-12-16 10:43:08 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2026-12-16 10:43:38 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2026-12-16 10:44:11 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Creating dependency: amazon-vpc-lattice-security-group-rule
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>Creating CloudFormation stack "eksdemo-blue-amazon-vpc-lattice-security-group-rule" (can take 1+ min)......done
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>Downloading Chart: oci://public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller-chart:v1.0.6
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>Helm installing...
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>2024/07/25 13:20:19 creating 1 resource(s)
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>2024/07/25 13:20:19 creating 1 resource(s)
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2024/07/25 13:20:20 creating 1 resource(s)
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>2024/07/25 13:20:20 creating 1 resource(s)
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>2024/07/25 13:20:20 creating 1 resource(s)
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>2024/07/25 13:20:20 creating 1 resource(s)
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>2024/07/25 13:20:20 creating 1 resource(s)
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>2024/07/25 13:20:21 creating 1 resource(s)
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>2024/07/25 13:20:21 creating 4 resource(s)
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>2024/07/25 13:20:21 beginning wait for 12 resources with timeout of 1m0s
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>2024/07/25 13:20:23 Clearing REST mapper cache
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>2024/07/25 13:20:25 creating 1 resource(s)
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>2024/07/25 13:20:25 creating 7 resource(s)
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>Using chart version "v1.0.6", installed "vpc-lattice-controller" version "v1.0.6" in namespace "vpc-lattice"
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>NOTES:
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>aws-gateway-controller-chart has been installed.
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>This chart deploys "public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller:".
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>Check its status by running:
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>  kubectl --namespace vpc-lattice get pods -l "app.kubernetes.io/instance=vpc-lattice-controller"
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>The controller is running in "cluster" mode.
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>Creating 1 post-install resources for vpc-lattice-controller
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>Creating post-install resource: amazon-vpc-lattice-gateway-class
-<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>Creating GatewayClass "amazon-vpc-lattice"
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>2026/12/16 10:44:21 creating 1 resource(s)
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>2026/12/16 10:44:21 CRD accesslogpolicies.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>2026/12/16 10:44:21 creating 1 resource(s)
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>2026/12/16 10:44:22 CRD iamauthpolicies.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>2026/12/16 10:44:22 creating 1 resource(s)
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>2026/12/16 10:44:22 CRD serviceexports.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>2026/12/16 10:44:22 creating 1 resource(s)
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>2026/12/16 10:44:22 CRD serviceimports.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>2026/12/16 10:44:22 creating 1 resource(s)
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>2026/12/16 10:44:22 CRD targetgrouppolicies.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>2026/12/16 10:44:22 creating 1 resource(s)
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>2026/12/16 10:44:22 CRD vpcassociationpolicies.application-networking.k8s.aws is already present. Skipping.
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a>2026/12/16 10:44:22 creating 1 resource(s)
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>2026/12/16 10:44:23 CRD dnsendpoints.externaldns.k8s.io is already present. Skipping.
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>2026/12/16 10:44:23 creating 1 resource(s)
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>2026/12/16 10:44:23 CRD tlsroutes.gateway.networking.k8s.io is already present. Skipping.
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>2026/12/16 10:44:23 creating 4 resource(s)
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>2026/12/16 10:44:24 CRD gatewayclasses.gateway.networking.k8s.io is already present. Skipping.
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>2026/12/16 10:44:26 creating 1 resource(s)
+<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>2026/12/16 10:44:27 creating 7 resource(s)
+<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>Using chart version "v1.0.6", installed "vpc-lattice-controller" version "v1.0.6" in namespace "vpc-lattice"
+<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>NOTES:
+<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>aws-gateway-controller-chart has been installed.
+<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>This chart deploys "public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller:".
+<a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>
+<a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>Check its status by running:
+<a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a>  kubectl --namespace vpc-lattice get pods -l "app.kubernetes.io/instance=vpc-lattice-controller"
+<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a>
+<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>The controller is running in "cluster" mode.
+<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>Creating 1 post-install resources for vpc-lattice-controller
+<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>Creating post-install resource: amazon-vpc-lattice-gateway-class
+<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>Creating GatewayClass "amazon-vpc-lattice"
+<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a>Warning: failed to create resource: gatewayclasses.gateway.networking.k8s.io "amazon-vpc-lattice" already exists
 </code></pre></div>
 <h2 id="verify-the-default-vpc-lattice-service-network">Verify the Default VPC Lattice Service Network<a class="headerlink" href="#verify-the-default-vpc-lattice-service-network" title="Permanent link">&para;</a></h2>
 <p>Using the <code>--default-service-network</code> flag enabled a feature in the VPC Lattice Controller to create and associate a VPC Lattice service network to the cluster VPC. If you choose not to use this flag, you will need to create and associate the service network yourself.</p>
@@ -2628,56 +2633,57 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+------------+----------------------+----------+----------+------+-----------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age     |          Id          |   Name   | Services | VPCs | Auth Type |
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+------------+----------------------+----------+----------+------+-----------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 29 seconds | sn-0d1eb7e1dff44ff5b | my-hotel |        0 |    1 | NONE      |
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 18 minutes | sn-0ebcb78f8039c186f | my-hotel |        0 |    1 | NONE      |
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+------------+----------------------+----------+----------+------+-----------+
 </code></pre></div>
 <p>In the VPCs column, the "1" indicates the service network is associated with a single VPC.</p>
 <h2 id="create-a-vpc-lattice-gateway">Create a VPC Lattice Gateway<a class="headerlink" href="#create-a-vpc-lattice-gateway" title="Permanent link">&para;</a></h2>
 <p>This step will follow the VPC Lattice <a href="https://github.com/aws/aws-application-networking-k8s/blob/main/docs/guides/getstarted.md">Getting Started</a> documentation.</p>
 <p>We'll start by creating a <code>Gateway</code> custom resource called <code>my-hotel</code> that matches the name of the VPC Lattice service network.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/my-hotel-gateway.yaml
+<p>The example files below come from the <code>v1.0.6</code> tag of the controller, the version that <code>eksdemo</code> installs. The files on the <code>main</code> branch use <code>gateway.networking.k8s.io/v1</code>, which the Custom Resource Definitions of this version do not have, and <code>kubectl apply</code> fails with <code>no matches for kind "Gateway" in version "gateway.networking.k8s.io/v1"</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/my-hotel-gateway.yaml
 </code></pre></div>
 <h2 id="create-a-vpc-lattice-service">Create a VPC Lattice Service<a class="headerlink" href="#create-a-vpc-lattice-service" title="Permanent link">&para;</a></h2>
 <p>This step continues the VPC Lattice <a href="https://github.com/aws/aws-application-networking-k8s/blob/main/docs/guides/getstarted.md">Getting Started</a> documentation.</p>
 <p>Deploy the Kubernetes <code>Deployment</code> and <code>Service</code> for the example parking and review applications:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/parking.yaml
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/review.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/parking.yaml
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/review.yaml
 </code></pre></div>
 <p>You can confirm the example applications are running with <code>kubectl get all</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» kubectl get all
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>NAME                           READY   STATUS    RESTARTS   AGE
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pod/parking-7c4845bbf9-nkxjq   1/1     Running   0          19s
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>pod/parking-7c4845bbf9-x45x9   1/1     Running   0          19s
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>pod/review-5f598cc475-7x4zl    1/1     Running   0          18s
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>pod/review-5f598cc475-f6ghh    1/1     Running   0          18s
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>NAME                          READY   STATUS    RESTARTS   AGE
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>pod/parking-895b56856-5cm5t   1/1     Running   0          7s
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>pod/parking-895b56856-pdhvf   1/1     Running   0          7s
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>pod/review-6c6945fd96-w6wsv   1/1     Running   0          5s
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>pod/review-6c6945fd96-wt2vb   1/1     Running   0          5s
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>service/kubernetes   ClusterIP   10.100.0.1       &lt;none&gt;        443/TCP   122m
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>service/parking      ClusterIP   10.100.86.210    &lt;none&gt;        80/TCP    19s
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>service/review       ClusterIP   10.100.103.157   &lt;none&gt;        80/TCP    18s
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>service/kubernetes   ClusterIP   10.100.0.1      &lt;none&gt;        443/TCP   89m
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>service/parking      ClusterIP   10.100.40.201   &lt;none&gt;        80/TCP    7s
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>service/review       ClusterIP   10.100.93.172   &lt;none&gt;        80/TCP    4s
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>deployment.apps/parking   2/2     2            2           19s
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>deployment.apps/review    2/2     2            2           18s
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>deployment.apps/parking   2/2     2            2           8s
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>deployment.apps/review    2/2     2            2           6s
 <a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>NAME                                 DESIRED   CURRENT   READY   AGE
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>replicaset.apps/parking-7c4845bbf9   2         2         2       19s
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>replicaset.apps/review-5f598cc475    2         2         2       18s
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>NAME                                DESIRED   CURRENT   READY   AGE
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>replicaset.apps/parking-895b56856   2         2         2       8s
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>replicaset.apps/review-6c6945fd96   2         2         2       6s
 </code></pre></div>
 <p>Deploy the <code>HTTPRoute</code> custom resource named <code>rates</code> that will create a VPC Lattice Service to do path based routing as follows:</p>
 <ul>
 <li>/parking — will route traffic to the <code>parking</code> service</li>
 <li>/review — will route traffice to the <code>review</code> service</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/rate-route-path.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/rate-route-path.yaml
 </code></pre></div>
 <p>It will take 20-30 seconds for the VPC Lattice Service to be created. You can view the service with the <code>eksdemo get lattice-service</code> command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» eksdemo get lattice-service
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+-----------+--------+-----------------------+---------------+
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age    | Status |          Id           |     Name      |
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+-----------+--------+-----------------------+---------------+
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>| 2 seconds | ACTIVE | svc-0e3b248e712320f13 | rates-default |
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>+-----------+--------+-----------------------+---------------+
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>+------------+--------+-----------------------+---------------+
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>|    Age     | Status |          Id           |     Name      |
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+------------+--------+-----------------------+---------------+
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>| 50 seconds | ACTIVE | svc-0c6f756611a8aec5a | rates-default |
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>+------------+--------+-----------------------+---------------+
 </code></pre></div>
 <h2 id="test-the-vpc-lattice-service">Test the VPC Lattice Service<a class="headerlink" href="#test-the-vpc-lattice-service" title="Permanent link">&para;</a></h2>
 <p>In this section we will test VPC Lattice Service. First, let's identify the DNS name of the Lattice Service. The information is available in 2 places:</p>
@@ -2688,22 +2694,33 @@
 <p>You can get the DNS name from the VPC Lattice Service by using the <code>eksdemo get lattice-service &lt;service-id&gt; -o yaml</code> command. Or you can use the following kubectl command retrieve the DNS name from <code>HTTPRoute</code> custom resource:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl get httproute rates -o jsonpath='{.metadata.annotations.application-networking\.k8s\.aws/lattice-assigned-domain-name}{"\n"}'
 </code></pre></div>
-<p>The DNS name will look like: <code>rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws</code>. Then start a curl Pod in your EKS cluster to test the service connectivity.</p>
+<p>The DNS name will look like: <code>rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws</code>. Then start a curl Pod in your EKS cluster to test the service connectivity.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>kubectl run curl --rm -it --image=alpine/curl -- sh
 </code></pre></div>
 <p>The command above is an interactive session inside the curl Pod and you can test the connectivity by using the curl command to test each path. Some example output below:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>» kubectl run curl --rm -it --image=alpine/curl -- sh
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>If you don't see a command prompt, try pressing enter.
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws/parking
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>Requsting to Pod(parking-7c4845bbf9-nkxjq): parking handler pod
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws/review
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>Requsting to Pod(review-5f598cc475-7x4zl): review handler pod
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>Not Found/ # exit
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>Session ended, resume using 'kubectl attach curl -c curl -i -t' command when the pod is running
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>pod "curl" deleted
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/ # curl rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws/parking
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Requsting to Pod(parking-895b56856-5cm5t): parking handler pod
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>/ # curl rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws/review
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>Requsting to Pod(review-6c6945fd96-wt2vb): review handler pod
 </code></pre></div>
 <p>The example above makes a request to the <code>/parking</code> and <code>/review</code> paths and you can see from the output that VPC Lattice is performing path based routing and directing traffic to the correct Pods.</p>
+<h2 id="clean-up">Clean Up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<p>Delete the example resources first, then the Gateway, then uninstall the controller:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/rate-route-path.yaml
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/parking.yaml<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/review.yaml
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/my-hotel-gateway.yaml
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>vpc-lattice-controller<span class="w"> </span>-c<span class="w"> </span>&lt;cluster-name&gt;<span class="w"> </span>--delete-dependencies
+</code></pre></div>
+<p>The uninstall leaves two things behind, which you remove yourself. The first is the service network <code>my-hotel</code> that <code>--default-service-network</code> created, with its association to the VPC. The association has to finish deleting before the service network can go:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>aws<span class="w"> </span>vpc-lattice<span class="w"> </span>list-service-networks
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>aws<span class="w"> </span>vpc-lattice<span class="w"> </span>list-service-network-vpc-associations<span class="w"> </span>--service-network-identifier<span class="w"> </span>&lt;service-network-id&gt;
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>aws<span class="w"> </span>vpc-lattice<span class="w"> </span>delete-service-network-vpc-association<span class="w"> </span>--service-network-vpc-association-identifier<span class="w"> </span>&lt;association-id&gt;
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>aws<span class="w"> </span>vpc-lattice<span class="w"> </span>delete-service-network<span class="w"> </span>--service-network-identifier<span class="w"> </span>&lt;service-network-id&gt;
+</code></pre></div>
+<p>The second is the Custom Resource Definitions of the Gateway API and of the controller. Helm does not delete CRDs. Remove them if nothing else in the cluster uses the Gateway API:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>crd<span class="w"> </span>-o<span class="w"> </span>name<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'gateway.networking.k8s.io|application-networking.k8s.aws'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>kubectl<span class="w"> </span>delete
+</code></pre></div>
 
 
 

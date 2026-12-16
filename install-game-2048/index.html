@@ -2353,6 +2353,7 @@
 <li><a href="#install-game-2048-example-application">Install Game 2048 Example Application</a> — Will use optional configuration flags to specify an Ingress with TLS</li>
 <li><a href="#optional-game-2048-installation-configurations">(Optional) Game 2048 Installation Configurations</a> — How to deploy without a Hosted Zone using CLB or NLB</li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Click on the name of the prerequisites in the list below for a link to detailed instructions.</p>
 <ul>
@@ -2384,13 +2385,14 @@
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --nlb                    expose with an internet-facing NLB (when not using Ingress)
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
 <a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --replicas int           number of replicas for the deployment (default 1)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --use-previous           use previous working chart/app versions (""/"stable")
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  -v, --version string         application version (default "stable")
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>Global Flags:
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --runtime-class string   RuntimeClass of the Pods, for example "isolated-sandbox" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --use-previous           use previous working chart/app versions (""/"stable")
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -v, --version string         application version (default "stable")
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>Global Flags:
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>You’ll notice above there is an optional <code>--ingress-host</code> flag with a <code>-I</code> shorthand version of the flag. For this application and others that have external access, <code>eksdemo</code> defaults to a Service of type <code>ClusterIP</code>, which is not reachable from outside the cluster. If you have a Hosted Zone configured in Route 53, you will include the Ingress Host flag with the fully qualified domain name for the application, like <code>-I game2048.example.com</code>.</p>
 <p>Since Game 2048 is included in the EKS documentation as a manifest file, let’s use the the <code>--dry-run</code> flag to understand how the application will be installed. <strong>Replace <code>example.com</code> with your Hosted Zone.</strong></p>
@@ -2413,102 +2415,120 @@
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>      labels:
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        app.kubernetes.io/name: app-2048
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>    spec:
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      containers:
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      - image: public.ecr.aws/l6m2t8p7/docker-2048:latest
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        imagePullPolicy: Always
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        name: app-2048
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        ports:
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        - containerPort: 80
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>---
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>apiVersion: v1
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>kind: Service
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>metadata:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>  namespace: game-2048
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>  name: service-2048
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  annotations:
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    {}
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>spec:
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  ports:
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    - port: 80
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>      targetPort: 80
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>      protocol: TCP
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  type: ClusterIP
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>  selector:
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    app.kubernetes.io/name: app-2048
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      initContainers:
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      - image: public.ecr.aws/nginx/nginx:stable
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        name: fetch-game
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        command:
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        - sh
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        - -c
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        - curl -fsSL --retry 5 --retry-delay 3 https://codeload.github.com/gabrielecirulli/2048/tar.gz/478b6ec346e3787f589e4af751378d06ded4cbbc | tar -xz --strip-components=1 -C /game
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        volumeMounts:
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        - name: game
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>          mountPath: /game
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>      containers:
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>      - image: public.ecr.aws/nginx/nginx:stable
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        name: app-2048
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        ports:
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        - containerPort: 80
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        volumeMounts:
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        - name: game
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>          mountPath: /usr/share/nginx/html
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>          readOnly: true
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>      volumes:
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>      - name: game
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>        emptyDir: {}
 <a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>---
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>apiVersion: networking.k8s.io/v1
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>kind: Ingress
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>apiVersion: v1
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>kind: Service
 <a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>metadata:
 <a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>  namespace: game-2048
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>  name: ingress-2048
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>  name: service-2048
 <a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>  annotations:
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>    alb.ingress.kubernetes.io/scheme: internet-facing
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>    alb.ingress.kubernetes.io/ssl-redirect: '443'
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>    alb.ingress.kubernetes.io/target-type: ip
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>spec:
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>  ingressClassName: alb
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>  rules:
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>    - host: game2048.example.com
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>      http:
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>        paths:
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>        - path: /
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>          pathType: Prefix
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>          backend:
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>            service:
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>              name: service-2048
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>              port:
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>                number: 80
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>  tls:
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>  - hosts:
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>    - game2048.example.com
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    {}
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>spec:
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>  ports:
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>    - port: 80
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>      targetPort: 80
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>      protocol: TCP
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>  type: ClusterIP
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>  selector:
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>    app.kubernetes.io/name: app-2048
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>---
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>apiVersion: networking.k8s.io/v1
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>kind: Ingress
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>metadata:
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>  namespace: game-2048
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>  name: ingress-2048
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>  annotations:
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>    alb.ingress.kubernetes.io/scheme: internet-facing
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>    alb.ingress.kubernetes.io/ssl-redirect: '443'
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>    alb.ingress.kubernetes.io/target-type: ip
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>spec:
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>  ingressClassName: alb
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>  rules:
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>    - host: game2048.example.com
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>      http:
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>        paths:
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>        - path: /
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>          pathType: Prefix
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>          backend:
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>            service:
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>              name: service-2048
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>              port:
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>                number: 80
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>  tls:
+<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>  - hosts:
+<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>    - game2048.example.com
 </code></pre></div>
 <p>The dry run output is different from the previous example and simply displays the manifest to be installed. When a Helm chart is not available for an application, the manifest is included in the EKS binary. The manifest is stored as a template and is rendered dynamically each time <code>eksdemo</code> is run and can change significantly depending on the flags used. You can run the command again without the <code>-I</code> flag to see how the Service object type is changed to <code>LoadBalancer</code> and the Ingress resource is removed.</p>
 <p>One of the benefits of using a Helm chart is that applications can be easily managed and uninstalled. A powerful feature of <code>eksdemo</code> is that all applications are installed as Helm charts even if the application is only available as a manifest. Since <code>eksdemo</code> bundles Helm as a library, it dynamically generate a Helm chart in memory from the manifest files before deploying the application.</p>
 <p>Now that you know how a manifest install works, let’s install the Game 2048 example application. <strong>Replace <code>example.com</code> with your Hosted Zone.</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install example-game-2048 -c blue -I game2048.example.com
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Helm installing...
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2022/11/15 19:45:20 creating 1 resource(s)
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2022/11/15 19:45:20 creating 3 resource(s)
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Using chart version "n/a", installed "example-game-2048" version "latest" in namespace "game-2048"
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>2026/12/16 09:29:33 creating 1 resource(s)
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026/12/16 09:29:34 creating 3 resource(s)
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Using chart version "n/a", installed "example-game-2048" version "stable" in namespace "game-2048"
 </code></pre></div>
 <p>Let’s check the status of all three of our installed applications, understanding that they are all installed as Helm charts.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get application -c blue
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+-------------------+--------------+---------+----------+--------+
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|       Name        |  Namespace   | Version |  Status  | Chart  |
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-------------------+--------------+---------+----------+--------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| aws-lb-controller | awslb        | v2.4.4  | deployed | 1.4.5  |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| example-game-2048 | game-2048    | latest  | deployed | n/a    |
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>| external-dns      | external-dns | v0.12.2 | deployed | 1.11.0 |
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| aws-lb-controller | awslb        | v3.7.1  | deployed | 3.7.1  |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| example-game-2048 | game-2048    | stable  | deployed | n/a    |
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>| external-dns      | external-dns | v0.24.0 | deployed | 1.24.0 |
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>+-------------------+--------------+---------+----------+--------+
 </code></pre></div>
 <p>The Ingress resource that is created as part the Game 2048 example application install will trigger the AWS Load Balancer Controller to create an ALB. This will take a few minutes to provision. You can check on the status of the ALB by using the <strong><code>eksdemo get load-balancer</code></strong> command. For this command, the <code>-c &lt;cluster-name&gt;</code> flag is optional, and if used it will filter the query to ELB’s in the same VPC as the <code>blue</code> EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get load-balancer -c blue
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age    | State  |               Name               | Type | Stack | AZs | SGs |
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 3 minutes | active | k8s-game2048-ingress2-0d50dcef8e | ALB  | ipv4  |   3 |   2 |
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+-----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|   Age    | State  |               Name               | Type | Stack | AZs | SGs |
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+----------+--------+----------------------------------+------+-------+-----+-----+
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 1 minute | active | k8s-game2048-ingress2-dc2f335cd7 | ALB  | ipv4  |   3 |   2 |
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+----------+--------+----------------------------------+------+-------+-----+-----+
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>* Indicates internal load balancer
 </code></pre></div>
 <p>If the state shows as <code>provisioning</code>, wait a moment and run the command again.</p>
 <p>Next let’s confirm that ExternalDNS has created a Route 53 resource record for our application. The command to query Route 53 records is <strong><code>eksdemo get dns-records --zone &lt;zone-name&gt;</code>.</strong> <code>eksdemo</code> has a lot of shorthand aliases for commands and flags and you can discover these by using the <code>--help</code> flag on any command. For the <code>get dns-records</code> command we’ll use the command alias <code>dns</code> and for the <code>--zone</code> flag, we’ll use the shorthand <code>-z</code>.</p>
 <p><strong>Replace <code>example.com</code> with your Hosted Zone.</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get dns -z example.com
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+----------------------------+------+---------------------------------------------------------------------+
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|          Name              | Type |                                Value                                |
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+----------------------------+------+---------------------------------------------------------------------+
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| example.com                | NS   | ns-1855.awsdns-39.co.uk.                                            |
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>|                            |      | ns-1452.awsdns-53.org.                                              |
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>|                            |      | ns-921.awsdns-51.net.                                               |
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>|                            |      | ns-35.awsdns-04.com.                                                |
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>| example.com                | SOA  | ns-1855.awsdns-39.co.uk.                                            |
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>|                            |      | awsdns-hostmaster.amazon.com.                                       |
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>|                            |      | 1 7200 900 1209600 86400                                            |
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>| cname-game2048.example.com | TXT  | "heritage=external-dns,external-dns/owner=blue,external-dns/reso... |
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>| game2048.example.com       | A    | k8s-game2048-ingress2-0d50dcef8e-334176506.us-west-2.elb.amazona... |
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>| game2048.example.com       | TXT  | "heritage=external-dns,external-dns/owner=blue,external-dns/reso... |
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>+----------------------------+------+---------------------------------------------------------------------+
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|                     Name                      | Type  |        Value         |
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+-----------------------------------------------+-------+----------------------+
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| example.com                                   | NS    | ns-1605.awsdns-08... |
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>|                                               |       | ns-141.awsdns-17.... |
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>|                                               |       | ns-944.awsdns-54.... |
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>|                                               |       | ns-1075.awsdns-06... |
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>| example.com                                   | SOA   | ns-1605.awsdns-08... |
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>|                                               |       | awsdns-hostmaster... |
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>|                                               |       | 1 7200 900 120960... |
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>| a-game2048.example.com                        | TXT   | "heritage=externa... |
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>| game2048.example.com                          | A     | k8s-game2048-ingr... |
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>| game2048.example.com                          | AAAA  | k8s-game2048-ingr... |
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>+-----------------------------------------------+-------+----------------------+
 </code></pre></div>
 <p>We can see that an <code>A</code> record has been created for <code>game2048.example.com</code> that points to the DNS name of the ALB. Next open your web browser and enter <code>https://game2048.example.com</code> (<strong>replace <code>example.com</code> with your Hosted Zone</strong>) to load your Game 2048 example application!</p>
 <p><img alt="Game 2048 Screenshot" src="../images/game-2048-screenshot.jpg" title="Game 2048 Screenshot" /></p>

@@ -2380,9 +2380,7 @@
 
 <h1 id="install-eks-optimized-kubecost-using-amazon-managed-prometheus">Install EKS optimized Kubecost using Amazon Managed Prometheus<a class="headerlink" href="#install-eks-optimized-kubecost-using-amazon-managed-prometheus" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Version note.</strong> This tutorial and the <code>kubecost-*</code> applications install Kubecost 1.103 (2023), from the
-<code>cost-analyzer</code> chart. Kubecost 3 moved to a new chart with a different layout and a different Amazon Managed
-Prometheus integration, and <code>eksdemo</code> does not install it yet. The steps below were not rerun on Kubernetes 1.35.</p>
+<p><strong>Version note.</strong> This tutorial installs <code>kubecost-eks-amp</code>: Kubecost 2.8.4, from the <code>cost-analyzer</code> chart, with Amazon Managed Prometheus. <code>kubecost-vendor</code> and <code>kubecost-eks</code> install Kubecost 3.3.2 from the <code>kubecost</code> chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of <code>cost-analyzer</code> is not used: in our test it did not install without a federated store.</p>
 </blockquote>
 <p>Kubecost helps customers monitor and manage Kubernetes spend. <code>eksdemo</code> supports 3 different install options for Kubecost:</p>
 <ol>
@@ -2407,6 +2405,7 @@ Prometheus integration, and <code>eksdemo</code> does not install it yet. The st
 <li><a href="#optional-inspect-kubecost-amazon-managed-prometheus-workspace">(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace</a></li>
 <li><a href="#optional-alternate-installation-options">(Optional) Alternate Installation Options</a></li>
 </ul>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Click on the name of the prerequisites in the list below for a link to detailed instructions.</p>
 <ul>
@@ -2429,7 +2428,7 @@ Prometheus integration, and <code>eksdemo</code> does not install it yet. The st
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  eksdemo install kubecost-eks-amp [flags]
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Flags:
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>      --chart-version string     chart version (default "1.103.3")
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>      --chart-version string     chart version (default "2.8.4")
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  -c, --cluster string           cluster to install application (required)
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>      --dry-run                  don't install, just print out all installation steps
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  -h, --help                     help for kubecost-eks-amp
@@ -2437,14 +2436,19 @@ Prometheus integration, and <code>eksdemo</code> does not install it yet. The st
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  -n, --namespace string         namespace to install (default "kubecost")
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --nlb                      use NLB instead of CLB (when not using Ingress)
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --nlb                      expose with an internet-facing NLB (when not using Ingress)
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>      --no-prometheus            don't install prometheus
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --node-exporter            install prometheus node exporter (not installed by default)
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --service-account string   service account name (default "kubecost-cost-analyzer")
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --target-type string       target type when deploying NLB or ALB Ingress (default "ip")
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --use-previous             use previous working chart/app versions ("1.100.0"/"1.100.0")
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  -v, --version string           application version (default "1.103.3")
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --public                   expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --service-account string   service account name (default "kubecost-cost-analyzer")
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --target-type string       target type when deploying NLB or ALB Ingress (default "ip")
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --use-previous             use previous working chart/app versions ("1.103.3"/"1.103.3")
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -v, --version string           application version (default "2.8.4")
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>Global Flags:
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The Kubecost specific flags are:</p>
 <ul>
@@ -2457,10 +2461,10 @@ Prometheus integration, and <code>eksdemo</code> does not install it yet. The st
 <li><code>--ingress-host</code> — This flag is used to specify the fully qualified domain name for the application. It's used as the host component in the Ingress definition. This tutorial will use <strong><code>kubecost.&lt;example.com&gt;</code></strong></li>
 <li><code>--nginx-pass</code> — This flag configures HTTP basic authentication and used to specify the password for the <code>admin</code> user.</li>
 </ul>
-<p>The <code>eksdemo</code> install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section <a href="https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html">Integrating with Amazon EKS cost monitoring</a>. The documentation uses two custom values files in the <a href="https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer">Kubecost Helm Chart Repository</a>:</p>
+<p>The <code>eksdemo</code> install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section <a href="https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html">Integrating with Amazon EKS cost monitoring</a>. The documentation uses two custom values files in the <a href="https://github.com/kubecost/kubecost/tree/v2.8.4/cost-analyzer">Kubecost Helm Chart Repository</a>:</p>
 <ul>
-<li><a href="https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-eks-cost-monitoring.yaml">values-eks-cost-monitoring.yaml</a></li>
-<li><a href="https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-amp.yaml">values-amp.yaml</a></li>
+<li><a href="https://github.com/kubecost/kubecost/blob/v2.8.4/cost-analyzer/values-eks-cost-monitoring.yaml">values-eks-cost-monitoring.yaml</a></li>
+<li><a href="https://github.com/kubecost/kubecost/blob/v2.8.4/cost-analyzer/values-amp.yaml">values-amp.yaml</a></li>
 </ul>
 <p>Let's explore the dry run output with the <code>--dry-run</code> flag. The syntax for the command with all the options is: <strong><code>eksdemo install kubecost-eks-amp -c &lt;cluster-name&gt; --node-exporter --ingress-host kubecost.&lt;example.com&gt; --ingress-class=nginx --nginx-pass &lt;your-password&gt; --dry-run</code></strong>.</p>
 <p>Please be sure to:</p>
@@ -2481,155 +2485,159 @@ Prometheus integration, and <code>eksdemo</code> does not install it yet. The st
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>metadata:
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  name: blue
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-west-2
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>iam:
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  withOIDC: true
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  serviceAccounts:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  - metadata:
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      name: kubecost-cost-analyzer
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      namespace: kubecost
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    roleName: eksdemo.blue.kubecost.kubecost-cost-analyzer
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    roleOnly: true
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    attachPolicyARNs:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Creating dependency: kubecost-prometheus-server-irsa
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>Eksctl Resource Manager Dry Run:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>eksctl create iamserviceaccount -f - --approve
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>---
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>apiVersion: eksctl.io/v1alpha5
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>kind: ClusterConfig
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>metadata:
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>  name: blue
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>  region: us-west-2
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>iam:
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>  withOIDC: true
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>  serviceAccounts:
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>  - metadata:
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>      name: kubecost-prometheus-server
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>      namespace: kubecost
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    roleName: eksdemo.blue.kubecost.kubecost-prometheus-server
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>    roleOnly: true
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>    attachPolicyARNs:
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>Creating dependency: kubecost-amazon-managed-prometheus
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>AMP Resource Manager Dry Run:
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>Amazon Managed Service for Prometheus API Call "CreateWorkspace" with request parameters:
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>alias: "blue-kubecost"
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>Helm Installer Dry Run:
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>+---------------------+---------------------------------------------+
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>| Application Version | 1.103.3                                     |
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>| Chart Version       | 1.103.3                                     |
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>| Chart Repository    | oci://public.ecr.aws/kubecost/cost-analyzer |
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>| Chart Name          | cost-analyzer                               |
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>| Release Name        | kubecost-eks-amp                            |
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>| Namespace           | kubecost                                    |
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>| Wait                | false                                       |
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>+---------------------+---------------------------------------------+
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>Set Values: []
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>Values File:
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>---
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>fullnameOverride: kubecost-cost-analyzer
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>global:
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>  amp:
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>    enabled: true
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>    prometheusServerEndpoint: http://localhost:8005/workspaces/&lt;-amp_id_will_go_here-&gt;
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>    remoteWriteService: &lt;-amp_endpoint_url_will_go_here-&gt;api/v1/remote_write
-<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>    sigv4:
-<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>      region: us-west-2
-<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>  grafana:
-<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>    # If false, Grafana will not be installed
-<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>    enabled: false
-<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>    # If true, the kubecost frontend will route to your grafana through its service endpoint
-<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>    proxy: false
-<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>  prometheus:
-<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>    enabled: true
-<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>sigV4Proxy:
-<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>  region: us-west-2
-<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>  host: aps-workspaces.us-west-2.amazonaws.com
-<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>imageVersion: prod-1.103.3
-<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>kubecostFrontend:
-<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>  image: public.ecr.aws/kubecost/frontend
-<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>kubecostModel:
-<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>  image: public.ecr.aws/kubecost/cost-model
-<a id="__codelineno-1-93" name="__codelineno-1-93" href="#__codelineno-1-93"></a>  # The total number of days the ETL storage will build
-<a id="__codelineno-1-94" name="__codelineno-1-94" href="#__codelineno-1-94"></a>  etlStoreDurationDays: 120
-<a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>serviceAccount:
-<a id="__codelineno-1-96" name="__codelineno-1-96" href="#__codelineno-1-96"></a>  name: kubecost-cost-analyzer
-<a id="__codelineno-1-97" name="__codelineno-1-97" href="#__codelineno-1-97"></a>  annotations:
-<a id="__codelineno-1-98" name="__codelineno-1-98" href="#__codelineno-1-98"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.kubecost.kubecost-cost-analyzer
-<a id="__codelineno-1-99" name="__codelineno-1-99" href="#__codelineno-1-99"></a>ingress:
-<a id="__codelineno-1-100" name="__codelineno-1-100" href="#__codelineno-1-100"></a>  enabled: true
-<a id="__codelineno-1-101" name="__codelineno-1-101" href="#__codelineno-1-101"></a>  className: nginx
-<a id="__codelineno-1-102" name="__codelineno-1-102" href="#__codelineno-1-102"></a>  annotations:
-<a id="__codelineno-1-103" name="__codelineno-1-103" href="#__codelineno-1-103"></a>    cert-manager.io/cluster-issuer: letsencrypt-prod
-<a id="__codelineno-1-104" name="__codelineno-1-104" href="#__codelineno-1-104"></a>    nginx.ingress.kubernetes.io/auth-type: basic
-<a id="__codelineno-1-105" name="__codelineno-1-105" href="#__codelineno-1-105"></a>    nginx.ingress.kubernetes.io/auth-secret: basic-auth
-<a id="__codelineno-1-106" name="__codelineno-1-106" href="#__codelineno-1-106"></a>    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
-<a id="__codelineno-1-107" name="__codelineno-1-107" href="#__codelineno-1-107"></a>  pathType: Prefix
-<a id="__codelineno-1-108" name="__codelineno-1-108" href="#__codelineno-1-108"></a>  hosts:
-<a id="__codelineno-1-109" name="__codelineno-1-109" href="#__codelineno-1-109"></a>    - kubecost.example.com
-<a id="__codelineno-1-110" name="__codelineno-1-110" href="#__codelineno-1-110"></a>  tls:
-<a id="__codelineno-1-111" name="__codelineno-1-111" href="#__codelineno-1-111"></a>  - hosts:
-<a id="__codelineno-1-112" name="__codelineno-1-112" href="#__codelineno-1-112"></a>    - kubecost.example.com
-<a id="__codelineno-1-113" name="__codelineno-1-113" href="#__codelineno-1-113"></a>    secretName: cost-analyzer-tls
-<a id="__codelineno-1-114" name="__codelineno-1-114" href="#__codelineno-1-114"></a>service:
-<a id="__codelineno-1-115" name="__codelineno-1-115" href="#__codelineno-1-115"></a>  type: ClusterIP
-<a id="__codelineno-1-116" name="__codelineno-1-116" href="#__codelineno-1-116"></a>  annotations:
-<a id="__codelineno-1-117" name="__codelineno-1-117" href="#__codelineno-1-117"></a>    {}
-<a id="__codelineno-1-118" name="__codelineno-1-118" href="#__codelineno-1-118"></a>prometheus:
-<a id="__codelineno-1-119" name="__codelineno-1-119" href="#__codelineno-1-119"></a>  serviceAccounts:
-<a id="__codelineno-1-120" name="__codelineno-1-120" href="#__codelineno-1-120"></a>    server:
-<a id="__codelineno-1-121" name="__codelineno-1-121" href="#__codelineno-1-121"></a>      annotations:
-<a id="__codelineno-1-122" name="__codelineno-1-122" href="#__codelineno-1-122"></a>        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.kubecost.kubecost-prometheus-server
-<a id="__codelineno-1-123" name="__codelineno-1-123" href="#__codelineno-1-123"></a>  kube-state-metrics:
-<a id="__codelineno-1-124" name="__codelineno-1-124" href="#__codelineno-1-124"></a>    fullnameOverride: kubecost-kube-state-metrics
-<a id="__codelineno-1-125" name="__codelineno-1-125" href="#__codelineno-1-125"></a>  server:
-<a id="__codelineno-1-126" name="__codelineno-1-126" href="#__codelineno-1-126"></a>    fullnameOverride: kubecost-prometheus-server
-<a id="__codelineno-1-127" name="__codelineno-1-127" href="#__codelineno-1-127"></a>    image:
-<a id="__codelineno-1-128" name="__codelineno-1-128" href="#__codelineno-1-128"></a>      repository: public.ecr.aws/kubecost/prometheus
-<a id="__codelineno-1-129" name="__codelineno-1-129" href="#__codelineno-1-129"></a>      tag: v2.35.0
-<a id="__codelineno-1-130" name="__codelineno-1-130" href="#__codelineno-1-130"></a>    global:
-<a id="__codelineno-1-131" name="__codelineno-1-131" href="#__codelineno-1-131"></a>      # overrides kubecost default of 60s, sets to prom default of 10s
-<a id="__codelineno-1-132" name="__codelineno-1-132" href="#__codelineno-1-132"></a>      scrape_timeout: 10s
-<a id="__codelineno-1-133" name="__codelineno-1-133" href="#__codelineno-1-133"></a>      external_labels:
-<a id="__codelineno-1-134" name="__codelineno-1-134" href="#__codelineno-1-134"></a>        cluster_id: blue # Each cluster should have a unique ID
-<a id="__codelineno-1-135" name="__codelineno-1-135" href="#__codelineno-1-135"></a>  configmapReload:
-<a id="__codelineno-1-136" name="__codelineno-1-136" href="#__codelineno-1-136"></a>    prometheus:
-<a id="__codelineno-1-137" name="__codelineno-1-137" href="#__codelineno-1-137"></a>      enabled: false
-<a id="__codelineno-1-138" name="__codelineno-1-138" href="#__codelineno-1-138"></a>      image:
-<a id="__codelineno-1-139" name="__codelineno-1-139" href="#__codelineno-1-139"></a>        repository: public.ecr.aws/bitnami/configmap-reload
-<a id="__codelineno-1-140" name="__codelineno-1-140" href="#__codelineno-1-140"></a>        tag: 0.7.1
-<a id="__codelineno-1-141" name="__codelineno-1-141" href="#__codelineno-1-141"></a>  nodeExporter:
-<a id="__codelineno-1-142" name="__codelineno-1-142" href="#__codelineno-1-142"></a>    enabled: true
-<a id="__codelineno-1-143" name="__codelineno-1-143" href="#__codelineno-1-143"></a>    fullnameOverride: kubecost-prometheus-node-exporter
-<a id="__codelineno-1-144" name="__codelineno-1-144" href="#__codelineno-1-144"></a>reporting:
-<a id="__codelineno-1-145" name="__codelineno-1-145" href="#__codelineno-1-145"></a>  productAnalytics: false
-<a id="__codelineno-1-146" name="__codelineno-1-146" href="#__codelineno-1-146"></a>kubecostProductConfigs:
-<a id="__codelineno-1-147" name="__codelineno-1-147" href="#__codelineno-1-147"></a>  clusterName: blue
-<a id="__codelineno-1-148" name="__codelineno-1-148" href="#__codelineno-1-148"></a>
-<a id="__codelineno-1-149" name="__codelineno-1-149" href="#__codelineno-1-149"></a>Creating 1 post-install resources for kubecost-eks-amp
-<a id="__codelineno-1-150" name="__codelineno-1-150" href="#__codelineno-1-150"></a>Creating post-install resource: kubecost-eks-amp-basic-auth-secret
-<a id="__codelineno-1-151" name="__codelineno-1-151" href="#__codelineno-1-151"></a>
-<a id="__codelineno-1-152" name="__codelineno-1-152" href="#__codelineno-1-152"></a>Kubernetes Resource Manager Dry Run:
-<a id="__codelineno-1-153" name="__codelineno-1-153" href="#__codelineno-1-153"></a>---
-<a id="__codelineno-1-154" name="__codelineno-1-154" href="#__codelineno-1-154"></a>apiVersion: v1
-<a id="__codelineno-1-155" name="__codelineno-1-155" href="#__codelineno-1-155"></a>kind: Secret
-<a id="__codelineno-1-156" name="__codelineno-1-156" href="#__codelineno-1-156"></a>metadata:
-<a id="__codelineno-1-157" name="__codelineno-1-157" href="#__codelineno-1-157"></a>  name: basic-auth
-<a id="__codelineno-1-158" name="__codelineno-1-158" href="#__codelineno-1-158"></a>  namespace: kubecost
-<a id="__codelineno-1-159" name="__codelineno-1-159" href="#__codelineno-1-159"></a>type: Opaque
-<a id="__codelineno-1-160" name="__codelineno-1-160" href="#__codelineno-1-160"></a>data:
-<a id="__codelineno-1-161" name="__codelineno-1-161" href="#__codelineno-1-161"></a>  auth: YWRtaW46JDJhJDEwJFl1ZFhjcTVqdzZXNXNEWE5lTi8ycE8xdXdNZ05lcy5VNmZaZm5mV0pXT2JoanJ4SHI0QW1D
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-east-2
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  tags:
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    eksdemo.io/version: 0.24.0-dev13
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>iam:
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  withOIDC: true
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  serviceAccounts:
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  - metadata:
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      name: kubecost-cost-analyzer
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      namespace: kubecost
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    roleName: eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    roleOnly: true
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    attachPolicyARNs:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>Creating dependency: kubecost-prometheus-server-irsa
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>Eksctl Resource Manager Dry Run:
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>eksctl create iamserviceaccount -f - --approve
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>---
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>apiVersion: eksctl.io/v1alpha5
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>kind: ClusterConfig
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>metadata:
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>  name: blue
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>  region: us-east-2
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>  tags:
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>    eksdemo.io/version: 0.24.0-dev13
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>iam:
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>  withOIDC: true
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>  serviceAccounts:
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>  - metadata:
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>      name: kubecost-prometheus-server
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>      namespace: kubecost
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    roleName: eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>    roleOnly: true
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>    attachPolicyARNs:
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>Creating dependency: kubecost-amazon-managed-prometheus
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>AMP Resource Manager Dry Run:
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>Amazon Managed Service for Prometheus API Call "CreateWorkspace" with request parameters:
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>alias: "blue-kubecost"
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>Helm Installer Dry Run:
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>+---------------------+---------------------------------------------+
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>| Application Version | 2.8.4                                       |
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>| Chart Version       | 2.8.4                                       |
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>| Chart Repository    | oci://public.ecr.aws/kubecost/cost-analyzer |
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>| Chart Name          | cost-analyzer                               |
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>| Release Name        | kubecost-eks-amp                            |
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>| Namespace           | kubecost                                    |
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>| Wait                | false                                       |
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>+---------------------+---------------------------------------------+
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>Set Values: []
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>Values File:
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>---
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>fullnameOverride: kubecost-cost-analyzer
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>global:
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>  amp:
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>    enabled: true
+<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>    prometheusServerEndpoint: http://localhost:8005/workspaces/&lt;-amp_id_will_go_here-&gt;
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>    remoteWriteService: &lt;-amp_endpoint_url_will_go_here-&gt;api/v1/remote_write
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>    sigv4:
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>      region: us-east-2
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>  grafana:
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>    # If false, Grafana will not be installed
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>    enabled: false
+<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>    # If true, the kubecost frontend will route to your grafana through its service endpoint
+<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>    proxy: false
+<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>  prometheus:
+<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>    enabled: true
+<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>sigV4Proxy:
+<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>  region: us-east-2
+<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>  host: aps-workspaces.us-east-2.amazonaws.com
+<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>imageVersion: prod-2.8.4
+<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>kubecostFrontend:
+<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>  image: public.ecr.aws/kubecost/frontend
+<a id="__codelineno-1-93" name="__codelineno-1-93" href="#__codelineno-1-93"></a>kubecostModel:
+<a id="__codelineno-1-94" name="__codelineno-1-94" href="#__codelineno-1-94"></a>  image: public.ecr.aws/kubecost/cost-model
+<a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>forecasting:
+<a id="__codelineno-1-96" name="__codelineno-1-96" href="#__codelineno-1-96"></a>  image:
+<a id="__codelineno-1-97" name="__codelineno-1-97" href="#__codelineno-1-97"></a>    repository: public.ecr.aws/kubecost/kubecost-modeling
+<a id="__codelineno-1-98" name="__codelineno-1-98" href="#__codelineno-1-98"></a>networkCosts:
+<a id="__codelineno-1-99" name="__codelineno-1-99" href="#__codelineno-1-99"></a>  image:
+<a id="__codelineno-1-100" name="__codelineno-1-100" href="#__codelineno-1-100"></a>    repository: public.ecr.aws/kubecost/kubecost-network-costs
+<a id="__codelineno-1-101" name="__codelineno-1-101" href="#__codelineno-1-101"></a>clusterController:
+<a id="__codelineno-1-102" name="__codelineno-1-102" href="#__codelineno-1-102"></a>  image:
+<a id="__codelineno-1-103" name="__codelineno-1-103" href="#__codelineno-1-103"></a>    repository: public.ecr.aws/kubecost/cluster-controller
+<a id="__codelineno-1-104" name="__codelineno-1-104" href="#__codelineno-1-104"></a>serviceAccount:
+<a id="__codelineno-1-105" name="__codelineno-1-105" href="#__codelineno-1-105"></a>  name: kubecost-cost-analyzer
+<a id="__codelineno-1-106" name="__codelineno-1-106" href="#__codelineno-1-106"></a>  annotations:
+<a id="__codelineno-1-107" name="__codelineno-1-107" href="#__codelineno-1-107"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer
+<a id="__codelineno-1-108" name="__codelineno-1-108" href="#__codelineno-1-108"></a>ingress:
+<a id="__codelineno-1-109" name="__codelineno-1-109" href="#__codelineno-1-109"></a>  enabled: true
+<a id="__codelineno-1-110" name="__codelineno-1-110" href="#__codelineno-1-110"></a>  className: nginx
+<a id="__codelineno-1-111" name="__codelineno-1-111" href="#__codelineno-1-111"></a>  annotations:
+<a id="__codelineno-1-112" name="__codelineno-1-112" href="#__codelineno-1-112"></a>    cert-manager.io/cluster-issuer: letsencrypt-prod
+<a id="__codelineno-1-113" name="__codelineno-1-113" href="#__codelineno-1-113"></a>    nginx.ingress.kubernetes.io/auth-type: basic
+<a id="__codelineno-1-114" name="__codelineno-1-114" href="#__codelineno-1-114"></a>    nginx.ingress.kubernetes.io/auth-secret: basic-auth
+<a id="__codelineno-1-115" name="__codelineno-1-115" href="#__codelineno-1-115"></a>    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
+<a id="__codelineno-1-116" name="__codelineno-1-116" href="#__codelineno-1-116"></a>  pathType: Prefix
+<a id="__codelineno-1-117" name="__codelineno-1-117" href="#__codelineno-1-117"></a>  hosts:
+<a id="__codelineno-1-118" name="__codelineno-1-118" href="#__codelineno-1-118"></a>    - kubecost.example.com
+<a id="__codelineno-1-119" name="__codelineno-1-119" href="#__codelineno-1-119"></a>  tls:
+<a id="__codelineno-1-120" name="__codelineno-1-120" href="#__codelineno-1-120"></a>  - hosts:
+<a id="__codelineno-1-121" name="__codelineno-1-121" href="#__codelineno-1-121"></a>    - kubecost.example.com
+<a id="__codelineno-1-122" name="__codelineno-1-122" href="#__codelineno-1-122"></a>    secretName: cost-analyzer-tls
+<a id="__codelineno-1-123" name="__codelineno-1-123" href="#__codelineno-1-123"></a>service:
+<a id="__codelineno-1-124" name="__codelineno-1-124" href="#__codelineno-1-124"></a>  type: ClusterIP
+<a id="__codelineno-1-125" name="__codelineno-1-125" href="#__codelineno-1-125"></a>  annotations:
+<a id="__codelineno-1-126" name="__codelineno-1-126" href="#__codelineno-1-126"></a>    {}
+<a id="__codelineno-1-127" name="__codelineno-1-127" href="#__codelineno-1-127"></a>prometheus:
+<a id="__codelineno-1-128" name="__codelineno-1-128" href="#__codelineno-1-128"></a>  serviceAccounts:
+<a id="__codelineno-1-129" name="__codelineno-1-129" href="#__codelineno-1-129"></a>    server:
+<a id="__codelineno-1-130" name="__codelineno-1-130" href="#__codelineno-1-130"></a>      annotations:
+<a id="__codelineno-1-131" name="__codelineno-1-131" href="#__codelineno-1-131"></a>        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server
+<a id="__codelineno-1-132" name="__codelineno-1-132" href="#__codelineno-1-132"></a>  server:
+<a id="__codelineno-1-133" name="__codelineno-1-133" href="#__codelineno-1-133"></a>    fullnameOverride: kubecost-prometheus-server
+<a id="__codelineno-1-134" name="__codelineno-1-134" href="#__codelineno-1-134"></a>    image:
+<a id="__codelineno-1-135" name="__codelineno-1-135" href="#__codelineno-1-135"></a>      repository: public.ecr.aws/kubecost/prometheus
+<a id="__codelineno-1-136" name="__codelineno-1-136" href="#__codelineno-1-136"></a>    global:
+<a id="__codelineno-1-137" name="__codelineno-1-137" href="#__codelineno-1-137"></a>      # overrides kubecost default of 60s, sets to prom default of 10s
+<a id="__codelineno-1-138" name="__codelineno-1-138" href="#__codelineno-1-138"></a>      scrape_timeout: 10s
+<a id="__codelineno-1-139" name="__codelineno-1-139" href="#__codelineno-1-139"></a>      external_labels:
+<a id="__codelineno-1-140" name="__codelineno-1-140" href="#__codelineno-1-140"></a>        cluster_id: blue # Each cluster should have a unique ID
+<a id="__codelineno-1-141" name="__codelineno-1-141" href="#__codelineno-1-141"></a>  configmapReload:
+<a id="__codelineno-1-142" name="__codelineno-1-142" href="#__codelineno-1-142"></a>    prometheus:
+<a id="__codelineno-1-143" name="__codelineno-1-143" href="#__codelineno-1-143"></a>      image:
+<a id="__codelineno-1-144" name="__codelineno-1-144" href="#__codelineno-1-144"></a>        repository: public.ecr.aws/kubecost/prometheus-config-reloader
+<a id="__codelineno-1-145" name="__codelineno-1-145" href="#__codelineno-1-145"></a>  nodeExporter:
+<a id="__codelineno-1-146" name="__codelineno-1-146" href="#__codelineno-1-146"></a>    enabled: true
+<a id="__codelineno-1-147" name="__codelineno-1-147" href="#__codelineno-1-147"></a>    fullnameOverride: kubecost-prometheus-node-exporter
+<a id="__codelineno-1-148" name="__codelineno-1-148" href="#__codelineno-1-148"></a>reporting:
+<a id="__codelineno-1-149" name="__codelineno-1-149" href="#__codelineno-1-149"></a>  productAnalytics: false
+<a id="__codelineno-1-150" name="__codelineno-1-150" href="#__codelineno-1-150"></a>kubecostProductConfigs:
+<a id="__codelineno-1-151" name="__codelineno-1-151" href="#__codelineno-1-151"></a>  clusterName: blue
+<a id="__codelineno-1-152" name="__codelineno-1-152" href="#__codelineno-1-152"></a>
+<a id="__codelineno-1-153" name="__codelineno-1-153" href="#__codelineno-1-153"></a>Creating 1 post-install resources for kubecost-eks-amp
+<a id="__codelineno-1-154" name="__codelineno-1-154" href="#__codelineno-1-154"></a>Creating post-install resource: kubecost-eks-amp-basic-auth-secret
+<a id="__codelineno-1-155" name="__codelineno-1-155" href="#__codelineno-1-155"></a>
+<a id="__codelineno-1-156" name="__codelineno-1-156" href="#__codelineno-1-156"></a>Kubernetes Resource Manager Dry Run:
+<a id="__codelineno-1-157" name="__codelineno-1-157" href="#__codelineno-1-157"></a>---
+<a id="__codelineno-1-158" name="__codelineno-1-158" href="#__codelineno-1-158"></a>apiVersion: v1
+<a id="__codelineno-1-159" name="__codelineno-1-159" href="#__codelineno-1-159"></a>kind: Secret
+<a id="__codelineno-1-160" name="__codelineno-1-160" href="#__codelineno-1-160"></a>metadata:
+<a id="__codelineno-1-161" name="__codelineno-1-161" href="#__codelineno-1-161"></a>  name: basic-auth
+<a id="__codelineno-1-162" name="__codelineno-1-162" href="#__codelineno-1-162"></a>  namespace: kubecost
+<a id="__codelineno-1-163" name="__codelineno-1-163" href="#__codelineno-1-163"></a>type: Opaque
+<a id="__codelineno-1-164" name="__codelineno-1-164" href="#__codelineno-1-164"></a>data:
+<a id="__codelineno-1-165" name="__codelineno-1-165" href="#__codelineno-1-165"></a>  auth: YWRtaW46JDJhJDEwJGk4RVp1enc5M3RwaTJhUUY3NDB5ZXVwR2hHcldUWVZEejJ6TWhKZmhjMXg2UjdidHZqTVNP
 </code></pre></div>
 <p>In the <code>--dry-run</code> output above, you will notice two placeholders:</p>
 <ul>
@@ -2646,42 +2654,28 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install kubecost-eks-amp -c &lt;cluster-name&gt; --node-exporter --ingress-host kubecost.&lt;example.com&gt; --ingress-class=nginx --nginx-pass &lt;your-password&gt;
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 3 dependencies for kubecost-eks-amp
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Creating dependency: kubecost-cost-analyzer-irsa
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>&lt;snip&gt;
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Creating dependency: kubecost-prometheus-server-irsa
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>&lt;snip&gt;
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Creating dependency: kubecost-amazon-managed-prometheus
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>Creating AMP Workspace Alias: blue-kubecost...done
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Created AMP Workspace Id: ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Downloading Chart: oci://public.ecr.aws/kubecost/cost-analyzer:1.100.0
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>Helm installing...
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2023/05/30 19:42:13 creating 1 resource(s)
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2023/05/30 19:42:14 creating 40 resource(s)
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>Using chart version "1.103.3", installed "kubecost-eks-amp" version "1.103.3" in namespace "kubecost"
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>NOTES:
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>--------------------------------------------------Kubecost has been successfully installed.
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: kubecost-cost-analyzer-irsa
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026-12-16 11:10:43 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026-12-16 11:10:43 [ℹ]  1 iamserviceaccount (kubecost/kubecost-cost-analyzer) was included (based on the include/exclude rules)
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026-12-16 11:10:43 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026-12-16 11:10:43 [ℹ]  1 task: { create IAM role for serviceaccount "kubecost/kubecost-cost-analyzer" }
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2026-12-16 11:10:43 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2026-12-16 11:10:43 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026-12-16 11:10:43 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026-12-16 11:11:14 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Creating dependency: kubecost-prometheus-server-irsa
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2026-12-16 11:11:21 [ℹ]  6 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa,kubecost/kubecost-cost-analyzer) will be excluded
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>&lt;snip&gt;
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    kubectl port-forward --namespace kubecost deployment/kubecost-cost-analyzer 9090
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>Then, navigate to http://localhost:9090 in a web browser.
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>Please allow 25 minutes for Kubecost to gather metrics. A progress indicator will appear at the top of the UI.
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>WARNING: ON EKS v1.23+ INSTALLATION OF EBS-CSI DRIVER IS REQUIRED TO MANAGE PERSISTENT VOLUMES. LEARN MORE HERE: https://docs.kubecost.com/install-and-configure/install/provider-installations/aws-eks-cost-monitoring#prerequisites
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>Please allow 5-10 minutes for Kubecost to gather metrics.
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>If you have configured cloud-integrations, it can take up to 48 hours for cost reconciliation to occur.
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>When using Durable storage (Enterprise Edition), please allow up to 4 hours for data to be collected and the UI to be healthy.
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>When pods are Ready, you can enable port-forwarding with the following command:
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    kubectl port-forward --namespace kubecost deployment/kubecost-cost-analyzer 9090
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>Next, navigate to http://localhost:9090 in a web browser.
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>Having installation issues? View our Troubleshooting Guide at http://docs.kubecost.com/troubleshoot-install
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>Creating 1 post-install resources for kubecost-eks-amp
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>Creating post-install resource: kubecost-eks-amp-basic-auth-secret
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>Creating Secret "basic-auth" in namespace "kubecost"
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>Having installation issues? View our Troubleshooting Guide at https://www.ibm.com/docs/en/kubecost/self-hosted/2.x?topic=troubleshoot-install
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>Creating 1 post-install resources for kubecost-eks-amp
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>Creating post-install resource: kubecost-eks-amp-basic-auth-secret
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>Creating Secret "basic-auth" in namespace "kubecost"
 </code></pre></div>
 <p>Open your web browser and enter <code>https://kubecost.&lt;example.com&gt;</code> (<strong>replace <code>&lt;example.com&gt;</code> with your Hosted Zone</strong>) to load the Kubecost dashboard. When asked to sign-in, enter <code>admin</code> for username and the password you used with the <code>--nginx-pass</code> flag for password. </p>
 <p><img alt="Kubecost Screenshot" src="../images/kubecost-screenshot.jpg" title="Kubecost Screenshot" /></p>
@@ -2694,15 +2688,15 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 </ul>
 <p>Use the <code>eksdemo get iam-role</code> command and the <code>--search</code> flag to find the roles.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get iam-role --search kubecost
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+------------+--------------------------------------------------+
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Age     |                       Role                       |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+------------+--------------------------------------------------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 45 minutes | eksdemo.blue.kubecost.kubecost-cost-analyzer     |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 44 minutes | eksdemo.blue.kubecost.kubecost-prometheus-server |
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+------------+--------------------------------------------------+
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+----------+------------------------------------------------------------+
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|   Age    |                            Role                            |
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+----------+------------------------------------------------------------+
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 1 minute | eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer     |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 1 minute | eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server |
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+----------+------------------------------------------------------------+
 </code></pre></div>
-<p><code>eksdemo</code> uses a specific naming convention for IRSA roles: <code>eksdemo.&lt;cluster-name&gt;.&lt;namespace&gt;.&lt;serviceaccount-name&gt;</code>. To view the permissions assigned to the role, use the <code>eksdemo get iam-policy</code> command and the <code>--role</code> command which lists only the policies assigned to the role. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get iam-policy --role eksdemo.&lt;cluster-name&gt;.kubecost.kubecost-cost-analyzer
+<p><code>eksdemo</code> uses a specific naming convention for IRSA roles: <code>eksdemo.&lt;region&gt;.&lt;cluster-name&gt;.&lt;namespace&gt;.&lt;serviceaccount-name&gt;</code>. Replace <code>&lt;region&gt;</code> with the Region of your cluster, for example <code>us-east-2</code>. To view the permissions assigned to the role, use the <code>eksdemo get iam-policy</code> command and the <code>--role</code> command which lists only the policies assigned to the role. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.kubecost.kubecost-cost-analyzer
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------------------------------+---------+--------------------------------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|               Name                |  Type   |          Description           |
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------------------------------+---------+--------------------------------+
@@ -2716,7 +2710,7 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>+-----------------------------------+---------+--------------------------------+
 </code></pre></div>
 <p>To view the details of the policy, including the policy document, you can use the <code>--output</code> flag or <code>-o</code> shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get iam-policy --role  eksdemo.&lt;cluster-name&gt;.kubecost.kubecost-cost-analyzer -o yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.kubecost.kubecost-cost-analyzer -o yaml
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>InlinePolicies: []
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ManagedPolicies:
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>- Policy:
@@ -2770,29 +2764,18 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <a id="__codelineno-5-52" name="__codelineno-5-52" href="#__codelineno-5-52"></a>          "Statement": [
 <a id="__codelineno-5-53" name="__codelineno-5-53" href="#__codelineno-5-53"></a>              {
 <a id="__codelineno-5-54" name="__codelineno-5-54" href="#__codelineno-5-54"></a>                  "Action": [
-<a id="__codelineno-5-55" name="__codelineno-5-55" href="#__codelineno-5-55"></a>                      "aps:RemoteWrite"
-<a id="__codelineno-5-56" name="__codelineno-5-56" href="#__codelineno-5-56"></a>                  ],
-<a id="__codelineno-5-57" name="__codelineno-5-57" href="#__codelineno-5-57"></a>                  "Effect": "Allow",
-<a id="__codelineno-5-58" name="__codelineno-5-58" href="#__codelineno-5-58"></a>                  "Resource": "*"
-<a id="__codelineno-5-59" name="__codelineno-5-59" href="#__codelineno-5-59"></a>              }
-<a id="__codelineno-5-60" name="__codelineno-5-60" href="#__codelineno-5-60"></a>          ]
-<a id="__codelineno-5-61" name="__codelineno-5-61" href="#__codelineno-5-61"></a>      }{
-<a id="__codelineno-5-62" name="__codelineno-5-62" href="#__codelineno-5-62"></a>          "Version": "2012-10-17",
-<a id="__codelineno-5-63" name="__codelineno-5-63" href="#__codelineno-5-63"></a>          "Statement": [
-<a id="__codelineno-5-64" name="__codelineno-5-64" href="#__codelineno-5-64"></a>              {
-<a id="__codelineno-5-65" name="__codelineno-5-65" href="#__codelineno-5-65"></a>                  "Action": [
-<a id="__codelineno-5-66" name="__codelineno-5-66" href="#__codelineno-5-66"></a>                      "aps:GetLabels",
-<a id="__codelineno-5-67" name="__codelineno-5-67" href="#__codelineno-5-67"></a>                      "aps:GetMetricMetadata",
-<a id="__codelineno-5-68" name="__codelineno-5-68" href="#__codelineno-5-68"></a>                      "aps:GetSeries",
-<a id="__codelineno-5-69" name="__codelineno-5-69" href="#__codelineno-5-69"></a>                      "aps:QueryMetrics"
-<a id="__codelineno-5-70" name="__codelineno-5-70" href="#__codelineno-5-70"></a>                  ],
-<a id="__codelineno-5-71" name="__codelineno-5-71" href="#__codelineno-5-71"></a>                  "Effect": "Allow",
-<a id="__codelineno-5-72" name="__codelineno-5-72" href="#__codelineno-5-72"></a>                  "Resource": "*"
-<a id="__codelineno-5-73" name="__codelineno-5-73" href="#__codelineno-5-73"></a>              }
-<a id="__codelineno-5-74" name="__codelineno-5-74" href="#__codelineno-5-74"></a>          ]
-<a id="__codelineno-5-75" name="__codelineno-5-75" href="#__codelineno-5-75"></a>      }
-<a id="__codelineno-5-76" name="__codelineno-5-76" href="#__codelineno-5-76"></a>    IsDefaultVersion: true
-<a id="__codelineno-5-77" name="__codelineno-5-77" href="#__codelineno-5-77"></a>    VersionId: v1
+<a id="__codelineno-5-55" name="__codelineno-5-55" href="#__codelineno-5-55"></a>                      "aps:GetLabels",
+<a id="__codelineno-5-56" name="__codelineno-5-56" href="#__codelineno-5-56"></a>                      "aps:GetMetricMetadata",
+<a id="__codelineno-5-57" name="__codelineno-5-57" href="#__codelineno-5-57"></a>                      "aps:GetSeries",
+<a id="__codelineno-5-58" name="__codelineno-5-58" href="#__codelineno-5-58"></a>                      "aps:QueryMetrics"
+<a id="__codelineno-5-59" name="__codelineno-5-59" href="#__codelineno-5-59"></a>                  ],
+<a id="__codelineno-5-60" name="__codelineno-5-60" href="#__codelineno-5-60"></a>                  "Effect": "Allow",
+<a id="__codelineno-5-61" name="__codelineno-5-61" href="#__codelineno-5-61"></a>                  "Resource": "*"
+<a id="__codelineno-5-62" name="__codelineno-5-62" href="#__codelineno-5-62"></a>              }
+<a id="__codelineno-5-63" name="__codelineno-5-63" href="#__codelineno-5-63"></a>          ]
+<a id="__codelineno-5-64" name="__codelineno-5-64" href="#__codelineno-5-64"></a>      }
+<a id="__codelineno-5-65" name="__codelineno-5-65" href="#__codelineno-5-65"></a>    IsDefaultVersion: true
+<a id="__codelineno-5-66" name="__codelineno-5-66" href="#__codelineno-5-66"></a>    VersionId: v1
 </code></pre></div>
 <p>Feel free to run the same commands to view the kubecost-prometheus-server IAM role details.</p>
 <h2 id="optional-inspect-kubecost-amazon-managed-prometheus-workspace">(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace<a class="headerlink" href="#optional-inspect-kubecost-amazon-managed-prometheus-workspace" title="Permanent link">&para;</a></h2>
@@ -2801,26 +2784,27 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>+------------+--------+---------------+-----------------------------------------+
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>|    Age     | Status |     Alias     |              Workspace Id               |
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>+------------+--------+---------------+-----------------------------------------+
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>| 54 minutes | ACTIVE | blue-kubecost | ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad |
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>| 56 seconds | ACTIVE | blue-kubecost | ws-1ce6b1f6-f186-4957-85db-91715aa5541a |
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>+------------+--------+---------------+-----------------------------------------+
 </code></pre></div>
 <p>To view the raw output of the AWS API response use the <code>-o yaml</code> output option. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» eksdemo get amp-workspace &lt;cluster-name&gt;-kubecost -o yaml
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>- Workspace:
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    Alias: blue-kubecost
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    Arn: arn:aws:aps:us-west-2:123456789012:workspace/ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    CreatedAt: "2023-05-30T02:41:53.561Z"
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    PrometheusEndpoint: https://aps-workspaces.us-west-2.amazonaws.com/workspaces/ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad/
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    Status:
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>      StatusCode: ACTIVE
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    Tags: {}
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    WorkspaceId: ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  WorkspaceLogging: null
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    Arn: arn:aws:aps:us-east-2:123456789012:workspace/ws-1ce6b1f6-f186-4957-85db-91715aa5541a
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    CreatedAt: "2026-12-16T14:11:53.827Z"
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    KmsKeyArn: null
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    PrometheusEndpoint: https://aps-workspaces.us-east-2.amazonaws.com/workspaces/ws-1ce6b1f6-f186-4957-85db-91715aa5541a/
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    Status:
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>      StatusCode: ACTIVE
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    Tags: {}
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    WorkspaceId: ws-1ce6b1f6-f186-4957-85db-91715aa5541a
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  WorkspaceLogging: null
 </code></pre></div>
 <h2 id="optional-alternate-installation-options">(Optional) Alternate Installation Options<a class="headerlink" href="#optional-alternate-installation-options" title="Permanent link">&para;</a></h2>
 <p><code>eksdemo</code> makes it easy to make changes to the Kubecost install with 3 different application installs and different command line flags. The following are just a few examples of different install options:</p>
 <ul>
-<li>Install EKS optimized Kubecost using Amazon Managed Prometheus without a domain with a CLB<ul>
+<li>Install EKS optimized Kubecost using Amazon Managed Prometheus without a domain. The Service is of type ClusterIP and you reach it with <code>kubectl port-forward</code><ul>
 <li><code>eksdemo install kubecost-eks-amp -c &lt;cluster-name&gt; --node-exporter</code></li>
 </ul>
 </li>
@@ -2828,11 +2812,11 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <li><code>eksdemo install kubecost-eks-amp -c &lt;cluster-name&gt; --node-exporter --nlb</code></li>
 </ul>
 </li>
-<li>Install EKS optimized Kubecost with an ALB<ul>
-<li><code>eksdemo install kubecost-eks -c &lt;cluster-name&gt; --node-exporter -I kubecost.&lt;example.com&gt;</code></li>
+<li>Install EKS optimized Kubecost 3 with an ALB. It has no Prometheus and no Amazon Managed Prometheus<ul>
+<li><code>eksdemo install kubecost-eks -c &lt;cluster-name&gt; -I kubecost.&lt;example.com&gt;</code></li>
 </ul>
 </li>
-<li>Install the vendor version of Kubecost with an ALB<ul>
+<li>Install the vendor version of Kubecost 3 with an ALB<ul>
 <li><code>eksdemo install kubecost-vendor -c &lt;cluster-name&gt; -I kubecost.&lt;example.com&gt;</code></li>
 </ul>
 </li>
@@ -2845,7 +2829,7 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <li><a href="../create-acm-cert/">ACM Certificate</a></li>
 </ul>
 </li>
-<li>If you already have Prometheus Node Exporter installed in your cluster, remove the <code>--node-exporter</code> flag</li>
+<li>If you already have Prometheus Node Exporter installed in your cluster, for example from the <a href="../install-kube-prometheus/">Kube Prometheus Stack</a>, remove the <code>--node-exporter</code> flag. Both want port 9100 on the node, and the Node Exporter Pods of Kubecost stay <code>Pending</code></li>
 </ul>
 
 

@@ -2318,6 +2318,7 @@
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#install-externaldns_1">Install ExternalDNS</a></li>
 </ol>
+<p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>This tutorial requires an EKS cluster with an <a href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">IAM OIDC provider configured</a> to support IAM Roles for Service accounts (IRSA).</p>
 <p>You can use any <code>eksctl</code> created cluster or create your cluster with <code>eksdemo</code>.</p>
@@ -2341,54 +2342,59 @@
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>metadata:
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  name: blue
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-west-2
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>iam:
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  withOIDC: true
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  serviceAccounts:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  - metadata:
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      name: external-dns
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      namespace: external-dns
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    roleName: eksdemo.blue.external-dns.external-dns
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>    roleOnly: true
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    attachPolicy:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>      Version: '2012-10-17'
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>      Statement:
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      - Effect: Allow
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        Action:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        - route53:ChangeResourceRecordSets
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        Resource:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        - arn:aws:route53:::hostedzone/*
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>      - Effect: Allow
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        Action:
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        - route53:ListHostedZones
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        - route53:ListResourceRecordSets
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        Resource:
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        - "*"
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>Helm Installer Dry Run:
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>+---------------------+------------------------------------------------+
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>| Application Version | v0.13.4                                        |
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>| Chart Version       | 1.12.2                                         |
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>| Chart Repository    | https://kubernetes-sigs.github.io/external-dns |
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>| Chart Name          | external-dns                                   |
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>| Release Name        | external-dns                                   |
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>| Namespace           | external-dns                                   |
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>| Wait                | false                                          |
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>+---------------------+------------------------------------------------+
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>Set Values: []
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>Values File:
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>---
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>image:
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>  tag: v0.13.4
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>provider: aws
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>registry: txt
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>serviceAccount:
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>  annotations:
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.external-dns.external-dns
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>  name: external-dns
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>txtOwnerId: blue
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-east-2
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  tags:
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>iam:
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  withOIDC: true
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  serviceAccounts:
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  - metadata:
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      name: external-dns
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      namespace: external-dns
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    roleName: eksdemo.us-east-2.blue.external-dns.external-dns
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    roleOnly: true
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    attachPolicy:
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      Version: '2012-10-17'
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>      Statement:
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>      - Effect: Allow
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        Action:
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        - route53:ChangeResourceRecordSets
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        Resource:
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        - arn:aws:route53:::hostedzone/*
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>      - Effect: Allow
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        Action:
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        - route53:ListHostedZones
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>        - route53:ListResourceRecordSets
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        - route53:ListTagsForResource
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>        Resource:
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>        - "*"
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>Helm Installer Dry Run:
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>+---------------------+------------------------------------------------+
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>| Application Version | v0.24.0                                        |
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>| Chart Version       | 1.24.0                                         |
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>| Chart Repository    | https://kubernetes-sigs.github.io/external-dns |
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>| Chart Name          | external-dns                                   |
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>| Release Name        | external-dns                                   |
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>| Namespace           | external-dns                                   |
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>| Wait                | false                                          |
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>+---------------------+------------------------------------------------+
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>Set Values: []
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>Values File:
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>---
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>image:
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>  tag: v0.24.0
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>policy: upsert-only
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>provider:
+<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>  name: aws
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>registry: txt
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>serviceAccount:
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>  annotations:
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.external-dns.external-dns
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>  name: external-dns
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>txtOwnerId: blue
 </code></pre></div>
 <p>From the <code>--dry-run</code> output above, you can see that there is one dependency — an IAM Role. This role is associated with the ExternalDNS’s service account. It gives ExternalDNS permissions to query Hosted Zones and update Resource Record Sets. This is security best practices feature for EKS called <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IAM Roles for Service Accounts (IRSA)</a>. <code>eksdemo</code> uses <code>eksctl</code> to create the IAM Role and the dry run output includes the exact configuration that will be used.</p>
 <p>The values file configures ExternalDNS for the Helm chart install. It sets the provider to <code>aws</code>, uses TXT record entries to manage ownership of records and uses the cluster name as the record owner.</p>
@@ -2396,45 +2402,50 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install external-dns -c &lt;cluster-name&gt;
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 1 dependencies for external-dns
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: external-dns-irsa
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2023-05-29 19:29:31 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2023-05-29 19:29:31 [ℹ]  1 iamserviceaccount (external-dns/external-dns) was excluded (based on the include/exclude rules)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2023-05-29 19:29:31 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2023-05-29 19:29:31 [ℹ]  no tasks
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Downloading Chart: https://github.com/kubernetes-sigs/external-dns/releases/download/external-dns-helm-chart-1.12.2/external-dns-1.12.2.tgz
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026-12-16 09:27:24 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026-12-16 09:27:24 [ℹ]  1 iamserviceaccount (external-dns/external-dns) was excluded (based on the include/exclude rules)
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026-12-16 09:27:24 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026-12-16 09:27:24 [ℹ]  no tasks
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>Downloading Chart: https://github.com/kubernetes-sigs/external-dns/releases/download/external-dns-helm-chart-1.24.0/external-dns-1.24.0.tgz
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>Helm installing...
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2023/05/29 19:29:33 creating 1 resource(s)
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2023/05/29 19:29:34 creating 5 resource(s)
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>Using chart version "1.12.2", installed "external-dns" version "v0.13.4" in namespace "external-dns"
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>NOTES:
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>***********************************************************************
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>* External DNS                                                        *
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>***********************************************************************
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  Chart version: 1.12.2
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  App version:   v0.13.4
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  Image tag:     registry.k8s.io/external-dns/external-dns:v0.13.4
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>***********************************************************************
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026/12/16 09:27:26 creating 1 resource(s)
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026/12/16 09:27:26 creating 1 resource(s)
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2026/12/16 09:27:26 beginning wait for 2 resources with timeout of 1m0s
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>2026/12/16 09:27:27 wait for resources succeeded within 0s
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>2026/12/16 09:27:27 Clearing REST mapper cache
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>2026/12/16 09:27:29 creating 1 resource(s)
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>2026/12/16 09:27:30 creating 5 resource(s)
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>Using chart version "1.24.0", installed "external-dns" version "v0.24.0" in namespace "external-dns"
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>NOTES:
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>***********************************************************************
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>* External DNS                                                        *
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>***********************************************************************
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  Chart version: 1.24.0
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  App version:   v0.24.0
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  Image tag:     registry.k8s.io/external-dns/external-dns:v0.24.0
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>***********************************************************************
 </code></pre></div>
 <p>Let’s verify that the applications were installed properly with the <strong><code>eksdemo get application</code></strong> command. Since this command is specific to a given EKS cluster, the <code>-c &lt;cluster-name&gt;</code> flag is required. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get application -c &lt;cluster-name&gt;
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+-------------------+--------------+---------+----------+--------+
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|       Name        |  Namespace   | Version |  Status  | Chart  |
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-------------------+--------------+---------+----------+--------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| aws-lb-controller | awslb        | v2.5.2  | deployed | 1.5.3  |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| external-dns      | external-dns | v0.13.4 | deployed | 1.12.2 |
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| aws-lb-controller | awslb        | v3.7.1  | deployed | 3.7.1  |
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| external-dns      | external-dns | v0.24.0 | deployed | 1.24.0 |
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+-------------------+--------------+---------+----------+--------+
 </code></pre></div>
 <p>From the output above we can see that both applications are successfully deployed in the EKS cluster named <code>blue</code>. <code>eksdemo</code> is using Helm as a Golang client library and the output above is very similar to running a <code>helm list --all-namespaces</code> command. Because Helm is bundled as a part of <code>eksdemo</code>, that you don’t need to have Helm installed on your system to install or manage any of the applications in the <code>eksdemo</code> application catalog.</p>
 <p>When ExternalDNS is deployed on AWS, it will query Route 53 for a list of Hosted Zones. IAM Roles for Service Accounts (IRSA) is used to give permissions to access Route 53. You can quickly see all the IAM Roles configured for IRSA by using the <strong><code>eksdemo get iam-role -c &lt;cluster-name&gt;</code></strong> command. Include the <code>--last-used</code> or <code>-L</code> shorthand flag to see when the role was last used.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get iam-role -c &lt;cluster-name&gt; -L
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+----------+-------------------------------------------------+------------+
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|   Age    |                      Role                       | Last Used  |
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+----------+-------------------------------------------------+------------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 14 hours | eksctl-blue-addon-vpc-cni-Role1-1PXCY1L5F2C05   | 1 hour     |
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>| 14 hours | eksdemo.blue.awslb.aws-load-balancer-controller | -          |
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>| 14 hours | eksdemo.blue.external-dns.external-dns          | 29 minutes |
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>| 14 hours | eksdemo.blue.karpenter.karpenter                | -          |
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>| 14 hours | eksdemo.blue.kube-system.cluster-autoscaler     | -          |
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>+----------+-------------------------------------------------+------------+
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------+-----------------------------------------------------------+-----------+
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age    |                           Role                            | Last Used |
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------+-----------------------------------------------------------+-----------+
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 7 minutes | eksctl-blue-addon-vpc-cni-Role1-DT7f4bjInEwx              | -         |
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>| 8 minutes | eksdemo.us-east-2.blue.awslb.aws-load-balancer-controller | -         |
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>| 8 minutes | eksdemo.us-east-2.blue.external-dns.external-dns          | -         |
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>| 8 minutes | eksdemo.us-east-2.blue.karpenter.karpenter                | -         |
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>| 8 minutes | eksdemo.us-east-2.blue.kube-system.ebs-csi-controller-sa  | -         |
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>+-----------+-----------------------------------------------------------+-----------+
 </code></pre></div>
 <p>Notice that IAM Roles have been created for Cluster Autoscaler and Karpenter even though they haven’t been installed. See <a href="../create-cluster/">Create an Amazon EKS Cluster with Bottlerocket Nodes</a> for more detail on this and how to disable this feature.</p>
 
