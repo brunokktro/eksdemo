@@ -244,6 +244,62 @@ What this run found and fixed:
   the same application started right after sees the role as existing and skips it, and the application then
   runs without a role. Wait a minute between the two.
 
+## Validated on 2026-12-16: the tutorials, five chart bumps, and Karpenter with access entries
+
+Two clusters in us-east-2. `blue` was created the way the [Create a cluster](create-cluster.md) tutorial says:
+Bottlerocket, 3 x `t3.xlarge`, and every tutorial below was run on it from the first command to the last, with the
+outputs of that run now in the tutorial. `eksdemo-c`: Kubernetes 1.37, 3 x `m5.xlarge` on Amazon Linux 2023, for
+the chart bumps. The hosts were under a test sub-domain of a public hosted zone, and the records and the
+certificate were removed at the end.
+
+The tutorials ([issue 36](https://github.com/brunokktro/eksdemo/issues/36)):
+
+| Tutorial | What was checked |
+|---|---|
+| Create a cluster | The cluster was created in 966 seconds with the command of the page |
+| ACM certificate | Requested, validated through the hosted zone and `ISSUED` when the command returned. Before the fix it returned at `PENDING_VALIDATION` |
+| AWS Load Balancer Controller, ExternalDNS | Controller running, records written to the hosted zone |
+| Game 2048 with TLS | An ALB with the ACM certificate: HTTPS 200 with the certificate checked, HTTP 301 to HTTPS |
+| Ingress NGINX, cert-manager | An NLB with two target groups of type `ip`. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200 |
+| EBS CSI Driver | A PersistentVolumeClaim of `gp3` became `Bound` |
+| Karpenter | 10 Pods ran 35 seconds after the scale up, with 1 NodeClaim (a Spot `c8i.xlarge`). 118 seconds after the scale down there were 0. The node role has an EKS access entry and no entry in `aws-auth` |
+| Kube Prometheus Stack with Amazon Managed Prometheus | Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held `kube_pod_info` of 8 namespaces. The two Karpenter dashboards were in Grafana |
+| Kubecost with Amazon Managed Prometheus | Over HTTPS 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the workspace |
+| VPC Lattice controller | `/parking` and `/review` through the Lattice service went to the right Pods |
+| HashiCorp Consul | UI over HTTPS 200, 3 server peers and a leader |
+
+The chart bumps ([issue 1](https://github.com/brunokktro/eksdemo/issues/1)), each one installed, checked and uninstalled:
+
+| Application | Versions | What was checked |
+|---|---|---|
+| `argo cd` | chart 10.20.12, v3.6.6 | Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing |
+| `argo workflows` | chart 2.0.22, v4.1.7 | UI answered, a workflow ran to `Succeeded`, the uninstall left nothing |
+| `falco` and `falco-event-generator` | chart 9.2.2 (0.45.2), generator chart 0.4.0 | 0 alerts before the generator and 94 after 75 seconds |
+| `adot-operator` | chart 0.122.1, operator 0.158.0 | The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook |
+| `k8sgpt-operator --bedrock-model` | chart 0.2.29, K8sGPT 0.4.41 | A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates |
+| `harbor` | chart 1.20.0, Harbor 2.16.0 | Over HTTPS: ping `Pong`, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login |
+| `kubecost vendor` | chart 3.3.2 | UI 200. The allocation API had data about 19 minutes after the install (`kubecost`, `kube-system` and idle cost) |
+| `kubecost eks` | chart 3.3.2 | UI 200. 14 namespaces with cost 17 minutes after the install |
+| `kubecost eks-amp` | chart 2.8.4 | See the Kubecost tutorial above |
+
+Found and fixed by this run:
+
+* `create acm-certificate` returned at `PENDING_VALIDATION`.
+* `get iam-policy -o yaml` printed the first managed policy in front of the second one.
+* The uninstall of Argo CD left the Redis Secret and the objects of a hook Job. The uninstall of ADOT left a Secret
+  and a service account. The uninstall of the Kubecost 3 applications left four EBS volumes, two of 32 GiB.
+* The uninstall of Consul left the ACL token and the volumes of the servers, and a second install in the same
+  namespace never finished: the `acl-init` Job retried for ever.
+* Argo Workflows could not run a workflow (`workflowtaskresults` forbidden), and K8sGPT could not read its IAM
+  role, because the operator names the service account `k8sgpt-<namespace>`.
+* K8sGPT operator 0.2.29 panics when the `K8sGPT` object has `extraOptions` and no `backstage` block, and no
+  result is ever created. The object that `eksdemo` creates sets it.
+* The Gateway API examples of the VPC Lattice tutorial on the `main` branch do not apply to the controller
+  version `eksdemo` installs. The tutorial uses the files of the `v1.0.6` tag.
+* Kubecost `cost-analyzer` 2.9.7 did not install: it needs a federated store and the `finopsagent`, and it stopped
+  with "Cluster ID is set in two places". `kubecost-vendor` and `kubecost-eks` moved to the `kubecost` chart
+  3.3.2, and `kubecost-eks-amp` stays on 2.8.4.
+
 ## Validated on 2026-12-13, third run: Crossplane, OpenTofu, guardrails, backup
 
 One cluster in us-east-2 with a managed node group (Kubernetes 1.35, three `m5.xlarge` on Amazon Linux 2023),
@@ -466,8 +522,8 @@ Running the recipes found defects that reading the code did not:
 * **The applications of the 2026-12-11 table doing their job.** Apart from the three rows with an extra check,
   that run proves that the new chart installs and its pods run, not that `cert-manager` issues a certificate or
   that `external-dns` writes a record.
-* **Kubecost.** The three `kubecost-*` applications install Kubecost 1.103 and were not run. See the note in
-  [`install-kubecost.md`](install-kubecost.md).
+* **Kubecost with an Ingress.** The three `kubecost-*` applications were run on 2026-12-16, with a
+  `ClusterIP` Service or behind Ingress NGINX. `kubecost-eks` and `kubecost-vendor` with `-I` and an ALB were not.
 * **Ingress with a hostname on a cluster with node groups.** `--ingress-host` with the AWS Load Balancer
   Controller was not run: that controller was validated with an NLB. On EKS Auto Mode the path was run, see the
   table of 2026-12-12 above.

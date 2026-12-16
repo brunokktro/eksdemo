@@ -5,6 +5,8 @@
 1. [Prerequisites](#prerequisites)
 2. [Install HashiCorp Consul](#Install-HashiCorp-Consul) — Will use optional configuration flags to specify an Ingress with TLS
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 Click on the name of the prerequisites in the list below for a link to detailed instructions.
@@ -13,6 +15,8 @@ Click on the name of the prerequisites in the list below for a link to detailed 
 * [AWS Load Balancer Controller](/docs/install-awslb.md) — Consul can expose the UI through a k8s service, which is accessed through a an AWS LoadBalancer. If you plan to use the Web UI when installing Consul, this addon is required.
 
 ### Install HashiCorp Consul
+
+> **Gateway API CRDs.** The Consul chart installs the Custom Resource Definitions of the Gateway API. In a cluster where the [VPC Lattice controller](/docs/install-vpc-lattice-controller.md) was installed before, the install stops with `CustomResourceDefinition "gatewayclasses.gateway.networking.k8s.io" ... exists and cannot be imported into the current release`, because the CRDs belong to the other release. Remove them first, as in the Clean Up section of the VPC Lattice tutorial.
 
 [HashiCorp Consul](https://www.hashicorp.com/products/consul) is a popular Service Networking/Mesh product. 
 
@@ -30,14 +34,17 @@ Usage:
 Flags:
       --chart-version string     chart version (default "2.1.1")
   -c, --cluster string           cluster to install application (required)
+      --datacenter string        Specify Consul Datacenter (default "dc1")
       --dry-run                  don't install, just print out all installation steps
+      --enable-api-gw            Enable Consul API Gateway
+      --enable-mesh              Enable Consul Service Mesh
       --enable-ui                Enable Consul UI
   -h, --help                     help for consul
-  -n, --namespace string         namespace to install
+  -n, --namespace string         namespace to install (default "consul")
       --replicas int             1 or 3 replicas (default 1)
       --service-account string   service account name
       --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-      --use-previous             use previous working chart/app versions ("1.4.0"/"v1.18.0")
+      --use-previous             use previous working chart/app versions ("1.4.1"/"v1.18.1")
   -v, --version string           application version (default "v2.1.1")
 
 Global Flags:
@@ -51,12 +58,12 @@ Lastly if you want to expose the Consul UI through a LoadBalancer, the `--enable
 
 If you do not expose the Consul UI through a LoadBalancer, you can port-forward to the consul-server k8s service with the following command.
 
-`kubectl port-forward service/consul-server --namespace consul 8501:8501`
+`kubectl port-forward service/consul-consul-server --namespace consul 8501:8501`, and open `https://localhost:8501/ui/`.
 
 Manifest Installer Dry Run:
 
 ```
-» eksdemo install consul -c istio-demo --enable-ui --namespace consul --replicas 3 --dry-run
+» eksdemo install consul -c <cluster-name> --enable-ui --namespace consul --replicas 3 --dry-run
 
 Helm Installer Dry Run:
 +---------------------+-------------------------------------+
@@ -74,10 +81,9 @@ Values File:
 global:
   # The main enabled/disabled setting.
   # If true, servers, clients, Consul DNS and the Consul UI will be enabled.
-  # Namespace
-  namespace: consul
+  enabled: true
   # The prefix used for all resources created in the Helm chart.
-  name: consul
+  name: null
   # The name of the datacenter that the agents should register as.
   datacenter: dc1
   # Enables TLS across the cluster to verify authenticity of the Consul servers and clients.
@@ -109,9 +115,4 @@ ui:
 
 
 # Configures and installs the automatic Consul Connect sidecar injector.
-connectInject:
-  enabled: true
-
-apiGateway:
-  manageExternalCRDs: true
 ```

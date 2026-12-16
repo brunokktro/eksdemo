@@ -6,7 +6,7 @@ With `eksdemo`, it’s very easy to setup, install and test Karpenter autoscalin
 2. Create the Karpenter Controller IAM Role (IRSA)
 3. Create the Karpenter Node IAM Role
 4. Create an SQS Queue and EventBridge rules for native Spot Termination Handling
-5. Add an entry to the `aws-auth` ConfigMap for the Karpenter Node IAM Role
+5. Create an EKS access entry for the Karpenter Node IAM Role, so that the nodes that Karpenter launches can join the cluster
 6. Install the Karpenter Helm Chart
 7. Create default Karpenter `NodePool` and `EC2NodeClass` Custom Resources
 
@@ -19,6 +19,8 @@ This tutorial walks through the installation of the Karpenter Autoscaler and the
 5. [(Optional) Install Karpenter Dashboards](#optional-install-karpenter-dashboards)
 6. [(Optional) Inspect Karpenter IAM Roles](#optional-inspect-karpenter-iam-roles)
 7. [(Optional) Inspect Karpenter SQS Queue and EventBridge Rules](#optional-inspect-karpenter-sqs-queue-and-eventbridge-rules)
+
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
 
 ## Prerequisites
 
@@ -59,10 +61,14 @@ Flags:
       --set strings                set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --use-previous               use previous working chart/app versions ("1.0.5"/"1.0.5")
   -v, --version string             application version (default "1.15.4")
+
+Global Flags:
+      --profile string   use the specific profile from your credential file
+      --region string    the region to use, overrides config/env settings
 ```
 
 The Karpenter specific flags are:
-* `--ami-family` -- This sets the AMI family on the default `EC2NodeClass`. Options include AL2, AL2023, and Bottlerocket.
+* `--ami-family` -- This sets the AMI family on the default `EC2NodeClass`. Options include AL2023, the default, and Bottlerocket.
 * `--consolidate-after` -- This indicate how long Karpenter should wait after a pod schedules or is removed from the node before considering the node consolidatable.
 * `--enable-spottospot` -- As of v0.34.x, [SpotToSpotConsolidation](https://karpenter.sh/docs/concepts/disruption/#spot-consolidation) is in ALPHA and disabled by default. This flag enables this feature.
 * `--expire-after` -- Karpenter will mark nodes as expired and disrupt them after they have lived a set number of seconds. The default of 720 hours is 30 days.
@@ -74,6 +80,7 @@ The `eksdemo` install of Karpenter is identical to the [Getting Started with Kar
 * The SQS Queue name is `karpenter-<cluster-name>` instead of `<cluster-name>`.
 * The four EventBridge rule names follow the pattern `karpenter-<cluster-name>-<rule-name>` instead of the automated CloudFormation generated names.
 * The Karpenter controller deployment defaults to 1 replica instead of 2.
+* The access of the node role to the cluster is an EKS access entry, in the same CloudFormation stack as the role. It replaces the entry of the `aws-auth` ConfigMap, which EKS deprecated. A cluster that only reads that ConfigMap (authentication mode `CONFIG_MAP`) is refused before anything is created, with the command that changes the mode.
 * There are a few changes to the  default Karpenter `NodePool` and `EC2NodeClass` Custom Resources:
     * Support for both `on-demand` and `spot` nodes is configured instead of only `spot`. It will still default to using Spot nodes but you can request `on-demand` using the `karpenter.sh/capacity-type` label selector.
     * The `subnetSelector` uses `eksctl` default tags to select only Private subnets.
@@ -83,117 +90,52 @@ Optionally, if you want to see details about all the prerequisite items that are
 
 ```
 » eksdemo install karpenter -c <cluster-name> --dry-run
-Creating 5 dependencies for karpenter
+Creating 4 dependencies for karpenter
+Creating dependency: ec2-spot-service-linked-role
+Service Linked Role "AWSServiceRoleForEC2Spot" already exists
+Creating dependency: karpenter-irsa
+
+Eksctl Resource Manager Dry Run:
+eksctl create iamserviceaccount -f - --approve
+---
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
 <snip>
-Helm Installer Dry Run:
-+---------------------+------------------------------------------+
-| Application Version | 1.15.4                                    |
-| Chart Version       | 1.15.4                                    |
-| Chart Repository    | oci://public.ecr.aws/karpenter/karpenter |
-| Chart Name          | karpenter                                |
-| Release Name        | karpenter                                |
-| Namespace           | karpenter                                |
-| Wait                | true                                     |
-+---------------------+------------------------------------------+
-Set Values: []
-Values File:
----
-serviceAccount:
-  name: karpenter
-  annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.karpenter.karpenter
-replicas: 1
-controller:
-  image:
-    tag: 1.15.4
-  resources:
-    requests:
-      cpu: "1"
-      memory: "1Gi"
-settings:
-  clusterName: blue
-  interruptionQueue: karpenter-blue
-  featureGates:
-    # -- spotToSpotConsolidation is ALPHA and is disabled by default.
-    # Setting this to true will enable spot replacement consolidation for both single and multi-node consolidation.
-    spotToSpotConsolidation: false
-
-Creating 1 post-install resources for karpenter
-Creating post-install resource: karpenter-default-nodepool
-
-Kubernetes Resource Manager Dry Run:
----
-apiVersion: karpenter.sh/v1
-kind: NodePool
-metadata:
-  name: default
-spec:
-  template:
-    spec:
-      requirements:
-        - key: kubernetes.io/arch
-          operator: In
-          values: ["amd64"]
-        - key: kubernetes.io/os
-          operator: In
-          values: ["linux"]
-        - key: karpenter.sh/capacity-type
-          operator: In
-          values: ["on-demand", "spot"]
-        - key: karpenter.k8s.aws/instance-category
-          operator: In
-          values: ["c", "m", "r"]
-        - key: karpenter.k8s.aws/instance-generation
-          operator: Gt
-          values: ["2"]
-      nodeClassRef:
-        group: karpenter.k8s.aws
-        kind: EC2NodeClass
-        name: default
-      expireAfter: 720h
-  limits:
-    cpu: 1000
-  disruption:
-    consolidationPolicy: WhenEmptyOrUnderutilized
-    consolidateAfter: 1m
----
-apiVersion: karpenter.k8s.aws/v1
-kind: EC2NodeClass
-metadata:
-  name: default
-spec:
-  amiFamily: AL2023
-  role: KarpenterNodeRole-blue
-  subnetSelectorTerms:
     - tags:
         Name: eksctl-blue-cluster/SubnetPrivate*
   securityGroupSelectorTerms:
     - tags:
         aws:eks:cluster-name: blue
   tags:
-    eksdemo.io/version: v0.16.0
+    eksdemo.io/version: 0.24.0
   amiSelectorTerms:
-    - id: ami-0d6c6ac554d62a745
-    - id: ami-0eb2ae1eda347f8cf
+    - id: ami-0852e0271ec5adb8e
+    - id: ami-0d9584205ea778f80
 ```
 
 Now, install Karpenter.
 ```
 » eksdemo install karpenter -c <cluster-name>
-Creating 5 dependencies for karpenter
+Creating 4 dependencies for karpenter
+Creating dependency: ec2-spot-service-linked-role
+Service Linked Role "AWSServiceRoleForEC2Spot" already exists
+Creating dependency: karpenter-irsa
+2026-12-16 09:54:53 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+2026-12-16 09:54:53 [ℹ]  1 iamserviceaccount (karpenter/karpenter) was excluded (based on the include/exclude rules)
+2026-12-16 09:54:53 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 09:54:53 [ℹ]  no tasks
+Creating dependency: karpenter-node-role
+Creating CloudFormation stack "eksdemo-blue-karpenter-node-role" (can take 1+ min)............done
+Creating dependency: karpenter-sqs-queue
+Creating CloudFormation stack "eksdemo-blue-karpenter-sqs-queue" (can take 1+ min).......................done
 <snip>
-Downloading Chart: oci://public.ecr.aws/karpenter/karpenter:1.15.4
-Helm installing...
-2024/08/17 17:45:41 creating 1 resource(s)
-2024/08/17 17:45:42 creating 1 resource(s)
-2024/08/17 17:45:42 creating 1 resource(s)
-2024/08/17 17:45:42 beginning wait for 3 resources with timeout of 1m0s
-2024/08/17 17:45:43 Clearing REST mapper cache
-2024/08/17 17:45:45 creating 1 resource(s)
-2024/08/17 17:45:46 creating 16 resource(s)
-2024/08/17 17:45:47 beginning wait for 16 resources with timeout of 5m0s
-<snip>
-2024/08/17 17:46:02 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:56:36 Clearing REST mapper cache
+2026/12/16 09:56:39 creating 1 resource(s)
+2026/12/16 09:56:39 creating 13 resource(s)
+2026/12/16 09:56:41 beginning wait for 13 resources with timeout of 5m0s
+2026/12/16 09:56:41 wait for resources succeeded within 1s
 Using chart version "1.15.4", installed "karpenter" version "1.15.4" in namespace "karpenter"
 Creating 1 post-install resources for karpenter
 Creating post-install resource: karpenter-default-nodepool
@@ -220,6 +162,10 @@ Flags:
       --on-demand          request on-demand instances using karpenter node selector
       --replicas int       number of replicas for the deployment (default 0)
       --spread             use topology spread constraints to spread across zones
+
+Global Flags:
+      --profile string   use the specific profile from your credential file
+      --region string    the region to use, overrides config/env settings
 ```
 The Inflate specific flags are:
 * `--on-demand` -- Requests On-Demand nodes by adding a Node Selector for the `karpenter.sh/capacity-type: on-demand` label 
@@ -275,8 +221,8 @@ Now, remove the `--dry-run` flag and install the Inflate app to trigger an autos
 ```
 » eksdemo install example-inflate -c <cluster-name> --replicas 10 --spread
 Helm installing...
-2024/06/06 16:31:26 creating 1 resource(s)
-2024/06/06 16:31:26 creating 1 resource(s)
+2026/12/16 09:57:09 creating 1 resource(s)
+2026/12/16 09:57:10 creating 1 resource(s)
 Using chart version "n/a", installed "example-inflate" version "n/a" in namespace "inflate"
 ```
 
@@ -289,19 +235,18 @@ Wait a few moments and then list the EC2 instances in your EKS cluster's VPC usi
 
 ```
 » eksdemo get ec2-instance -c <cluster-name>
-+-----------+---------+---------------------+--------------------------------+--------------+------------+
-|    Age    |  State  |         Id          |              Name              |     Type     |    Zone    |
-+-----------+---------+---------------------+--------------------------------+--------------+------------+
-| 5 hours   | running | i-0700781fbdfc33254 | blue-main-Node                 | t3.large     | us-west-2d |
-| 1 minute  | running | i-0b9d97609d89c4e87 | karpenter.sh/provisioner-na... | *c5ad.xlarge | us-west-2d |
-| 5 hours   | running | i-0f4aef0997638970d | blue-main-Node                 | t3.large     | us-west-2b |
-| 1 minute  | running | i-01833ebd5a38c541c | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2b |
-| 1 minute  | running | i-0fdc7907aab2654ea | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2c |
-+-----------+---------+---------------------+--------------------------------+--------------+------------+
++------------+---------+---------------------+--------------------------------+-------------+------------+
+|    Age     |  State  |         Id          |              Name              |    Type     |    Zone    |
++------------+---------+---------------------+--------------------------------+-------------+------------+
+| 31 seconds | running | i-0c2cf930c296b5d3e | i-0c2cf930c296b5d3e.us-east... | *c8i.xlarge | us-east-2a |
+| 34 minutes | running | i-00ec4b1dae4d3d648 | blue-main-Node                 | t3.xlarge   | us-east-2a |
+| 34 minutes | running | i-0bdab0ddf090ff393 | blue-main-Node                 | t3.xlarge   | us-east-2c |
+| 34 minutes | running | i-01048393994a08dc3 | blue-main-Node                 | t3.xlarge   | us-east-2b |
++------------+---------+---------------------+--------------------------------+-------------+------------+
 * Indicates Spot Instance
 ```
 
-In the example above, you can see that Karpenter has created 3 Spot instances all in separate availability zones: `us-west-2b`, `us-west-2c` and `us-west-2d`. The 10 pods are spread across all 3 AZ's due to the topology spread constraints.
+In the example above, Karpenter created one Spot instance, a `c8i.xlarge` in `us-east-2a`, next to the three nodes of the managed node group. The 10 pods are spread across the three Availability Zones, 4 in `us-east-2a` and 3 in each of the others, because of the topology spread constraints.
 
 ## Test Node Consolidation
 
@@ -319,19 +264,16 @@ If you have installed the eks-node-viewer, the output would be like below:
 ![eks_node_viewer_workload_changes](/docs/images/eks_node_viewer2.png?raw=true "eks_node_viewer_workload_changes")
 ```
 » eksdemo get ec2 -c <cluster-name>
-+------------+------------+---------------------+--------------------------------+--------------+------------+
-|    Age     |   State    |         Id          |              Name              |     Type     |    Zone    |
-+------------+------------+---------------------+--------------------------------+--------------+------------+
-| 6 hours    | running    | i-0700781fbdfc33254 | blue-main-Node                 | t3.large     | us-west-2d |
-| 11 minutes | running    | i-0b9d97609d89c4e87 | karpenter.sh/provisioner-na... | *c5ad.xlarge | us-west-2d |
-| 6 hours    | running    | i-0f4aef0997638970d | blue-main-Node                 | t3.large     | us-west-2b |
-| 11 minutes | terminated | i-01833ebd5a38c541c | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2b |
-| 11 minutes | running    | i-0fdc7907aab2654ea | karpenter.sh/provisioner-na... | *m3.xlarge   | us-west-2c |
-+------------+------------+---------------------+--------------------------------+--------------+------------+
-* Indicates Spot Instance
++------------+---------+---------------------+----------------+-----------+------------+
+|    Age     |  State  |         Id          |      Name      |   Type    |    Zone    |
++------------+---------+---------------------+----------------+-----------+------------+
+| 37 minutes | running | i-00ec4b1dae4d3d648 | blue-main-Node | t3.xlarge | us-east-2a |
+| 37 minutes | running | i-0bdab0ddf090ff393 | blue-main-Node | t3.xlarge | us-east-2c |
+| 37 minutes | running | i-01048393994a08dc3 | blue-main-Node | t3.xlarge | us-east-2b |
++------------+---------+---------------------+----------------+-----------+------------+
 ```
 
-In the example above, Karpenter decided to terminate one of the Spot instances in `us-west-2b` because there is already a Managed Node Group node running in `us-west-2b` so the deployment is still spread across AZ's.
+In the example above, Karpenter terminated its only node, the Spot instance of `us-east-2a`: the 5 pods that are left fit on the three managed nodes, so the deployment is still spread across the Availability Zones. The instance shows as `terminated` for a while before it leaves the list.
 
 ## (Optional) Install Karpenter Dashboards
 
@@ -353,20 +295,21 @@ Use the `eksdemo get iam-role` command and the `--search` flag to find the roles
 
 ```
 » eksdemo get iam-role --search karpenter
-+---------+----------------------------------+
-|   Age   |              Role                |
-+---------+----------------------------------+
-| 7 hours | eksdemo.blue.karpenter.karpenter |
-| 6 hours | KarpenterNodeRole-blue           |
-+---------+----------------------------------+
++------------+-------------------------------------------------+
+|    Age     |                      Role                       |
++------------+-------------------------------------------------+
+| 40 minutes | eksdemo.us-east-2.blue.karpenter.karpenter      |
+| 40 minutes | eksdemo.us-east-2.eksdemo-c.karpenter.karpenter |
+| 6 minutes  | KarpenterNodeRole-blue                          |
++------------+-------------------------------------------------+
 ```
 
-`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<cluster-name>.<namespace>.<serviceaccount-name>`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. Replace `<cluster-name>` with the name of your EKS cluster.
+`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<region>.<cluster-name>.<namespace>.<serviceaccount-name>`. Replace `<region>` with the Region of your cluster, for example `us-east-2`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. Replace `<cluster-name>` with the name of your EKS cluster.
 
 ```
-» eksdemo get iam-policy --role eksdemo.<cluster-name>.karpenter.karpenter
+» eksdemo get iam-policy --role eksdemo.<region>.<cluster-name>.karpenter.karpenter
 +-----------------------------------------------------------------+--------+-------------+
-|                               Name                              |  Type  | Description |
+|                              Name                               |  Type  | Description |
 +-----------------------------------------------------------------+--------+-------------+
 | eksctl-blue-addon-iamserviceaccount-karpenter-karpenter-Policy1 | Inline |             |
 +-----------------------------------------------------------------+--------+-------------+
@@ -375,7 +318,7 @@ Use the `eksdemo get iam-role` command and the `--search` flag to find the roles
 To view the details of the policy, including the policy document, you can use the `--output` flag or `-o` shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.
 
 ```
-» eksdemo get iam-policy --role eksdemo.<cluster-name>.karpenter.karpenter -o yaml
+» eksdemo get iam-policy --role eksdemo.<region>.<cluster-name>.karpenter.karpenter -o yaml
 InlinePolicies:
 - Name: eksctl-blue-addon-iamserviceaccount-karpenter-karpenter-Policy1
   PolicyDocument: |-
@@ -388,18 +331,11 @@ InlinePolicies:
                     "ec2:CreateFleet"
                 ],
                 "Resource": [
-                    "arn:aws:ec2:us-west-2::image/*",
-                    "arn:aws:ec2:us-west-2::snapshot/*",
-                    "arn:aws:ec2:us-west-2:*:security-group/*",
-                    "arn:aws:ec2:us-west-2:*:subnet/*"
-                ],
-                "Effect": "Allow",
-                "Sid": "AllowScopedEC2InstanceAccessActions"
+<snip>
             },
-            <snip>
             {
                 "Action": "eks:DescribeCluster",
-                "Resource": "arn:aws:eks:us-west-2:123456789012:cluster/blue",
+                "Resource": "arn:aws:eks:us-east-2:123456789012:cluster/blue",
                 "Effect": "Allow",
                 "Sid": "AllowAPIServerEndpointDiscovery"
             }
@@ -444,6 +380,29 @@ If you want to view the policy document details you can run the above command ag
 
 ```
 » eksdemo get iam-policy --role KarpenterNodeRole-<cluster-name> -o yaml
+InlinePolicies: []
+ManagedPolicies:
+- Policy:
+    Arn: arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+    AttachmentCount: 11
+    CreateDate: "2019-03-15T17:22:12Z"
+    DefaultVersionId: v2
+    Description: The policy for Amazon EC2 Role to enable AWS Systems Manager service
+      core functionality.
+    IsAttachable: true
+    Path: /
+    PermissionsBoundaryUsageCount: 0
+<snip>
+                      "ec2:DescribeVpcs",
+                      "eks:DescribeCluster",
+                      "eks-auth:AssumeRoleForPodIdentity"
+                  ],
+                  "Resource": "*"
+              }
+          ]
+      }
+    IsDefaultVersion: true
+    VersionId: v3
 ```
 
 ## (Optional) Inspect Karpenter SQS Queue and EventBridge Rules
@@ -455,7 +414,7 @@ The Karpenter install process creates an SQS queue with EventBridge rules to sup
 +-----------+----------------+----------+----------+-----------+
 |    Age    |      Name      |   Type   | Messages | In Flight |
 +-----------+----------------+----------+----------+-----------+
-| 7 minutes | karpenter-blue | Standard |        0 |         0 |
+| 5 minutes | karpenter-blue | Standard |        0 |         0 |
 +-----------+----------------+----------+----------+-----------+
 ```
 
@@ -467,38 +426,38 @@ To view all the attributes of the SQS queue use the `-o yaml` output option. Rep
     ApproximateNumberOfMessages: "0"
     ApproximateNumberOfMessagesDelayed: "0"
     ApproximateNumberOfMessagesNotVisible: "0"
-    CreatedTimestamp: "1723941870"
+    CreatedTimestamp: "1797425726"
     DelaySeconds: "0"
-    LastModifiedTimestamp: "1723941871"
-    MaximumMessageSize: "262144"
+    LastModifiedTimestamp: "1797425727"
+    MaximumMessageSize: "1048576"
     MessageRetentionPeriod: "300"
-    Policy: '{"Version":"2008-10-17","Id":"EC2InterruptionPolicy","Statement":[{"Effect":"Allow","Principal":{"Service":["events.amazonaws.com","sqs.amazonaws.com"]},"Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-west-2:123456789012:karpenter-blue"},{"Sid":"DenyHTTP","Effect":"Deny","Principal":"*","Action":"sqs:*","Resource":"arn:aws:sqs:us-west-2:123456789012:karpenter-blue","Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}'
-    QueueArn: arn:aws:sqs:us-west-2:123456789012:karpenter-blue
+    Policy: '{"Version":"2008-10-17","Id":"EC2InterruptionPolicy","Statement":[{"Effect":"Allow","Principal":{"Service":["sqs.amazonaws.com","events.amazonaws.com"]},"Action":"sqs:SendMessage","Resource":"arn:aws:sqs:us-east-2:123456789012:karpenter-blue"},{"Sid":"DenyHTTP","Effect":"Deny","Principal":"*","Action":"sqs:*","Resource":"arn:aws:sqs:us-east-2:123456789012:karpenter-blue","Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}'
+    QueueArn: arn:aws:sqs:us-east-2:123456789012:karpenter-blue
     ReceiveMessageWaitTimeSeconds: "0"
     SqsManagedSseEnabled: "true"
     VisibilityTimeout: "30"
-  Url: https://sqs.us-west-2.amazonaws.com/123456789012/karpenter-blue
+  Url: https://sqs.us-east-2.amazonaws.com/123456789012/karpenter-blue
 ```
 
 To support Native Node Termination Handling, four EventBridge event patterns are routed the SQS queue. Use the `eksdemo get event-rule [NAME_PREFIX]` command to inspect the rules that were created.
 
 ```
 » eksdemo get event-rule karpenter
-+---------+-------------------------------------+----------+
-| Status  |                Name                 |   Type   |
-+---------+-------------------------------------+----------+
-| ENABLED | karpenter-blue-InstanceStateChange  | Standard |
-| ENABLED | karpenter-blue-Rebalance            | Standard |
-| ENABLED | karpenter-blue-ScheduledChange      | Standard |
-| ENABLED | karpenter-blue-SpotInterruption     | Standard |
-+---------+-------------------------------------+----------+
++---------+------------------------------------+----------+
+| Status  |                Name                |   Type   |
++---------+------------------------------------+----------+
+| ENABLED | karpenter-blue-InstanceStateChange | Standard |
+| ENABLED | karpenter-blue-Rebalance           | Standard |
+| ENABLED | karpenter-blue-ScheduledChange     | Standard |
+| ENABLED | karpenter-blue-SpotInterruption    | Standard |
++---------+------------------------------------+----------+
 ```
 
 To see more details about the event pattern filter, use the `-o yaml` output option. Let's take a look at the InstanceStateChange rule. Replace `<cluster-name>` with the name of your EKS cluster.
 
 ```
 » eksdemo get event-rule karpenter-<cluster-name>-InstanceStateChange -o yaml
-- Arn: arn:aws:events:us-west-2:123456789012:rule/karpenter-blue-InstanceStateChange
+- Arn: arn:aws:events:us-east-2:123456789012:rule/karpenter-blue-InstanceStateChange
   Description: null
   EventBusName: default
   EventPattern: '{"detail-type":["EC2 Instance State-change Notification"],"source":["aws.ec2"]}'

@@ -13,9 +13,12 @@ Note: The VPC Lattice Controller is also refered to as the AWS Gateway API Contr
 1. [Prerequisites](#prerequisites)
 2. [Install VPC Lattice (Gateway API) Controller](#install-amazon-vpc-lattice-gateway-api-controller)
 3. [Verify the Default VPC Lattice Service Network](#verify-the-default-vpc-lattice-service-network)
-4. [Verify the Default VPC Lattice Service Network](#verify-the-default-vpc-lattice-service-network)
+4. [Create a VPC Lattice Gateway](#create-a-vpc-lattice-gateway)
 5. [Create a VPC Lattice Service](#create-a-vpc-lattice-service)
 6. [Test the VPC Lattice Service](#test-the-vpc-lattice-service)
+7. [Clean Up](#clean-up)
+
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
 
 ## Prerequisites
 
@@ -58,6 +61,10 @@ Flags:
       --set strings                      set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --use-previous                     use previous working chart/app versions ("v1.0.4"/"v1.0.4")
   -v, --version string                   application version (default "v1.0.6")
+
+Global Flags:
+      --profile string   use the specific profile from your credential file
+      --region string    the region to use, overrides config/env settings
 ```
 
 The VPC Lattice Controller specific flags are:
@@ -82,7 +89,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0-dev9
 
 iam:
   withOIDC: true
@@ -90,44 +99,11 @@ iam:
   - metadata:
       name: gateway-api-controller
       namespace: vpc-lattice
-    roleName: eksdemo.blue.vpc-lattice.gateway-api-controller
+    roleName: eksdemo.us-east-2.blue.vpc-lattice.gateway-api-controller
     roleOnly: true
     attachPolicy:
-      Version: '2012-10-17'
-      Statement:
-      - Effect: Allow
-        Action:
-        - vpc-lattice:*
-        - ec2:DescribeVpcs
-        - ec2:DescribeSubnets
-        - ec2:DescribeTags
-        - ec2:DescribeSecurityGroups
-        - logs:CreateLogDelivery
-        - logs:GetLogDelivery
-        - logs:DescribeLogGroups
-        - logs:PutResourcePolicy
-        - logs:DescribeResourcePolicies
-        - logs:UpdateLogDelivery
-        - logs:DeleteLogDelivery
-        - logs:ListLogDeliveries
-        - tag:GetResources
-        - firehose:TagDeliveryStream
-        - s3:GetBucketPolicy
-        - s3:PutBucketPolicy
-        Resource: "*"
-      - Effect: Allow
-        Action: iam:CreateServiceLinkedRole
-        Resource: arn:aws:iam::*:role/aws-service-role/vpc-lattice.amazonaws.com/AWSServiceRoleForVpcLattice
-        Condition:
-          StringLike:
-            iam:AWSServiceName: vpc-lattice.amazonaws.com
-      - Effect: Allow
-        Action: iam:CreateServiceLinkedRole
-        Resource: arn:aws:iam::*:role/aws-service-role/delivery.logs.amazonaws.com/AWSServiceRoleForLogDelivery
-        Condition:
-          StringLike:
-            iam:AWSServiceName: delivery.logs.amazonaws.com
-
+      <snip>
+      
 Creating dependency: amazon-vpc-lattice-security-group-rule
 
 CloudFormation Resource Manager Dry Run:
@@ -140,9 +116,9 @@ Resources:
     Type: AWS::EC2::SecurityGroupIngress
     Properties:
       Description: Allow traffic from Amazon VPC Lattice
-      GroupId: sg-099fc7d2678b381e4
+      GroupId: sg-05f69e9c723d134d1
       IpProtocol: -1
-      SourcePrefixListId: pl-0721453c7ac4ec009
+      SourcePrefixListId: pl-0a29265a06ed0e2f4
 
 
 Helm Installer Dry Run:
@@ -165,7 +141,7 @@ deployment:
   replicas: 1
 serviceAccount:
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.vpc-lattice.gateway-api-controller
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.vpc-lattice.gateway-api-controller
   name: gateway-api-controller
 defaultServiceNetwork: my-hotel
 
@@ -195,32 +171,39 @@ After the install is completed, the VPC Lattice Controller will be ready to crea
 » eksdemo install vpc-lattice-controller -c <cluster-name> --default-service-network my-hotel
 Creating 2 dependencies for vpc-lattice-controller
 Creating dependency: vpc-lattice-controller-irsa
-2024-07-25 13:18:53 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-2024-07-25 13:18:53 [ℹ]  1 iamserviceaccount (vpc-lattice/gateway-api-controller) was included (based on the include/exclude rules)
-2024-07-25 13:18:53 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-2024-07-25 13:18:53 [ℹ]  1 task: { create IAM role for serviceaccount "vpc-lattice/gateway-api-controller" }
-2024-07-25 13:18:53 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-2024-07-25 13:18:53 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-2024-07-25 13:18:54 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-2024-07-25 13:19:24 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
-2024-07-25 13:20:07 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+2026-12-16 10:43:07 [ℹ]  9 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa,kubecost/kubecost-cost-analyzer,kubecost/kubecost-prometheus-server,monitoring/prometheus-grafana,monitoring/prometheus-prometheus) will be excluded
+2026-12-16 10:43:07 [ℹ]  1 iamserviceaccount (vpc-lattice/gateway-api-controller) was included (based on the include/exclude rules)
+2026-12-16 10:43:07 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 10:43:07 [ℹ]  1 task: { create IAM role for serviceaccount "vpc-lattice/gateway-api-controller" }
+2026-12-16 10:43:07 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+2026-12-16 10:43:07 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+2026-12-16 10:43:08 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+2026-12-16 10:43:38 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
+2026-12-16 10:44:11 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-vpc-lattice-gateway-api-controller"
 Creating dependency: amazon-vpc-lattice-security-group-rule
 Creating CloudFormation stack "eksdemo-blue-amazon-vpc-lattice-security-group-rule" (can take 1+ min)......done
 Downloading Chart: oci://public.ecr.aws/aws-application-networking-k8s/aws-gateway-controller-chart:v1.0.6
 Helm installing...
-2024/07/25 13:20:19 creating 1 resource(s)
-2024/07/25 13:20:19 creating 1 resource(s)
-2024/07/25 13:20:20 creating 1 resource(s)
-2024/07/25 13:20:20 creating 1 resource(s)
-2024/07/25 13:20:20 creating 1 resource(s)
-2024/07/25 13:20:20 creating 1 resource(s)
-2024/07/25 13:20:20 creating 1 resource(s)
-2024/07/25 13:20:21 creating 1 resource(s)
-2024/07/25 13:20:21 creating 4 resource(s)
-2024/07/25 13:20:21 beginning wait for 12 resources with timeout of 1m0s
-2024/07/25 13:20:23 Clearing REST mapper cache
-2024/07/25 13:20:25 creating 1 resource(s)
-2024/07/25 13:20:25 creating 7 resource(s)
+2026/12/16 10:44:21 creating 1 resource(s)
+2026/12/16 10:44:21 CRD accesslogpolicies.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:21 creating 1 resource(s)
+2026/12/16 10:44:22 CRD iamauthpolicies.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:22 creating 1 resource(s)
+2026/12/16 10:44:22 CRD serviceexports.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:22 creating 1 resource(s)
+2026/12/16 10:44:22 CRD serviceimports.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:22 creating 1 resource(s)
+2026/12/16 10:44:22 CRD targetgrouppolicies.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:22 creating 1 resource(s)
+2026/12/16 10:44:22 CRD vpcassociationpolicies.application-networking.k8s.aws is already present. Skipping.
+2026/12/16 10:44:22 creating 1 resource(s)
+2026/12/16 10:44:23 CRD dnsendpoints.externaldns.k8s.io is already present. Skipping.
+2026/12/16 10:44:23 creating 1 resource(s)
+2026/12/16 10:44:23 CRD tlsroutes.gateway.networking.k8s.io is already present. Skipping.
+2026/12/16 10:44:23 creating 4 resource(s)
+2026/12/16 10:44:24 CRD gatewayclasses.gateway.networking.k8s.io is already present. Skipping.
+2026/12/16 10:44:26 creating 1 resource(s)
+2026/12/16 10:44:27 creating 7 resource(s)
 Using chart version "v1.0.6", installed "vpc-lattice-controller" version "v1.0.6" in namespace "vpc-lattice"
 NOTES:
 aws-gateway-controller-chart has been installed.
@@ -233,6 +216,7 @@ The controller is running in "cluster" mode.
 Creating 1 post-install resources for vpc-lattice-controller
 Creating post-install resource: amazon-vpc-lattice-gateway-class
 Creating GatewayClass "amazon-vpc-lattice"
+Warning: failed to create resource: gatewayclasses.gateway.networking.k8s.io "amazon-vpc-lattice" already exists
 ```
 
 ## Verify the Default VPC Lattice Service Network
@@ -245,7 +229,7 @@ You can verify the Lattice Service Network with the `eksdemo get lattice-service
 +------------+----------------------+----------+----------+------+-----------+
 |    Age     |          Id          |   Name   | Services | VPCs | Auth Type |
 +------------+----------------------+----------+----------+------+-----------+
-| 29 seconds | sn-0d1eb7e1dff44ff5b | my-hotel |        0 |    1 | NONE      |
+| 18 minutes | sn-0ebcb78f8039c186f | my-hotel |        0 |    1 | NONE      |
 +------------+----------------------+----------+----------+------+-----------+
 ```
 
@@ -257,8 +241,10 @@ This step will follow the VPC Lattice [Getting Started](https://github.com/aws/a
 
 We'll start by creating a `Gateway` custom resource called `my-hotel` that matches the name of the VPC Lattice service network.
 
+The example files below come from the `v1.0.6` tag of the controller, the version that `eksdemo` installs. The files on the `main` branch use `gateway.networking.k8s.io/v1`, which the Custom Resource Definitions of this version do not have, and `kubectl apply` fails with `no matches for kind "Gateway" in version "gateway.networking.k8s.io/v1"`.
+
 ```
-kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/my-hotel-gateway.yaml
+kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/my-hotel-gateway.yaml
 ```
 
 ## Create a VPC Lattice Service
@@ -268,31 +254,31 @@ This step continues the VPC Lattice [Getting Started](https://github.com/aws/aws
 
 Deploy the Kubernetes `Deployment` and `Service` for the example parking and review applications:
 ```
-kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/parking.yaml
-kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/review.yaml
+kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/parking.yaml
+kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/review.yaml
 ```
 
 You can confirm the example applications are running with `kubectl get all`.
 ```
 » kubectl get all
-NAME                           READY   STATUS    RESTARTS   AGE
-pod/parking-7c4845bbf9-nkxjq   1/1     Running   0          19s
-pod/parking-7c4845bbf9-x45x9   1/1     Running   0          19s
-pod/review-5f598cc475-7x4zl    1/1     Running   0          18s
-pod/review-5f598cc475-f6ghh    1/1     Running   0          18s
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/parking-895b56856-5cm5t   1/1     Running   0          7s
+pod/parking-895b56856-pdhvf   1/1     Running   0          7s
+pod/review-6c6945fd96-w6wsv   1/1     Running   0          5s
+pod/review-6c6945fd96-wt2vb   1/1     Running   0          5s
 
-NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE
-service/kubernetes   ClusterIP   10.100.0.1       <none>        443/TCP   122m
-service/parking      ClusterIP   10.100.86.210    <none>        80/TCP    19s
-service/review       ClusterIP   10.100.103.157   <none>        80/TCP    18s
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.100.0.1      <none>        443/TCP   89m
+service/parking      ClusterIP   10.100.40.201   <none>        80/TCP    7s
+service/review       ClusterIP   10.100.93.172   <none>        80/TCP    4s
 
 NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/parking   2/2     2            2           19s
-deployment.apps/review    2/2     2            2           18s
+deployment.apps/parking   2/2     2            2           8s
+deployment.apps/review    2/2     2            2           6s
 
-NAME                                 DESIRED   CURRENT   READY   AGE
-replicaset.apps/parking-7c4845bbf9   2         2         2       19s
-replicaset.apps/review-5f598cc475    2         2         2       18s
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/parking-895b56856   2         2         2       8s
+replicaset.apps/review-6c6945fd96   2         2         2       6s
 ```
 
 Deploy the `HTTPRoute` custom resource named `rates` that will create a VPC Lattice Service to do path based routing as follows:
@@ -300,17 +286,17 @@ Deploy the `HTTPRoute` custom resource named `rates` that will create a VPC Latt
 * /review — will route traffice to the `review` service
 
 ```
-kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/main/files/examples/rate-route-path.yaml
+kubectl apply -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/rate-route-path.yaml
 ```
 
 It will take 20-30 seconds for the VPC Lattice Service to be created. You can view the service with the `eksdemo get lattice-service` command:
 ```
 » eksdemo get lattice-service
-+-----------+--------+-----------------------+---------------+
-|    Age    | Status |          Id           |     Name      |
-+-----------+--------+-----------------------+---------------+
-| 2 seconds | ACTIVE | svc-0e3b248e712320f13 | rates-default |
-+-----------+--------+-----------------------+---------------+
++------------+--------+-----------------------+---------------+
+|    Age     | Status |          Id           |     Name      |
++------------+--------+-----------------------+---------------+
+| 50 seconds | ACTIVE | svc-0c6f756611a8aec5a | rates-default |
++------------+--------+-----------------------+---------------+
 ```
 
 ## Test the VPC Lattice Service
@@ -325,7 +311,7 @@ You can get the DNS name from the VPC Lattice Service by using the `eksdemo get 
 kubectl get httproute rates -o jsonpath='{.metadata.annotations.application-networking\.k8s\.aws/lattice-assigned-domain-name}{"\n"}'
 ```
 
-The DNS name will look like: `rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws`. Then start a curl Pod in your EKS cluster to test the service connectivity.
+The DNS name will look like: `rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws`. Then start a curl Pod in your EKS cluster to test the service connectivity.
 
 ```
 kubectl run curl --rm -it --image=alpine/curl -- sh
@@ -334,16 +320,36 @@ kubectl run curl --rm -it --image=alpine/curl -- sh
 The command above is an interactive session inside the curl Pod and you can test the connectivity by using the curl command to test each path. Some example output below:
 ```
 » kubectl run curl --rm -it --image=alpine/curl -- sh
-If you don't see a command prompt, try pressing enter.
-/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws/parking
-Requsting to Pod(parking-7c4845bbf9-nkxjq): parking handler pod
-/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws/review
-Requsting to Pod(review-5f598cc475-7x4zl): review handler pod
-/ # curl rates-default-0e3b248e712320f13.7d67968.vpc-lattice-svcs.us-west-2.on.aws
-Not Found/ # exit
-Session ended, resume using 'kubectl attach curl -c curl -i -t' command when the pod is running
-pod "curl" deleted
+/ # curl rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws/parking
+Requsting to Pod(parking-895b56856-5cm5t): parking handler pod
+/ # curl rates-default-0c6f756611a8aec5a.7d67968.vpc-lattice-svcs.us-east-2.on.aws/review
+Requsting to Pod(review-6c6945fd96-wt2vb): review handler pod
 ```
 
 The example above makes a request to the `/parking` and `/review` paths and you can see from the output that VPC Lattice is performing path based routing and directing traffic to the correct Pods.
 
+## Clean Up
+
+Delete the example resources first, then the Gateway, then uninstall the controller:
+
+```bash
+kubectl delete -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/rate-route-path.yaml
+kubectl delete -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/parking.yaml -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/review.yaml
+kubectl delete -f https://raw.githubusercontent.com/aws/aws-application-networking-k8s/v1.0.6/files/examples/my-hotel-gateway.yaml
+eksdemo uninstall vpc-lattice-controller -c <cluster-name> --delete-dependencies
+```
+
+The uninstall leaves two things behind, which you remove yourself. The first is the service network `my-hotel` that `--default-service-network` created, with its association to the VPC. The association has to finish deleting before the service network can go:
+
+```bash
+aws vpc-lattice list-service-networks
+aws vpc-lattice list-service-network-vpc-associations --service-network-identifier <service-network-id>
+aws vpc-lattice delete-service-network-vpc-association --service-network-vpc-association-identifier <association-id>
+aws vpc-lattice delete-service-network --service-network-identifier <service-network-id>
+```
+
+The second is the Custom Resource Definitions of the Gateway API and of the controller. Helm does not delete CRDs. Remove them if nothing else in the cluster uses the Gateway API:
+
+```bash
+kubectl get crd -o name | grep -E 'gateway.networking.k8s.io|application-networking.k8s.aws' | xargs kubectl delete
+```

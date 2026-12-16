@@ -1,8 +1,6 @@
 # Install EKS optimized Kubecost using Amazon Managed Prometheus
 
-> **Version note.** This tutorial and the `kubecost-*` applications install Kubecost 1.103 (2023), from the
-> `cost-analyzer` chart. Kubecost 3 moved to a new chart with a different layout and a different Amazon Managed
-> Prometheus integration, and `eksdemo` does not install it yet. The steps below were not rerun on Kubernetes 1.35.
+> **Version note.** This tutorial installs `kubecost-eks-amp`: Kubecost 2.8.4, from the `cost-analyzer` chart, with Amazon Managed Prometheus. `kubecost-vendor` and `kubecost-eks` install Kubecost 3.3.2 from the `kubecost` chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of `cost-analyzer` is not used: in our test it did not install without a federated store.
 
 Kubecost helps customers monitor and manage Kubernetes spend. `eksdemo` supports 3 different install options for Kubecost:
 
@@ -22,6 +20,8 @@ This tutorial walks through the 3rd option, the installation of the EKS optimize
 3. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
 4. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
 5. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
+
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
 
 ## Prerequisites
 
@@ -52,7 +52,7 @@ Usage:
   eksdemo install kubecost-eks-amp [flags]
 
 Flags:
-      --chart-version string     chart version (default "1.103.3")
+      --chart-version string     chart version (default "2.8.4")
   -c, --cluster string           cluster to install application (required)
       --dry-run                  don't install, just print out all installation steps
   -h, --help                     help for kubecost-eks-amp
@@ -60,14 +60,19 @@ Flags:
   -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string         namespace to install (default "kubecost")
   -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                      use NLB instead of CLB (when not using Ingress)
+      --nlb                      expose with an internet-facing NLB (when not using Ingress)
       --no-prometheus            don't install prometheus
       --node-exporter            install prometheus node exporter (not installed by default)
+      --public                   expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --service-account string   service account name (default "kubecost-cost-analyzer")
       --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --target-type string       target type when deploying NLB or ALB Ingress (default "ip")
-      --use-previous             use previous working chart/app versions ("1.100.0"/"1.100.0")
-  -v, --version string           application version (default "1.103.3")
+      --use-previous             use previous working chart/app versions ("1.103.3"/"1.103.3")
+  -v, --version string           application version (default "2.8.4")
+
+Global Flags:
+      --profile string   use the specific profile from your credential file
+      --region string    the region to use, overrides config/env settings
 ```
 
 The Kubecost specific flags are:
@@ -79,9 +84,9 @@ There are three flags used for the install that aren't Kubecost specific:
 * `--ingress-host` — This flag is used to specify the fully qualified domain name for the application. It's used as the host component in the Ingress definition. This tutorial will use **`kubecost.<example.com>`**
 * `--nginx-pass` — This flag configures HTTP basic authentication and used to specify the password for the `admin` user.
 
-The `eksdemo` install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section [Integrating with Amazon EKS cost monitoring](https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html). The documentation uses two custom values files in the [Kubecost Helm Chart Repository](https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer):
-* [values-eks-cost-monitoring.yaml](https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-eks-cost-monitoring.yaml)
-* [values-amp.yaml](https://github.com/kubecost/kubecost/blob/v1.103.3/cost-analyzer/values-amp.yaml)
+The `eksdemo` install of EKS optimized Kubecost using Amazon Managed Prometheus is based on the Amazon Managed Prometheus documentation section [Integrating with Amazon EKS cost monitoring](https://docs.aws.amazon.com/prometheus/latest/userguide/integrating-kubecost.html). The documentation uses two custom values files in the [Kubecost Helm Chart Repository](https://github.com/kubecost/kubecost/tree/v2.8.4/cost-analyzer):
+* [values-eks-cost-monitoring.yaml](https://github.com/kubecost/kubecost/blob/v2.8.4/cost-analyzer/values-eks-cost-monitoring.yaml)
+* [values-amp.yaml](https://github.com/kubecost/kubecost/blob/v2.8.4/cost-analyzer/values-amp.yaml)
 
 Let's explore the dry run output with the `--dry-run` flag. The syntax for the command with all the options is: **`eksdemo install kubecost-eks-amp -c <cluster-name> --node-exporter --ingress-host kubecost.<example.com> --ingress-class=nginx --nginx-pass <your-password> --dry-run`**.
 
@@ -103,7 +108,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0-dev13
 
 iam:
   withOIDC: true
@@ -111,12 +118,11 @@ iam:
   - metadata:
       name: kubecost-cost-analyzer
       namespace: kubecost
-    roleName: eksdemo.blue.kubecost.kubecost-cost-analyzer
+    roleName: eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer
     roleOnly: true
     attachPolicyARNs:
     - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
     - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
-
 Creating dependency: kubecost-prometheus-server-irsa
 
 Eksctl Resource Manager Dry Run:
@@ -127,7 +133,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0-dev13
 
 iam:
   withOIDC: true
@@ -135,12 +143,11 @@ iam:
   - metadata:
       name: kubecost-prometheus-server
       namespace: kubecost
-    roleName: eksdemo.blue.kubecost.kubecost-prometheus-server
+    roleName: eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server
     roleOnly: true
     attachPolicyARNs:
     - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
     - arn:aws:iam::aws:policy/AmazonPrometheusRemoteWriteAccess
-
 Creating dependency: kubecost-amazon-managed-prometheus
 
 AMP Resource Manager Dry Run:
@@ -149,8 +156,8 @@ alias: "blue-kubecost"
 
 Helm Installer Dry Run:
 +---------------------+---------------------------------------------+
-| Application Version | 1.103.3                                     |
-| Chart Version       | 1.103.3                                     |
+| Application Version | 2.8.4                                       |
+| Chart Version       | 2.8.4                                       |
 | Chart Repository    | oci://public.ecr.aws/kubecost/cost-analyzer |
 | Chart Name          | cost-analyzer                               |
 | Release Name        | kubecost-eks-amp                            |
@@ -167,7 +174,7 @@ global:
     prometheusServerEndpoint: http://localhost:8005/workspaces/<-amp_id_will_go_here->
     remoteWriteService: <-amp_endpoint_url_will_go_here->api/v1/remote_write
     sigv4:
-      region: us-west-2
+      region: us-east-2
   grafana:
     # If false, Grafana will not be installed
     enabled: false
@@ -176,19 +183,26 @@ global:
   prometheus:
     enabled: true
 sigV4Proxy:
-  region: us-west-2
-  host: aps-workspaces.us-west-2.amazonaws.com
-imageVersion: prod-1.103.3
+  region: us-east-2
+  host: aps-workspaces.us-east-2.amazonaws.com
+imageVersion: prod-2.8.4
 kubecostFrontend:
   image: public.ecr.aws/kubecost/frontend
 kubecostModel:
   image: public.ecr.aws/kubecost/cost-model
-  # The total number of days the ETL storage will build
-  etlStoreDurationDays: 120
+forecasting:
+  image:
+    repository: public.ecr.aws/kubecost/kubecost-modeling
+networkCosts:
+  image:
+    repository: public.ecr.aws/kubecost/kubecost-network-costs
+clusterController:
+  image:
+    repository: public.ecr.aws/kubecost/cluster-controller
 serviceAccount:
   name: kubecost-cost-analyzer
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.kubecost.kubecost-cost-analyzer
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer
 ingress:
   enabled: true
   className: nginx
@@ -212,14 +226,11 @@ prometheus:
   serviceAccounts:
     server:
       annotations:
-        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.kubecost.kubecost-prometheus-server
-  kube-state-metrics:
-    fullnameOverride: kubecost-kube-state-metrics
+        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server
   server:
     fullnameOverride: kubecost-prometheus-server
     image:
       repository: public.ecr.aws/kubecost/prometheus
-      tag: v2.35.0
     global:
       # overrides kubecost default of 60s, sets to prom default of 10s
       scrape_timeout: 10s
@@ -227,10 +238,8 @@ prometheus:
         cluster_id: blue # Each cluster should have a unique ID
   configmapReload:
     prometheus:
-      enabled: false
       image:
-        repository: public.ecr.aws/bitnami/configmap-reload
-        tag: 0.7.1
+        repository: public.ecr.aws/kubecost/prometheus-config-reloader
   nodeExporter:
     enabled: true
     fullnameOverride: kubecost-prometheus-node-exporter
@@ -251,7 +260,7 @@ metadata:
   namespace: kubecost
 type: Opaque
 data:
-  auth: YWRtaW46JDJhJDEwJFl1ZFhjcTVqdzZXNXNEWE5lTi8ycE8xdXdNZ05lcy5VNmZaZm5mV0pXT2JoanJ4SHI0QW1D
+  auth: YWRtaW46JDJhJDEwJGk4RVp1enc5M3RwaTJhUUY3NDB5ZXVwR2hHcldUWVZEejJ6TWhKZmhjMXg2UjdidHZqTVNP
 ```
 
 In the `--dry-run` output above, you will notice two placeholders:
@@ -269,39 +278,25 @@ Let's proceed with installing Kubecost. Please be sure to:
 ```
 » eksdemo install kubecost-eks-amp -c <cluster-name> --node-exporter --ingress-host kubecost.<example.com> --ingress-class=nginx --nginx-pass <your-password>
 Creating 3 dependencies for kubecost-eks-amp
-
 Creating dependency: kubecost-cost-analyzer-irsa
-<snip>
-
+2026-12-16 11:10:43 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+2026-12-16 11:10:43 [ℹ]  1 iamserviceaccount (kubecost/kubecost-cost-analyzer) was included (based on the include/exclude rules)
+2026-12-16 11:10:43 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 11:10:43 [ℹ]  1 task: { create IAM role for serviceaccount "kubecost/kubecost-cost-analyzer" }
+2026-12-16 11:10:43 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+2026-12-16 11:10:43 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+2026-12-16 11:10:43 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
+2026-12-16 11:11:14 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-kubecost-kubecost-cost-analyzer"
 Creating dependency: kubecost-prometheus-server-irsa
+2026-12-16 11:11:21 [ℹ]  6 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa,kubecost/kubecost-cost-analyzer) will be excluded
 <snip>
-
-Creating dependency: kubecost-amazon-managed-prometheus
-Creating AMP Workspace Alias: blue-kubecost...done
-Created AMP Workspace Id: ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
-Downloading Chart: oci://public.ecr.aws/kubecost/cost-analyzer:1.100.0
-Helm installing...
-2023/05/30 19:42:13 creating 1 resource(s)
-2023/05/30 19:42:14 creating 40 resource(s)
-Using chart version "1.103.3", installed "kubecost-eks-amp" version "1.103.3" in namespace "kubecost"
-NOTES:
---------------------------------------------------Kubecost has been successfully installed.
-
-WARNING: ON EKS v1.23+ INSTALLATION OF EBS-CSI DRIVER IS REQUIRED TO MANAGE PERSISTENT VOLUMES. LEARN MORE HERE: https://docs.kubecost.com/install-and-configure/install/provider-installations/aws-eks-cost-monitoring#prerequisites
-
-Please allow 5-10 minutes for Kubecost to gather metrics.
-
-If you have configured cloud-integrations, it can take up to 48 hours for cost reconciliation to occur.
-
-When using Durable storage (Enterprise Edition), please allow up to 4 hours for data to be collected and the UI to be healthy.
-
-When pods are Ready, you can enable port-forwarding with the following command:
-
     kubectl port-forward --namespace kubecost deployment/kubecost-cost-analyzer 9090
 
-Next, navigate to http://localhost:9090 in a web browser.
+Then, navigate to http://localhost:9090 in a web browser.
 
-Having installation issues? View our Troubleshooting Guide at http://docs.kubecost.com/troubleshoot-install
+Please allow 25 minutes for Kubecost to gather metrics. A progress indicator will appear at the top of the UI.
+
+Having installation issues? View our Troubleshooting Guide at https://www.ibm.com/docs/en/kubecost/self-hosted/2.x?topic=troubleshoot-install
 Creating 1 post-install resources for kubecost-eks-amp
 Creating post-install resource: kubecost-eks-amp-basic-auth-secret
 Creating Secret "basic-auth" in namespace "kubecost"
@@ -323,18 +318,18 @@ Use the `eksdemo get iam-role` command and the `--search` flag to find the roles
 
 ```
 » eksdemo get iam-role --search kubecost
-+------------+--------------------------------------------------+
-|    Age     |                       Role                       |
-+------------+--------------------------------------------------+
-| 45 minutes | eksdemo.blue.kubecost.kubecost-cost-analyzer     |
-| 44 minutes | eksdemo.blue.kubecost.kubecost-prometheus-server |
-+------------+--------------------------------------------------+
++----------+------------------------------------------------------------+
+|   Age    |                            Role                            |
++----------+------------------------------------------------------------+
+| 1 minute | eksdemo.us-east-2.blue.kubecost.kubecost-cost-analyzer     |
+| 1 minute | eksdemo.us-east-2.blue.kubecost.kubecost-prometheus-server |
++----------+------------------------------------------------------------+
 ```
 
-`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<cluster-name>.<namespace>.<serviceaccount-name>`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. Replace `<cluster-name>` with the name of your EKS cluster.
+`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<region>.<cluster-name>.<namespace>.<serviceaccount-name>`. Replace `<region>` with the Region of your cluster, for example `us-east-2`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. Replace `<cluster-name>` with the name of your EKS cluster.
 
 ```
-» eksdemo get iam-policy --role eksdemo.<cluster-name>.kubecost.kubecost-cost-analyzer
+» eksdemo get iam-policy --role eksdemo.us-east-2.<cluster-name>.kubecost.kubecost-cost-analyzer
 +-----------------------------------+---------+--------------------------------+
 |               Name                |  Type   |          Description           |
 +-----------------------------------+---------+--------------------------------+
@@ -351,7 +346,7 @@ Use the `eksdemo get iam-role` command and the `--search` flag to find the roles
 To view the details of the policy, including the policy document, you can use the `--output` flag or `-o` shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.
 
 ```
-» eksdemo get iam-policy --role  eksdemo.<cluster-name>.kubecost.kubecost-cost-analyzer -o yaml
+» eksdemo get iam-policy --role eksdemo.us-east-2.<cluster-name>.kubecost.kubecost-cost-analyzer -o yaml
 InlinePolicies: []
 ManagedPolicies:
 - Policy:
@@ -405,17 +400,6 @@ ManagedPolicies:
           "Statement": [
               {
                   "Action": [
-                      "aps:RemoteWrite"
-                  ],
-                  "Effect": "Allow",
-                  "Resource": "*"
-              }
-          ]
-      }{
-          "Version": "2012-10-17",
-          "Statement": [
-              {
-                  "Action": [
                       "aps:GetLabels",
                       "aps:GetMetricMetadata",
                       "aps:GetSeries",
@@ -441,7 +425,7 @@ The Kubecost install creates an Amazon Managed Prometheus (AMP) workspace to sto
 +------------+--------+---------------+-----------------------------------------+
 |    Age     | Status |     Alias     |              Workspace Id               |
 +------------+--------+---------------+-----------------------------------------+
-| 54 minutes | ACTIVE | blue-kubecost | ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad |
+| 56 seconds | ACTIVE | blue-kubecost | ws-1ce6b1f6-f186-4957-85db-91715aa5541a |
 +------------+--------+---------------+-----------------------------------------+
 ```
 
@@ -451,13 +435,14 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
 » eksdemo get amp-workspace <cluster-name>-kubecost -o yaml
 - Workspace:
     Alias: blue-kubecost
-    Arn: arn:aws:aps:us-west-2:123456789012:workspace/ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
-    CreatedAt: "2023-05-30T02:41:53.561Z"
-    PrometheusEndpoint: https://aps-workspaces.us-west-2.amazonaws.com/workspaces/ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad/
+    Arn: arn:aws:aps:us-east-2:123456789012:workspace/ws-1ce6b1f6-f186-4957-85db-91715aa5541a
+    CreatedAt: "2026-12-16T14:11:53.827Z"
+    KmsKeyArn: null
+    PrometheusEndpoint: https://aps-workspaces.us-east-2.amazonaws.com/workspaces/ws-1ce6b1f6-f186-4957-85db-91715aa5541a/
     Status:
       StatusCode: ACTIVE
     Tags: {}
-    WorkspaceId: ws-1c43b388-1ff6-4fdd-8ba9-2493fe287dad
+    WorkspaceId: ws-1ce6b1f6-f186-4957-85db-91715aa5541a
   WorkspaceLogging: null
 ```
 
@@ -465,13 +450,13 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
 
 `eksdemo` makes it easy to make changes to the Kubecost install with 3 different application installs and different command line flags. The following are just a few examples of different install options:
 
-* Install EKS optimized Kubecost using Amazon Managed Prometheus without a domain with a CLB
+* Install EKS optimized Kubecost using Amazon Managed Prometheus without a domain. The Service is of type ClusterIP and you reach it with `kubectl port-forward`
     * `eksdemo install kubecost-eks-amp -c <cluster-name> --node-exporter`
 * Install EKS optimized Kubecost using Amazon Managed Prometheus without a domain with a NLB
     * `eksdemo install kubecost-eks-amp -c <cluster-name> --node-exporter --nlb`
-* Install EKS optimized Kubecost with an ALB
-    * `eksdemo install kubecost-eks -c <cluster-name> --node-exporter -I kubecost.<example.com>`
-* Install the vendor version of Kubecost with an ALB
+* Install EKS optimized Kubecost 3 with an ALB. It has no Prometheus and no Amazon Managed Prometheus
+    * `eksdemo install kubecost-eks -c <cluster-name> -I kubecost.<example.com>`
+* Install the vendor version of Kubecost 3 with an ALB
     * `eksdemo install kubecost-vendor -c <cluster-name> -I kubecost.<example.com>`
 
 Just a few considations:
@@ -479,4 +464,4 @@ Just a few considations:
     * [AWS Load Balancer Controller](/docs/install-awslb.md)
     * [ExternalDNS](/docs/install-edns.md)
     * [ACM Certificate](/docs/create-acm-cert.md)
-* If you already have Prometheus Node Exporter installed in your cluster, remove the `--node-exporter` flag
+* If you already have Prometheus Node Exporter installed in your cluster, for example from the [Kube Prometheus Stack](/docs/install-kube-prometheus.md), remove the `--node-exporter` flag. Both want port 9100 on the node, and the Node Exporter Pods of Kubecost stay `Pending`

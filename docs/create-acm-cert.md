@@ -9,6 +9,8 @@ ALB integrates natively with AWS Certificate Manager (ACM) to configure TLS for 
 3. [(Optional) Inspect the ACM Certificate](#optional-inspect-the-acm-certificate)
 4. [(Optional) Inspect the Hosted Zone Records](#optional-inspect-the-hosted-zone-records)
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 You need an domain that you own configured as a hosted zone in Route 53. If you have a domain but it's not yet configured as a hosted zone, follow the following steps.
@@ -24,10 +26,10 @@ Use the **`eksdemo create acm-certificate`** command to request an ACM certifica
 
 ```
 » eksdemo create acm-certificate "*.<example.com>"
-Creating ACM Certificate request for: *.example.com......done
-Created ACM Certificate Id: 2df5cee5-cf53-44db-8857-e99ace4884f8
+Creating ACM Certificate request for: *.example.com.......done
+Created ACM Certificate Id: baa65e17-1b00-40cf-a5c4-1ada7a98ebce
 Validating domain "*.example.com" using hosted zone "example.com"
-Waiting for certificate to be issued........done
+Waiting for certificate to be issued.......done
 ```
 
 `eksdemo` requests the ACM certificate, adds the necessary CNAME record entries to your Hosted Zone to validate the certificate and waits for the certificate to be issued.
@@ -38,28 +40,27 @@ Use the **`eksdemo get acm-certificate`** command to view your ACM certificates.
 
 ```
 » eksdemo get acm-certificate
-+-----------+--------------------------------------+----------------+--------+--------+
-|    Age    |                  Id                  |      Name      | Status | In Use |
-+-----------+--------------------------------------+----------------+--------+--------+
-| 43 weeks  | c67f9618-9302-4ae5-a93e-dc641903d411 | blue.eks.dev   | ISSUED | Yes    |
-| 2 minutes | 2df5cee5-cf53-44db-8857-e99ace4884f8 | *.example.com  | ISSUED | No     |
-+-----------+--------------------------------------+----------------+--------+--------+
++------------+--------------------------------------+---------------+--------+--------+
+|    Age     |                  Id                  |     Name      | Status | In Use |
++------------+--------------------------------------+---------------+--------+--------+
+| 32 seconds | baa65e17-1b00-40cf-a5c4-1ada7a98ebce | *.example.com | ISSUED | No     |
++------------+--------------------------------------+---------------+--------+--------+
 ```
 
 To view the details of the ACM certificate, use the `-o yaml` output option. Remember to replace `<example.com>` with your Route 53 Hosted Zone.
 
 ```
 » eksdemo get acm "*.<example.com>" -o yaml
-- CertificateArn: arn:aws:acm:us-west-2:123456789012:certificate/2df5cee5-cf53-44db-8857-e99ace4884f8
+- CertificateArn: arn:aws:acm:us-east-2:123456789012:certificate/baa65e17-1b00-40cf-a5c4-1ada7a98ebce
   CertificateAuthorityArn: null
-  CreatedAt: "2023-01-31T03:31:52.809Z"
+  CreatedAt: "2026-12-16T14:11:19.157Z"
   DomainName: '*.example.com'
   DomainValidationOptions:
   - DomainName: '*.example.com'
     ResourceRecord:
-      Name: _d10591305d885fa85023860ca8f99d07.example.com.
+      Name: _5bfd226fb6d6c96ac664c9bab3629ee5.example.com.
       Type: CNAME
-      Value: _354518f41374633f455edd1a64448c41.ndlxkpgcgs.acm-validations.aws.
+      Value: _845988a951df17bbf40e3808f902035e.wzccmgtwzk.acm-validations.aws.
     ValidationDomain: '*.example.com'
     ValidationEmails: null
     ValidationMethod: DNS
@@ -67,26 +68,24 @@ To view the details of the ACM certificate, use the `-o yaml` output option. Rem
   ExtendedKeyUsages:
   - Name: TLS_WEB_SERVER_AUTHENTICATION
     OID: 1.3.6.1.5.5.7.3.1
-  - Name: TLS_WEB_CLIENT_AUTHENTICATION
-    OID: 1.3.6.1.5.5.7.3.2
   FailureReason: ""
   ImportedAt: null
   InUseBy: []
-  IssuedAt: "2023-01-31T03:32:14.016Z"
+  IssuedAt: "2026-12-16T14:11:48.939Z"
   Issuer: Amazon
   KeyAlgorithm: RSA-2048
   KeyUsages:
   - Name: DIGITAL_SIGNATURE
   - Name: KEY_ENCIPHERMENT
-  NotAfter: "2024-03-01T23:59:59Z"
-  NotBefore: "2023-01-31T00:00:00Z"
+  NotAfter: "2027-07-02T14:11:37Z"
+  NotBefore: "2026-12-16T13:11:37Z"
   Options:
     CertificateTransparencyLoggingPreference: ENABLED
   RenewalEligibility: INELIGIBLE
   RenewalSummary: null
   RevocationReason: ""
   RevokedAt: null
-  Serial: 0d:3e:51:36:a1:8b:2c:9e:95:65:13:d7:fe:2c:97:7c
+  Serial: 41:ca:79:f0:b4:b8:d1:41:9a:e4:ef:27:3d:64:30:8f
   SignatureAlgorithm: SHA256WITHRSA
   Status: ISSUED
   Subject: CN=*.example.com
@@ -101,31 +100,45 @@ Use the **`eksdemo get hosted-zone`** command to view your Route 53 hosted zones
 
 ```
 » eksdemo get hosted-zone
-+------------------------+--------+---------+-----------------------+
-|          Name          |  Type  | Records |        Zone Id        |
-+------------------------+--------+---------+-----------------------+
-| example.com            | Public |       3 | Z00613681GX1IL06L0N2S |
-| eks.dev                | Public |       6 | Z02488393MP7RTN49WZYP |
-| myalias.people.aws.dev | Public |       3 | Z04452933E7K9NRVVP5UC |
-+------------------------+--------+---------+-----------------------+
++-------------+--------+---------+-----------------------+
+|    Name     |  Type  | Records |        Zone Id        |
++-------------+--------+---------+-----------------------+
+| example.com | Public |      22 | Z02271251XK7NRZXF49A8 |
++-------------+--------+---------+-----------------------+
 ```
 
 To view the DNS records in the hosted zone, use the **`eksdemo get dns-record -z <hosted-zone>`** command. Remember to replace `<example.com>` with your Route 53 Hosted Zone.
 
 ```
 » eksdemo get dns-records -z <example.com>
-+-----------------------------------------------+-------+----------------------------------------------+
-|                     Name                      | Type  |                    Value                     |
-+-----------------------------------------------+-------+----------------------------------------------+
-| example.com                                   | NS    | ns-1234.awsdns-98.co.uk.                     |
-|                                               |       | ns-5678.awsdns-76.org.                       |
-|                                               |       | ns-123.awsdns-45.net.                        |
-|                                               |       | ns-45.awsdns-67.com.                         |
-| example.com                                   | SOA   | ns-1234.awsdns-98.co.uk.                     |
-|                                               |       | awsdns-hostmaster.amazon.com.                |
-|                                               |       | 1 7200 900 1209600 86400                     |
-| _d10591305d885fa85023860ca8f99d07.example.com | CNAME | _354518f41374633f455edd1a64448c41.ndlxkpg... |
-+-----------------------------------------------+-------+----------------------------------------------+
++-----------------------------------------------+-------+----------------------+
+|                     Name                      | Type  |        Value         |
++-----------------------------------------------+-------+----------------------+
+| example.com                                   | NS    | ns-1605.awsdns-08... |
+|                                               |       | ns-141.awsdns-17.... |
+|                                               |       | ns-944.awsdns-54.... |
+|                                               |       | ns-1075.awsdns-06... |
+| example.com                                   | SOA   | ns-1605.awsdns-08... |
+|                                               |       | awsdns-hostmaster... |
+|                                               |       | 1 7200 900 120960... |
+| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+| a-game2048.example.com                        | TXT   | "heritage=externa... |
+| a-harbor.example.com                          | TXT   | "heritage=externa... |
+| a-kprom.example.com                           | TXT   | "heritage=externa... |
+| a-kubecost.example.com                        | TXT   | "heritage=externa... |
+| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+| aaaa-harbor.example.com                       | TXT   | "heritage=externa... |
+| aaaa-kprom.example.com                        | TXT   | "heritage=externa... |
+| aaaa-kubecost.example.com                     | TXT   | "heritage=externa... |
+| game2048.example.com                          | A     | k8s-ingressn-ingr... |
+| game2048.example.com                          | AAAA  | k8s-ingressn-ingr... |
+| harbor.example.com                            | A     | k8s-ingressn-ingr... |
+| harbor.example.com                            | AAAA  | k8s-ingressn-ingr... |
+| kprom.example.com                             | A     | k8s-monitori-graf... |
+| kprom.example.com                             | AAAA  | k8s-monitori-graf... |
+| kubecost.example.com                          | A     | k8s-ingressn-ingr... |
+| kubecost.example.com                          | AAAA  | k8s-ingressn-ingr... |
++-----------------------------------------------+-------+----------------------+
 ```
 
 To view details and the raw API output you can re-run the command with the `-o yaml` output flag. You can also choose to delete the CNAME validation record with the **`eksdemo delete dns-record <name>`** command. Note this will prevent the certificate from being automatically renewed.

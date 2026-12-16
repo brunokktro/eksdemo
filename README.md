@@ -166,7 +166,7 @@ For example, the command: **`eksdemo install karpenter -c <cluster-name>`** will
 2. Create the Karpenter Controller IAM Role (IRSA)
 3. Create the Karpenter Node IAM Role
 4. Create an SQS Queue and EventBridge rules for native Spot Termination Handling
-5. Add an entry to the `aws-auth` ConfigMap for the Karpenter Node IAM Role
+5. Create an EKS access entry for the Karpenter Node IAM Role, in the same CloudFormation stack as the role
 6. Install the Karpenter Helm Chart
 7. Create default Karpenter `NodePool` and `EC2NodeClass` Custom Resources
 
@@ -402,6 +402,7 @@ The application catalog includes:
     * `wordpress` - WordPress Blog
 * `external-dns` - ExternalDNS
 * `falco` - Cloud Native Runtime Security
+* `falco-event-generator` - Suspicious actions on purpose, in a loop, for Falco to detect
 * `flux` - GitOps family of projects
     * `controllers` - Flux Controllers
     * `sync` - Flux GitRepository to sync with

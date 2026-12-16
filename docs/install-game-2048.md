@@ -6,6 +6,8 @@
 2. [Install Game 2048 Example Application](#install-game-2048-example-application) — Will use optional configuration flags to specify an Ingress with TLS
 3. [(Optional) Game 2048 Installation Configurations](#Optional-game-2048-installation-configurations) — How to deploy without a Hosted Zone using CLB or NLB
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 Click on the name of the prerequisites in the list below for a link to detailed instructions.
@@ -43,6 +45,7 @@ Flags:
       --nlb                    expose with an internet-facing NLB (when not using Ingress)
       --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --replicas int           number of replicas for the deployment (default 1)
+      --runtime-class string   RuntimeClass of the Pods, for example "isolated-sandbox" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster
       --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
       --use-previous           use previous working chart/app versions (""/"stable")
   -v, --version string         application version (default "stable")
@@ -76,12 +79,28 @@ spec:
       labels:
         app.kubernetes.io/name: app-2048
     spec:
+      initContainers:
+      - image: public.ecr.aws/nginx/nginx:stable
+        name: fetch-game
+        command:
+        - sh
+        - -c
+        - curl -fsSL --retry 5 --retry-delay 3 https://codeload.github.com/gabrielecirulli/2048/tar.gz/478b6ec346e3787f589e4af751378d06ded4cbbc | tar -xz --strip-components=1 -C /game
+        volumeMounts:
+        - name: game
+          mountPath: /game
       containers:
-      - image: public.ecr.aws/l6m2t8p7/docker-2048:latest
-        imagePullPolicy: Always
+      - image: public.ecr.aws/nginx/nginx:stable
         name: app-2048
         ports:
         - containerPort: 80
+        volumeMounts:
+        - name: game
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+      volumes:
+      - name: game
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -136,9 +155,9 @@ Now that you know how a manifest install works, let’s install the Game 2048 ex
 ```
 » eksdemo install example-game-2048 -c blue -I game2048.example.com
 Helm installing...
-2022/11/15 19:45:20 creating 1 resource(s)
-2022/11/15 19:45:20 creating 3 resource(s)
-Using chart version "n/a", installed "example-game-2048" version "latest" in namespace "game-2048"
+2026/12/16 09:29:33 creating 1 resource(s)
+2026/12/16 09:29:34 creating 3 resource(s)
+Using chart version "n/a", installed "example-game-2048" version "stable" in namespace "game-2048"
 ```
 
 Let’s check the status of all three of our installed applications, understanding that they are all installed as Helm charts.
@@ -148,9 +167,9 @@ Let’s check the status of all three of our installed applications, understandi
 +-------------------+--------------+---------+----------+--------+
 |       Name        |  Namespace   | Version |  Status  | Chart  |
 +-------------------+--------------+---------+----------+--------+
-| aws-lb-controller | awslb        | v2.4.4  | deployed | 1.4.5  |
-| example-game-2048 | game-2048    | latest  | deployed | n/a    |
-| external-dns      | external-dns | v0.12.2 | deployed | 1.11.0 |
+| aws-lb-controller | awslb        | v3.7.1  | deployed | 3.7.1  |
+| example-game-2048 | game-2048    | stable  | deployed | n/a    |
+| external-dns      | external-dns | v0.24.0 | deployed | 1.24.0 |
 +-------------------+--------------+---------+----------+--------+
 ```
 
@@ -158,11 +177,11 @@ The Ingress resource that is created as part the Game 2048 example application i
 
 ```
 » eksdemo get load-balancer -c blue
-+-----------+--------+----------------------------------+------+-------+-----+-----+
-|    Age    | State  |               Name               | Type | Stack | AZs | SGs |
-+-----------+--------+----------------------------------+------+-------+-----+-----+
-| 3 minutes | active | k8s-game2048-ingress2-0d50dcef8e | ALB  | ipv4  |   3 |   2 |
-+-----------+--------+----------------------------------+------+-------+-----+-----+
++----------+--------+----------------------------------+------+-------+-----+-----+
+|   Age    | State  |               Name               | Type | Stack | AZs | SGs |
++----------+--------+----------------------------------+------+-------+-----+-----+
+| 1 minute | active | k8s-game2048-ingress2-dc2f335cd7 | ALB  | ipv4  |   3 |   2 |
++----------+--------+----------------------------------+------+-------+-----+-----+
 * Indicates internal load balancer
 ```
 
@@ -174,20 +193,22 @@ Next let’s confirm that ExternalDNS has created a Route 53 resource record for
 
 ```
 » eksdemo get dns -z example.com
-+----------------------------+------+---------------------------------------------------------------------+
-|          Name              | Type |                                Value                                |
-+----------------------------+------+---------------------------------------------------------------------+
-| example.com                | NS   | ns-1855.awsdns-39.co.uk.                                            |
-|                            |      | ns-1452.awsdns-53.org.                                              |
-|                            |      | ns-921.awsdns-51.net.                                               |
-|                            |      | ns-35.awsdns-04.com.                                                |
-| example.com                | SOA  | ns-1855.awsdns-39.co.uk.                                            |
-|                            |      | awsdns-hostmaster.amazon.com.                                       |
-|                            |      | 1 7200 900 1209600 86400                                            |
-| cname-game2048.example.com | TXT  | "heritage=external-dns,external-dns/owner=blue,external-dns/reso... |
-| game2048.example.com       | A    | k8s-game2048-ingress2-0d50dcef8e-334176506.us-west-2.elb.amazona... |
-| game2048.example.com       | TXT  | "heritage=external-dns,external-dns/owner=blue,external-dns/reso... |
-+----------------------------+------+---------------------------------------------------------------------+
++-----------------------------------------------+-------+----------------------+
+|                     Name                      | Type  |        Value         |
++-----------------------------------------------+-------+----------------------+
+| example.com                                   | NS    | ns-1605.awsdns-08... |
+|                                               |       | ns-141.awsdns-17.... |
+|                                               |       | ns-944.awsdns-54.... |
+|                                               |       | ns-1075.awsdns-06... |
+| example.com                                   | SOA   | ns-1605.awsdns-08... |
+|                                               |       | awsdns-hostmaster... |
+|                                               |       | 1 7200 900 120960... |
+| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+| a-game2048.example.com                        | TXT   | "heritage=externa... |
+| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+| game2048.example.com                          | A     | k8s-game2048-ingr... |
+| game2048.example.com                          | AAAA  | k8s-game2048-ingr... |
++-----------------------------------------------+-------+----------------------+
 ```
 
 We can see that an `A` record has been created for `game2048.example.com` that points to the DNS name of the ALB. Next open your web browser and enter `https://game2048.example.com` (**replace `example.com` with your Hosted Zone**) to load your Game 2048 example application!

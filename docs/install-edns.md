@@ -5,6 +5,8 @@ ExternalDNS is a [Kubernetes SIGs](https://github.com/kubernetes-sigs) project t
 1. [Prerequisites](#prerequisites)
 2. [Install ExternalDNS](#install-externaldns-1)
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 This tutorial requires an EKS cluster with an [IAM OIDC provider configured](https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html) to support IAM Roles for Service accounts (IRSA).
@@ -39,7 +41,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0
 
 iam:
   withOIDC: true
@@ -47,7 +51,7 @@ iam:
   - metadata:
       name: external-dns
       namespace: external-dns
-    roleName: eksdemo.blue.external-dns.external-dns
+    roleName: eksdemo.us-east-2.blue.external-dns.external-dns
     roleOnly: true
     attachPolicy:
       Version: '2012-10-17'
@@ -61,14 +65,15 @@ iam:
         Action:
         - route53:ListHostedZones
         - route53:ListResourceRecordSets
+        - route53:ListTagsForResource
         Resource:
         - "*"
-
+      
 
 Helm Installer Dry Run:
 +---------------------+------------------------------------------------+
-| Application Version | v0.13.4                                        |
-| Chart Version       | 1.12.2                                         |
+| Application Version | v0.24.0                                        |
+| Chart Version       | 1.24.0                                         |
 | Chart Repository    | https://kubernetes-sigs.github.io/external-dns |
 | Chart Name          | external-dns                                   |
 | Release Name        | external-dns                                   |
@@ -79,12 +84,14 @@ Set Values: []
 Values File:
 ---
 image:
-  tag: v0.13.4
-provider: aws
+  tag: v0.24.0
+policy: upsert-only
+provider:
+  name: aws
 registry: txt
 serviceAccount:
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.external-dns.external-dns
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.external-dns.external-dns
   name: external-dns
 txtOwnerId: blue
 ```
@@ -100,22 +107,27 @@ When you are ready to continue, proceed with installing ExternalDNS. Replace `<c
 » eksdemo install external-dns -c <cluster-name>
 Creating 1 dependencies for external-dns
 Creating dependency: external-dns-irsa
-2023-05-29 19:29:31 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-2023-05-29 19:29:31 [ℹ]  1 iamserviceaccount (external-dns/external-dns) was excluded (based on the include/exclude rules)
-2023-05-29 19:29:31 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-2023-05-29 19:29:31 [ℹ]  no tasks
-Downloading Chart: https://github.com/kubernetes-sigs/external-dns/releases/download/external-dns-helm-chart-1.12.2/external-dns-1.12.2.tgz
+2026-12-16 09:27:24 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+2026-12-16 09:27:24 [ℹ]  1 iamserviceaccount (external-dns/external-dns) was excluded (based on the include/exclude rules)
+2026-12-16 09:27:24 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 09:27:24 [ℹ]  no tasks
+Downloading Chart: https://github.com/kubernetes-sigs/external-dns/releases/download/external-dns-helm-chart-1.24.0/external-dns-1.24.0.tgz
 Helm installing...
-2023/05/29 19:29:33 creating 1 resource(s)
-2023/05/29 19:29:34 creating 5 resource(s)
-Using chart version "1.12.2", installed "external-dns" version "v0.13.4" in namespace "external-dns"
+2026/12/16 09:27:26 creating 1 resource(s)
+2026/12/16 09:27:26 creating 1 resource(s)
+2026/12/16 09:27:26 beginning wait for 2 resources with timeout of 1m0s
+2026/12/16 09:27:27 wait for resources succeeded within 0s
+2026/12/16 09:27:27 Clearing REST mapper cache
+2026/12/16 09:27:29 creating 1 resource(s)
+2026/12/16 09:27:30 creating 5 resource(s)
+Using chart version "1.24.0", installed "external-dns" version "v0.24.0" in namespace "external-dns"
 NOTES:
 ***********************************************************************
 * External DNS                                                        *
 ***********************************************************************
-  Chart version: 1.12.2
-  App version:   v0.13.4
-  Image tag:     registry.k8s.io/external-dns/external-dns:v0.13.4
+  Chart version: 1.24.0
+  App version:   v0.24.0
+  Image tag:     registry.k8s.io/external-dns/external-dns:v0.24.0
 ***********************************************************************
 ```
 
@@ -126,8 +138,8 @@ Let’s verify that the applications were installed properly with the **`eksdemo
 +-------------------+--------------+---------+----------+--------+
 |       Name        |  Namespace   | Version |  Status  | Chart  |
 +-------------------+--------------+---------+----------+--------+
-| aws-lb-controller | awslb        | v2.5.2  | deployed | 1.5.3  |
-| external-dns      | external-dns | v0.13.4 | deployed | 1.12.2 |
+| aws-lb-controller | awslb        | v3.7.1  | deployed | 3.7.1  |
+| external-dns      | external-dns | v0.24.0 | deployed | 1.24.0 |
 +-------------------+--------------+---------+----------+--------+
 ```
 
@@ -137,15 +149,15 @@ When ExternalDNS is deployed on AWS, it will query Route 53 for a list of Hosted
 
 ```
 » eksdemo get iam-role -c <cluster-name> -L
-+----------+-------------------------------------------------+------------+
-|   Age    |                      Role                       | Last Used  |
-+----------+-------------------------------------------------+------------+
-| 14 hours | eksctl-blue-addon-vpc-cni-Role1-1PXCY1L5F2C05   | 1 hour     |
-| 14 hours | eksdemo.blue.awslb.aws-load-balancer-controller | -          |
-| 14 hours | eksdemo.blue.external-dns.external-dns          | 29 minutes |
-| 14 hours | eksdemo.blue.karpenter.karpenter                | -          |
-| 14 hours | eksdemo.blue.kube-system.cluster-autoscaler     | -          |
-+----------+-------------------------------------------------+------------+
++-----------+-----------------------------------------------------------+-----------+
+|    Age    |                           Role                            | Last Used |
++-----------+-----------------------------------------------------------+-----------+
+| 7 minutes | eksctl-blue-addon-vpc-cni-Role1-DT7f4bjInEwx              | -         |
+| 8 minutes | eksdemo.us-east-2.blue.awslb.aws-load-balancer-controller | -         |
+| 8 minutes | eksdemo.us-east-2.blue.external-dns.external-dns          | -         |
+| 8 minutes | eksdemo.us-east-2.blue.karpenter.karpenter                | -         |
+| 8 minutes | eksdemo.us-east-2.blue.kube-system.ebs-csi-controller-sa  | -         |
++-----------+-----------------------------------------------------------+-----------+
 ```
 
 Notice that IAM Roles have been created for Cluster Autoscaler and Karpenter even though they haven’t been installed. See [Create an Amazon EKS Cluster with Bottlerocket Nodes](/docs/create-cluster.md) for more detail on this and how to disable this feature.

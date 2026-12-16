@@ -8,6 +8,8 @@ cert-manager should be used when you want to expose an `eksdemo` application usi
 2. [Install cert-manager](#install-cert-manager-1)
 3. [(Optional) Create a certificate](#optional-create-a-certificate)
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 This tutorial requires an EKS cluster with an [IAM OIDC provider configured](https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html) to support IAM Roles for Service accounts (IRSA).
@@ -40,7 +42,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0
 
 iam:
   withOIDC: true
@@ -48,7 +52,7 @@ iam:
   - metadata:
       name: cert-manager
       namespace: cert-manager
-    roleName: eksdemo.blue.cert-manager.cert-manager
+    roleName: eksdemo.us-east-2.blue.cert-manager.cert-manager
     roleOnly: true
     attachPolicy:
       Version: '2012-10-17'
@@ -65,13 +69,12 @@ iam:
       - Effect: Allow
         Action: route53:ListHostedZonesByName
         Resource: "*"
-
-
+      
 
 Helm Installer Dry Run:
 +---------------------+----------------------------+
-| Application Version | v1.12.1                    |
-| Chart Version       | 1.12.1                     |
+| Application Version | v1.21.3                    |
+| Chart Version       | 1.21.3                     |
 | Chart Repository    | https://charts.jetstack.io |
 | Chart Name          | cert-manager               |
 | Release Name        | cert-manager               |
@@ -81,14 +84,15 @@ Helm Installer Dry Run:
 Set Values: []
 Values File:
 ---
-installCRDs: true
+crds:
+  enabled: true
 replicaCount: 1
+image:
+  tag: v1.21.3
 serviceAccount:
   name: cert-manager
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.cert-manager.cert-manager
-image:
-  tag: v1.12.1
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.cert-manager.cert-manager
 
 Creating 1 post-install resources for cert-manager
 Creating post-install resource: cert-manager-cluster-issuer
@@ -107,7 +111,7 @@ spec:
     solvers:
     - dns01:
         route53:
-          region: us-west-2
+          region: us-east-2
 ```
 
 From the `--dry-run` output above, you can see there are three steps to the install:
@@ -121,48 +125,56 @@ The cert-manager install will be ready to immediately create certificates using 
 » eksdemo install cert-manager -c <cluster-name>
 Creating 1 dependencies for cert-manager
 Creating dependency: cert-manager-irsa
-2023-05-30 16:39:59 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-2023-05-30 16:39:59 [ℹ]  1 iamserviceaccount (cert-manager/cert-manager) was included (based on the include/exclude rules)
-2023-05-30 16:39:59 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-2023-05-30 16:39:59 [ℹ]  1 task: { create IAM role for serviceaccount "cert-manager/cert-manager" }
-2023-05-30 16:39:59 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-2023-05-30 16:40:00 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-2023-05-30 16:40:00 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-2023-05-30 16:40:30 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-2023-05-30 16:41:18 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
-Downloading Chart: https://charts.jetstack.io/charts/cert-manager-v1.12.1.tgz
+2026-12-16 09:36:02 [ℹ]  4 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+2026-12-16 09:36:02 [ℹ]  1 iamserviceaccount (cert-manager/cert-manager) was included (based on the include/exclude rules)
+2026-12-16 09:36:02 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 09:36:02 [ℹ]  1 task: { create IAM role for serviceaccount "cert-manager/cert-manager" }
+2026-12-16 09:36:02 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+2026-12-16 09:36:02 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+2026-12-16 09:36:02 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+2026-12-16 09:36:33 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+2026-12-16 09:37:31 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-cert-manager-cert-manager"
+Downloading Chart: https://charts.jetstack.io/charts/cert-manager-v1.21.3.tgz
 Helm installing...
-2023/05/30 16:41:23 creating 1 resource(s)
-2023/05/30 16:41:23 creating 45 resource(s)
-2023/05/30 16:41:25 Starting delete for "cert-manager-startupapicheck" ServiceAccount
-2023/05/30 16:41:25 Ignoring delete failure for "cert-manager-startupapicheck" /v1, Kind=ServiceAccount: serviceaccounts "cert-manager-startupapicheck" not found
-2023/05/30 16:41:25 creating 1 resource(s)
-2023/05/30 16:41:25 Starting delete for "cert-manager-startupapicheck:create-cert" Role
-2023/05/30 16:41:25 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=Role: roles.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
-2023/05/30 16:41:26 creating 1 resource(s)
-2023/05/30 16:41:26 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
-2023/05/30 16:41:26 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=RoleBinding: rolebindings.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
-2023/05/30 16:41:26 creating 1 resource(s)
-2023/05/30 16:41:26 Starting delete for "cert-manager-startupapicheck" Job
-2023/05/30 16:41:26 Ignoring delete failure for "cert-manager-startupapicheck" batch/v1, Kind=Job: jobs.batch "cert-manager-startupapicheck" not found
-2023/05/30 16:41:27 creating 1 resource(s)
-2023/05/30 16:41:27 Watching for changes to Job cert-manager-startupapicheck with timeout of 5m0s
-2023/05/30 16:41:27 Add/Modify event for cert-manager-startupapicheck: ADDED
-2023/05/30 16:41:27 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-2023/05/30 16:41:32 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-2023/05/30 16:41:32 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-2023/05/30 16:41:37 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-2023/05/30 16:41:37 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
-2023/05/30 16:41:38 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-2023/05/30 16:41:38 cert-manager-startupapicheck: Jobs active: 0, jobs failed: 0, jobs succeeded: 0
-2023/05/30 16:41:38 Add/Modify event for cert-manager-startupapicheck: MODIFIED
-2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck" ServiceAccount
-2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck:create-cert" Role
-2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
-2023/05/30 16:41:38 Starting delete for "cert-manager-startupapicheck" Job
-Using chart version "v1.12.1", installed "cert-manager" version "v1.12.1" in namespace "cert-manager"
+2026/12/16 09:37:43 creating 1 resource(s)
+2026/12/16 09:37:45 creating 46 resource(s)
+2026/12/16 09:37:48 Starting delete for "cert-manager-startupapicheck" ServiceAccount
+2026/12/16 09:37:48 Ignoring delete failure for "cert-manager-startupapicheck" /v1, Kind=ServiceAccount: serviceaccounts "cert-manager-startupapicheck" not found
+2026/12/16 09:37:48 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:37:49 creating 1 resource(s)
+2026/12/16 09:37:49 Starting delete for "cert-manager-startupapicheck:create-cert" Role
+2026/12/16 09:37:49 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=Role: roles.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
+2026/12/16 09:37:49 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:37:50 creating 1 resource(s)
+2026/12/16 09:37:50 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
+2026/12/16 09:37:51 Ignoring delete failure for "cert-manager-startupapicheck:create-cert" rbac.authorization.k8s.io/v1, Kind=RoleBinding: rolebindings.rbac.authorization.k8s.io "cert-manager-startupapicheck:create-cert" not found
+2026/12/16 09:37:51 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:37:52 creating 1 resource(s)
+2026/12/16 09:37:52 Starting delete for "cert-manager-startupapicheck" Job
+2026/12/16 09:37:52 Ignoring delete failure for "cert-manager-startupapicheck" batch/v1, Kind=Job: jobs.batch "cert-manager-startupapicheck" not found
+2026/12/16 09:37:52 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:37:53 creating 1 resource(s)
+2026/12/16 09:37:53 Watching for changes to Job cert-manager-startupapicheck with timeout of 5m0s
+2026/12/16 09:37:53 Add/Modify event for cert-manager-startupapicheck: ADDED
+2026/12/16 09:37:53 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+2026/12/16 09:37:56 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+2026/12/16 09:37:56 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+2026/12/16 09:38:02 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+2026/12/16 09:38:02 cert-manager-startupapicheck: Jobs active: 1, jobs failed: 0, jobs succeeded: 0
+2026/12/16 09:38:03 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+2026/12/16 09:38:03 cert-manager-startupapicheck: Jobs active: 0, jobs failed: 0, jobs succeeded: 0
+2026/12/16 09:38:03 Add/Modify event for cert-manager-startupapicheck: MODIFIED
+2026/12/16 09:38:03 Starting delete for "cert-manager-startupapicheck" Job
+2026/12/16 09:38:03 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:38:03 Starting delete for "cert-manager-startupapicheck:create-cert" RoleBinding
+2026/12/16 09:38:04 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:38:04 Starting delete for "cert-manager-startupapicheck:create-cert" Role
+2026/12/16 09:38:04 beginning wait for 1 resources to be deleted with timeout of 5m0s
+2026/12/16 09:38:04 Starting delete for "cert-manager-startupapicheck" ServiceAccount
+2026/12/16 09:38:05 beginning wait for 1 resources to be deleted with timeout of 5m0s
+Using chart version "v1.21.3", installed "cert-manager" version "v1.21.3" in namespace "cert-manager"
 NOTES:
-cert-manager v1.12.1 has been deployed successfully!
+cert-manager v1.21.3 has been deployed successfully!
 
 In order to begin issuing certificates, you will need to set up a ClusterIssuer
 or Issuer resource (for example, by creating a 'letsencrypt-staging' issuer).
@@ -177,6 +189,12 @@ Certificates for Ingress resources, take a look at the `ingress-shim`
 documentation:
 
 https://cert-manager.io/docs/usage/ingress/
+
+For information on how to configure cert-manager to automatically provision
+Certificates for Gateway API resources, take a look at the `gateway resource`
+documentation:
+
+https://cert-manager.io/docs/usage/gateway/
 Creating 1 post-install resources for cert-manager
 Creating post-install resource: cert-manager-cluster-issuer
 Creating ClusterIssuer "letsencrypt-prod"
@@ -213,25 +231,30 @@ You can run `kubectl get cert` to view the status of your Certificate.
 ```
 » kubectl get cert
 NAME   READY   SECRET          AGE
-test   False   test-cert-tls   33s
+test   False   test-cert-tls   4s
 ```
 
 It will take a few minutes for Let's Encrypt to validate the certificate. Confirm that the Route 53 records were created for validations using the **`eksdemo get dns-record -z <hosted-zone>`** command. Below we use the `records` alias for the command. Replace <example.com> with you domain.
 
 ```
 » eksdemo get records -z <example.com>
-+----------------------------------+-------+----------------------------------------------+
-|               Name               | Type  |                    Value                     |
-+----------------------------------+-------+----------------------------------------------+
-| example.com                      | NS    | ns-1234.awsdns-98.co.uk.                     |
-|                                  |       | ns-5678.awsdns-76.org.                       |
-|                                  |       | ns-123.awsdns-45.net.                        |
-|                                  |       | ns-45.awsdns-67.com.                         |
-| example.com                      | SOA   | ns-1234.awsdns-98.co.uk.                     |
-|                                  |       | awsdns-hostmaster.amazon.com.                |
-|                                  |       | 1 7200 900 1209600 86400                     |
-| _acme-challenge.test.example.com | CNAME | _354518f41374633f455edd1a64448c41.ndlxkpg... |
-+----------------------------------+-------+----------------------------------------------+
++-----------------------------------------------+-------+----------------------+
+|                     Name                      | Type  |        Value         |
++-----------------------------------------------+-------+----------------------+
+| example.com                                   | NS    | ns-1605.awsdns-08... |
+|                                               |       | ns-141.awsdns-17.... |
+|                                               |       | ns-944.awsdns-54.... |
+|                                               |       | ns-1075.awsdns-06... |
+| example.com                                   | SOA   | ns-1605.awsdns-08... |
+|                                               |       | awsdns-hostmaster... |
+|                                               |       | 1 7200 900 120960... |
+| _5bfd226fb6d6c96ac664c9bab3629ee5.example.com | CNAME | _845988a951df17bb... |
+| a-game2048.example.com                        | TXT   | "heritage=externa... |
+| aaaa-game2048.example.com                     | TXT   | "heritage=externa... |
+| game2048.example.com                          | A     | k8s-game2048-ingr... |
+| game2048.example.com                          | AAAA  | k8s-game2048-ingr... |
+| _acme-challenge.test.example.com              | TXT   | "dIaJ5GUWjEwtyko_... |
++-----------------------------------------------+-------+----------------------+
 ```
 
 The record starting with `_acme-challenge` is the validation record. cert-manager will delete it after the certificate is created. After a few minutes check the Certificate again.
@@ -239,7 +262,7 @@ The record starting with `_acme-challenge` is the validation record. cert-manage
 ```
 » kubectl get cert
 NAME   READY   SECRET          AGE
-test   True    test-cert-tls   4m59s
+test   True    test-cert-tls   101s
 ```
 
 Congratulations, the certificate was created!

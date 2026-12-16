@@ -26,6 +26,8 @@ The Kube Prometheus Stack includes:
 5. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
 6. [(Optional) Install Karpenter Dashboards](#optional-install-karpenter-dashboards)
 
+The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
 ## Prerequisites
 
 Click on the name of the prerequisites in the list below for a link to detailed instructions.
@@ -55,7 +57,7 @@ Aliases:
   kube-prometheus-stack-amp, kube-prometheus-amp
 
 Flags:
-      --chart-version string   chart version (default "46.6.0")
+      --chart-version string   chart version (default "96.2.1")
   -c, --cluster string         cluster to install application (required)
       --dry-run                don't install, just print out all installation steps
   -P, --grafana-pass string    grafana admin password (required)
@@ -64,11 +66,16 @@ Flags:
   -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string       namespace to install (default "monitoring")
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                    use NLB instead of CLB (when not using Ingress)
+      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --set strings            set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-      --use-previous           use previous working chart/app versions ("34.10.0"/"v0.55.0")
-  -v, --version string         application version (default "v0.65.1")
+      --use-previous           use previous working chart/app versions ("51.2.0"/"v0.68.0")
+  -v, --version string         application version (default "v0.95.2")
+
+Global Flags:
+      --profile string   use the specific profile from your credential file
+      --region string    the region to use, overrides config/env settings
 ```
 
 The Kube Prometheus Stack specific flag is:
@@ -103,7 +110,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0
 
 iam:
   withOIDC: true
@@ -111,7 +120,7 @@ iam:
   - metadata:
       name: prometheus-prometheus
       namespace: monitoring
-    roleName: eksdemo.blue.monitoring.prometheus-prometheus
+    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
     roleOnly: true
     attachPolicy:
       Version: "2012-10-17"
@@ -123,7 +132,7 @@ iam:
         - aps:GetLabels
         - aps:GetMetricMetadata
         Resource: "*"
-
+      
 Creating dependency: grafana-amp-irsa
 
 Eksctl Resource Manager Dry Run:
@@ -134,7 +143,9 @@ kind: ClusterConfig
 
 metadata:
   name: blue
-  region: us-west-2
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.24.0
 
 iam:
   withOIDC: true
@@ -142,11 +153,10 @@ iam:
   - metadata:
       name: prometheus-grafana
       namespace: monitoring
-    roleName: eksdemo.blue.monitoring.prometheus-grafana
+    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-grafana
     roleOnly: true
     attachPolicyARNs:
     - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
-
 Creating dependency: amazon-managed-prometheus-workspace
 
 AMP Resource Manager Dry Run:
@@ -155,8 +165,8 @@ alias: "blue-kube-prometheus"
 
 Helm Installer Dry Run:
 +---------------------+----------------------------------------------------+
-| Application Version | v0.65.1                                            |
-| Chart Version       | 46.6.0                                             |
+| Application Version | v0.95.2                                            |
+| Chart Version       | 96.2.1                                             |
 | Chart Repository    | https://prometheus-community.github.io/helm-charts |
 | Chart Name          | kube-prometheus-stack                              |
 | Release Name        | kube-prometheus-stack-amp                          |
@@ -177,7 +187,7 @@ grafana:
   serviceAccount:
     name: prometheus-grafana
     annotations:
-      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.monitoring.prometheus-grafana
+      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-grafana
   ingress:
     enabled: true
     ingressClassName: alb
@@ -203,7 +213,7 @@ grafana:
     jsonData:
       sigV4Auth: true
       sigV4AuthType: default
-      sigV4Region: us-west-2
+      sigV4Region: us-east-2
     timeInterval: 30s
   service:
     annotations:
@@ -214,7 +224,7 @@ grafana:
   serviceMonitor:
     labels:
       release: kube-prometheus-stack-amp
-  adminPassword: password
+  adminPassword: <your-password>
   grafana.ini:
     auth:
       sigv4_auth_enabled: true
@@ -230,19 +240,19 @@ prometheus-node-exporter:
   fullnameOverride: node-exporter
 prometheusOperator:
   image:
-    tag: v0.65.1
+    tag: v0.95.2
 prometheus:
   serviceAccount:
     name: prometheus-prometheus
     annotations:
-      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.blue.monitoring.prometheus-prometheus
+      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
   prometheusSpec:
     # selects ServiceMonitors without the "release: kube-prometheus-stack-amp" label
     serviceMonitorSelectorNilUsesHelmValues: false
     remoteWrite:
     - url: <-amp_endpoint_url_will_go_here->api/v1/remote_write
       sigv4:
-        region: us-west-2
+        region: us-east-2
       queueConfig:
         maxSamplesPerSend: 1000
         maxShards: 200
@@ -279,19 +289,25 @@ Let's proceed with installing the Kube Prometheus Stack using Amazon Managed Pro
 » eksdemo install kube-prometheus-stack-amp -c <cluster-name> --ingress-host kprom.<example.com> --grafana-pass <your-password>
 Creating 3 dependencies for kube-prometheus-stack-amp
 Creating dependency: prometheus-amp-irsa
-<snip>
+2026-12-16 10:06:15 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+2026-12-16 10:06:15 [ℹ]  1 iamserviceaccount (monitoring/prometheus-prometheus) was included (based on the include/exclude rules)
+2026-12-16 10:06:15 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+2026-12-16 10:06:15 [ℹ]  1 task: { create IAM role for serviceaccount "monitoring/prometheus-prometheus" }
+2026-12-16 10:06:15 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+2026-12-16 10:06:15 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+2026-12-16 10:06:15 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+2026-12-16 10:06:46 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+2026-12-16 10:07:28 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
 Creating dependency: grafana-amp-irsa
 <snip>
-Creating dependency: amazon-managed-prometheus-workspace
-Creating AMP Workspace Alias: blue-kube-prometheus...done
-Created AMP Workspace Id: ws-a29b716d-7f17-4689-a0b4-26073c6790a0
-Downloading Chart: https://github.com/prometheus-community/helm-charts/releases/download/kube-prometheus-stack-46.6.0/kube-prometheus-stack-46.6.0.tgz
-Helm installing...
-<snip>
-Using chart version "46.6.0", installed "kube-prometheus-stack-amp" version "v0.65.1" in namespace "monitoring"
-NOTES:
-kube-prometheus-stack has been installed. Check its status by running:
-  kubectl --namespace monitoring get pods -l "release=kube-prometheus-stack-amp"
+
+  export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=kube-prometheus-stack-amp" -oname)
+  kubectl --namespace monitoring port-forward $POD_NAME 3000
+
+Get your grafana admin user password by running:
+
+  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+
 
 Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
 ```
@@ -312,20 +328,20 @@ Use the `eksdemo get iam-role` command and the `--search` flag to find the roles
 
 ```
 » eksdemo get iam-role --search prometheus
-+------------+-----------------------------------------------+
-|    Age     |                     Role                      |
-+------------+-----------------------------------------------+
-| 14 minutes | eksdemo.blue.monitoring.prometheus-grafana    |
-| 15 minutes | eksdemo.blue.monitoring.prometheus-prometheus |
-+------------+-----------------------------------------------+
++-----------+---------------------------------------------------------+
+|    Age    |                          Role                           |
++-----------+---------------------------------------------------------+
+| 2 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-grafana    |
+| 3 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-prometheus |
++-----------+---------------------------------------------------------+
 ```
 
-`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<cluster-name>.<namespace>.<serviceaccount-name>`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. 
+`eksdemo` uses a specific naming convention for IRSA roles: `eksdemo.<region>.<cluster-name>.<namespace>.<serviceaccount-name>`. Replace `<region>` with the Region of your cluster, for example `us-east-2`. To view the permissions assigned to the role, use the `eksdemo get iam-policy` command and the `--role` command which lists only the policies assigned to the role. 
 
-Let's view the Prometheus Server IAM Role. Replace `<cluster-name>` with the name of your EKS cluster.
+Let's view the Prometheus Server IAM Role. Replace `us-east-2` with your Region and `<cluster-name>` with the name of your EKS cluster.
 
 ```
-» eksdemo get iam-policy --role eksdemo.<cluster-name>.monitoring.prometheus-prometheus 
+» eksdemo get iam-policy --role eksdemo.us-east-2.<cluster-name>.monitoring.prometheus-prometheus
 +------------------------------------------------------------------------------+--------+-------------+
 |                                     Name                                     |  Type  | Description |
 +------------------------------------------------------------------------------+--------+-------------+
@@ -336,7 +352,7 @@ Let's view the Prometheus Server IAM Role. Replace `<cluster-name>` with the nam
 To view the details of the policy, including the policy document, you can use the `--output` flag or `-o` shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.
 
 ```
-» eksdemo get iam-policy --role  eksdemo.<cluster-name>.kubecost.kubecost-cost-analyzer -o yaml
+» eksdemo get iam-policy --role eksdemo.us-east-2.<cluster-name>.monitoring.prometheus-prometheus -o yaml
 InlinePolicies:
 - Name: eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus-Policy1
   PolicyDocument: |-
@@ -366,11 +382,11 @@ The Kube Prometheus Stack install creates an Amazon Managed Prometheus (AMP) wor
 
 ```
 » eksdemo get amp-workspace
-+------------+--------+----------------------+-----------------------------------------+
-|    Age     | Status |        Alias         |              Workspace Id               |
-+------------+--------+----------------------+-----------------------------------------+
-| 31 minutes | ACTIVE | blue-kube-prometheus | ws-a29b716d-7f17-4689-a0b4-26073c6790a0 |
-+------------+--------+----------------------+-----------------------------------------+
++----------+--------+----------------------+-----------------------------------------+
+|   Age    | Status |        Alias         |              Workspace Id               |
++----------+--------+----------------------+-----------------------------------------+
+| 1 minute | ACTIVE | blue-kube-prometheus | ws-428e8acd-f4e8-4a64-a329-830414c60d35 |
++----------+--------+----------------------+-----------------------------------------+
 ```
 
 To view the raw output of the AWS API response use the `-o yaml` output option. Replace `<cluster-name>` with the name of your EKS cluster.
@@ -379,13 +395,14 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
 » eksdemo get amp-workspace <cluster-name>-kube-prometheus -o yaml
 - Workspace:
     Alias: blue-kube-prometheus
-    Arn: arn:aws:aps:us-west-2:123456789012:workspace/ws-a29b716d-7f17-4689-a0b4-26073c6790a0
-    CreatedAt: "2023-03-06T02:32:37.164Z"
-    PrometheusEndpoint: https://aps-workspaces.us-west-2.amazonaws.com/workspaces/ws-a29b716d-7f17-4689-a0b4-26073c6790a0/
+    Arn: arn:aws:aps:us-east-2:123456789012:workspace/ws-428e8acd-f4e8-4a64-a329-830414c60d35
+    CreatedAt: "2026-12-16T13:08:05.879Z"
+    KmsKeyArn: null
+    PrometheusEndpoint: https://aps-workspaces.us-east-2.amazonaws.com/workspaces/ws-428e8acd-f4e8-4a64-a329-830414c60d35/
     Status:
       StatusCode: ACTIVE
     Tags: {}
-    WorkspaceId: ws-a29b716d-7f17-4689-a0b4-26073c6790a0
+    WorkspaceId: ws-428e8acd-f4e8-4a64-a329-830414c60d35
   WorkspaceLogging: null
 ```
 
@@ -393,9 +410,11 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
 
 `eksdemo` makes it easy to make changes to the Kube Prometheus Stack install with 2 different application installs and different command line flags. The following are just a few examples of different install options:
 
-* Install Kube Prometheus Stack using Amazon Managed Prometheus without a domain with a CLB
+* Install Kube Prometheus Stack using Amazon Managed Prometheus without a domain. Grafana gets a Service of type ClusterIP, and you reach it with `kubectl port-forward`
     * `eksdemo install kube-prometheus-stack-amp -c <cluster-name> -P <your-password>`
-* Install Kube Prometheus Stack using Amazon Managed Prometheus without a domain with a NLB
+* Install Kube Prometheus Stack using Amazon Managed Prometheus without a domain, with an internet-facing Service of type LoadBalancer
+    * `eksdemo install kube-prometheus-stack-amp -c <cluster-name> -P <your-password> --public`
+* Install Kube Prometheus Stack using Amazon Managed Prometheus without a domain, with an internet-facing NLB
     * `eksdemo install kube-prometheus-stack-amp -c <cluster-name> -P <your-password> --nlb`
 * Install Kube Prometheus Stack with Nginx Ingress
     * `eksdemo install kube-prometheus-stack -c <cluster-name> -P <your-password> -I kprom.<example.com> --ingress-class=nginx`
@@ -413,8 +432,8 @@ The command is `eksdemo install kube-prometheus-karpenter-dashboards -c <cluster
 ```
 » eksdemo install kube-prometheus-karpenter-dashboards -c blue
 Helm installing...
-2023/03/05 20:25:30 creating 1 resource(s)
-2023/03/05 20:25:30 creating 3 resource(s)
+2026/12/16 10:10:05 creating 1 resource(s)
+2026/12/16 10:10:06 creating 3 resource(s)
 Using chart version "n/a", installed "kube-prometheus-karpenter-dashboards" version "n/a" in namespace "monitoring"
 ```
 
