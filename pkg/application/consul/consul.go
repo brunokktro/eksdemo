@@ -18,13 +18,16 @@ func NewApp() *application.Application {
 			Description: "HashiCorp Consul Service-Mesh",
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName:     "consul",
-			ReleaseName:   "consul",
-			RepositoryURL: "https://helm.releases.hashicorp.com",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName:     "consul",
+				ReleaseName:   "consul",
+				RepositoryURL: "https://helm.releases.hashicorp.com",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
 			},
+			After: cleanup,
 		},
 	}
 
