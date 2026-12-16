@@ -2,15 +2,17 @@ package kubecost_vendor
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/kubecost"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 // Docs:    https://guide.kubecost.com/
-// Helm:    https://github.com/kubecost/kubecost/tree/v1.103.3/cost-analyzer
-// Repo:    gcr.io/kubecost1/cost-model
-// Version: Latest is Chart/App 1.103.3 (as of 5/24/23)
+// Helm:    https://github.com/kubecost/kubecost/tree/v3.3.2/kubecost
+// Repo:    icr.io/kubecost/cost-model, icr.io/kubecost/frontend, icr.io/ibm-finops/agent
+// Version: Latest is Chart/App 3.3.2 (as of 12/16/26). The chart "cost-analyzer" ends at 2.9, which only prepares
+//          an upgrade to 3.0 and needs an object store.
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -23,34 +25,57 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			ExposeIngressAndLoadBalancer: true,
 			Namespace:                    "kubecost",
-			ServiceAccount:               "kubecost-cost-analyzer",
+			ServiceAccount:               "kubecost",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.103.3",
-				Latest:        "1.103.3",
-				PreviousChart: "1.100.0",
-				Previous:      "1.100.0",
+				LatestChart:   "3.3.2",
+				Latest:        "3.3.2",
+				PreviousChart: "3.3.1",
+				Previous:      "3.3.1",
 			},
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName:     "cost-analyzer",
-			ReleaseName:   "kubecost-vendor",
-			RepositoryURL: "https://kubecost.github.io/cost-analyzer/",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName:     "kubecost",
+				ReleaseName:   "kubecost-vendor",
+				RepositoryURL: "https://kubecost.github.io/kubecost/",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
 			},
+			After: kubecost.DeleteVolumes("kubecost-vendor"),
 		},
 	}
 
 	return app
 }
 
+// Kubecost 3 has another architecture than Kubecost 1 and 2: an agent collects the data of the cluster, and there is
+// no Prometheus and no Grafana in the chart. The name of the cluster is global.clusterId. The database of the
+// aggregator asks for 128 GiB by default, which is 32 GiB here: a demo keeps days of data, not months.
 const valuesTemplate = `---
-fullnameOverride: kubecost-cost-analyzer
 global:
-  grafana:
-    # Required due to fullnameOverride on grafana
-    fqdn: kubecost-grafana.{{ .Namespace }}
+  clusterId: {{ .ClusterName }}
+frontend:
+  image:
+    tag: {{ .Version }}
+  service:
+    type: {{ .ServiceType }}
+    annotations:
+      {{- .ServiceAnnotations | nindent 6 }}
+aggregator:
+  image:
+    tag: {{ .Version }}
+  aggregatorDbStorage:
+    storageRequest: 32Gi
+localStore:
+  image:
+    tag: {{ .Version }}
+cloudCost:
+  image:
+    tag: {{ .Version }}
+serviceAccount:
+  name: {{ .ServiceAccount }}
 {{- if .IngressHost }}
 ingress:
   enabled: true
@@ -67,24 +92,4 @@ ingress:
     secretName: cost-analyzer-tls
   {{- end }}
 {{- end }}
-service:
-  type: {{ .ServiceType }}
-  annotations: 
-    {{- .ServiceAnnotations | nindent 4 }}
-prometheus:
-  kube-state-metrics:
-    fullnameOverride: kubecost-kube-state-metrics
-  nodeExporter:
-    fullnameOverride: kubecost-prometheus-node-exporter
-  server:
-    fullnameOverride: kubecost-prometheus-server
-    global:
-      external_labels:
-        cluster_id: {{ .ClusterName }} # Each cluster should have a unique ID
-grafana:
-  fullnameOverride: kubecost-grafana
-serviceAccount:
-  name: {{ .ServiceAccount }}
-kubecostProductConfigs:
-  clusterName: {{ .ClusterName }}
 `

@@ -30,10 +30,10 @@ func newOptions() (options *KubecostEksAmpOptions, flags cmd.Flags) {
 			Namespace:                    "kubecost",
 			ServiceAccount:               "kubecost-cost-analyzer",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.103.3",
-				Latest:        "1.103.3",
-				PreviousChart: "1.100.0",
-				Previous:      "1.100.0",
+				LatestChart:   "2.8.4",
+				Latest:        "2.8.4",
+				PreviousChart: "1.103.3",
+				Previous:      "1.103.3",
 			},
 		},
 		AmpWorkspaceOptions: &amp_workspace.AmpWorkspaceOptions{
