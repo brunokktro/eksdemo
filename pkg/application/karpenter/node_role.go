@@ -53,4 +53,12 @@ Resources:
         - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSWorkerNodePolicy"
         - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
         - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  # Lets the nodes that Karpenter launches join the cluster. It takes the place of the entry that used to be
+  # written to the aws-auth ConfigMap, which EKS deprecated in favor of access entries.
+  KarpenterNodeAccessEntry:
+    Type: "AWS::EKS::AccessEntry"
+    Properties:
+      ClusterName: !Ref ClusterName
+      PrincipalArn: !GetAtt KarpenterNodeRole.Arn
+      Type: EC2_LINUX
 `

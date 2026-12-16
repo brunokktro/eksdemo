@@ -1,9 +1,11 @@
 package karpenter
 
 import (
+	"fmt"
 	"strings"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	ekstypes "github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
@@ -25,12 +27,32 @@ type KarpenterOptions struct {
 // PreDependencies on uninstall removes the NodePools and the EC2NodeClasses while the controller still runs. Left
 // in the cluster, an EC2NodeClass keeps its instance profile, which keeps the node role from being deleted, and its
 // finalizer makes a later `delete cluster` wait for a controller that is gone.
+//
+// On install it stops on a cluster that only reads the aws-auth ConfigMap: the node role gets its access to the
+// cluster through an EKS access entry.
 func (o *KarpenterOptions) PreDependencies(action application.Action) error {
+	if action == application.Install {
+		if err := accessEntriesSupported(o.Cluster, o.ClusterName); err != nil {
+			return err
+		}
+	}
+
 	if action != application.Uninstall || application.IsAutoMode(o.Cluster) {
 		return o.ApplicationOptions.PreDependencies(action)
 	}
 
 	return DeleteCustomResources(o.KubeContext())
+}
+
+func accessEntriesSupported(cluster *ekstypes.Cluster, name string) error {
+	if cluster == nil || cluster.AccessConfig == nil ||
+		cluster.AccessConfig.AuthenticationMode != ekstypes.AuthenticationModeConfigMap {
+		return nil
+	}
+	return fmt.Errorf("cluster %q uses authentication mode CONFIG_MAP, which does not support access entries, and "+
+		"the nodes of Karpenter join the cluster through one; "+
+		"run: aws eks update-cluster-config --name %s --access-config authenticationMode=API_AND_CONFIG_MAP",
+		name, name)
 }
 
 func newOptions() (options *KarpenterOptions, flags cmd.Flags) {

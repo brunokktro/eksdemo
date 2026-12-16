@@ -5,7 +5,6 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/resource"
-	"github.com/brunokktro/eksdemo/pkg/resource/iam_auth"
 	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 	"github.com/brunokktro/eksdemo/pkg/resource/service_linked_role"
 	"github.com/brunokktro/eksdemo/pkg/template"
@@ -45,16 +44,6 @@ func NewApp() *application.Application {
 			}),
 			karpenterNodeRole(),
 			karpenterSqsQueue(),
-			iam_auth.NewResourceWithOptions(&iam_auth.IamAuthOptions{
-				CommonOptions: resource.CommonOptions{
-					Name: "karpenter-node-iam-auth",
-				},
-				Groups: []string{"system:bootstrappers", "system:nodes"},
-				RoleName: &template.TextTemplate{
-					Template: "KarpenterNodeRole-{{ .ClusterName }}",
-				},
-				Username: "system:node:{{EC2PrivateDNSName}}",
-			}),
 		},
 
 		Flags: flags,
