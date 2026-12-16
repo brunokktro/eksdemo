@@ -14,10 +14,10 @@ func newOptions() (options *AdotOperatorOptions, flags cmd.Flags) {
 	options = &AdotOperatorOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.63.2",
-				Latest:        "0.102.0",
-				PreviousChart: "0.31.0",
-				Previous:      "0.78.0",
+				LatestChart:   "0.122.1",
+				Latest:        "0.158.0",
+				PreviousChart: "0.63.2",
+				Previous:      "0.102.0",
 			},
 			Namespace:      "adot-system",
 			ServiceAccount: "adot-operator",
