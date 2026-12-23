@@ -20,7 +20,7 @@ var architectureGuide string
 
 // Component is one thing that an install creates, as the dry run of the install prints it.
 type Component struct {
-	Type           string   `json:"type" jsonschema:"iam-role, cloudformation-stack, helm-release, kubernetes-object, aws-api-call, eks-addon or prerequisite"`
+	Type           string   `json:"type" jsonschema:"iam-role, cloudformation-stack, helm-release, kubernetes-object, aws-api-call, eks-addon, prerequisite or external-installer"`
 	Name           string   `json:"name"`
 	Kind           string   `json:"kind,omitempty" jsonschema:"for a kubernetes-object, its kind"`
 	Namespace      string   `json:"namespace,omitempty"`
@@ -29,6 +29,7 @@ type Component struct {
 	ResourceTypes  []string `json:"resourceTypes,omitempty" jsonschema:"for a cloudformation-stack, the resource types of its template"`
 	Chart          string   `json:"chart,omitempty" jsonschema:"for a helm-release, the chart and its version"`
 	Step           string   `json:"step,omitempty" jsonschema:"the dependency or post-install step of eksdemo that creates it"`
+	Steps          []string `json:"steps,omitempty" jsonschema:"for an external-installer, what eksdemo does and the command it runs, in order"`
 }
 
 type describeArchitectureOut struct {
@@ -75,11 +76,17 @@ func (s *server) describeArchitecture(ctx context.Context, _ *mcp.CallToolReques
 		return nil, describeArchitectureOut{}, fmt.Errorf("%s failed: %w\n%s", command, err, text)
 	}
 
+	// An empty list, not null: a client that iterates over the components must not fail on a dry run that had none.
+	found := components(output)
+	if found == nil {
+		found = []Component{}
+	}
+
 	return nil, describeArchitectureOut{
 		Application: in.Application,
 		Cluster:     in.Cluster,
 		Command:     command,
-		Components:  components(output),
+		Components:  found,
 		Guide:       architectureGuide,
 	}, nil
 }
@@ -120,6 +127,7 @@ var (
 	metaSpaceRe = regexp.MustCompile(`^  namespace: "?([^"\s]+)"?\s*$`)
 	saNameRe    = regexp.MustCompile(`^\s+name: (\S+)`)
 	saSpaceRe   = regexp.MustCompile(`^\s+namespace: (\S+)`)
+	numberedRe  = regexp.MustCompile(`^\d+\. (.+?)\s*$`)
 )
 
 // components reads the dry run of an install and returns what it would create. The dry run is made of sections,
@@ -181,6 +189,16 @@ func sectionComponents(section, step string, body []string) []Component {
 				return []Component{{Type: "prerequisite", Name: m[1], Step: step}}
 			}
 		}
+	case strings.HasSuffix(section, " CLI Installer"):
+		// An application that its own installer installs (kagent): the dry run lists what eksdemo does around it,
+		// not what that installer creates.
+		c := Component{Type: "external-installer", Name: strings.TrimSuffix(section, " Installer"), Step: step}
+		for _, line := range body {
+			if m := numberedRe.FindStringSubmatch(line); m != nil {
+				c.Steps = append(c.Steps, m[1])
+			}
+		}
+		return []Component{c}
 	}
 
 	// Sections that call an AWS API directly: an AMP workspace, a Pod Identity association, an EKS add-on

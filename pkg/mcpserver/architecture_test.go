@@ -132,6 +132,34 @@ func TestComponentsOfKedaExample(t *testing.T) {
 	}
 }
 
+// The defect: kagent is installed by its own CLI, its dry run has no chart and no manifest, and the tool answered
+// with "components": null.
+func TestComponentsOfAnExternalInstaller(t *testing.T) {
+	cs := components(fixture(t, "kagent"))
+
+	installer := find(cs, "external-installer", "kagent CLI")
+	if installer == nil || len(cs) != 1 {
+		t.Fatalf("components: %+v", cs)
+	}
+	if len(installer.Steps) != 3 || !strings.Contains(installer.Steps[1], `Secret "kagent-bedrock"`) ||
+		!strings.HasPrefix(installer.Steps[2], "Run: kagent install --provider Bedrock") {
+		t.Errorf("steps: %q", installer.Steps)
+	}
+}
+
+func TestDescribeArchitectureWithNoComponentsIsAnEmptyList(t *testing.T) {
+	session, runner := connect(t, false)
+	runner.output = "nothing that the parser knows\n"
+
+	var out map[string]any
+	if errText := call(t, session, "describe_architecture", map[string]any{"application": "karpenter", "cluster": "demo"}, &out); errText != "" {
+		t.Fatal(errText)
+	}
+	if list, ok := out["components"].([]any); !ok || len(list) != 0 {
+		t.Errorf("components = %#v, want an empty list", out["components"])
+	}
+}
+
 func TestComponentsOfNothing(t *testing.T) {
 	if cs := components("Error: cluster not found\n"); len(cs) != 0 {
 		t.Errorf("an error message gave components: %+v", cs)

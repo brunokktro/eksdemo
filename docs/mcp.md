@@ -90,8 +90,26 @@ tool it has, for example a draw.io or an AWS diagram MCP server, or Mermaid.
 The same guide is the MCP prompt `draw_architecture`, with the arguments `application` and `cluster`, for the
 agents that show the prompts of a server as commands.
 
-The Kubernetes objects inside a Helm chart are not in the list: the release stands for them. The guide is the file
+The Kubernetes objects inside a Helm chart are not in the list: the release stands for them. An application that
+its own installer installs, such as `kagent`, is one component of the type `external-installer`, with the steps
+that `eksdemo` adds around that installer. The guide is the file
 [`pkg/mcpserver/architecture_guide.md`](https://github.com/brunokktro/eksdemo/blob/main/pkg/mcpserver/architecture_guide.md).
+
+The figures of the [OpenCost](opencost.md), [kagent](kagent.md) and [LLM inference](llm-inference.md) tutorials
+were made this way on 2026-12-23: an agent called `describe_architecture` for each application on a real cluster,
+followed the guide, rendered the figure, looked at it and fixed what was clipped or crossed. For `example-llm`
+the tool returned three components, and they are the three numbered objects of the figure:
+
+```json
+{"type": "kubernetes-object", "kind": "NodePool", "name": "llm-gpu"}
+{"type": "kubernetes-object", "kind": "Deployment", "name": "vllm", "namespace": "llm"}
+{"type": "kubernetes-object", "kind": "Service", "name": "vllm", "namespace": "llm"}
+```
+
+![A Service and a Deployment of vLLM in the namespace llm. The Pod asks for a GPU, the NodePool llm-gpu adds a GPU node, and the model is downloaded from Hugging Face when the Pod starts.](images/eksdemo-llm-inference.png)
+
+An application can be named the way the documentation writes it, with a dash (`example-llm`,
+`autoscaling-keda`), or the way `list_applications` returns it, with a space.
 
 ## Allow changes
 

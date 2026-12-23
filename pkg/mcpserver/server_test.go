@@ -255,6 +255,29 @@ func TestPlanAlwaysDryRuns(t *testing.T) {
 	}
 }
 
+// The defect: the documentation writes grouped applications with a dash ("eksdemo install autoscaling-keda"), and
+// an agent that copied that name was told "unknown application".
+func TestDashFormOfAGroupedApplication(t *testing.T) {
+	session, runner := connect(t, false)
+
+	if errText := call(t, session, "plan_install", map[string]any{"application": "autoscaling-keda", "cluster": "demo"}, nil); errText != "" {
+		t.Fatal(errText)
+	}
+	if want := []string{"install", "autoscaling", "keda", "--cluster", "demo", "--dry-run"}; !reflect.DeepEqual(runner.last(), want) {
+		t.Errorf("ran %v, want %v", runner.last(), want)
+	}
+
+	var described describeApplicationOut
+	if errText := call(t, session, "describe_application", map[string]any{"application": "autoscaling-keda"}, &described); errText != "" {
+		t.Errorf("describe_application: %s", errText)
+	}
+
+	// A dash form that matches no listed application is still unknown.
+	if errText := call(t, session, "plan_install", map[string]any{"application": "autoscaling-nope", "cluster": "demo"}, nil); errText == "" {
+		t.Errorf("autoscaling-nope was accepted and ran %v", runner.last())
+	}
+}
+
 // A plan must stay a plan, and a tool must stay inside its command, whatever the caller sends.
 func TestCallsThatMustBeRefused(t *testing.T) {
 	session, runner := connect(t, true)

@@ -25,6 +25,10 @@ for all of them.
 | `kubernetes-object` | the Kubernetes icon of the kind (Deployment, Service, Ingress, Pod). A custom resource is a plain box with its kind | EKS cluster, inside its namespace. An object with no namespace is cluster-wide |
 | `aws-api-call` | the icon of the service that is called, labelled with what is created (`CreateWorkspace` is an Amazon Managed Service for Prometheus workspace) | AWS account |
 | `eks-addon` | EKS add-on box, labelled with the add-on name | EKS cluster, `kube-system` |
+| `external-installer` | one box for the application, labelled with the installer that creates it. Its `steps` say what `eksdemo` adds around it: draw those (a Secret, a model in Amazon Bedrock) and nothing else | EKS cluster, inside its namespace. The AWS service it calls goes outside the VPC |
+
+An `external-installer` installs through the installer of the project itself, so the dry run does not list what
+that installer creates. Say so in the caption, and do not draw Pods or charts from memory.
 
 `serviceAccount` of a role is the link between the two worlds: draw a dashed arrow from the ServiceAccount or the
 workload in the cluster to the IAM role, labelled "assumes (IRSA)" or "assumes (Pod Identity)".

@@ -1,0 +1,14 @@
+
+kagent CLI Installer Dry Run:
+1. Check that the kagent CLI and Helm 3 are on the PATH, that kubectl points to the cluster and that the cluster has a default StorageClass
+2. Create the namespace "kagent" and the Secret "kagent-bedrock" with a short-term Amazon Bedrock API key (12 hours at most)
+3. Run: kagent install --provider Bedrock --namespace kagent --config <file> with these Helm values for the kagent chart:
+
+providers:
+  default: bedrock
+  bedrock:
+    provider: Bedrock
+    model: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    apiKeySecretRef: kagent-bedrock
+    config:
+      region: us-east-2

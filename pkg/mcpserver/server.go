@@ -340,7 +340,18 @@ func commandWords(parent *cobra.Command, name, what, listTool string) ([]string,
 		known[a.Name] = true
 	}
 
-	// An alias or the dash form of a grouped name ("autoscaling-keda") is accepted when cobra resolves it.
+	// The dash form of a grouped name ("autoscaling-keda") is how the documentation writes it. In the command tree
+	// it is a hidden copy of the grouped command, so it is turned into the words of the listed one.
+	if len(words) == 1 && !known[words[0]] {
+		for name := range known {
+			if strings.ReplaceAll(name, " ", "-") == words[0] {
+				words = strings.Fields(name)
+				break
+			}
+		}
+	}
+
+	// An alias is accepted when cobra resolves it to a command that is listed.
 	if !known[strings.Join(words, " ")] {
 		cmd, rest, err := parent.Find(words)
 		if err != nil || cmd == parent || len(rest) > 0 || !cmd.Runnable() || cmd.Hidden {
