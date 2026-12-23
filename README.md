@@ -96,7 +96,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Build | needs a Go module proxy that still caches a dependency whose repository is gone | the dependency is kept in `third_party/`, the build also works with `GOPROXY=direct` |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py), [`scripts/check-images.py`](scripts/check-images.py), [`scripts/check-links.py`](scripts/check-links.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
 
-**Known gap:** [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) lists the chart pins that are behind upstream, 4 of the
+**Known gap:** [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) lists the chart pins that are behind upstream, 2 of the
 51 that the script can resolve on 2026-12-23, and [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md) lists what was run on a real
 cluster and what was not. Bump charts one app at a time and test the install, because `values` keys change between major
 versions.

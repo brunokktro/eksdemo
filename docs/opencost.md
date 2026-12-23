@@ -113,4 +113,8 @@ In the run, nothing was left in the namespace and no ClusterRole or ClusterRoleB
   them, so the total is higher than the bill of an account that has discounts.
 * `--nlb`, `--public` and `--ingress-host` expose the UI the way they do for the other applications of the
   catalog. OpenCost has no login, so keep it behind `kubectl port-forward` unless the load balancer is internal.
+  In a run with `--ingress-host`, the AWS Load Balancer Controller, ExternalDNS and a certificate of
+  `eksdemo create acm-certificate`, the page answered over HTTPS 132 seconds after the install, and port 80
+  redirected to it. ExternalDNS of eksdemo never deletes a record: remove the ones of the Ingress with
+  `eksdemo delete dns-record <name> -z <zone> -A`.
 * The name of the cluster in the reports is the name of the EKS cluster.

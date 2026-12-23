@@ -189,6 +189,40 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store
+
+Three more clusters in us-east-2, all on Kubernetes 1.37, created with the binary of v0.25.0 and deleted at the
+end: `eksdemo-n` (3 x `m5.xlarge`, 941 seconds), `eksdemo-a` (EKS Auto Mode, 822 seconds) and `eksdemo-h`
+(hybrid, 986 seconds). They ran what the run of the morning, in the next section, had left out.
+
+| What | Version | What was checked |
+|---|---|---|
+| A machine joins the hybrid cluster | nodeadm for Kubernetes 1.37, Ubuntu 24.04, Cilium 1.20.6 | With `nodeadm init` as is, the join stopped at `cluster-access-validation`: the role of the hybrid nodes has `eks:DescribeCluster` and not `eks:ListAccessEntries`. With `--skip cluster-access-validation` the machine registered as a node 100 seconds after it started and was `Ready` 38 seconds after Cilium. A Pod ran on it with an address of the Pod network, and `kubectl logs` and `kubectl exec` worked. The network of the test did not route the Pod network back to the VPC, and DNS from that Pod did not answer. `delete cluster` then took 639 seconds and left nothing |
+| `install kagent` on EKS Auto Mode | kagent 1.1.0 | It does not work. The install ended without an error in 187 seconds and the `platform-agent` was not ready 552 seconds later: `golden build failed (GoldenActorCrashed) ... while running runsc create: exit status 128`, four times. The UI answered behind an Ingress written by hand, with an internal load balancer. v0.25.1 refuses the cluster and says why |
+| `install kagent --key-hours 1`, and the key after it expires | kagent 1.1.0, Claude Haiku 4.5 | On node groups: installed in 170 seconds, the agent answered in 10 seconds. 62 minutes later it failed with `AccessDeniedException: Bearer Token has expired`. A second `install kagent` took 128 seconds, wrote a new key in the same Secret and kept the same Pods, and the agent answered again in 9 seconds, with no restart. The key was in the output of neither install. The uninstall left no release, no custom resource definition and no volume |
+| `install opencost --ingress-host` | chart 2.5.37, AWS Load Balancer Controller, ExternalDNS, ACM | The page answered 200 over HTTPS, with the certificate checked, 132 seconds after the install; port 80 answered 301. After the uninstall the load balancer was gone and the namespace empty. The four records of the Ingress stayed in the hosted zone, as ExternalDNS of eksdemo never deletes: `delete dns-record` removed them |
+| `install secrets store-csi-driver` and `example-ascp` | driver 1.6.2, provider 3.2.0 and 4.0.0 | With the driver of v0.25.0 the Pods of the example stayed in `ContainerCreating` for 6 minutes: "serviceAccount.tokens not provided". With the driver of v0.25.1 the secret was mounted, with provider 3.2.0 and with chart 4.0.0 |
+| `install autoscaling vpa` | chart 5.2.3, VPA 1.7.1 | A recommendation of 1168m of CPU for a container that asks for 50m and uses one core, 81 seconds after the install |
+| `delete cluster` with the log collectors installed | `container-insights fluent-bit`, after `aws-fluent-bit` | The delete of v0.25.0 took 633 seconds and deleted the five log groups of the cluster: the one of the control plane, `/aws/fluentbit/<cluster>/application` and `dataplane`, and `/aws/containerinsights/<cluster>/application` and `dataplane`. No stack, instance, volume, VPC, role, policy or log group was left |
+| `get nodes` | v0.25.1 | The nodes of EKS Auto Mode and the hybrid node are listed by their name, and the nodes of a node group keep the `.*` and the footnote with the domain |
+
+Mistakes of the checks, not of `eksdemo`: `aws-fluent-bit` and `container-insights fluent-bit` were installed
+together, and the second one could not open port 2020 on the host network until the first was removed; a check
+for "no record left" counted the validation record of the certificate, which `delete acm-certificate` keeps;
+the first try of chart 4.0.0 of the provider had no run of the pin beside it, so it could not tell the chart
+from the driver; a script was edited while it ran and wrote a line that was not a measurement. The test network
+of the hybrid node was made three times: the first hit the limit of five VPCs of the Region, and the second
+passed the output of `nodeadm` through a filter that failed.
+
+Not validated:
+
+* The recommendation of resource optimization after 12 hours, on Kubernetes 1.37. It was measured on Kubernetes
+  1.36 on 2026-12-12 (below).
+* Kimi-K2 and the other models of hundreds of billions of parameters: described in
+  [llm-inference.md](llm-inference.md#the-large-models), not run.
+* A hybrid node with the Pod network routed to the VPC, and more than one hybrid node.
+* kagent on Bottlerocket node groups: only EKS Auto Mode was measured.
+
 ## Validated on 2026-12-23: every demo again on Kubernetes 1.37, OpenCost, kagent, LLM inference, 21 chart bumps
 
 Three clusters in us-east-2, created with `eksdemo` and deleted at the end, all on Kubernetes 1.37. `eksdemo-n`:
@@ -308,14 +342,11 @@ Mistakes of the checks, not of `eksdemo`, kept here so that they are not repeate
 node" found the `system` node of Auto Mode; an install started seconds after the uninstall of the same
 namespace had its Service deleted with the namespace. Each one was run again with the check corrected.
 
-Not validated in this run:
-
-* The recommendation of resource optimization after 12 hours, and a machine joining the hybrid cluster.
-* Kimi-K2 and the other models of hundreds of billions of parameters: described in
-  [llm-inference.md](llm-inference.md#the-large-models), not run.
-* kagent with a second key after the first one expired, and kagent on EKS Auto Mode.
-* OpenCost and kagent behind an Ingress.
-* `secrets-store-csi-driver-provider-aws` stays on chart 3.2.0: 4.0.0 is a major version and was not tried.
+Not validated in this run, and run later the same day (the section before this one): a machine joining the
+hybrid cluster, kagent with a second key and on EKS Auto Mode, OpenCost behind an Ingress, and chart 4.0.0 of
+`secrets-store-csi-driver-provider-aws`. Still not run: the recommendation of resource optimization after 12
+hours on Kubernetes 1.37, and Kimi-K2 and the other models of hundreds of billions of parameters, described in
+[llm-inference.md](llm-inference.md#the-large-models).
 
 ## Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37
 

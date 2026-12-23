@@ -45,8 +45,19 @@ aws cloudformation describe-stacks --stack-name eksctl-hybrid-demo-cluster \
 4. On each machine, install `nodeadm`, create a Systems Manager hybrid activation for the role above and join the
    cluster. Follow [Connect hybrid nodes](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-join.html).
 
+   The role has `eks:DescribeCluster` and not `eks:ListAccessEntries`, so join with the flag that the
+   [user guide](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-creds.html) names for that case:
+
+   ```
+   nodeadm init -c file://nodeConfig.yaml --skip cluster-access-validation
+   ```
+
+   Without the flag, `nodeadm init` stops at `cluster-access-validation` with
+   `not authorized to perform: eks:ListAccessEntries`.
+
 5. Install a CNI for the hybrid nodes. The Amazon VPC CNI does not run on them; Cilium and Calico are supported.
    See [Configure a CNI for hybrid nodes](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-cni.html).
+   Until then the node is `NotReady`.
 
 6. Check the nodes.
 
@@ -55,6 +66,14 @@ kubectl get nodes -L eks.amazonaws.com/compute-type
 ```
 
 Hybrid nodes report the compute type `hybrid`.
+
+In a run on Kubernetes 1.37, an Ubuntu 24.04 machine in a network of its own (10.80.0.0/16, reached from the VPC
+of the cluster) registered as a node 100 seconds after it started. It was `Ready` 38 seconds after Cilium 1.20.6
+was installed for the nodes of compute type `hybrid`, with the Pod network 10.85.0.0/16. A Pod ran on it with an
+address of that network, and `kubectl logs` and `kubectl exec` worked. `eksdemo get nodes` lists it with the type
+`hybrid`. The network of that run did not route the Pod network back to the VPC, and DNS from that Pod did not
+answer: route both remote networks, as the
+[networking prerequisites](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-networking.html) ask.
 
 ## Clean up
 

@@ -3,6 +3,35 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.25.1
+
+Released on 2026-12-23. What the validation of v0.25.0 had left out was run on Kubernetes 1.37: a machine that
+joins the hybrid cluster, kagent on EKS Auto Mode and with a key that expires, OpenCost behind an Ingress, a
+`delete cluster` with the log collectors installed, and the newest chart of the AWS provider of the Secrets
+Store CSI Driver. It found three defects, fixed here. See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Fixed
+
+- `install secrets store-csi-driver`: the driver now asks Kubernetes for the tokens of the Pod (`tokenRequests`
+  with the audiences `sts.amazonaws.com` and `pods.eks.amazonaws.com`). Without them the AWS provider 3.2.0
+  could not mount a secret: the Pods of `example-ascp` stayed in `ContainerCreating` with
+  "serviceAccount.tokens not provided - ensure tokenRequests is configured in CSIDriver spec".
+- `install kagent` stops on a cluster that runs EKS Auto Mode and says why. The agents of kagent 1.1.0 run in
+  gVisor sandboxes, which do not start on the nodes of Auto Mode: the install ended without an error and the
+  agents never got ready.
+- `get nodes` printed the nodes of EKS Auto Mode and the hybrid nodes, whose names have no domain, with a `.*`
+  at the end and a footnote that gave the name of a node as the domain.
+
+### Changed
+
+- `secrets store-csi-driver-provider-aws`: chart 4.0.0 (4.0.0), run with `example-ascp`.
+- `autoscaling vpa`: chart 5.2.3 (1.7.1), run with a recommendation for a Deployment.
+- [docs/hybrid-nodes.md](docs/hybrid-nodes.md): the role of the hybrid nodes has no `eks:ListAccessEntries`, so
+  `nodeadm init` needs `--skip cluster-access-validation`. The tutorial says it, with what a run measured.
+- [docs/kagent.md](docs/kagent.md): the cluster needs node groups, and how to renew the key.
+- [docs/opencost.md](docs/opencost.md): what a run with `--ingress-host` measured, and how to remove its records.
+
 ## v0.25.0
 
 Released on 2026-12-23. Three demos more, for cost and for AI on the cluster, the MCP server describes the
