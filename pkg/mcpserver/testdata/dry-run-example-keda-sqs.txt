@@ -1,0 +1,140 @@
+Creating 3 dependencies for example-keda-sqs
+Creating dependency: check-for-keda
+
+Check Resource Manager Dry Run:
+Will check for:  KEDA
+Check performs a List operaton on Group: "keda.sh", Resource: "scaledobjects", Version: "v1alpha1"
+Creating dependency: keda-sqs-queue
+
+CloudFormation Resource Manager Dry Run:
+Stack name "eksdemo-demo-keda-sqs-queue" template:
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Queue of the KEDA example of eksdemo
+Resources:
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: eksdemo-keda-demo
+      MessageRetentionPeriod: 3600
+      SqsManagedSseEnabled: true
+
+Creating dependency: keda-sqs-worker-irsa
+
+Eksctl Resource Manager Dry Run:
+eksctl create iamserviceaccount -f - --approve
+---
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: demo
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.25.0
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: worker
+      namespace: keda-sqs
+    roleName: eksdemo.us-east-2.demo.keda-sqs.worker
+    roleOnly: true
+    attachPolicy:      
+      Version: "2012-10-17"
+      Statement:
+      - Effect: Allow
+        Action:
+        - sqs:ReceiveMessage
+        - sqs:DeleteMessage
+        - sqs:GetQueueAttributes
+        Resource: "arn:aws:sqs:us-east-2:123456789012:eksdemo-keda-demo"
+      
+
+Manifest Installer Dry Run:
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: worker
+  namespace: keda-sqs
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.keda-sqs.worker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: keda-sqs
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      serviceAccountName: worker
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: worker
+        image: public.ecr.aws/aws-cli/aws-cli:2.43.7
+        env:
+        - name: QUEUE_URL
+          value: https://sqs.us-east-2.amazonaws.com/123456789012/eksdemo-keda-demo
+        - name: AWS_REGION
+          value: us-east-2
+        - name: WORK_SECONDS
+          value: "2"
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "worker started, waiting for messages"
+          while true; do
+            handle=$(aws sqs receive-message --queue-url "$QUEUE_URL" --wait-time-seconds 10 \
+              --query 'Messages[0].ReceiptHandle' --output text)
+            if [ -n "$handle" ] && [ "$handle" != "None" ]; then
+              echo "processing a message"
+              sleep "$WORK_SECONDS"
+              aws sqs delete-message --queue-url "$QUEUE_URL" --receipt-handle "$handle"
+            fi
+          done
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: aws
+  namespace: keda-sqs
+spec:
+  podIdentity:
+    provider: aws
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  namespace: keda-sqs
+spec:
+  scaleTargetRef:
+    name: worker
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  pollingInterval: 5
+  cooldownPeriod: 30
+  triggers:
+  - type: aws-sqs-queue
+    authenticationRef:
+      name: aws
+    metadata:
+      queueURL: https://sqs.us-east-2.amazonaws.com/123456789012/eksdemo-keda-demo
+      queueLength: "5"
+      awsRegion: us-east-2
+

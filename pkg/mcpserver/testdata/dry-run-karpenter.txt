@@ -1,0 +1,440 @@
+Creating 4 dependencies for karpenter
+Creating dependency: ec2-spot-service-linked-role
+Service Linked Role "AWSServiceRoleForEC2Spot" already exists
+Creating dependency: karpenter-irsa
+
+Eksctl Resource Manager Dry Run:
+eksctl create iamserviceaccount -f - --approve
+---
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: demo
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.25.0
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: karpenter
+      namespace: karpenter
+    roleName: eksdemo.us-east-2.demo.karpenter.karpenter
+    roleOnly: true
+    attachPolicy:      
+      Version: "2012-10-17"
+      Statement:
+      - Sid: AllowScopedEC2InstanceAccessActions
+        Effect: Allow
+        Resource:
+        - arn:aws:ec2:us-east-2::image/*
+        - arn:aws:ec2:us-east-2::snapshot/*
+        - arn:aws:ec2:us-east-2:*:security-group/*
+        - arn:aws:ec2:us-east-2:*:subnet/*
+        Action:
+        - ec2:RunInstances
+        - ec2:CreateFleet
+      - Sid: AllowScopedEC2LaunchTemplateAccessActions
+        Effect: Allow
+        Resource: arn:aws:ec2:us-east-2:*:launch-template/*
+        Action:
+        - ec2:RunInstances
+        - ec2:CreateFleet
+        Condition:
+          StringEquals:
+            aws:ResourceTag/kubernetes.io/cluster/demo: owned
+          StringLike:
+            aws:ResourceTag/karpenter.sh/nodepool: "*"
+      - Sid: AllowScopedEC2InstanceActionsWithTags
+        Effect: Allow
+        Resource:
+        - arn:aws:ec2:us-east-2:*:fleet/*
+        - arn:aws:ec2:us-east-2:*:instance/*
+        - arn:aws:ec2:us-east-2:*:volume/*
+        - arn:aws:ec2:us-east-2:*:network-interface/*
+        - arn:aws:ec2:us-east-2:*:launch-template/*
+        - arn:aws:ec2:us-east-2:*:spot-instances-request/*
+        Action:
+        - ec2:RunInstances
+        - ec2:CreateFleet
+        - ec2:CreateLaunchTemplate
+        Condition:
+          StringEquals:
+            aws:RequestTag/kubernetes.io/cluster/demo: owned
+            aws:RequestTag/eks:eks-cluster-name: demo
+          StringLike:
+            aws:RequestTag/karpenter.sh/nodepool: "*"
+      - Sid: AllowScopedResourceCreationTagging
+        Effect: Allow
+        Resource:
+        - arn:aws:ec2:us-east-2:*:fleet/*
+        - arn:aws:ec2:us-east-2:*:instance/*
+        - arn:aws:ec2:us-east-2:*:volume/*
+        - arn:aws:ec2:us-east-2:*:network-interface/*
+        - arn:aws:ec2:us-east-2:*:launch-template/*
+        - arn:aws:ec2:us-east-2:*:spot-instances-request/*
+        Action: ec2:CreateTags
+        Condition:
+          StringEquals:
+            aws:RequestTag/kubernetes.io/cluster/demo: owned
+            aws:RequestTag/eks:eks-cluster-name: demo
+            ec2:CreateAction:
+            - RunInstances
+            - CreateFleet
+            - CreateLaunchTemplate
+          StringLike:
+            aws:RequestTag/karpenter.sh/nodepool: "*"
+      - Sid: AllowScopedResourceTagging
+        Effect: Allow
+        Resource: arn:aws:ec2:us-east-2:*:instance/*
+        Action: ec2:CreateTags
+        Condition:
+          StringEquals:
+            aws:ResourceTag/kubernetes.io/cluster/demo: owned
+          StringLike:
+            aws:ResourceTag/karpenter.sh/nodepool: "*"
+          StringEqualsIfExists:
+            aws:RequestTag/eks:eks-cluster-name: demo
+          ForAllValues:StringEquals:
+            aws:TagKeys:
+            - eks:eks-cluster-name
+            - karpenter.sh/nodeclaim
+            - Name
+      - Sid: AllowScopedDeletion
+        Effect: Allow
+        Resource:
+        - arn:aws:ec2:us-east-2:*:instance/*
+        - arn:aws:ec2:us-east-2:*:launch-template/*
+        Action:
+        - ec2:TerminateInstances
+        - ec2:RebootInstances
+        - ec2:DeleteLaunchTemplate
+        Condition:
+          StringEquals:
+            aws:ResourceTag/kubernetes.io/cluster/demo: owned
+          StringLike:
+            aws:ResourceTag/karpenter.sh/nodepool: "*"
+      - Sid: AllowRegionalReadActions
+        Effect: Allow
+        Resource: "*"
+        Action:
+        - ec2:DescribeCapacityReservations
+        - ec2:DescribeImages
+        - ec2:DescribeInstances
+        - ec2:DescribeInstanceStatus
+        - ec2:DescribeInstanceTypeOfferings
+        - ec2:DescribeInstanceTypes
+        - ec2:DescribeLaunchTemplates
+        - ec2:DescribePlacementGroups
+        - ec2:DescribeSecurityGroups
+        - ec2:DescribeSpotPriceHistory
+        - ec2:DescribeSubnets
+        Condition:
+          StringEquals:
+            aws:RequestedRegion: "us-east-2"
+      - Sid: AllowSSMReadActions
+        Effect: Allow
+        Resource: arn:aws:ssm:us-east-2::parameter/aws/service/*
+        Action:
+        - ssm:GetParameter
+      - Sid: AllowPricingReadActions
+        Effect: Allow
+        Resource: "*"
+        Action:
+        - pricing:GetProducts
+      - Sid: AllowInterruptionQueueActions
+        Effect: Allow
+        Resource: arn:aws:sqs:us-east-2:123456789012:karpenter-demo
+        Action:
+        - sqs:DeleteMessage
+        - sqs:GetQueueUrl
+        - sqs:ReceiveMessage
+      - Sid: AllowPassingInstanceRole
+        Effect: Allow
+        Resource: arn:aws:iam::123456789012:role/KarpenterNodeRole-demo
+        Action: iam:PassRole
+        Condition:
+          StringEquals:
+            iam:PassedToService:
+            - ec2.amazonaws.com
+            - ec2.amazonaws.com.cn
+      - Sid: AllowScopedInstanceProfileCreationActions
+        Effect: Allow
+        Resource: arn:aws:iam::123456789012:instance-profile/*
+        Action:
+        - iam:CreateInstanceProfile
+        Condition:
+          StringEquals:
+            aws:RequestTag/kubernetes.io/cluster/demo: owned
+            aws:RequestTag/eks:eks-cluster-name: demo
+            aws:RequestTag/topology.kubernetes.io/region: "us-east-2"
+          StringLike:
+            aws:RequestTag/karpenter.k8s.aws/ec2nodeclass: "*"
+      - Sid: AllowScopedInstanceProfileTagActions
+        Effect: Allow
+        Resource: arn:aws:iam::123456789012:instance-profile/*
+        Action:
+        - iam:TagInstanceProfile
+        Condition:
+          StringEquals:
+            aws:ResourceTag/kubernetes.io/cluster/demo: owned
+            aws:ResourceTag/topology.kubernetes.io/region: "us-east-2"
+            aws:RequestTag/kubernetes.io/cluster/demo: owned
+            aws:RequestTag/eks:eks-cluster-name: demo
+            aws:RequestTag/topology.kubernetes.io/region: "us-east-2"
+          StringLike:
+            aws:ResourceTag/karpenter.k8s.aws/ec2nodeclass: "*"
+            aws:RequestTag/karpenter.k8s.aws/ec2nodeclass: "*"
+      - Sid: AllowScopedInstanceProfileActions
+        Effect: Allow
+        Resource: arn:aws:iam::123456789012:instance-profile/*
+        Action:
+        - iam:AddRoleToInstanceProfile
+        - iam:RemoveRoleFromInstanceProfile
+        - iam:DeleteInstanceProfile
+        Condition:
+          StringEquals:
+            aws:ResourceTag/kubernetes.io/cluster/demo: owned
+            aws:ResourceTag/topology.kubernetes.io/region: "us-east-2"
+          StringLike:
+            aws:ResourceTag/karpenter.k8s.aws/ec2nodeclass: "*"
+      - Sid: AllowInstanceProfileReadActions
+        Effect: Allow
+        Resource: arn:aws:iam::123456789012:instance-profile/*
+        Action: iam:GetInstanceProfile
+      - Sid: AllowUnscopedInstanceProfileListAction
+        Effect: Allow
+        Resource: "*"
+        Action: iam:ListInstanceProfiles
+      - Sid: AllowZonalShiftStatusReadOnly
+        Effect: Allow
+        Resource: "*"
+        Action: arc-zonal-shift:GetManagedResource
+        Condition:
+          StringEquals:
+            arc-zonal-shift:ResourceIdentifier: arn:aws:eks:us-east-2:123456789012:cluster/demo
+      - Sid: AllowAPIServerEndpointDiscovery
+        Effect: Allow
+        Resource: arn:aws:eks:us-east-2:123456789012:cluster/demo
+        Action: eks:DescribeCluster
+      
+Creating dependency: karpenter-node-role
+
+CloudFormation Resource Manager Dry Run:
+Stack name "eksdemo-demo-karpenter-node-role" template:
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Resources used by https://github.com/aws/karpenter
+Parameters:
+  ClusterName:
+    Type: String
+    Description: "EKS cluster name"
+    Default: "demo"
+Resources:
+  KarpenterNodeRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      RoleName: !Sub "KarpenterNodeRole-${ClusterName}"
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                !Sub "ec2.${AWS::URLSuffix}"
+            Action:
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKS_CNI_Policy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  # Lets the nodes that Karpenter launches join the cluster. It takes the place of the entry that used to be
+  # written to the aws-auth ConfigMap, which EKS deprecated in favor of access entries.
+  KarpenterNodeAccessEntry:
+    Type: "AWS::EKS::AccessEntry"
+    Properties:
+      ClusterName: !Ref ClusterName
+      PrincipalArn: !GetAtt KarpenterNodeRole.Arn
+      Type: EC2_LINUX
+
+Creating dependency: karpenter-sqs-queue
+
+CloudFormation Resource Manager Dry Run:
+Stack name "eksdemo-demo-karpenter-sqs-queue" template:
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Resources used by https://github.com/aws/karpenter
+Resources:
+  KarpenterInterruptionQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: karpenter-demo
+      MessageRetentionPeriod: 300
+      SqsManagedSseEnabled: true
+  KarpenterInterruptionQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref KarpenterInterruptionQueue
+      PolicyDocument:
+        Id: EC2InterruptionPolicy
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - events.amazonaws.com
+                - sqs.amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt KarpenterInterruptionQueue.Arn
+          - Sid: DenyHTTP
+            Effect: Deny
+            Action: sqs:*
+            Resource: !GetAtt KarpenterInterruptionQueue.Arn
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+            Principal: "*"
+  ScheduledChangeRule:
+    Type: 'AWS::Events::Rule'
+    Properties:
+      Name: karpenter-demo-ScheduledChange
+      EventPattern:
+        source:
+          - aws.health
+        detail-type:
+          - AWS Health Event
+      Targets:
+        - Id: KarpenterInterruptionQueueTarget
+          Arn: !GetAtt KarpenterInterruptionQueue.Arn
+  SpotInterruptionRule:
+    Type: 'AWS::Events::Rule'
+    Properties:
+      Name: karpenter-demo-SpotInterruption
+      EventPattern:
+        source:
+          - aws.ec2
+        detail-type:
+          - EC2 Spot Instance Interruption Warning
+      Targets:
+        - Id: KarpenterInterruptionQueueTarget
+          Arn: !GetAtt KarpenterInterruptionQueue.Arn
+  RebalanceRule:
+    Type: 'AWS::Events::Rule'
+    Properties:
+      Name: karpenter-demo-Rebalance
+      EventPattern:
+        source:
+          - aws.ec2
+        detail-type:
+          - EC2 Instance Rebalance Recommendation
+      Targets:
+        - Id: KarpenterInterruptionQueueTarget
+          Arn: !GetAtt KarpenterInterruptionQueue.Arn
+  InstanceStateChangeRule:
+    Type: 'AWS::Events::Rule'
+    Properties:
+      Name: karpenter-demo-InstanceStateChange
+      EventPattern:
+        source:
+          - aws.ec2
+        detail-type:
+          - EC2 Instance State-change Notification
+      Targets:
+        - Id: KarpenterInterruptionQueueTarget
+          Arn: !GetAtt KarpenterInterruptionQueue.Arn
+
+
+Helm Installer Dry Run:
++---------------------+------------------------------------------+
+| Application Version | 1.15.4                                   |
+| Chart Version       | 1.15.4                                   |
+| Chart Repository    | oci://public.ecr.aws/karpenter/karpenter |
+| Chart Name          | karpenter                                |
+| Release Name        | karpenter                                |
+| Namespace           | karpenter                                |
+| Wait                | true                                     |
++---------------------+------------------------------------------+
+Set Values: []
+Values File:
+---
+serviceAccount:
+  name: karpenter
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.karpenter.karpenter
+replicas: 1
+controller:
+  image:
+    tag: 1.15.4
+  resources:
+    requests:
+      cpu: "1"
+      memory: "1Gi"
+settings:
+  clusterName: demo
+  interruptionQueue: karpenter-demo
+  featureGates:
+    # -- spotToSpotConsolidation is ALPHA and is disabled by default.
+    # Setting this to true will enable spot replacement consolidation for both single and multi-node consolidation.
+    spotToSpotConsolidation: false
+
+Creating 1 post-install resources for karpenter
+Creating post-install resource: karpenter-default-nodepool
+
+Kubernetes Resource Manager Dry Run:
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  template:
+    spec:
+      requirements:
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64"]
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand", "spot"]
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["c", "m", "r"]
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["2"]
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+      expireAfter: 720h
+  limits:
+    cpu: 1000
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+---
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  amiFamily: AL2023
+  role: KarpenterNodeRole-demo
+  subnetSelectorTerms:
+    - tags:
+        Name: eksctl-demo-cluster/SubnetPrivate*
+  securityGroupSelectorTerms:
+    - tags:
+        aws:eks:cluster-name: demo
+  tags:
+    eksdemo.io/version: 0.25.0
+  amiSelectorTerms:
+    - id: ami-0449c5f838b56e196
+    - id: ami-007b1a9a58b18b642

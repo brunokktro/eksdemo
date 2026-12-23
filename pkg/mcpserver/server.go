@@ -7,7 +7,8 @@
 // The tools come in three groups:
 //
 //   - read: the catalog of applications, and `eksdemo get`
-//   - plan: `eksdemo install` and `eksdemo create cluster` with --dry-run, which print what they would do
+//   - plan: `eksdemo install` and `eksdemo create cluster` with --dry-run, which print what they would do, and
+//     describe_architecture, which reads that plan into components to draw
 //   - change: install, uninstall, create cluster and delete cluster, registered only when the server is started
 //     with changes allowed. They run in the background and return a job id.
 package mcpserver
@@ -160,6 +161,8 @@ func New(o Options) (*mcp.Server, error) {
 		Annotations: readOnly,
 	}, s.planCreateCluster)
 
+	s.addArchitecture(srv)
+
 	if o.AllowChanges {
 		s.addChangeTools(srv)
 	}
@@ -170,7 +173,8 @@ func New(o Options) (*mcp.Server, error) {
 func instructions(allowChanges bool) string {
 	text := "eksdemo creates Amazon EKS clusters for demos and installs applications on them. " +
 		"Use list_applications and describe_application to find an application and its flags, get to read what " +
-		"exists, and plan_install or plan_create_cluster to see what a command would do before it runs. "
+		"exists, and plan_install or plan_create_cluster to see what a command would do before it runs. " +
+		"To draw what an application creates, call describe_architecture and follow its guide. "
 
 	if allowChanges {
 		return text + "The tools that change things (create_cluster, delete_cluster, install_application, " +

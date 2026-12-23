@@ -48,7 +48,7 @@ func TestLiveReadAndPlan(t *testing.T) {
 
 	names := toolNames(t, session)
 	t.Logf("tools: %v", names)
-	if len(names) != 6 || names["create_cluster"] {
+	if len(names) != 7 || names["create_cluster"] {
 		t.Fatalf("a server without --allow-changes offers: %v", names)
 	}
 

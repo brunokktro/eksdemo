@@ -149,13 +149,13 @@ func TestChangeToolsNeedTheFlag(t *testing.T) {
 
 	readOnly, _ := connect(t, false)
 	names := toolNames(t, readOnly)
-	for _, want := range []string{"list_applications", "describe_application", "list_resources", "get", "plan_install", "plan_create_cluster"} {
+	for _, want := range []string{"list_applications", "describe_application", "list_resources", "get", "plan_install", "plan_create_cluster", "describe_architecture"} {
 		if !names[want] {
 			t.Errorf("read-only server lacks %s: %v", want, names)
 		}
 	}
-	if len(names) != 6 {
-		t.Errorf("read-only server offers %d tools, want 6: %v", len(names), names)
+	if len(names) != 7 {
+		t.Errorf("read-only server offers %d tools, want 7: %v", len(names), names)
 	}
 	for _, tool := range changeTools {
 		if names[tool] {

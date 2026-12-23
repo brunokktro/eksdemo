@@ -44,7 +44,7 @@ agent runs in, the same ones `eksdemo` uses in your terminal.
 
 ## What the agent can do
 
-The server starts read-only. It offers six tools, and none of them changes anything:
+The server starts read-only. It offers seven tools, and none of them changes anything:
 
 | Tool | What it does |
 |---|---|
@@ -54,13 +54,44 @@ The server starts read-only. It offers six tools, and none of them changes anyth
 | `get` | `eksdemo get <resource>` as JSON: clusters, nodes, load balancers, IAM roles and the other get commands |
 | `plan_install` | `eksdemo install <application> --dry-run`: the IAM roles, the Helm chart and values or the manifests it would create |
 | `plan_create_cluster` | `eksdemo create cluster <name> --dry-run`: the `eksctl` configuration it would use |
+| `describe_architecture` | What an install would create, as components to draw: IAM roles with the AWS services they reach, CloudFormation stacks with their resource types, Helm releases, Kubernetes objects and AWS API calls, plus a guide to draw them |
 
 Things to ask the agent, with the server connected:
 
 * "Which applications does eksdemo have for autoscaling?"
 * "What is running on the cluster demo? How many nodes, of which instance types?"
 * "Show me what installing Karpenter on the cluster demo would create."
-* "What would an EKS Auto Mode cluster on Kubernetes 1.36 look like?"
+* "What would an EKS Auto Mode cluster on Kubernetes 1.37 look like?"
+* "Draw the architecture of Karpenter on the cluster demo."
+
+## Draw the architecture of an application
+
+`describe_architecture` reads the same plan as `plan_install` and returns it as a list of components, so that the
+agent draws what the install creates and not what it guesses. For Karpenter on a cluster named `demo` the list
+starts like this:
+
+```json
+{"type": "iam-role", "name": "eksdemo.us-east-2.demo.karpenter.karpenter", "serviceAccount": "karpenter/karpenter",
+ "awsServices": ["ec2", "eks", "iam", "pricing", "sqs", "ssm"], "step": "karpenter-irsa"}
+{"type": "cloudformation-stack", "name": "eksdemo-demo-karpenter-node-role",
+ "resourceTypes": ["AWS::IAM::Role", "AWS::EKS::AccessEntry"], "step": "karpenter-node-role"}
+{"type": "cloudformation-stack", "name": "eksdemo-demo-karpenter-sqs-queue",
+ "resourceTypes": ["AWS::SQS::Queue", "AWS::SQS::QueuePolicy", "AWS::Events::Rule"], "step": "karpenter-sqs-queue"}
+{"type": "helm-release", "name": "karpenter", "namespace": "karpenter", "chart": "karpenter 1.15.4"}
+{"type": "kubernetes-object", "name": "default", "kind": "NodePool", "step": "karpenter-default-nodepool"}
+{"type": "kubernetes-object", "name": "default", "kind": "EC2NodeClass", "step": "karpenter-default-nodepool"}
+```
+
+The result also carries a guide, in Markdown, that says how to turn the components into an AWS architecture
+diagram: which shape each component is, how the groups nest (AWS Cloud, Region, VPC, EKS cluster, namespace), the
+direction of the flow, and the rule that colour never carries a meaning alone. The agent draws with the diagram
+tool it has, for example a draw.io or an AWS diagram MCP server, or Mermaid.
+
+The same guide is the MCP prompt `draw_architecture`, with the arguments `application` and `cluster`, for the
+agents that show the prompts of a server as commands.
+
+The Kubernetes objects inside a Helm chart are not in the list: the release stands for them. The guide is the file
+[`pkg/mcpserver/architecture_guide.md`](https://github.com/brunokktro/eksdemo/blob/main/pkg/mcpserver/architecture_guide.md).
 
 ## Allow changes
 

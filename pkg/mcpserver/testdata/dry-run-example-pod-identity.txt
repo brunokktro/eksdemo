@@ -1,0 +1,133 @@
+Creating 3 dependencies for example-pod-identity
+Creating dependency: pod-identity-agent
+
+EKS Pod Identity Agent Dry Run:
+Will create the EKS add-on "eks-pod-identity-agent" unless the cluster has it or runs EKS Auto Mode
+Creating dependency: pod-identity-role
+
+CloudFormation Resource Manager Dry Run:
+Stack name "eksdemo-demo-pod-identity-role" template:
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: IAM role of the EKS Pod Identity example of eksdemo
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: eksdemo-demo-pod-identity
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: pods.eks.amazonaws.com
+          Action:
+          - sts:AssumeRole
+          - sts:TagSession
+      Policies:
+      - PolicyName: describe-availability-zones
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+          - Effect: Allow
+            Action: ec2:DescribeAvailabilityZones
+            Resource: "*"
+
+Creating dependency: pod-identity-association
+
+EKS Pod Identity Association Dry Run:
+EKS API Call "CreatePodIdentityAssociation" with request parameters:
+clusterName: "demo"
+namespace: "pod-identity"
+serviceAccount: "with-identity"
+roleArn: "arn:aws:iam::123456789012:role/eksdemo-demo-pod-identity"
+
+Manifest Installer Dry Run:
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: with-identity
+  namespace: pod-identity
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: with-identity
+  namespace: pod-identity
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: with-identity
+  template:
+    metadata:
+      labels:
+        app: with-identity
+    spec:
+      serviceAccountName: with-identity
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: aws
+        image: public.ecr.aws/aws-cli/aws-cli:2.43.7
+        env:
+        - name: AWS_REGION
+          value: us-east-2
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            echo "who am I:  $(aws sts get-caller-identity --query Arn --output text 2>&1 | tail -1)"
+            echo "the zones: $(aws ec2 describe-availability-zones --query 'AvailabilityZones[].ZoneName' --output text 2>&1 | tail -1 | cut -c1-150)"
+            sleep 30
+          done
+        resources:
+          requests:
+            cpu: 20m
+            memory: 96Mi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: without-identity
+  namespace: pod-identity
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: without-identity
+  namespace: pod-identity
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: without-identity
+  template:
+    metadata:
+      labels:
+        app: without-identity
+    spec:
+      serviceAccountName: without-identity
+      terminationGracePeriodSeconds: 2
+      containers:
+      - name: aws
+        image: public.ecr.aws/aws-cli/aws-cli:2.43.7
+        env:
+        - name: AWS_REGION
+          value: us-east-2
+        command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            echo "who am I:  $(aws sts get-caller-identity --query Arn --output text 2>&1 | tail -1)"
+            echo "the zones: $(aws ec2 describe-availability-zones --query 'AvailabilityZones[].ZoneName' --output text 2>&1 | tail -1 | cut -c1-150)"
+            sleep 30
+          done
+        resources:
+          requests:
+            cpu: 20m
+            memory: 96Mi
+

@@ -1,0 +1,163 @@
+Creating 3 dependencies for kube-prometheus-stack-amp
+Creating dependency: prometheus-amp-irsa
+
+Eksctl Resource Manager Dry Run:
+eksctl create iamserviceaccount -f - --approve
+---
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: demo
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.25.0
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: prometheus-prometheus
+      namespace: monitoring
+    roleName: eksdemo.us-east-2.demo.monitoring.prometheus-prometheus
+    roleOnly: true
+    attachPolicy:      
+      Version: "2012-10-17"
+      Statement:
+      - Effect: Allow
+        Action:
+        - aps:RemoteWrite
+        - aps:GetSeries
+        - aps:GetLabels
+        - aps:GetMetricMetadata
+        Resource: "*"
+      
+Creating dependency: grafana-amp-irsa
+
+Eksctl Resource Manager Dry Run:
+eksctl create iamserviceaccount -f - --approve
+---
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: demo
+  region: us-east-2
+  tags:
+    eksdemo.io/version: 0.25.0
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: prometheus-grafana
+      namespace: monitoring
+    roleName: eksdemo.us-east-2.demo.monitoring.prometheus-grafana
+    roleOnly: true
+    attachPolicyARNs:
+    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
+Creating dependency: amazon-managed-prometheus-workspace
+
+AMP Resource Manager Dry Run:
+Amazon Managed Service for Prometheus API Call "CreateWorkspace" with request parameters:
+alias: "demo-kube-prometheus"
+
+Helm Installer Dry Run:
++---------------------+----------------------------------------------------+
+| Application Version | v0.95.2                                            |
+| Chart Version       | 96.2.1                                             |
+| Chart Repository    | https://prometheus-community.github.io/helm-charts |
+| Chart Name          | kube-prometheus-stack                              |
+| Release Name        | kube-prometheus-stack-amp                          |
+| Namespace           | monitoring                                         |
+| Wait                | false                                              |
++---------------------+----------------------------------------------------+
+Set Values: []
+Values File:
+---
+fullnameOverride: prometheus
+defaultRules:
+  rules:
+    alertmanager: false
+alertmanager:
+  enabled: false
+grafana:
+  fullnameOverride: grafana
+  serviceAccount:
+    name: prometheus-grafana
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.monitoring.prometheus-grafana
+  sidecar:
+    datasources:
+      defaultDatasourceEnabled: false
+  additionalDataSources:
+  - name: Amazon Managed Service for Prometheus
+    type: prometheus
+    url: <-amp_endpoint_url_will_go_here->
+    access: proxy
+    isDefault: true
+    jsonData:
+      sigV4Auth: true
+      sigV4AuthType: default
+      sigV4Region: us-east-2
+    timeInterval: 30s
+  service:
+    annotations:
+      {}
+    type: ClusterIP
+  # Temporary fix for issue: https://github.com/prometheus-community/helm-charts/issues/1867
+  # Note the "serviceMonitorSelectorNilUsesHelmValues: false" below also resolves the issue
+  serviceMonitor:
+    labels:
+      release: kube-prometheus-stack-amp
+  adminPassword: x
+  grafana.ini:
+    auth:
+      sigv4_auth_enabled: true
+kubeControllerManager:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kube-state-metrics:
+  fullnameOverride: kube-state-metrics
+prometheus-node-exporter:
+  fullnameOverride: node-exporter
+prometheusOperator:
+  image:
+    tag: v0.95.2
+prometheus:
+  serviceAccount:
+    name: prometheus-prometheus
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.monitoring.prometheus-prometheus
+  prometheusSpec:
+    # selects ServiceMonitors without the "release: kube-prometheus-stack-amp" label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    remoteWrite:
+    - url: <-amp_endpoint_url_will_go_here->api/v1/remote_write
+      sigv4:
+        region: us-east-2
+      queueConfig:
+        maxSamplesPerSend: 1000
+        maxShards: 200
+        capacity: 2500
+    remoteWriteDashboards: true
+cleanPrometheusOperatorObjectNames: true
+
+Helm Installer Post Render Kustomize Dry Run:
+---
+resources:
+- manifest.yaml
+patches:
+# Delete the AlertManager dashboard as it's disabled
+- patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: needed-but-not-used
+  target:
+    name: ".*alertmanager-overview$"
+
