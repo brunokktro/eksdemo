@@ -276,8 +276,128 @@ def figure_kro_ack():
     f.save()
 
 
+# The three figures below were drawn from the components that the MCP tool `describe_architecture` returns for each
+# application, following the guide the tool returns with them (pkg/mcpserver/architecture_guide.md): only what the
+# components say, groups nested the AWS way, numbered steps and a legend, never colour alone.
+DARK, GREY, BLUE = "#232F3E", "#545B64", "#147EBA"
+ACCOUNT = GROUP.format(gr="group_aws_cloud", stroke=DARK, dashed=0, bold=0)
+CLUSTER = GROUP.format(gr="group_eks_cluster", stroke="#ED7100", dashed=0, bold=0)
+NAMESPACE = BOX.format(fill="#F4F8FF", stroke="#326CE5", dashed=1)
+WHITE = BOX.format(fill="#FFFFFF", stroke=DARK, dashed=0)
+
+
+def _head(f, title, subtitle):
+    f.v(title, TEXT.format(align="left", size=18, color=DARK, bold=1), 20, 10, 1100, 30)
+    f.v(subtitle, TEXT.format(align="left", size=12, color=GREY, bold=0), 20, 40, 1120, 22)
+
+
+def _legend(f, y, lines, last):
+    text = "<b>How it works</b><br>" + "".join(num(i + 1) + line + "<br>" for i, line in enumerate(lines)) + last
+    f.v(text, BOX.format(fill="#FFFFFF", stroke="#FF9900", dashed=0), 20, y, 1120, 46 + 22 * len(lines))
+
+
+def figure_opencost():
+    f = Fig("eksdemo-opencost", 1160, 470)
+    _head(f, "OpenCost: cost by namespace, with nothing else installed",
+          "One Helm release. The same Pod has the UI, the API and an MCP server, and none of them is exposed.")
+
+    you = f.v("You<br>a browser or <i>curl</i>", SHAPE.format(fill=DARK, shape="aws4.user"), 60, 120, 44, 44)
+    agent = f.v("An AI agent", logo("mcp.svg"), 62, 250, 40, 40)
+
+    f.v("AWS Cloud", ACCOUNT, 240, 80, 900, 270)
+    f.v("Amazon EKS cluster", CLUSTER, 260, 112, 860, 222)
+    f.v("namespace <b>opencost</b>", NAMESPACE, 280, 148, 470, 170)
+    release = f.v("<b>opencost</b><br>Helm release, chart 2.5.37", logo("opencost.svg"), 622, 190, 56, 56)
+    ui = f.v(num(1) + "<b>UI</b>, port 9090", WHITE, 300, 180, 230, 34)
+    api = f.v(num(1) + "<b>API</b>, port 9003", WHITE, 300, 222, 230, 34)
+    mcp = f.v(num(2) + "<b>MCP server</b>, port 8081", WHITE, 300, 264, 230, 34)
+    prom = f.v(num(3) + "<b>Prometheus</b> of the cluster<br>prerequisite, only with<br><i>--prometheus-url</i>",
+               BOX.format(fill="#FFFFFF", stroke=GREY, dashed=1), 880, 190, 220, 76)
+
+    f.e(you, ui, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=BLUE, style="orthogonalEdgeStyle")
+    f.e(you, api, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=BLUE, style="orthogonalEdgeStyle")
+    f.e(agent, mcp, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=BLUE, style="orthogonalEdgeStyle")
+    f.e(release, prom, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=GREY)
+
+    _legend(f, 365, (
+        "You open the UI or call the API through <i>kubectl port-forward</i>. The Service is a ClusterIP.",
+        "An agent that speaks the Model Context Protocol asks the MCP server of OpenCost what a namespace costs.",
+        "By default OpenCost collects the usage itself. With <i>--prometheus-url</i> it reads a Prometheus that the cluster already has.",
+    ), "Blue dashed arrow: through kubectl port-forward. Grey dashed arrow and border: optional. "
+       "Components from <i>eksdemo install opencost --dry-run</i>.")
+    f.save()
+
+
+def figure_kagent():
+    f = Fig("eksdemo-kagent", 1160, 530)
+    _head(f, "kagent: agents that operate the cluster, with a model of Amazon Bedrock",
+          "The installer of kagent does the install. eksdemo adds the AWS part: a short-term Bedrock API key in a Secret.")
+
+    you = f.v("You<br><i>eksdemo install kagent</i>", SHAPE.format(fill=DARK, shape="aws4.user"), 70, 150, 44, 44)
+
+    f.v("AWS Cloud", ACCOUNT, 240, 80, 900, 310)
+    f.v("Amazon EKS cluster", CLUSTER, 260, 112, 600, 262)
+    f.v("namespace <b>kagent</b>", NAMESPACE, 280, 148, 560, 150)
+    secret = f.v(num(1) + "Secret<br><b>kagent-bedrock</b>", K8S.format(icon="secret"), 330, 186, 44, 44)
+    kagent = f.v(num(2) + "<b>kagent 1.1.0</b><br>installed by the <i>kagent</i> CLI:<br>controller, agents, tools, UI, database",
+                 BOX.format(fill="#FFF8EF", stroke="#FF9900", dashed=0), 500, 180, 320, 76)
+    f.v("", logo("kagent.svg"), 780, 186, 30, 30)
+    api = f.v(num(3) + "<b>Kubernetes API</b><br>what the agents read, and change with your approval", WHITE, 380, 312, 440, 52)
+    bedrock = f.v("Amazon Bedrock<br>Claude Haiku 4.5", ICON.format(fill="#01A88D", icon="bedrock"), 970, 180, 64, 64)
+
+    f.e(you, secret, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=GREY, style="orthogonalEdgeStyle")
+    f.e(secret, kagent, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=GREY)
+    f.e(kagent, api, ex=(0.5, 1), en=(0.66, 0))
+    f.e(kagent, bedrock, label=num(4), ex=(1, 0.5), en=(0, 0.5))
+
+    _legend(f, 405, (
+        "eksdemo makes a Bedrock API key from your credentials, 12 hours at most, and stores it in a Secret. Nothing is created in IAM.",
+        "eksdemo runs <i>kagent install --provider Bedrock</i> with values that point the agents to the Secret and to the Region.",
+        "An agent answers a question by calling tools that read the cluster. A tool that changes it waits for your approval.",
+        "The prompts and the answers go to Amazon Bedrock in the Region of the cluster, with the key of the Secret as a bearer token.",
+    ), "Solid arrow: a request at run time. Grey dashed arrow: created or read at install. "
+       "Components from <i>eksdemo install kagent --dry-run</i>: the installer of kagent creates what is inside its box.")
+    f.save()
+
+
+def figure_llm():
+    f = Fig("eksdemo-llm-inference", 1160, 560)
+    _head(f, "An open LLM from Hugging Face on a GPU node that scales from zero",
+          "Three Kubernetes objects. The node appears because a Pod asks for a GPU, and goes away with it.")
+
+    you = f.v("You<br><i>curl</i> or any client of<br>the OpenAI API", SHAPE.format(fill=DARK, shape="aws4.user"), 70, 196, 44, 44)
+
+    f.v("AWS Cloud", ACCOUNT, 240, 80, 650, 340)
+    f.v("Amazon EKS cluster", CLUSTER, 260, 112, 610, 292)
+    f.v("namespace <b>llm</b>", NAMESPACE, 280, 148, 330, 150)
+    svc = f.v(num(1) + "Service <b>vllm</b><br>ClusterIP, port 8000", K8S.format(icon="svc"), 318, 190, 44, 44)
+    dep = f.v(num(2) + "Deployment <b>vllm</b><br>nvidia.com/gpu: 1", K8S.format(icon="deploy"), 500, 190, 44, 44)
+    pool = f.v(num(3) + "NodePool <b>llm-gpu</b><br>taint for GPUs, 8 GPUs at most,<br>On-Demand", WHITE, 645, 122, 210, 62)
+    node = f.v(num(3) + "GPU node<br>g6e.xlarge, 1 NVIDIA L40S", ICON.format(fill="#ED7100", icon="ec2"), 727, 236, 46, 46)
+    hub = f.v(num(4) + "<b>Hugging Face</b><br>DeepSeek, GLM or Kimi<br>downloaded when the Pod starts",
+              BOX.format(fill="#FFFFFF", stroke=GREY, dashed=0), 930, 180, 210, 70)
+
+    f.e(you, svc, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=BLUE)
+    f.e(svc, dep, ex=(1, 0.5), en=(0, 0.5))
+    f.e(pool, node, ex=(0.5, 1), en=(0.5, 0), dashed=1, color=GREY)
+    f.e(dep, node, ex=(1, 0.5), en=(0, 0.5), dashed=1, color=GREY, style="orthogonalEdgeStyle")
+    f.e(dep, hub, ex=(0.5, 0), en=(0, 0.5), style="orthogonalEdgeStyle", pts=[(522, 97), (908, 97), (908, 215)])
+
+    _legend(f, 435, (
+        "You reach the API through <i>kubectl port-forward</i>. It has no authentication, so no flag makes it public.",
+        "vLLM serves the model with the API of OpenAI.",
+        "The Pod asks for a GPU. The NodePool adds a node that has one: on EKS Auto Mode with its own Karpenter, on node groups with the Karpenter you installed.",
+        "The model comes from Hugging Face at each start. After the uninstall the node is gone in 6 to 8 minutes.",
+    ), "Solid arrow: a request at run time. Blue dashed arrow: through kubectl port-forward. Grey dashed arrow: adds or runs on. "
+       "Components from <i>eksdemo install example-llm --dry-run</i>.")
+    f.save()
+
+
 if __name__ == "__main__":
     figure_how_it_works()
     figure_lifecycle()
     figure_kro_ack()
+    figure_opencost()
+    figure_kagent()
+    figure_llm()
     print("wrote", sorted(p.name for p in OUT.glob("*.drawio")))

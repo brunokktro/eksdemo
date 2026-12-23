@@ -1,0 +1,141 @@
+# The demos and the AWS Well-Architected Framework
+
+`eksdemo` builds demo environments: one cluster, created for a presentation and deleted the same day. That is a
+different job from running production, and this page says where the two meet and where they part.
+
+Every demo of the [README](../README.md#demo-recipes) was read against the
+[AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) and,
+for the demos with AI agents, against its
+[Agentic AI Lens](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentic-ai-lens.html), as
+both were published on 2026-12-23. Each line names the best practice by its id, so that you can read the
+practice and judge for yourself.
+
+This is a review, not a certificate. Where a demo does not follow a practice, it is listed, with the reason and
+with what to do for a workload that stays.
+
+1. [What every demo follows](#what-every-demo-follows)
+2. [Where every demo deviates, on purpose](#where-every-demo-deviates-on-purpose)
+3. [Demo by demo](#demo-by-demo)
+4. [What this review changed](#what-this-review-changed)
+5. [Before you keep a demo running](#before-you-keep-a-demo-running)
+
+## What every demo follows
+
+| Practice | What `eksdemo` does |
+|---|---|
+| [FND01-BP04] Establish a strategy for experimental and temporary environments | The unit of work is a cluster that is created, shown and deleted. `eksdemo delete cluster` was run and what it left was listed: nothing, see [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md) |
+| [COST03-BP02] Implement efficient resource lifecycle management | Every `install` has an `uninstall` that was run on a real cluster, and `--delete-dependencies` removes the IAM roles, queues, buckets and workspaces that the install created. What an uninstall leaves is treated as a defect and fixed |
+| [SUS02-BP02] Provision development, build, and test resources dynamically | No long-lived lab account: capacity exists while the demo does |
+| [SEC05-BP01] Create network layers | The nodes are in private subnets with no public address. An application is a `ClusterIP` Service by default and is reached with `kubectl port-forward`. `--public`, `--nlb` and `--ingress-host` expose it, and only when you ask |
+| [SEC03-BP01] Grant least privilege access in workload components, [FND02-BP10] Establish workload and machine identity federation | A controller that calls AWS gets an IAM role of its own, through IAM roles for service accounts or EKS Pod Identity, with the policy its project documents. No access key is created or stored |
+| [SEC08-BP02] Enforce encryption at rest | The volumes of the nodes are encrypted, and so are the volumes of the default StorageClass, on node groups and on EKS Auto Mode. EKS [encrypts the data of the Kubernetes API](https://docs.aws.amazon.com/eks/latest/userguide/envelope-encryption.html), Secrets included, with a key it owns, and `--encrypt-secrets` uses a KMS key of yours |
+| [SEC06-BP02] Provision compute from hardened images | The nodes run the EKS optimized image that EKS recommends on the day the node group is created, Amazon Linux 2023 or Bottlerocket, with IMDSv2 required |
+| [REL06-BP01] Monitor all components for the workload | The five log types of the control plane are on. The observability demos add metrics for the cluster |
+| [OPS03-BP02] Test and validate any and all changes | Every command has `--dry-run`, which prints what it would create. Every chart version in the catalog was installed on a real cluster before it was released |
+| [PERF05-BP04] Keep your workload and services up-to-date | The default Kubernetes version is the newest one that EKS offers, and [`CATALOG-STATUS.md`](CATALOG-STATUS.md) lists every chart that is behind its upstream |
+
+## Where every demo deviates, on purpose
+
+| Practice | What the demos do instead | Why | For a workload that stays |
+|---|---|---|---|
+| [REL10-BP01] Deploy the workload to multiple locations | One replica of each workload, one cluster, one Region. The nodes are in more than one Availability Zone, the application is not spread over them | A demo shows a mechanism, and one replica shows it with fewer Pods on the screen | `--replicas`, a PodDisruptionBudget and a topology spread constraint |
+| [SEC05-BP02] Control traffic flow within your network layers | The API endpoint of the cluster is public and open to any address | It is reached from the laptop of the presenter | `eksdemo create cluster --public-access-cidrs`, which also turns on the private endpoint |
+| [SEC02-BP03] Store and use secrets securely | Passwords of Grafana, Argo CD, Rancher and the sample stores are given on the command line with `-P` and kept in a Kubernetes Secret | One command, and the password dies with the cluster | AWS Secrets Manager with the Secrets Store CSI driver, which is in the catalog (`secrets-store-csi-driver` and its AWS provider) |
+| [SEC09-BP02] Enforce encryption in transit | `kubectl port-forward` carries plain HTTP inside the encrypted tunnel of the Kubernetes API. `--public` and `--nlb` are plain HTTP on the load balancer | No domain name is needed | `--ingress-host` with a certificate from AWS Certificate Manager or cert-manager, as in the [2048 tutorial](install-game-2048.md) |
+| [REL09-BP01] Identify and back up all data that needs to be backed up | No backup. The data of a demo is sample data | It is created again by the install | The [Velero demo](backup-restore.md) shows a backup to Amazon S3 and a restore |
+| [COST07-BP01] Perform pricing model analysis | On-Demand capacity | Nothing is interrupted in the middle of a presentation | Spot for what can be interrupted, a Savings Plan for what always runs |
+
+## Demo by demo
+
+"Follows" names what the demo is a good example of. "Deviates" adds to the table above, it does not repeat it.
+
+| Demo | Follows | Deviates, on purpose | For a workload that stays |
+|---|---|---|---|
+| Karpenter scaling | [PERF02-BP04]: nodes follow the Pods that are waiting, and go when they are empty. The node role joins the cluster through an EKS access entry | | Limits on the NodePool, and a disruption budget |
+| Sample app without a public URL | [SEC05-BP01]: nothing is exposed | | |
+| Sample app behind a load balancer | The exposure is a flag, not a default | Plain HTTP on an internet-facing load balancer | The [tutorial with a certificate](install-game-2048.md) |
+| Online store with microservices | The store is private by default | The databases run in Pods, with the data in the cluster | Managed databases, as the Retail Store Sample App documents |
+| Modern .NET on Linux, Graviton and Windows | [SUS03-BP04]: the same image on Graviton. The Pod has a memory limit and .NET reads it | | |
+| A complete .NET store | The volume of the database is encrypted | The password of the administrator is on the command line. One PostgreSQL Pod on one volume, in one Availability Zone | Amazon RDS |
+| Observability | [REL06-BP01] | One replica of Prometheus, and the password of Grafana on the command line | Amazon Managed Service for Prometheus, which the catalog installs with `kube-prometheus-stack-amp` |
+| Cost by namespace | [COST02-BP02]: cost by namespace and workload | The UI and the API have no login. They are not exposed | An Ingress with authentication in front, or the API only inside the cluster |
+| GitOps | [REL08-BP05]: changes come from Git | The password of the administrator is on the command line | Single sign-on |
+| Graviton nodes | [SUS03-BP04], [PERF02-BP01] | | |
+| Windows containers | The Windows nodes have a taint, so a Linux Pod cannot land on them by accident | | |
+| EKS Hybrid Nodes | The role of the hybrid nodes gets an access entry of the type made for it | Only the AWS side is created. No machine is joined, so the network between the sites is not exercised | A VPN or AWS Direct Connect, and the checks of the [EKS Hybrid Nodes documentation](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-overview.html) |
+| EKS Auto Mode | [SEC06-BP02], [PERF02-BP04]: AWS runs the nodes, replaces them and adds them when Pods need them. The volumes are encrypted by default | | |
+| In-place Pod resize and rightsizing | [PERF02-BP03]: requests follow what the Pod uses | Resource optimization of Auto Mode is a preview | Start in the mode that only recommends |
+| Nitro Sandbox for a Pod | [SEC05-BP02]: a Pod that should not reach the network has no network, and each sandbox has a kernel of its own | | |
+| Sandboxes for AI agents in a second | [SEC05-BP02]: code written by an agent runs in a sandbox of the pool, which has no network | | |
+| Rancher | TLS from the first minute | The certificate is signed by Rancher itself, so the browser warns. The first password is on the command line | A host name of your own with a public certificate |
+| An AI agent drives eksdemo | [AGENTSEC04-BP02], [AGENTREL02-BP05]: the server only reads and plans. It changes something only when started with the flag that allows it, and a plan is always a dry run. [AGENTSEC02-BP01]: a tool cannot leave its command | The server runs with your AWS credentials, not with a role of its own ([AGENTREL02-BP02]) | Start it with a profile that can do only what the agent should do |
+| AI agents that operate the cluster | [AGENTSEC04-BP02]: in the agents that come with kagent, each call of a tool that changes the cluster waits for your approval. [SEC02-BP02]: the Bedrock key is temporary, 12 hours at most | The key has, for Amazon Bedrock, the permissions of whoever ran the install ([AGENTREL02-BP02]), because kagent 1.1.0 cannot use an IAM role | A role for the agents, when kagent can sign with one |
+| An open LLM on a GPU node | [PERF02-BP05]: the GPU exists while the model does. [SEC05-BP01]: the API is a `ClusterIP` and no flag makes it public | The API has no authentication. The model comes from Hugging Face at every start, and the `kimi` preset runs code that comes with the model | A gateway with authentication, and the model in a bucket or a volume of yours |
+| Your own API with kro and ACK | The API hides the AWS details from who uses it | The ACK controller of Amazon S3 has the managed policy `AmazonS3FullAccess`, which is what its project recommends | A policy limited to the buckets of the platform |
+| Your own API with Crossplane | The uninstall stops while a bucket still exists, so nothing is orphaned | The Amazon S3 provider has the managed policy `AmazonS3FullAccess` | A policy limited to the buckets of the platform |
+| OpenTofu from Git | [SEC03-BP01]: the role of the runner can only touch resources named `eksdemo-tofu-*`. A change made by hand is undone, and `--manual-approval` waits for a person | The state is a Secret in the cluster | A remote state with locking |
+| Policy guardrails | [SEC01-BP05]: a control that is code, applied by the cluster to everyone | One policy, as an example | The policy set of your organization, in audit mode first |
+| Backup and restore | [REL09-BP01], [REL09-BP04]: the restore is part of the demo, not a promise. The role reaches one bucket | | A schedule, and a restore test on a calendar |
+| Scale to zero on a queue | [SUS02-BP01], [PERF02-BP04]. [SEC03-BP01]: the operator and the workers have a role each, and neither can do what the other does | | |
+| Canary release | [OPS04-BP01]: a new version takes traffic in steps, with a pause at each | The steps are promoted by time, not by a metric | An analysis step that reads a metric and rolls back |
+| An IAM role for one Pod | [SEC03-BP01], [FND02-BP10]: two Pods on the same node, and only one can call AWS | | |
+| Browser IDE for the demo | No inbound access: the IDE is reached through AWS Systems Manager. IMDSv2, an encrypted volume, a password kept in AWS Secrets Manager ([SEC02-BP03]), and it stops when idle | `--policy-arn` gives the IDE the AWS permissions you choose, and a broad policy is your decision | The narrowest policy the demo needs |
+| Clean up | [FND01-BP04], [COST03-BP02] | | |
+
+## What this review changed
+
+Two things were cheap to fix and were fixed in v0.25.0:
+
+* **The default StorageClass on node groups was not encrypted.** `eksdemo install storage-ebs-csi` created `gp3`
+  as the default class with no encryption, next to `gp3-encrypted`. On EKS Auto Mode the default class was already
+  encrypted. Now both are ([SEC08-BP02]).
+* **An uninstall that left workloads running.** After `eksdemo uninstall kube-prometheus-stack` the Prometheus
+  and the Alertmanager could stay in `Terminating`, with their Pods running, when the operator was gone before it
+  released them. The uninstall now releases them and removes the certificate of the admission webhook
+  ([COST03-BP02]).
+
+## Before you keep a demo running
+
+A demo that is still there a week later is no longer a demo. If that is the plan, start here:
+
+1. `eksdemo create cluster --public-access-cidrs <your address>/32 --encrypt-secrets <key alias>`.
+2. More than one replica, and a PodDisruptionBudget, for what must stay up.
+3. No password on the command line: AWS Secrets Manager and the Secrets Store CSI driver.
+4. A certificate and a host name for what is exposed.
+5. A backup, and a restore that was tried.
+6. Read the IAM policy of each role that the installs created, with `eksdemo get iam-role`, and narrow the broad
+   ones.
+
+[FND01-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd01-bp04.html
+[FND02-BP10]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd02-bp10.html
+[COST02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html
+[COST03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html
+[COST07-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp01.html
+[OPS03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03-bp02.html
+[OPS04-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html
+[PERF02-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp01.html
+[PERF02-BP03]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp03.html
+[PERF02-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp04.html
+[PERF02-BP05]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp05.html
+[PERF05-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf05-bp04.html
+[REL06-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel06-bp01.html
+[REL08-BP05]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08-bp05.html
+[REL09-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html
+[REL09-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html
+[REL10-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html
+[SEC01-BP05]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01-bp05.html
+[SEC02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02-bp02.html
+[SEC02-BP03]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02-bp03.html
+[SEC03-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03-bp01.html
+[SEC05-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp01.html
+[SEC05-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp02.html
+[SEC06-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec06-bp02.html
+[SEC08-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08-bp02.html
+[SEC09-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09-bp02.html
+[SUS02-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02-bp01.html
+[SUS02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02-bp02.html
+[SUS03-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus03-bp04.html
+[AGENTREL02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel02-bp02.html
+[AGENTREL02-BP05]: https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel02-bp05.html
+[AGENTSEC02-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02-bp01.html
+[AGENTSEC04-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec04-bp02.html
