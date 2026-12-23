@@ -17,11 +17,13 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/harbor"
 	"github.com/brunokktro/eksdemo/pkg/application/headlamp"
 	"github.com/brunokktro/eksdemo/pkg/application/k8sgpt"
+	"github.com/brunokktro/eksdemo/pkg/application/kagent"
 	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/application/keycloak_amg"
 	"github.com/brunokktro/eksdemo/pkg/application/kro"
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
+	"github.com/brunokktro/eksdemo/pkg/application/opencost"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
 	"github.com/brunokktro/eksdemo/pkg/application/rancher"
 	sparkoperator "github.com/brunokktro/eksdemo/pkg/application/spark"
@@ -79,6 +81,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(NewInstallIstioCmd())
 	cmd.AddCommand(NewInstallAliasCmds(istioApps, "istio-")...)
 	cmd.AddCommand(k8sgpt.NewApp().NewInstallCmd())
+	cmd.AddCommand(kagent.NewApp().NewInstallCmd())
 	cmd.AddCommand(karpenter.NewApp().NewInstallCmd())
 	cmd.AddCommand(keycloak_amg.NewApp().NewInstallCmd())
 	cmd.AddCommand(kro.NewApp().NewInstallCmd())
@@ -93,6 +96,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(metrics_server.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallNeuronCmd())
 	cmd.AddCommand(NewInstallAliasCmds(neuron, "neuron-")...)
+	cmd.AddCommand(opencost.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallPolicyCmd())
 	cmd.AddCommand(NewInstallAliasCmds(policyApps, "policy-")...)
 	cmd.AddCommand(prometheus_node_exporter.NewApp().NewInstallCmd())

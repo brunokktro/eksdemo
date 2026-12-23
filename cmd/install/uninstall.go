@@ -17,11 +17,13 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/harbor"
 	"github.com/brunokktro/eksdemo/pkg/application/headlamp"
 	"github.com/brunokktro/eksdemo/pkg/application/k8sgpt"
+	"github.com/brunokktro/eksdemo/pkg/application/kagent"
 	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/application/keycloak_amg"
 	"github.com/brunokktro/eksdemo/pkg/application/kro"
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
+	"github.com/brunokktro/eksdemo/pkg/application/opencost"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
 	"github.com/brunokktro/eksdemo/pkg/application/rancher"
 	sparkoperator "github.com/brunokktro/eksdemo/pkg/application/spark"
@@ -79,6 +81,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(NewUninstallIstioCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(istioApps, "istio-")...)
 	cmd.AddCommand(k8sgpt.NewApp().NewUninstallCmd())
+	cmd.AddCommand(kagent.NewApp().NewUninstallCmd())
 	cmd.AddCommand(karpenter.NewApp().NewUninstallCmd())
 	cmd.AddCommand(keycloak_amg.NewApp().NewUninstallCmd())
 	cmd.AddCommand(kro.NewApp().NewUninstallCmd())
@@ -93,6 +96,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(metrics_server.NewApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallNeuronCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(neuron, "neuron-")...)
+	cmd.AddCommand(opencost.NewApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallPolicyCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(policyApps, "policy-")...)
 	cmd.AddCommand(prometheus_node_exporter.NewApp().NewUninstallCmd())
