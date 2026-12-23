@@ -2,6 +2,7 @@ package kube_prometheus_stack_amp
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/kube_prometheus"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/resource"
@@ -15,7 +16,7 @@ import (
 // Helm:    https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
 // Helm:    https://github.com/grafana/helm-charts/tree/main/charts/grafana
 // Repo:    https://quay.io/prometheus-operator/prometheus-operator
-// Version: Latest is Chart 96.2.1, App v0.95.2 (as of 12/13/26)
+// Version: Latest is Chart 96.9.4, App v0.96.0 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	options, flags := NewOptions()
@@ -56,16 +57,19 @@ func NewApp() *application.Application {
 			amp_workspace.NewResourceWithOptions(options.AmpWorkspaceOptions),
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName:     "kube-prometheus-stack",
-			ReleaseName:   "kube-prometheus-stack-amp",
-			RepositoryURL: "https://prometheus-community.github.io/helm-charts",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName:     "kube-prometheus-stack",
+				ReleaseName:   "kube-prometheus-stack-amp",
+				RepositoryURL: "https://prometheus-community.github.io/helm-charts",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
+				PostRenderKustomize: &template.TextTemplate{
+					Template: postRenderKustomize,
+				},
 			},
-			PostRenderKustomize: &template.TextTemplate{
-				Template: postRenderKustomize,
-			},
+			After: kube_prometheus.Cleanup,
 		},
 	}
 

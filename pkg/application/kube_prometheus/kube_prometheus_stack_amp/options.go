@@ -25,10 +25,10 @@ func NewOptions() (options *KubePrometheusStackAmpOptions, flags cmd.Flags) {
 	options = &KubePrometheusStackAmpOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "96.2.1",
-				Latest:        "v0.95.2",
-				PreviousChart: "51.2.0",
-				Previous:      "v0.68.0",
+				LatestChart:   "96.9.4",
+				Latest:        "v0.96.0",
+				PreviousChart: "96.2.1",
+				Previous:      "v0.95.2",
 			},
 			DisableServiceAccountFlag:    true,
 			ExposeIngressAndLoadBalancer: true,
