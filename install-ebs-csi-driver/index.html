@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1795,6 +1823,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2317,8 +2429,8 @@
 <p>EKS versions 1.23 and higher enable the Kubernetes in-tree to container storage interface (CSI) volume migration feature. This means the EBS CSI Driver is required to dynamically provision EBS volumes in response to a <code>PersistentVolumeClaim</code>.</p>
 <p>The <code>eksdemo</code> install of the EBS CSI Driver includes a gp3 <code>StorageClass</code> and will set it as the default.  List of Storage Classes created:</p>
 <ul>
-<li><code>gp3</code> (default)</li>
-<li><code>gp3-encrypted</code></li>
+<li><code>gp3</code> (default). Its volumes are encrypted with the AWS managed key of Amazon EBS</li>
+<li><code>gp3-encrypted</code>, the same settings under the name that older manifests use</li>
 </ul>
 <p>You can disable this with the <code>--no-storageclasses</code> flag.</p>
 <ol>
@@ -2427,15 +2539,16 @@
 <a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>    storageclass.kubernetes.io/is-default-class: "true"
 <a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>  parameters:
 <a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>    csi.storage.k8s.io/fstype: ext4
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>    type: gp3
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>  volumeBindingMode: WaitForFirstConsumer
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>- name: gp3-encrypted
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>  allowVolumeExpansion: true
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>  parameters:
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>    csi.storage.k8s.io/fstype: ext4
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>    encrypted: "true"
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>    type: gp3
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>  volumeBindingMode: WaitForFirstConsumer
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>    encrypted: "true"
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>    type: gp3
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>  volumeBindingMode: WaitForFirstConsumer
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>- name: gp3-encrypted
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>  allowVolumeExpansion: true
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>  parameters:
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>    csi.storage.k8s.io/fstype: ext4
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>    encrypted: "true"
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>    type: gp3
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>  volumeBindingMode: WaitForFirstConsumer
 </code></pre></div>
 <p>From the <code>--dry-run</code> output above, you can see there are two gp3 Storage Classes created using the Helm chart values under the <code>storageClasses</code> key.</p>
 <p>Let's proceed with installing the EBS CSI Driver. If you don't want gp3 to be your default <code>StorageClass</code> add the <code>--no-storageclasses</code> flag to the command. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>

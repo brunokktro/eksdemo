@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1333,6 +1361,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clean-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-alternate-installation-options" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1815,6 +1854,90 @@
     
   
     EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
   
 
     
@@ -2343,6 +2466,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clean-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-alternate-installation-options" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2380,7 +2514,7 @@
 
 <h1 id="install-eks-optimized-kubecost-using-amazon-managed-prometheus">Install EKS optimized Kubecost using Amazon Managed Prometheus<a class="headerlink" href="#install-eks-optimized-kubecost-using-amazon-managed-prometheus" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Version note.</strong> This tutorial installs <code>kubecost-eks-amp</code>: Kubecost 2.8.4, from the <code>cost-analyzer</code> chart, with Amazon Managed Prometheus. <code>kubecost-vendor</code> and <code>kubecost-eks</code> install Kubecost 3.3.2 from the <code>kubecost</code> chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of <code>cost-analyzer</code> is not used: in our test it did not install without a federated store.</p>
+<p><strong>Version note.</strong> This tutorial installs <code>kubecost-eks-amp</code>: Kubecost 2.8.4, from the <code>cost-analyzer</code> chart, with Amazon Managed Prometheus. <code>kubecost-vendor</code> and <code>kubecost-eks</code> install Kubecost 3.3.2 from the <code>kubecost</code> chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of <code>cost-analyzer</code> is not used, and that is on purpose: it is a migration release. Chart 2.9.6 stops with "Kubecost 2.9.x is only used for preparing agents to upgrade to 3.0" until it has a federated store in an object bucket, so it is a step on the way to Kubecost 3, not a version to run. For cost by namespace with nothing else installed, see also <a href="../opencost/">OpenCost</a>.</p>
 </blockquote>
 <p>Kubecost helps customers monitor and manage Kubernetes spend. <code>eksdemo</code> supports 3 different install options for Kubecost:</p>
 <ol>
@@ -2403,6 +2537,7 @@
 <li><a href="#install-eks-optimized-kubecost-using-amazon-managed-prometheus_1">Install EKS optimized Kubecost using Amazon Managed Prometheus</a></li>
 <li><a href="#optional-inspect-kubecost-iam-roles">(Optional) Inspect Kubecost IAM Roles</a></li>
 <li><a href="#optional-inspect-kubecost-amazon-managed-prometheus-workspace">(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace</a></li>
+<li><a href="#clean-up">Clean up</a></li>
 <li><a href="#optional-alternate-installation-options">(Optional) Alternate Installation Options</a></li>
 </ul>
 <p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
@@ -2800,6 +2935,12 @@ These will be replaced with the actual AMP Workspace Id and Endpoint URL after t
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    Tags: {}
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    WorkspaceId: ws-1ce6b1f6-f186-4957-85db-91715aa5541a
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  WorkspaceLogging: null
+</code></pre></div>
+<h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>eksdemo uninstall kubecost-eks-amp -c &lt;cluster-name&gt; --delete-dependencies
+</code></pre></div>
+<p><code>--delete-dependencies</code> also deletes the Amazon Managed Prometheus workspace and both IAM roles. When Kubecost was installed with an Ingress and a password, two Secrets stay in the namespace: <code>basic-auth</code>, which <code>eksdemo</code> creates after the install, and <code>cost-analyzer-tls</code>, because cert-manager keeps the Secret of a certificate. Delete them with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kubectl -n kubecost delete secret basic-auth cost-analyzer-tls
 </code></pre></div>
 <h2 id="optional-alternate-installation-options">(Optional) Alternate Installation Options<a class="headerlink" href="#optional-alternate-installation-options" title="Permanent link">&para;</a></h2>
 <p><code>eksdemo</code> makes it easy to make changes to the Kubecost install with 3 different application installs and different command line flags. The following are just a few examples of different install options:</p>

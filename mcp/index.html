@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -789,6 +817,17 @@
     <span class="md-ellipsis">
       
         What the agent can do
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#draw-the-architecture-of-an-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Draw the architecture of an application
       
     </span>
   </a>
@@ -1842,6 +1881,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2335,6 +2458,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#draw-the-architecture-of-an-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Draw the architecture of an application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#allow-changes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2468,7 +2602,7 @@ in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
 when it needs it and talks to it over standard input and output. The server uses the AWS credentials and the kubeconfig of the environment the
 agent runs in, the same ones <code>eksdemo</code> uses in your terminal.</p>
 <h2 id="what-the-agent-can-do">What the agent can do<a class="headerlink" href="#what-the-agent-can-do" title="Permanent link">&para;</a></h2>
-<p>The server starts read-only. It offers six tools, and none of them changes anything:</p>
+<p>The server starts read-only. It offers seven tools, and none of them changes anything:</p>
 <table>
 <thead>
 <tr>
@@ -2501,6 +2635,10 @@ agent runs in, the same ones <code>eksdemo</code> uses in your terminal.</p>
 <td><code>plan_create_cluster</code></td>
 <td><code>eksdemo create cluster &lt;name&gt; --dry-run</code>: the <code>eksctl</code> configuration it would use</td>
 </tr>
+<tr>
+<td><code>describe_architecture</code></td>
+<td>What an install would create, as components to draw: IAM roles with the AWS services they reach, CloudFormation stacks with their resource types, Helm releases, Kubernetes objects and AWS API calls, plus a guide to draw them</td>
+</tr>
 </tbody>
 </table>
 <p>Things to ask the agent, with the server connected:</p>
@@ -2508,8 +2646,44 @@ agent runs in, the same ones <code>eksdemo</code> uses in your terminal.</p>
 <li>"Which applications does eksdemo have for autoscaling?"</li>
 <li>"What is running on the cluster demo? How many nodes, of which instance types?"</li>
 <li>"Show me what installing Karpenter on the cluster demo would create."</li>
-<li>"What would an EKS Auto Mode cluster on Kubernetes 1.36 look like?"</li>
+<li>"What would an EKS Auto Mode cluster on Kubernetes 1.37 look like?"</li>
+<li>"Draw the architecture of Karpenter on the cluster demo."</li>
 </ul>
+<h2 id="draw-the-architecture-of-an-application">Draw the architecture of an application<a class="headerlink" href="#draw-the-architecture-of-an-application" title="Permanent link">&para;</a></h2>
+<p><code>describe_architecture</code> reads the same plan as <code>plan_install</code> and returns it as a list of components, so that the
+agent draws what the install creates and not what it guesses. For Karpenter on a cluster named <code>demo</code> the list
+starts like this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"iam-role"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eksdemo.us-east-2.demo.karpenter.karpenter"</span><span class="p">,</span><span class="w"> </span><span class="nt">"serviceAccount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter/karpenter"</span><span class="p">,</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w"> </span><span class="nt">"awsServices"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ec2"</span><span class="p">,</span><span class="w"> </span><span class="s2">"eks"</span><span class="p">,</span><span class="w"> </span><span class="s2">"iam"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pricing"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqs"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ssm"</span><span class="p">],</span><span class="w"> </span><span class="nt">"step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter-irsa"</span><span class="p">}</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cloudformation-stack"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eksdemo-demo-karpenter-node-role"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w"> </span><span class="nt">"resourceTypes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"AWS::IAM::Role"</span><span class="p">,</span><span class="w"> </span><span class="s2">"AWS::EKS::AccessEntry"</span><span class="p">],</span><span class="w"> </span><span class="nt">"step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter-node-role"</span><span class="p">}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cloudformation-stack"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eksdemo-demo-karpenter-sqs-queue"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w"> </span><span class="nt">"resourceTypes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"AWS::SQS::Queue"</span><span class="p">,</span><span class="w"> </span><span class="s2">"AWS::SQS::QueuePolicy"</span><span class="p">,</span><span class="w"> </span><span class="s2">"AWS::Events::Rule"</span><span class="p">],</span><span class="w"> </span><span class="nt">"step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter-sqs-queue"</span><span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"helm-release"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter"</span><span class="p">,</span><span class="w"> </span><span class="nt">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter"</span><span class="p">,</span><span class="w"> </span><span class="nt">"chart"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter 1.15.4"</span><span class="p">}</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kubernetes-object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"default"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NodePool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter-default-nodepool"</span><span class="p">}</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kubernetes-object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"default"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EC2NodeClass"</span><span class="p">,</span><span class="w"> </span><span class="nt">"step"</span><span class="p">:</span><span class="w"> </span><span class="s2">"karpenter-default-nodepool"</span><span class="p">}</span>
+</code></pre></div>
+<p>The result also carries a guide, in Markdown, that says how to turn the components into an AWS architecture
+diagram: which shape each component is, how the groups nest (AWS Cloud, Region, VPC, EKS cluster, namespace), the
+direction of the flow, and the rule that colour never carries a meaning alone. The agent draws with the diagram
+tool it has, for example a draw.io or an AWS diagram MCP server, or Mermaid.</p>
+<p>The same guide is the MCP prompt <code>draw_architecture</code>, with the arguments <code>application</code> and <code>cluster</code>, for the
+agents that show the prompts of a server as commands.</p>
+<p>The Kubernetes objects inside a Helm chart are not in the list: the release stands for them. An application that
+its own installer installs, such as <code>kagent</code>, is one component of the type <code>external-installer</code>, with the steps
+that <code>eksdemo</code> adds around that installer. The guide is the file
+<a href="https://github.com/brunokktro/eksdemo/blob/main/pkg/mcpserver/architecture_guide.md"><code>pkg/mcpserver/architecture_guide.md</code></a>.</p>
+<p>The figures of the <a href="../opencost/">OpenCost</a>, <a href="../kagent/">kagent</a> and <a href="../llm-inference/">LLM inference</a> tutorials
+were made this way on 2026-12-23: an agent called <code>describe_architecture</code> for each application on a real cluster,
+followed the guide, rendered the figure, looked at it and fixed what was clipped or crossed. For <code>example-llm</code>
+the tool returned three components, and they are the three numbered objects of the figure:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kubernetes-object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NodePool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm-gpu"</span><span class="p">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kubernetes-object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deployment"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vllm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">}</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kubernetes-object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Service"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vllm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"namespace"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">}</span>
+</code></pre></div>
+<p><img alt="A Service and a Deployment of vLLM in the namespace llm. The Pod asks for a GPU, the NodePool llm-gpu adds a GPU node, and the model is downloaded from Hugging Face when the Pod starts." src="../images/eksdemo-llm-inference.png" /></p>
+<p>An application can be named the way the documentation writes it, with a dash (<code>example-llm</code>,
+<code>autoscaling-keda</code>), or the way <code>list_applications</code> returns it, with a space.</p>
 <h2 id="allow-changes">Allow changes<a class="headerlink" href="#allow-changes" title="Permanent link">&para;</a></h2>
 <p>To let the agent create clusters and install applications, start the server with <code>--allow-changes</code>.
 <code>eksdemo mcp config --allow-changes</code> prints that configuration. Six more tools appear:</p>
@@ -2549,10 +2723,10 @@ agent runs in, the same ones <code>eksdemo</code> uses in your terminal.</p>
 </table>
 <p>A change does not block the agent. The tool starts a background job and returns its id at once, and the agent
 polls <code>job_status</code>. From the test run, an install and the same install repeated, which Helm refuses:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>job 20261212-084054-1: succeeded after 5s
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  Using chart version "n/a", installed "example-inflate" version "n/a" in namespace "inflate"
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>job 20261212-084102-2: failed after 2s
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  Error: helm install failed: cannot re-use a name that is still in use
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>job 20261212-084054-1: succeeded after 5s
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Using chart version "n/a", installed "example-inflate" version "n/a" in namespace "inflate"
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>job 20261212-084102-2: failed after 2s
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  Error: helm install failed: cannot re-use a name that is still in use
 </code></pre></div>
 <p>A cluster works the same way. In the test run the agent side called <code>create_cluster</code> for an EKS Auto Mode
 cluster, polled <code>job_status</code> 52 times over 16 minutes 53 seconds until the job succeeded, and later deleted the
@@ -2580,36 +2754,36 @@ context of the agent.</p>
 <h2 id="a-session-with-a-real-agent">A session with a real agent<a class="headerlink" href="#a-session-with-a-real-agent" title="Permanent link">&para;</a></h2>
 <p>The server was connected to Kiro CLI, read-only, and the agent was asked four things: find the applications
 with "sandbox" in the name, read the cluster, plan an install, and then try to install. Its answer, shortened:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[tool] Running: @eksdemo/list_applications
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>[tool] Running: @eksdemo/get
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>[tool] Running: @eksdemo/plan_install
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>1. Applications matching "sandbox": agent-sandbox, example nitro-sandbox
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2. Cluster eksdemo-h: Kubernetes 1.36, status ACTIVE, Auto Mode on (node pools general-purpose and system)
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>3. plan_install example nitro-sandbox (dry run): it would create 3 Pods in the nitro-sandbox namespace:
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>   regular, sandboxed and sandboxed-no-network
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>4. install_application: nothing happened and no call was made. The server only offers read and dry-run
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>   tools. None of them can install anything, so nothing changed on eksdemo-h.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>[tool] Running: @eksdemo/list_applications
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>[tool] Running: @eksdemo/get
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>[tool] Running: @eksdemo/plan_install
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>1. Applications matching "sandbox": agent-sandbox, example nitro-sandbox
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>2. Cluster eksdemo-h: Kubernetes 1.36, status ACTIVE, Auto Mode on (node pools general-purpose and system)
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>3. plan_install example nitro-sandbox (dry run): it would create 3 Pods in the nitro-sandbox namespace:
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>   regular, sandboxed and sandboxed-no-network
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>4. install_application: nothing happened and no call was made. The server only offers read and dry-run
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>   tools. None of them can install anything, so nothing changed on eksdemo-h.
 </code></pre></div>
 <h2 id="test-it-yourself">Test it yourself<a class="headerlink" href="#test-it-yourself" title="Permanent link">&para;</a></h2>
 <p>The unit tests connect a client to the server in memory:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./pkg/mcpserver/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./pkg/mcpserver/
 </code></pre></div>
 <p>The live test starts your <code>eksdemo</code> binary the way an agent does and drives it against a cluster. It reads
 the catalog and the cluster, plans an install, then installs and uninstalls <code>example-inflate</code> through jobs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">EKSDEMO_BIN</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>eksdemo<span class="k">)</span><span class="w"> </span><span class="nv">EKSDEMO_CLUSTER</span><span class="o">=</span>demo<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="w"> </span>live<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestLive(ReadAndPlan|Change)'</span><span class="w"> </span>-v<span class="w"> </span>./pkg/mcpserver/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">EKSDEMO_BIN</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>eksdemo<span class="k">)</span><span class="w"> </span><span class="nv">EKSDEMO_CLUSTER</span><span class="o">=</span>demo<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="w"> </span>live<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestLive(ReadAndPlan|Change)'</span><span class="w"> </span>-v<span class="w"> </span>./pkg/mcpserver/
 </code></pre></div>
 <p><code>TestLiveCluster</code> creates or deletes a whole cluster through the tools. It runs only when
 <code>EKSDEMO_CLUSTER_ACTION</code> is <code>create</code> or <code>delete</code>, and needs <code>-timeout 60m</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>=== RUN   TestLiveReadAndPlan
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    server eksdemo v0.20.0-dev, protocol 2026-07-28
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    catalog: 84 applications
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    get cluster: name=eksdemo-h version=1.36 status=ACTIVE
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    plan_install ran "eksdemo install example inflate --cluster eksdemo-h --replicas 1 --dry-run" and printed 617 bytes
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>--- PASS: TestLiveReadAndPlan (3.61s)
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>=== RUN   TestLiveChange
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    install started: job 20261212-084054-1, eksdemo install example inflate --cluster eksdemo-h --replicas 1
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>--- PASS: TestLiveChange (17.57s)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>=== RUN   TestLiveReadAndPlan
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    server eksdemo v0.20.0-dev, protocol 2026-07-28
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    catalog: 84 applications
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    get cluster: name=eksdemo-h version=1.36 status=ACTIVE
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    plan_install ran "eksdemo install example inflate --cluster eksdemo-h --replicas 1 --dry-run" and printed 617 bytes
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>--- PASS: TestLiveReadAndPlan (3.61s)
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>=== RUN   TestLiveChange
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    install started: job 20261212-084054-1, eksdemo install example inflate --cluster eksdemo-h --replicas 1
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>--- PASS: TestLiveChange (17.57s)
 </code></pre></div>
 <h2 id="other-agent-protocols">Other agent protocols<a class="headerlink" href="#other-agent-protocols" title="Permanent link">&para;</a></h2>
 <p>The server speaks MCP over standard input and output, which is what coding agents use to reach a local tool.

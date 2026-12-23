@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1713,6 +1741,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2352,7 +2464,7 @@
 <tr>
 <td><code>delete cluster</code> leftovers</td>
 <td>the log group of the control plane stays in the account, and the Karpenter cleanup uses the current <code>kubectl</code> context</td>
-<td>deletes the log group after the control plane is gone (<code>--keep-logs</code> keeps it) and cleans up in the cluster it deletes</td>
+<td>deletes the log group after the control plane is gone, and the log groups that Fluent Bit and Container Insights wrote for the cluster (<code>--keep-logs</code> keeps them), and cleans up in the cluster it deletes</td>
 </tr>
 <tr>
 <td>EKS Hybrid Nodes</td>
@@ -2400,6 +2512,16 @@
 <td><code>example-keda-sqs</code> (workers from zero on an SQS queue, <a href="../autoscaling-keda/">tutorial</a>), <code>argo-rollouts</code> and <code>example-rollout</code> (a canary in steps, <a href="../argo-rollouts/">tutorial</a>), <code>example-pod-identity</code> (an IAM role for one Pod, <a href="../pod-identity/">tutorial</a>)</td>
 </tr>
 <tr>
+<td>AI on the cluster</td>
+<td><code>k8sgpt-operator</code></td>
+<td><code>kagent</code> (agents that operate the cluster with a model of Amazon Bedrock, <a href="../kagent/">tutorial</a>), <code>example-llm</code> (DeepSeek, GLM or Kimi served by vLLM on a GPU node that scales from zero, <a href="../llm-inference/">tutorial</a>), and the MCP server describes the architecture of an install so that an agent can draw it (<a href="../mcp/#draw-the-architecture-of-an-application">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Kubecost 1.103.3</td>
+<td><code>opencost</code> (the CNCF project, with no Prometheus by default, <a href="../opencost/">tutorial</a>) next to Kubecost 3.3.2</td>
+</tr>
+<tr>
 <td>Bitnami images</td>
 <td><code>docker.io/bitnami</code> images, which Bitnami removed in 2025</td>
 <td><code>example-wordpress</code> and <code>example-ghost</code> on Docker Official Images, <code>ingress-contour</code> on the chart of the Contour project. <code>keycloak-amg</code> stays on the frozen <code>bitnamilegacy</code> images</td>
@@ -2426,8 +2548,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Known gap:</strong> <a href="../CATALOG-STATUS/"><code>docs/CATALOG-STATUS.md</code></a> lists the chart pins that are behind upstream, 10 of the
-50 that the script can resolve on 2026-12-16, and <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a> lists what was run on a real
+<p><strong>Known gap:</strong> <a href="../CATALOG-STATUS/"><code>docs/CATALOG-STATUS.md</code></a> lists the chart pins that are behind upstream, 4 of the
+51 that the script can resolve on 2026-12-23, and <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a> lists what was run on a real
 cluster and what was not. Bump charts one app at a time and test the install, because <code>values</code> keys change between major
 versions.</p>
 <h2 id="build-this-fork">Build this fork<a class="headerlink" href="#build-this-fork" title="Permanent link">&para;</a></h2>

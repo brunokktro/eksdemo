@@ -1,5 +1,5 @@
 {
- "release": "v0.24.0",
+ "release": "v0.25.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -168,7 +168,7 @@
    "desc": "Kubernetes SIG agent-sandbox: Sandbox API, warm pools and claims for AI agent workloads",
    "category": "AI and data",
    "chart": "",
-   "version": "v1.0.14",
+   "version": "v1.0.15",
    "options": [],
    "tutorial": "nitro-sandbox.md",
    "validated": {
@@ -184,8 +184,8 @@
    "name": "cd",
    "desc": "Declarative continuous deployment for Kubernetes",
    "category": "GitOps",
-   "chart": "10.20.12",
-   "version": "v3.6.6",
+   "chart": "10.20.13",
+   "version": "v3.6.7",
    "options": [
     {
      "name": "admin-pass",
@@ -251,7 +251,7 @@
    "name": "rollouts",
    "desc": "Progressive delivery for Kubernetes: canary and blue-green",
    "category": "GitOps",
-   "chart": "2.44.1",
+   "chart": "2.44.2",
    "version": "v1.11.0",
    "options": [],
    "tutorial": "argo-rollouts.md",
@@ -268,8 +268,8 @@
    "name": "workflows",
    "desc": "Workflow engine for Kubernetes",
    "category": "GitOps",
-   "chart": "2.0.22",
-   "version": "v4.1.7",
+   "chart": "2.0.23",
+   "version": "v4.1.8",
    "options": [
     {
      "name": "auth-mode",
@@ -335,8 +335,8 @@
    "name": "workflows-cognito",
    "desc": "Workflow engine for Kubernetes using Cognito for authentication",
    "category": "GitOps",
-   "chart": "2.0.22",
-   "version": "v4.1.7",
+   "chart": "2.0.23",
+   "version": "v4.1.8",
    "options": [
     {
      "name": "auth-mode",
@@ -416,8 +416,8 @@
    "name": "keda",
    "desc": "Kubernetes-based Event Driven Autoscaling",
    "category": "Autoscaling",
-   "chart": "2.21.1",
-   "version": "2.21.1",
+   "chart": "2.21.2",
+   "version": "2.21.2",
    "options": [
     {
      "name": "replicas",
@@ -498,7 +498,7 @@
    "name": "aws-fluent-bit",
    "desc": "AWS Fluent Bit",
    "category": "Observability",
-   "chart": "0.59.0",
+   "chart": "0.59.1",
    "version": "3.5.12",
    "options": [
     {
@@ -523,8 +523,8 @@
    "name": "aws-lb-controller",
    "desc": "AWS Load Balancer Controller",
    "category": "Networking",
-   "chart": "3.7.1",
-   "version": "v3.7.1",
+   "chart": "3.8.0",
+   "version": "v3.8.0",
    "options": [
     {
      "name": "default-ingress-class",
@@ -569,8 +569,8 @@
    "name": "cert-manager",
    "desc": "Cloud Native Certificate Management",
    "category": "Security",
-   "chart": "1.21.3",
-   "version": "v1.21.3",
+   "chart": "1.22.0",
+   "version": "v1.22.0",
    "options": [],
    "tutorial": "install-cert-manager.md",
    "validated": {
@@ -586,8 +586,8 @@
    "name": "cilium",
    "desc": "eBPF-based Networking, Observability, Security",
    "category": "Networking",
-   "chart": "1.20.5",
-   "version": "v1.20.5",
+   "chart": "1.20.6",
+   "version": "v1.20.6",
    "options": [
     {
      "name": "overlay",
@@ -1296,6 +1296,52 @@
    "validated": null
   },
   {
+   "id": "example-llm",
+   "command": "eksdemo install example-llm -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "llm",
+   "desc": "An open LLM from Hugging Face (DeepSeek, GLM, Kimi) served by vLLM on a GPU node that scales from zero",
+   "category": "Examples",
+   "chart": "",
+   "version": "v0.35.0",
+   "options": [
+    {
+     "name": "gpus",
+     "short": "",
+     "type": "int",
+     "desc": "GPUs for the model, which vLLM splits it across (default 1)",
+     "default": "1"
+    },
+    {
+     "name": "instance-family",
+     "short": "",
+     "type": "string",
+     "desc": "EC2 instance family of the GPU node (g6e has GPUs of 48 GiB) (default \"g6e\")",
+     "default": "g6e"
+    },
+    {
+     "name": "max-model-len",
+     "short": "",
+     "type": "int",
+     "desc": "longest context in tokens, for a model whose own maximum does not fit the memory of the GPUs (default is the maximum of the model)",
+     "default": "is the maximum of the model"
+    },
+    {
+     "name": "model",
+     "short": "",
+     "type": "string",
+     "desc": "a preset (deepseek, glm, kimi) or any Hugging Face model id that vLLM can serve (default \"deepseek\")",
+     "default": "deepseek"
+    }
+   ],
+   "tutorial": "llm-inference.md",
+   "validated": {
+    "date": "2026-12-23",
+    "checked": "A `g6e.12xlarge`, after `InsufficientInstanceCapacity` events. The model answered, with about 43 GiB used on each of two GPUs. Without `--max-model-len` vLLM stopped: the cache of the 131,072 tokens of the model did not fit"
+   }
+  },
+  {
    "id": "example-nitro-sandbox",
    "command": "eksdemo install example-nitro-sandbox -c <cluster>",
    "group": "example",
@@ -1479,8 +1525,8 @@
    "name": "podinfo",
    "desc": "Go app w/microservices best practices",
    "category": "Examples",
-   "chart": "7.0.0",
-   "version": "7.0.0",
+   "chart": "7.1.0",
+   "version": "7.1.0",
    "options": [
     {
      "name": "ingress-class",
@@ -1883,7 +1929,7 @@
    "name": "goldilocks",
    "desc": "Get your resource requests \"Just Right\"",
    "category": "Autoscaling",
-   "chart": "11.3.2",
+   "chart": "11.3.3",
    "version": "v4.16.3",
    "options": [
     {
@@ -2003,8 +2049,8 @@
    "name": "headlamp",
    "desc": "An easy-to-use and extensible Kubernetes web UI",
    "category": "Platform",
-   "chart": "0.46.0",
-   "version": "v0.46.0",
+   "chart": "0.47.0",
+   "version": "v0.47.0",
    "options": [],
    "tutorial": "",
    "validated": {
@@ -2020,8 +2066,8 @@
    "name": "contour",
    "desc": "Ingress Controller using Envoy proxy",
    "category": "Networking",
-   "chart": "0.9.0",
-   "version": "v1.33.8",
+   "chart": "0.10.0",
+   "version": "v1.34.0",
    "options": [
     {
      "name": "replicas",
@@ -2095,7 +2141,7 @@
    "name": "base",
    "desc": "Istio Base (includes CRDs)",
    "category": "Service mesh",
-   "chart": "1.32.1",
+   "chart": "1.32.2",
    "version": "none",
    "options": [],
    "tutorial": "",
@@ -2112,8 +2158,8 @@
    "name": "istiod",
    "desc": "Istio Control Plane",
    "category": "Service mesh",
-   "chart": "1.32.1",
-   "version": "1.32.1",
+   "chart": "1.32.2",
+   "version": "1.32.2",
    "options": [],
    "tutorial": "",
    "validated": {
@@ -2144,6 +2190,38 @@
    "validated": {
     "date": "2026-12-16",
     "checked": "A Pod with an image that does not exist got an explanation from Claude Haiku 4.5 on Amazon Bedrock (271 characters). The IAM role trusts the service account the operator creates"
+   }
+  },
+  {
+   "id": "kagent",
+   "command": "eksdemo install kagent -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kagent",
+   "desc": "CNCF framework for AI agents that operate the cluster, with a model of Amazon Bedrock",
+   "category": "AI and data",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "bedrock-model",
+     "short": "",
+     "type": "string",
+     "desc": "Amazon Bedrock model or inference profile that the agents use (default \"us.anthropic.claude-haiku-4-5-20251001-v1:0\")",
+     "default": "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    },
+    {
+     "name": "key-hours",
+     "short": "",
+     "type": "int",
+     "desc": "hours the Bedrock API key works, 12 at most. It also ends when the credentials you install with expire (default 12)",
+     "default": "12"
+    }
+   ],
+   "tutorial": "kagent.md",
+   "validated": {
+    "date": "2026-12-23",
+    "checked": "Installed in 161 seconds, 6 Helm releases, the agent ready 5 seconds later. The key is not in the output. The `platform-agent` was asked why a Deployment with an image tag that does not exist was not available, and answered in 9 seconds with the cause. UI 200. With Helm 4 on the `PATH`, and with `--key-hours 13`, the install stopped with the message that says what to do. The uninstall left no release, no custom resource definition and no volume"
    }
   },
   {
@@ -2296,8 +2374,8 @@
    "name": "stack",
    "desc": "Kube Prometheus Stack",
    "category": "Observability",
-   "chart": "96.2.1",
-   "version": "v0.95.2",
+   "chart": "96.9.4",
+   "version": "v0.96.0",
    "options": [
     {
      "name": "grafana-pass",
@@ -2363,8 +2441,8 @@
    "name": "stack-amp",
    "desc": "Kube Prometheus Stack using Amazon Managed Prometheus",
    "category": "Observability",
-   "chart": "96.2.1",
-   "version": "v0.95.2",
+   "chart": "96.9.4",
+   "version": "v0.96.0",
    "options": [
     {
      "name": "grafana-pass",
@@ -2641,8 +2719,8 @@
    "name": "control-plane",
    "desc": "Linkerd Service Mesh Control Plane",
    "category": "Service mesh",
-   "chart": "2026.12.3",
-   "version": "edge-26.12.3",
+   "chart": "2026.12.4",
+   "version": "edge-26.12.4",
    "options": [],
    "tutorial": "",
    "validated": {
@@ -2658,7 +2736,7 @@
    "name": "crds",
    "desc": "Linkerd Service Mesh Custom Resource Definitions",
    "category": "Service mesh",
-   "chart": "2026.12.3",
+   "chart": "2026.12.4",
    "version": "",
    "options": [],
    "tutorial": "",
@@ -2697,6 +2775,73 @@
    "options": [],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "opencost",
+   "command": "eksdemo install opencost -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "opencost",
+   "desc": "CNCF cost monitoring for Kubernetes, by namespace and workload",
+   "category": "Observability",
+   "chart": "2.5.37",
+   "version": "1.122.0",
+   "options": [
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "default": ""
+    },
+    {
+     "name": "prometheus-url",
+     "short": "",
+     "type": "string",
+     "desc": "read usage from this Prometheus, for example http://prometheus-prometheus.monitoring:9090 (default is the collector of OpenCost, with no Prometheus)",
+     "default": "is the collector of OpenCost, with no Prometheus"
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "opencost.md",
+   "validated": {
+    "date": "2026-12-23",
+    "checked": "5 namespaces with a cost on the first call, and the `ServiceMonitor` was created"
+   }
   },
   {
    "id": "policy-kyverno",
@@ -2748,7 +2893,7 @@
    "name": "prometheus-node-exporter",
    "desc": "Prometheus Node Exporter",
    "category": "Observability",
-   "chart": "6.0.0",
+   "chart": "6.0.1",
    "version": "v1.13.1",
    "options": [],
    "tutorial": "",
@@ -2916,8 +3061,8 @@
    "name": "efs-csi",
    "desc": "Amazon EFS CSI driver",
    "category": "Storage",
-   "chart": "5.0.0",
-   "version": "v4.0.0",
+   "chart": "5.0.1",
+   "version": "v4.0.1",
    "options": [],
    "tutorial": "",
    "validated": {
@@ -2992,7 +3137,7 @@
    "name": "velero",
    "desc": "Backup and Migrate Kubernetes Applications",
    "category": "Storage",
-   "chart": "12.2.5",
+   "chart": "12.2.6",
    "version": "v1.18.2",
    "options": [
     {

@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1850,6 +1878,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2567,6 +2679,11 @@ Session Manager plugin.</p>
   cluster VPC and the cluster security group allowing HTTPS from the IDE security group.</li>
 <li><strong>Updating the tools.</strong> Delete and create the IDE again. The pinned versions live in the <code>Parameters</code> section of
   the template, each next to its SHA-256.</li>
+<li><strong><code>delete vscode</code> returned and the stack stays in <code>DELETE_IN_PROGRESS</code>.</strong> Seen once in three deletes on
+  2026-12-23, and not reproduced: the instance ended <code>stopped</code> and not <code>terminated</code>, and CloudFormation went on
+  waiting for it. Terminate the instance and the stack finishes in under a minute:
+  <code>aws ec2 terminate-instances --instance-ids &lt;instance id&gt;</code>. The id is in the resources of the stack
+  <code>eksdemo-vscode-&lt;name&gt;</code>.</li>
 </ul>
 
 

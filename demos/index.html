@@ -583,6 +583,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1730,6 +1758,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2224,32 +2336,37 @@ eksdemo install example-inflate -c demo --replicas 12" aria-label="Copy the comm
 kubectl -n game-2048 port-forward service/service-2048 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
 <article class="ek-demo" id="sample-app-behind-a-load-balancer"><header><h3>Sample app behind a load balancer</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The AWS Load Balancer Controller creates a Network Load Balancer for the game</p><p class="ek-cmds"><code>eksdemo install aws-lb-controller -c demo</code> then <code>eksdemo install example-game-2048 -c demo --nlb</code> (<a href="../install-game-2048/">tutorial</a> for an ALB with TLS)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install aws-lb-controller -c demo
 eksdemo install example-game-2048 -c demo --nlb" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#aws-lb-controller">aws-lb-controller</a></li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
-<article class="ek-demo" id="online-store-with-microservices"><header><h3>Online store with microservices</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order</p><p class="ek-cmds"><code>eksdemo install example-retail-store -c demo</code> then <code>kubectl -n retail-store port-forward service/ui 8080:80</code>, or add <code>--public</code> for a load balancer (<a href="../example-apps/#retail-store-sample-app">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-retail-store -c demo
+<article class="ek-demo" id="online-store-with-microservices"><header><h3>Online store with microservices</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order</p><p class="ek-cmds"><code>eksdemo install example-retail-store -c demo</code> then <code>kubectl -n retail-store port-forward service/ui 8080:80</code>, or add <code>--public</code> for a load balancer (<a href="../example-apps/#retail-store-sample-app">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-retail-store -c demo
 kubectl -n retail-store port-forward service/ui 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-retail-store">example-retail-store</a></li></ul></div></article>
-<article class="ek-demo" id="modern-net-on-linux-graviton-and-windows"><header><h3>Modern .NET on Linux, Graviton and Windows</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod</p><p class="ek-cmds"><code>eksdemo install example-dotnet -c demo</code>, with <code>--arch arm64</code> for Graviton or <code>--os windows</code> for Windows nodes (<a href="../example-apps/#aspnet-core-on-linux-graviton-and-windows">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-dotnet -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-dotnet">example-dotnet</a></li></ul></div></article>
-<article class="ek-demo" id="a-complete-net-store"><header><h3>A complete .NET store</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.35 and 1.36)</span></header><p class="ek-shows">nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is</p><p class="ek-cmds"><code>eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;</code> then <code>kubectl -n nopcommerce port-forward service/nopcommerce 8080:80</code> (<a href="../example-apps/#nopcommerce">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;
+<article class="ek-demo" id="modern-net-on-linux-graviton-and-windows"><header><h3>Modern .NET on Linux, Graviton and Windows</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod</p><p class="ek-cmds"><code>eksdemo install example-dotnet -c demo</code>, with <code>--arch arm64</code> for Graviton or <code>--os windows</code> for Windows nodes (<a href="../example-apps/#aspnet-core-on-linux-graviton-and-windows">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-dotnet -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-dotnet">example-dotnet</a></li></ul></div></article>
+<article class="ek-demo" id="a-complete-net-store"><header><h3>A complete .NET store</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is</p><p class="ek-cmds"><code>eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;</code> then <code>kubectl -n nopcommerce port-forward service/nopcommerce 8080:80</code> (<a href="../example-apps/#nopcommerce">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;
 kubectl -n nopcommerce port-forward service/nopcommerce 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nopcommerce">example-nopcommerce</a></li></ul></div></article>
 <article class="ek-demo" id="observability"><header><h3>Observability</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Prometheus and Grafana for the cluster, reached through <code>kubectl port-forward</code></p><p class="ek-cmds"><code>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;</code> (<a href="../install-kube-prometheus/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kube-prometheus-stack">kube-prometheus-stack</a></li></ul></div></article>
+<article class="ek-demo" id="cost-by-namespace"><header><h3>Cost by namespace</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent</p><p class="ek-cmds"><code>eksdemo install opencost -c demo</code> then <code>kubectl -n opencost port-forward service/opencost 9090</code> (<a href="../opencost/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install opencost -c demo
+kubectl -n opencost port-forward service/opencost 9090" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#opencost">opencost</a></li></ul></div></article>
 <article class="ek-demo" id="gitops"><header><h3>GitOps</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Argo CD running, with the admin login you chose</p><p class="ek-cmds"><code>eksdemo install argo-cd -c demo -P &lt;admin-password&gt;</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install argo-cd -c demo -P &lt;admin-password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#argo-cd">argo-cd</a></li></ul></div></article>
 <article class="ek-demo" id="graviton-nodes"><header><h3>Graviton nodes</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node group)</span></header><p class="ek-shows">arm64 nodes next to the x86 ones</p><p class="ek-cmds"><code>eksdemo create nodegroup graviton -c demo -i m7g.large</code>, or a whole cluster with <code>eksdemo create cluster demo -i m7g.large</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create nodegroup graviton -c demo -i m7g.large
 eksdemo create cluster demo -i m7g.large" aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
 <article class="ek-demo" id="windows-containers"><header><h3>Windows containers</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes</p><p class="ek-cmds"><code>eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large</code> then <code>eksdemo install example-windows-iis -c demo</code> (<a href="../windows-containers/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large
 eksdemo install example-windows-iis -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-windows-iis">example-windows-iis</a></li></ul></div></article>
 <article class="ek-demo" id="eks-hybrid-nodes"><header><h3>EKS Hybrid Nodes</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (AWS side)</span></header><p class="ek-shows">A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes</p><p class="ek-cmds"><code>eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...</code> (<a href="../hybrid-nodes/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-..." aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
-<article class="ek-demo" id="eks-auto-mode"><header><h3>EKS Auto Mode</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p><p class="ek-cmds"><code>eksdemo create cluster demo --auto-mode -v 1.36</code>, <code>eksdemo install example-inflate -c demo --replicas 5</code>, <code>eksdemo install example-game-2048 -c demo --public</code> (<a href="../auto-mode/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create cluster demo --auto-mode -v 1.36
+<article class="ek-demo" id="eks-auto-mode"><header><h3>EKS Auto Mode</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p><p class="ek-cmds"><code>eksdemo create cluster demo --auto-mode</code>, <code>eksdemo install example-inflate -c demo --replicas 5</code>, <code>eksdemo install example-game-2048 -c demo --public</code> (<a href="../auto-mode/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo create cluster demo --auto-mode
 eksdemo install example-inflate -c demo --replicas 5
 eksdemo install example-game-2048 -c demo --public" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-inflate">example-inflate</a></li><li><a href="../catalog/#example-game-2048">example-game-2048</a></li></ul></div></article>
-<article class="ek-demo" id="in-place-pod-resize-and-rightsizing"><header><h3>In-place Pod resize and rightsizing</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36). The recommendation comes after about 12 hours of usage</span></header><p class="ek-shows">The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p><p class="ek-cmds"><code>eksdemo install example-inflate -c demo --replicas 1</code>, <code>kubectl patch --subresource resize</code>, then <code>eksdemo install autoscaling rightsizing -c demo</code> (<a href="../auto-mode/#resize-a-running-pod-in-place">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-inflate -c demo --replicas 1
+<article class="ek-demo" id="in-place-pod-resize-and-rightsizing"><header><h3>In-place Pod resize and rightsizing</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes. The recommendation comes after about 12 hours of usage</span></header><p class="ek-shows">The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p><p class="ek-cmds"><code>eksdemo install example-inflate -c demo --replicas 1</code>, <code>kubectl patch --subresource resize</code>, then <code>eksdemo install autoscaling rightsizing -c demo</code> (<a href="../auto-mode/#resize-a-running-pod-in-place">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-inflate -c demo --replicas 1
 kubectl patch --subresource resize
 eksdemo install autoscaling rightsizing -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-inflate">example-inflate</a></li><li><a href="../catalog/#autoscaling-rightsizing">autoscaling-rightsizing</a></li></ul></div></article>
-<article class="ek-demo" id="nitro-sandbox-for-a-pod"><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p><p class="ek-cmds"><code>eksdemo install example-nitro-sandbox -c demo</code> then <code>kubectl -n nitro-sandbox logs sandboxed</code> (<a href="../nitro-sandbox/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nitro-sandbox -c demo
+<article class="ek-demo" id="nitro-sandbox-for-a-pod"><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p><p class="ek-cmds"><code>eksdemo install example-nitro-sandbox -c demo</code> then <code>kubectl -n nitro-sandbox logs sandboxed</code> (<a href="../nitro-sandbox/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nitro-sandbox -c demo
 kubectl -n nitro-sandbox logs sandboxed" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nitro-sandbox">example-nitro-sandbox</a></li></ul></div></article>
-<article class="ek-demo" id="sandboxes-for-ai-agents-in-a-second"><header><h3>Sandboxes for AI agents in a second</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p><p class="ek-cmds"><code>eksdemo install agent-sandbox -c demo</code> then <code>eksdemo install example-nitro-sandbox -c demo --warm-pool 5</code> (<a href="../nitro-sandbox/#a-warm-pool-a-sandbox-in-about-a-second">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install agent-sandbox -c demo
+<article class="ek-demo" id="sandboxes-for-ai-agents-in-a-second"><header><h3>Sandboxes for AI agents in a second</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p><p class="ek-cmds"><code>eksdemo install agent-sandbox -c demo</code> then <code>eksdemo install example-nitro-sandbox -c demo --warm-pool 5</code> (<a href="../nitro-sandbox/#a-warm-pool-a-sandbox-in-about-a-second">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install agent-sandbox -c demo
 eksdemo install example-nitro-sandbox -c demo --warm-pool 5" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#agent-sandbox">agent-sandbox</a></li><li><a href="../catalog/#example-nitro-sandbox">example-nitro-sandbox</a></li></ul></div></article>
-<article class="ek-demo" id="rancher"><header><h3>Rancher</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">Rancher managing the cluster it runs on, with no domain name of your own</p><p class="ek-cmds"><code>eksdemo install ingress nginx -c demo</code>, <code>eksdemo install cert-manager -c demo</code>, <code>eksdemo install rancher -c demo -P &lt;password&gt;</code> (<a href="../install-rancher/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install ingress nginx -c demo
+<article class="ek-demo" id="rancher"><header><h3>Rancher</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Rancher managing the cluster it runs on, with no domain name of your own</p><p class="ek-cmds"><code>eksdemo install ingress nginx -c demo</code>, <code>eksdemo install cert-manager -c demo</code>, <code>eksdemo install rancher -c demo -P &lt;password&gt;</code> (<a href="../install-rancher/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install ingress nginx -c demo
 eksdemo install cert-manager -c demo
 eksdemo install rancher -c demo -P &lt;password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#ingress-nginx">ingress-nginx</a></li><li><a href="../catalog/#cert-manager">cert-manager</a></li><li><a href="../catalog/#rancher">rancher</a></li></ul></div></article>
-<article class="ek-demo" id="an-ai-agent-drives-eksdemo"><header><h3>An AI agent drives eksdemo</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (1.36)</span></header><p class="ek-shows">An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them</p><p class="ek-cmds"><code>eksdemo mcp config</code>, pasted into the agent (<a href="../mcp/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo mcp config" aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
+<article class="ek-demo" id="an-ai-agent-drives-eksdemo"><header><h3>An AI agent drives eksdemo</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them</p><p class="ek-cmds"><code>eksdemo mcp config</code>, pasted into the agent (<a href="../mcp/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo mcp config" aria-label="Copy the commands of this demo">Copy the commands</button></div></article>
+<article class="ek-demo" id="ai-agents-that-operate-the-cluster"><header><h3>AI agents that operate the cluster</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock</p><p class="ek-cmds"><code>eksdemo install kagent -c demo</code>, then ask the <code>platform-agent</code> (<a href="../kagent/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kagent -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kagent">kagent</a></li></ul></div></article>
+<article class="ek-demo" id="an-open-llm-on-a-gpu-node"><header><h3>An open LLM on a GPU node</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">DeepSeek, GLM or Kimi from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it</p><p class="ek-cmds"><code>eksdemo install example-llm -c demo --model glm</code> then <code>kubectl -n llm port-forward service/vllm 8000</code> (<a href="../llm-inference/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-llm -c demo --model glm
+kubectl -n llm port-forward service/vllm 8000" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-llm">example-llm</a></li></ul></div></article>
 <article class="ek-demo" id="your-own-api-with-kro-and-ack"><header><h3>Your own API with kro and ACK</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p><p class="ek-cmds"><code>eksdemo install kro -c demo</code>, <code>eksdemo install ack-s3-controller -c demo</code>, <code>eksdemo install example-kro-webapp -c demo</code> (<a href="../platform-demo-kro-ack/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kro -c demo
 eksdemo install ack-s3-controller -c demo
 eksdemo install example-kro-webapp -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kro">kro</a></li><li><a href="../catalog/#ack-s3-controller">ack-s3-controller</a></li><li><a href="../catalog/#example-kro-webapp">example-kro-webapp</a></li></ul></div></article>
@@ -2275,7 +2392,9 @@ eksdemo delete cluster demo" aria-label="Copy the commands of this demo">Copy th
 </div>
 
 <p>"Run on a real cluster" means the commands were executed on a real cluster and the result was checked, not only installed.
-The details, versions and dates are in <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a>.</p>
+Every row was run again on Kubernetes 1.37 on 2026-12-23. The details, versions and dates are in <a href="../VALIDATED-DEMOS/"><code>docs/VALIDATED-DEMOS.md</code></a>.</p>
+<p>Every demo was also read against the AWS Well-Architected Framework: what it follows, where it deviates on purpose, and what
+to change before you keep it running. See <a href="../well-architected/"><code>docs/well-architected.md</code></a>.</p>
 <p>Delete the demo cluster the same day. A cluster that is not running cannot drift, collect security findings or bill by the hour.</p>
 
 

@@ -566,6 +566,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../screenshots/" class="md-nav__link">
         
   
@@ -1540,6 +1568,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#volumes-iam-roles-and-confidential-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Volumes, IAM roles and confidential mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clean-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1826,6 +1865,90 @@
     
   
     EKS Pod Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
   
 
     
@@ -2365,6 +2488,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#volumes-iam-roles-and-confidential-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Volumes, IAM roles and confidential mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clean-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2409,13 +2543,15 @@ more: coding agents, CI runners, confidential Pods, storage and network policy. 
 pool" blueprints were run as they are on the cluster of this tutorial first, and then again with the commands
 below.</p>
 <p>Every command and output below comes from a run on 2026-12-12 in <code>us-east-1</code>, on an EKS Auto Mode cluster with
-Kubernetes 1.36. The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
+Kubernetes 1.36. The demos were run again on 2026-12-23 in <code>us-east-2</code>, on Kubernetes 1.37 with agent-sandbox
+v1.0.15, with the same results. The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
 <ol>
 <li><a href="#prerequisites">Prerequisites</a></li>
 <li><a href="#three-pods-one-difference">Three Pods, one difference</a></li>
 <li><a href="#size-the-sandbox">Size the sandbox</a></li>
 <li><a href="#a-warm-pool-a-sandbox-in-about-a-second">A warm pool: a sandbox in about a second</a></li>
 <li><a href="#any-application-in-a-sandbox">Any application in a sandbox</a></li>
+<li><a href="#volumes-iam-roles-and-confidential-mode">Volumes, IAM roles and confidential mode</a></li>
 <li><a href="#clean-up">Clean up</a></li>
 </ol>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
@@ -2537,6 +2673,30 @@ and its sandbox stays until the claim is deleted.</p>
 </code></pre></div>
 <p>Both games answer in the browser. Inside, <code>cat /sys/class/dmi/id/product_name</code> prints the node for the first one
 and <code>c8a.enclave</code> for the second one.</p>
+<h2 id="volumes-iam-roles-and-confidential-mode">Volumes, IAM roles and confidential mode<a class="headerlink" href="#volumes-iam-roles-and-confidential-mode" title="Permanent link">&para;</a></h2>
+<p>Three things a real workload asks for, tried on 2026-12-23 with a Pod that has <code>runtimeClassName</code> set:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A volume claim on the default StorageClass</td>
+<td>Works. The Pod wrote a file to the volume, which is a disk of the sandbox (<code>/dev/vdd</code>)</td>
+</tr>
+<tr>
+<td>An IAM role through EKS Pod Identity</td>
+<td>Works. <code>eksdemo install example-pod-identity</code>, with the runtime class added to its Deployment: the Pod in the sandbox got the role of the association</td>
+</tr>
+<tr>
+<td><code>runtimeClassName: confidential-sandbox</code></td>
+<td>A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". The policy is not covered here: see the confidential blueprint of <a href="https://aws-samples.github.io/sample-eks-nitro-sandbox/">aws-samples/sample-eks-nitro-sandbox</a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>delete<span class="w"> </span>sandboxclaim<span class="w"> </span>--all
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo

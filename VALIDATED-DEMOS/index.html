@@ -16,7 +16,7 @@
         <link rel="prev" href="../demos/">
       
       
-        <link rel="next" href="../screenshots/">
+        <link rel="next" href="../well-architected/">
       
       
         
@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23: every demo again on Kubernetes 1.37, OpenCost, kagent, LLM inference, 21 chart bumps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -826,6 +837,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../well-architected/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Well-Architected review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1985,6 +2024,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opencost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost by namespace with OpenCost
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kagent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI agents with kagent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open LLM on a GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2526,6 +2649,17 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23: every demo again on Kubernetes 1.37, OpenCost, kagent, LLM inference, 21 chart bumps
       
     </span>
   </a>
@@ -3236,6 +3370,365 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps">Validated on 2026-12-23: every demo again on Kubernetes 1.37, OpenCost, kagent, LLM inference, 21 chart bumps<a class="headerlink" href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" title="Permanent link">&para;</a></h2>
+<p>Three clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end, all on Kubernetes 1.37. <code>eksdemo-n</code>:
+3 x <code>m5.xlarge</code> on Amazon Linux 2023, created in 906 seconds. <code>eksdemo-a</code>: EKS Auto Mode, created in 812
+seconds. <code>eksdemo-h</code>: the cluster of the EKS Hybrid Nodes tutorial, created in 1,120 seconds. Every demo of the
+<a href="../demos/">README</a> was run on one of them with the binary of v0.25.0.</p>
+<p>The new applications:</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Versions</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install opencost</code></td>
+<td>chart 2.5.37, OpenCost 1.122.0</td>
+<td>Ready in 48 seconds. UI 200 and allocation API 200 through port-forward, 3 namespaces with a cost 455 seconds after the install. The MCP server answered <code>initialize</code> as <code>opencost-mcp-server 1.122.0</code>. The uninstall left nothing in the namespace and no cluster role</td>
+</tr>
+<tr>
+<td><code>install opencost --prometheus-url ...</code></td>
+<td>same, with <code>kube-prometheus-stack</code></td>
+<td>5 namespaces with a cost on the first call, and the <code>ServiceMonitor</code> was created</td>
+</tr>
+<tr>
+<td><code>install kagent</code></td>
+<td>kagent 1.1.0, Claude Haiku 4.5 on Amazon Bedrock</td>
+<td>Installed in 161 seconds, 6 Helm releases, the agent ready 5 seconds later. The key is not in the output. The <code>platform-agent</code> was asked why a Deployment with an image tag that does not exist was not available, and answered in 9 seconds with the cause. UI 200. With Helm 4 on the <code>PATH</code>, and with <code>--key-hours 13</code>, the install stopped with the message that says what to do. The uninstall left no release, no custom resource definition and no volume</td>
+</tr>
+<tr>
+<td><code>install example-llm</code> (<code>deepseek</code>)</td>
+<td>vLLM v0.35.0, EKS Auto Mode</td>
+<td>A <code>g6e.xlarge</code> node with one NVIDIA L40S, <code>Ready</code> in about a minute. The model answered 387 seconds after the install, with the reasoning in a field of its own. The Service is a <code>ClusterIP</code>. The node was gone 383 seconds after the uninstall and no GPU instance was left in the Region</td>
+</tr>
+<tr>
+<td><code>install example-llm --model glm</code></td>
+<td>same</td>
+<td>Ready after 416 seconds, answered in 1 second. On a cluster with node groups and Karpenter 1.15.4: a <code>g6e.xlarge</code> with Bottlerocket <code>Ready</code> in 66 seconds, the model ready after 671 seconds, the node gone 398 seconds after the uninstall</td>
+</tr>
+<tr>
+<td><code>install example-llm --model kimi</code></td>
+<td>same</td>
+<td>Ready after 527 seconds, answered in 1 second</td>
+</tr>
+<tr>
+<td><code>install example-llm --model deepseek-ai/DeepSeek-R1-Distill-Qwen-32B --gpus 2 --max-model-len 32768</code></td>
+<td>same</td>
+<td>A <code>g6e.12xlarge</code>, after <code>InsufficientInstanceCapacity</code> events. The model answered, with about 43 GiB used on each of two GPUs. Without <code>--max-model-len</code> vLLM stopped: the cache of the 131,072 tokens of the model did not fit</td>
+</tr>
+<tr>
+<td>MCP <code>describe_architecture</code></td>
+<td><code>eksdemo mcp</code> of v0.25.0</td>
+<td>Called through the MCP protocol for <code>opencost</code>, <code>example-llm</code> and <code>kagent</code> on the clusters: 1, 3 and 1 components. The figures of the three tutorials were drawn from those answers. <code>example-llm</code> and <code>autoscaling-keda</code>, with a dash, are accepted</td>
+</tr>
+</tbody>
+</table>
+<p>The demos of the README, again:</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Cluster</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Karpenter scaling</td>
+<td><code>eksdemo-n</code></td>
+<td>Karpenter 1.15.4. 12 <code>inflate</code> Pods: 1 NodeClaim, nodes 3 to 4, all Pods Running. NodeClaims removed after the workload left</td>
+</tr>
+<tr>
+<td>Sample app without a public URL</td>
+<td><code>eksdemo-n</code></td>
+<td><code>ClusterIP</code>, HTTP 200 through port-forward</td>
+</tr>
+<tr>
+<td>Sample app behind a load balancer</td>
+<td><code>eksdemo-n</code></td>
+<td>AWS Load Balancer Controller v3.8.0: the NLB of <code>--nlb</code> answered 200 and was removed by the uninstall. <code>--public</code> answered 200 too</td>
+</tr>
+<tr>
+<td>Online store with microservices</td>
+<td>both</td>
+<td>10 Pods ready in 60 seconds (75 on Auto Mode), <code>ClusterIP</code>, an order placed through the web pages. The uninstall left nothing</td>
+</tr>
+<tr>
+<td>Modern .NET on Linux, Graviton and Windows</td>
+<td>both</td>
+<td>The page reported <code>X64</code>, <code>Arm64</code> on a Graviton node group and <code>Microsoft Windows 10.0.20348</code> on a Windows Server 2022 node, with the memory limit of the Pod on Linux. <code>--public</code> answered through its load balancer. On Auto Mode <code>--arch arm64</code> stayed <code>Pending</code> until a node pool allowed <code>arm64</code>, as the tutorial says, and then ran</td>
+</tr>
+<tr>
+<td>A complete .NET store</td>
+<td><code>eksdemo-n</code></td>
+<td>The store installed itself in 70 seconds, 4 products on the home page, the administrator logged in. A replaced Pod came back in 63 seconds with the same store</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td><code>eksdemo-n</code></td>
+<td>kube-prometheus-stack 96.9.4: Grafana health and login 200, Prometheus ready, 26 targets up</td>
+</tr>
+<tr>
+<td>GitOps</td>
+<td><code>eksdemo-n</code></td>
+<td>Argo CD chart 10.20.13 (v3.6.7): <code>/healthz</code> 200 and a session token for the admin password</td>
+</tr>
+<tr>
+<td>Graviton nodes</td>
+<td><code>eksdemo-n</code></td>
+<td>An <code>m7g.large</code> node group, the arm64 node <code>Ready</code></td>
+</tr>
+<tr>
+<td>Windows containers</td>
+<td><code>eksdemo-n</code></td>
+<td>The node group was created in 652 seconds, with the taint and the label. 0 of 12 Linux Pods without a selector landed on it. IIS ready after 112 seconds and 200 through port-forward</td>
+</tr>
+<tr>
+<td>EKS Hybrid Nodes</td>
+<td><code>eksdemo-h</code></td>
+<td>Kubernetes 1.37. The cluster reports both remote networks, and the role of the nodes has an access entry of type <code>HYBRID_LINUX</code>. No machine was joined</td>
+</tr>
+<tr>
+<td>EKS Auto Mode</td>
+<td><code>eksdemo-a</code></td>
+<td>5 <code>inflate</code> Pods ready in 24 seconds on a new node, which was removed 70 seconds after the uninstall. <code>--public</code> gave an NLB and an Ingress of class <code>alb</code> gave an ALB, both answered 200 and were deleted. A claim on the default class got an encrypted <code>gp3</code> volume. A node pool of your own, Graviton on Spot, launched a <code>c8gn.large</code></td>
+</tr>
+<tr>
+<td>In-place Pod resize and rightsizing</td>
+<td><code>eksdemo-a</code></td>
+<td>The CPU request went from 1 to 250m with the same Pod and no restart. <code>install autoscaling rightsizing</code> was Ready in <code>Recommend</code> mode and its uninstall left no object. The recommendation, which comes after about 12 hours, was not waited for again</td>
+</tr>
+<tr>
+<td>Nitro Sandbox for a Pod</td>
+<td><code>eksdemo-a</code></td>
+<td>The sandboxed Pods reported a machine of their own and a kernel that had booted 2 seconds before, and the one without network had no route. With <code>--cpu 2 --memory 1Gi</code> the sandbox had 2 CPUs and 1,149 MiB</td>
+</tr>
+<tr>
+<td>Sandboxes for AI agents in a second</td>
+<td><code>eksdemo-a</code></td>
+<td>agent-sandbox v1.0.15. A pool of 5 ready in 10 seconds, three claims Ready in 1.36, 1.54 and 1.54 seconds, code ran in the sandbox, and the network was unreachable</td>
+</tr>
+<tr>
+<td>Rancher</td>
+<td><code>eksdemo-n</code></td>
+<td>Rancher v2.16.0 on a cluster with node groups, which had not been run before. <code>/ping</code> 200 after 107 seconds, login 201, the <code>local</code> cluster active. The uninstall ended with the error of the chart and the note that says what is left, and the cleanup job removed it</td>
+</tr>
+<tr>
+<td>An AI agent drives eksdemo</td>
+<td>both</td>
+<td>The live test of the MCP server passed against both clusters: read, plan, and a change that needs the flag</td>
+</tr>
+<tr>
+<td>Your own API with kro and ACK</td>
+<td><code>eksdemo-n</code></td>
+<td>kro v0.10.0 and the ACK S3 controller 1.0.16. A <code>WebApp</code> without a bucket: 2 replicas, 200, no bucket. With <code>bucket.enabled</code>: the bucket was created, and deleting the <code>WebApp</code> removed it</td>
+</tr>
+<tr>
+<td>Your own API with Crossplane</td>
+<td><code>eksdemo-n</code></td>
+<td>Providers v2.10.0. The uninstall of <code>crossplane-core</code> stopped while the bucket existed, and removed the providers and their 55 definitions after it was gone</td>
+</tr>
+<tr>
+<td>OpenTofu from Git</td>
+<td><code>eksdemo-n</code></td>
+<td>Ready in 51 seconds. Four calls saved four items. The memory of the function, changed by hand, was back to 128 after 94 seconds. The uninstall destroyed everything in 47 seconds. With <code>--manual-approval</code> nothing was created before the approval, and the apply took 40 seconds after it</td>
+</tr>
+<tr>
+<td>Policy guardrails</td>
+<td><code>eksdemo-n</code></td>
+<td>Kyverno refused a privileged Pod and a Deployment made privileged, with the message of the policy, and the regular Pod ran</td>
+</tr>
+<tr>
+<td>Backup and restore</td>
+<td><code>eksdemo-n</code></td>
+<td>Velero chart 12.2.6. A backup <code>Completed</code> with 9 objects in the bucket. The uninstall kept the bucket while it held a backup and deleted it when it was empty</td>
+</tr>
+<tr>
+<td>Scale to zero on a queue</td>
+<td><code>eksdemo-n</code></td>
+<td>KEDA chart 2.21.2. No worker with an empty queue, the first one 17 seconds after 60 messages, 10 at most, back to zero after 109 seconds</td>
+</tr>
+<tr>
+<td>Canary release</td>
+<td><code>eksdemo-n</code></td>
+<td>Argo Rollouts chart 2.44.2. 1 of 4, then 2 of 4, then all, in 84 seconds, with both versions answering in between. The uninstall removed its custom resource definitions</td>
+</tr>
+<tr>
+<td>An IAM role for one Pod</td>
+<td><code>eksdemo-n</code></td>
+<td>Only the Pod with the association had the role and could list the Availability Zones</td>
+</tr>
+<tr>
+<td>Browser IDE for the demo</td>
+<td><code>eksdemo-n</code></td>
+<td>Two IDEs, created in 766 and 827 seconds, each with no inbound rule in its security group, IMDSv2 required and an encrypted volume. From inside, <code>kubectl get nodes</code> listed the 4 nodes and the tools ran, with <code>kubectl</code> v1.37.4 in the second one. The tunnel of <code>connect vscode</code> answered 200. The delete left no stack and no secret, see the note below for one of the three deletes</td>
+</tr>
+<tr>
+<td>Clean up</td>
+<td>all</td>
+<td><code>delete cluster</code> on <code>eksdemo-h</code> and <code>eksdemo-a</code> left no stack, instance, volume, VPC, network interface, security group, load balancer, role, policy or log group. On <code>eksdemo-n</code>, where <code>aws-fluent-bit</code> had been installed, the two log groups that Fluent Bit creates were still there: found and fixed, see below</td>
+</tr>
+</tbody>
+</table>
+<p>The chart versions, each one installed and removed on <code>eksdemo-n</code>, with the chart and the image tag checked:</p>
+<table>
+<thead>
+<tr>
+<th>Chart</th>
+<th>Version</th>
+<th>Also checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Argo CD</td>
+<td>10.20.13 (v3.6.7)</td>
+<td>The GitOps row above</td>
+</tr>
+<tr>
+<td>Argo Rollouts</td>
+<td>2.44.2 (v1.11.0)</td>
+<td>The canary row above</td>
+</tr>
+<tr>
+<td>Argo Workflows</td>
+<td>2.0.23 (v4.1.8)</td>
+<td></td>
+</tr>
+<tr>
+<td>KEDA</td>
+<td>2.21.2</td>
+<td>The queue row above</td>
+</tr>
+<tr>
+<td>AWS Load Balancer Controller</td>
+<td>3.8.0</td>
+<td>The load balancer row above</td>
+</tr>
+<tr>
+<td>Fluent Bit</td>
+<td>0.59.1, image 3.5.12</td>
+<td></td>
+</tr>
+<tr>
+<td>cert-manager</td>
+<td>1.22.0</td>
+<td>Issued the certificate of Rancher</td>
+</tr>
+<tr>
+<td>podinfo</td>
+<td>7.1.0</td>
+<td></td>
+</tr>
+<tr>
+<td>Goldilocks</td>
+<td>11.3.3 (v4.16.3)</td>
+<td></td>
+</tr>
+<tr>
+<td>Headlamp</td>
+<td>0.47.0</td>
+<td></td>
+</tr>
+<tr>
+<td>Contour</td>
+<td>0.10.0 (1.34.0)</td>
+<td>Ghost answered behind it: the home page, the admin login, 404 for an unknown host</td>
+</tr>
+<tr>
+<td>Istio base and istiod</td>
+<td>1.32.2</td>
+<td>A new Pod in a labelled namespace got the <code>istio-proxy</code> container and became Ready</td>
+</tr>
+<tr>
+<td>Linkerd CRDs and control plane</td>
+<td>2026.12.4 (edge-26.12.4)</td>
+<td>A new Pod in an annotated namespace got the <code>linkerd-proxy</code> container and became Ready</td>
+</tr>
+<tr>
+<td>kube-prometheus-stack</td>
+<td>96.9.4 (v0.96.0)</td>
+<td>The observability row above</td>
+</tr>
+<tr>
+<td>kube-prometheus-stack with Amazon Managed Prometheus</td>
+<td>96.9.4</td>
+<td>The targets were read from the workspace. The uninstall with <code>--delete-dependencies</code> left no workspace, no role and nothing in the namespace</td>
+</tr>
+<tr>
+<td>Prometheus Node Exporter</td>
+<td>6.0.1 (1.13.1)</td>
+<td></td>
+</tr>
+<tr>
+<td>EFS CSI driver</td>
+<td>5.0.1 (4.0.1)</td>
+<td></td>
+</tr>
+<tr>
+<td>Velero</td>
+<td>12.2.6 (1.18.2)</td>
+<td>The backup row above</td>
+</tr>
+<tr>
+<td>Cilium</td>
+<td>1.20.6</td>
+<td>After the uninstall no node had the CNI file of Cilium, and a new Pod ran on each of the 4 nodes</td>
+</tr>
+</tbody>
+</table>
+<p>Nitro Sandboxes, three things that had not been tried: a volume claim in a sandbox works, EKS Pod Identity in a
+sandbox works, and a Pod with only <code>runtimeClassName: confidential-sandbox</code> does not start, because that class
+requires a policy annotation. See <a href="../nitro-sandbox/#volumes-iam-roles-and-confidential-mode">nitro-sandbox.md</a>.</p>
+<p>Found and fixed by this run:</p>
+<ul>
+<li><strong><code>uninstall kube-prometheus-stack</code> could leave Prometheus running.</strong> The chart deletes the <code>Prometheus</code> and
+  the <code>Alertmanager</code> objects and the operator at the same time. When the operator was gone first, its finalizer
+  stayed, the objects stayed in <code>Terminating</code> and their Pods kept running. It happened in this run and broke the
+  next install in the namespace. Control: with the operator stopped on purpose, the binary without the fix left
+  both objects in <code>Terminating</code>, and the binary of v0.25.0 released them and left the namespace empty. The Secret
+  <code>prometheus-admission</code> is also removed now.</li>
+<li><strong><code>install storage-ebs-csi</code> twice left no default StorageClass.</strong> On a cluster that already had the driver, the
+  install took the default from its own class <code>gp3</code> and then stopped at Helm. The next volume claims without a
+  class stayed <code>Pending</code>, which is how it was found: WordPress and Ghost did not start. After the fix, a second install left <code>gp3</code> as the default class, and a claim without a class got an encrypted <code>gp3</code> volume with the key <code>aws/ebs</code>.</li>
+<li><strong>The default StorageClass on node groups was not encrypted.</strong> It is now, like on EKS Auto Mode.</li>
+<li><strong><code>uninstall istio istiod</code> left a ConfigMap in every namespace</strong>, 17 of them in this run. After the fix the uninstall left none.</li>
+<li><strong>MCP: <code>describe_architecture</code> answered <code>"components": null</code> for <code>kagent</code></strong>, which its own installer installs,
+  and the name of an application with a dash, the way the documentation writes it, was "unknown". Both fixed,
+  with tests.</li>
+<li><strong>A second vLLM argument was needed for a larger model</strong>, hence <code>--max-model-len</code>.</li>
+<li><strong><code>delete cluster</code> left the log groups of Fluent Bit.</strong> <code>aws-fluent-bit</code> and CloudWatch Container Insights
+  create their log groups when the first log arrives, so no stack and no Helm release owns them. <code>delete cluster</code>
+  deletes them now, after the control plane is gone, unless <code>--keep-logs</code> is set. The new step was run against
+  the two groups that <code>eksdemo-n</code> had left, with a group of a cluster named <code>eksdemo-n2</code> as the control: the two
+  were deleted and the control stayed. A whole <code>delete cluster</code> with Fluent Bit installed was not run again.</li>
+</ul>
+<p>Seen once and not reproduced: one of three deletes of the IDE left its CloudFormation stack in
+<code>DELETE_IN_PROGRESS</code> for 23 minutes. CloudFormation had asked EC2 to terminate the instance 38 seconds after the
+IDE was ready, and the instance ended <code>stopped</code> and not <code>terminated</code>. A second <code>aws ec2 terminate-instances</code> on
+it let the stack finish in under a minute. The same delete, 30 seconds after a new IDE was ready, took 68
+seconds. The <a href="../vscode-ide/">IDE tutorial</a> says what to do.</p>
+<p>Kubecost <code>cost-analyzer</code> 2.9 was looked at again. 2.9.6 is the newest version on the public registry of the
+chart, and it does not install without a federated store in an object bucket: its message is "Kubecost 2.9.x
+is only used for preparing agents to upgrade to 3.0". It is a migration release, so <code>kubecost-eks-amp</code> stays on
+2.8.4.</p>
+<p>Mistakes of the checks, not of <code>eksdemo</code>, kept here so that they are not repeated: a check that counted every
+<code>argoproj.io</code> definition blamed Argo Rollouts for the ones of Argo CD and Argo Workflows; a check for "no arm64
+node" found the <code>system</code> node of Auto Mode; an install started seconds after the uninstall of the same
+namespace had its Service deleted with the namespace. Each one was run again with the check corrected.</p>
+<p>Not validated in this run:</p>
+<ul>
+<li>The recommendation of resource optimization after 12 hours, and a machine joining the hybrid cluster.</li>
+<li>Kimi-K2 and the other models of hundreds of billions of parameters: described in
+  <a href="../llm-inference/#the-large-models">llm-inference.md</a>, not run.</li>
+<li>kagent with a second key after the first one expired, and kagent on EKS Auto Mode.</li>
+<li>OpenCost and kagent behind an Ingress.</li>
+<li><code>secrets-store-csi-driver-provider-aws</code> stays on chart 3.2.0: 4.0.0 is a major version and was not tried.</li>
+</ul>
 <h2 id="validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137">Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" title="Permanent link">&para;</a></h2>
 <p>Two clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end. <code>eksdemo-a</code>: Kubernetes 1.35, three
 <code>m5.xlarge</code> on Amazon Linux 2023. <code>eksdemo-b</code>: Kubernetes 1.37, created with <code>--public-access-cidrs</code> set to the
@@ -4094,13 +4587,13 @@ failed for that reason and passed on a second try.</p>
         
         
           
-          <a href="../screenshots/" class="md-footer__link md-footer__link--next" aria-label="Next: Screenshots">
+          <a href="../well-architected/" class="md-footer__link md-footer__link--next" aria-label="Next: Well-Architected review">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Screenshots
+                Well-Architected review
               </div>
             </div>
             <div class="md-footer__button md-icon">
