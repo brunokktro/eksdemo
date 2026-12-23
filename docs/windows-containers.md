@@ -25,6 +25,7 @@ tolerations:
 ```
 
   `--no-taints` creates the node group without it.
+
 * The Windows nodes also get the label `node.kubernetes.io/exclude-from-external-load-balancers=true`, so that a
   load balancer does not send requests through them: those requests time out. Use `--nlb` with the AWS Load
   Balancer Controller to expose an application on a cluster with Windows nodes.
