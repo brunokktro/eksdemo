@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/aws-load-balancer-controller
 // Helm:    https://github.com/aws/eks-charts/tree/master/stable/aws-load-balancer-controller
 // Repo:    https://gallery.ecr.aws/eks/aws-load-balancer-controller
-// Version: Latest is Chart 3.7.1, App v3.7.1 (as of 12/11/26)
+// Version: Latest is Chart 3.8.0, App v3.8.0 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()

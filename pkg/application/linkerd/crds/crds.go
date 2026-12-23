@@ -27,8 +27,8 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2026.12.3",
-				PreviousChart: "2024.7.3",
+				LatestChart:   "2026.12.4",
+				PreviousChart: "2026.12.3",
 			},
 			Namespace: "linkerd",
 		},

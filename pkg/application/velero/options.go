@@ -22,10 +22,10 @@ func newOptions() (options *VeleroOptions, flags cmd.Flags) {
 			Namespace:      "velero",
 			ServiceAccount: "velero-server",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "12.2.5",
+				LatestChart:   "12.2.6",
 				Latest:        "v1.18.2",
-				PreviousChart: "5.0.2",
-				Previous:      "v1.11.1",
+				PreviousChart: "12.2.5",
+				Previous:      "v1.18.2",
 			},
 		},
 		PluginVersion: "v1.14.5",

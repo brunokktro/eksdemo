@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/cilium/cilium
 // Helm:    https://github.com/cilium/cilium/tree/master/install/kubernetes/cilium
 // Repo:    https://quay.io/repository/cilium/cilium
-// Version: Latest is Chart 1.20.5, App v1.20.5 (as of 12/13/26)
+// Version: Latest is Chart 1.20.6, App v1.20.6 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{

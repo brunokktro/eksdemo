@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/argoproj/argo-rollouts
 // Helm:    https://github.com/argoproj/argo-helm/tree/main/charts/argo-rollouts
 // Repo:    quay.io/argoproj/argo-rollouts
-// Version: Latest is Chart 2.44.1, App v1.11.0 (as of 12/14/26)
+// Version: Latest is Chart 2.44.2, App v1.11.0 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	return &application.Application{
@@ -34,7 +34,7 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2.44.1",
+				LatestChart:   "2.44.2",
 				Latest:        "v1.11.0",
 				PreviousChart: "2.44.1",
 				Previous:      "v1.11.0",

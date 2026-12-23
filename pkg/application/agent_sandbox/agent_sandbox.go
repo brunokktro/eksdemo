@@ -13,7 +13,7 @@ import (
 
 // Docs:    https://agent-sandbox.sigs.k8s.io
 // GitHub:  https://github.com/kubernetes-sigs/agent-sandbox
-// Version: Latest is v1.0.14 (as of 2026-12-12)
+// Version: Latest is v1.0.15 (as of 2026-12-23)
 
 // agent-sandbox is published as one manifest per release, not as a Helm chart.
 const manifestURL = "https://github.com/kubernetes-sigs/agent-sandbox/releases/download/%s/sandbox-with-extensions.yaml"
@@ -30,8 +30,8 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				Latest:   "v1.0.14",
-				Previous: "v1.0.10",
+				Latest:   "v1.0.15",
+				Previous: "v1.0.14",
 			},
 			DisableNamespaceFlag:      true,
 			DisableServiceAccountFlag: true,

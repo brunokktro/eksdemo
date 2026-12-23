@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/kubernetes-sigs/headlamp
 // Helm:    https://kubernetes-sigs.github.io/headlamp/
 // Repo:    ghcr.io/headlamp-k8s/headlamp
-// Version: Latest is Chart/App 0.46.0/v0.46.0 (as of 12/12/26)
+// Version: Latest is Chart 0.47.0, App v0.47.0 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -31,10 +31,10 @@ func NewApp() *application.Application {
 
 		Options: &application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.46.0",
-				Latest:        "v0.46.0",
-				PreviousChart: "0.15.0",
-				Previous:      "v0.20.0",
+				LatestChart:   "0.47.0",
+				Latest:        "v0.47.0",
+				PreviousChart: "0.46.0",
+				Previous:      "v0.46.0",
 			},
 			Namespace: "headlamp",
 		},

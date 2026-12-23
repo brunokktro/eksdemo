@@ -14,10 +14,10 @@ func newOptions() (options *Options, flags cmd.Flags) {
 	options = &Options{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "11.3.2",
+				LatestChart:   "11.3.3",
 				Latest:        "v4.16.3",
-				PreviousChart: "8.0.2",
-				Previous:      "v4.13.0",
+				PreviousChart: "11.3.2",
+				Previous:      "v4.16.3",
 			},
 			DisableServiceAccountFlag:    true,
 			ExposeIngressAndLoadBalancer: true,

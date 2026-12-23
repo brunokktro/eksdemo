@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/stefanprodan/podinfo
 // Helm:    https://github.com/stefanprodan/podinfo/tree/master/charts/podinfo
 // Repo:    ghcr.io/stefanprodan/podinfo
-// Version: Latest is Chart 7.0.0, App 7.0.0 (as of 12/12/26)
+// Version: Latest is Chart 7.1.0, App 7.1.0 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -33,10 +33,10 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			DisableServiceAccountFlag: true,
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "7.0.0",
-				Latest:        "7.0.0",
-				PreviousChart: "6.2.0",
-				Previous:      "6.2.0",
+				LatestChart:   "7.1.0",
+				Latest:        "7.1.0",
+				PreviousChart: "7.0.0",
+				Previous:      "7.0.0",
 			},
 			ExposeIngressAndLoadBalancer: true,
 			Namespace:                    "podinfo",

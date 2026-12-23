@@ -15,8 +15,8 @@ func newOptions() (options *ContourOptions, flags cmd.Flags) {
 	options = &ContourOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "0.9.0",
-				Latest:        "v1.33.8",
+				LatestChart:   "0.10.0",
+				Latest:        "v1.34.0",
 				PreviousChart: "0.9.0",
 				Previous:      "v1.33.8",
 			},

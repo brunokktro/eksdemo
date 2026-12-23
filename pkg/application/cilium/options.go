@@ -17,10 +17,10 @@ func newOptions() (options *CiliumOptions, flags cmd.Flags) {
 		ApplicationOptions: application.ApplicationOptions{
 			Namespace: "kube-system",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.20.5",
-				Latest:        "v1.20.5",
-				PreviousChart: "1.12.6",
-				Previous:      "v1.12.6",
+				LatestChart:   "1.20.6",
+				Latest:        "v1.20.6",
+				PreviousChart: "1.20.5",
+				Previous:      "v1.20.5",
 			},
 			// Cilium has many ServiceAccounts: cilium, etcd, operator, preflight, relay, ui
 			DisableServiceAccountFlag: true,

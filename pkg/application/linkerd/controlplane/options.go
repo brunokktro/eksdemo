@@ -26,10 +26,10 @@ func newOptions() (options *Options) {
 	return &Options{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2026.12.3",
-				PreviousChart: "2024.7.3",
-				Latest:        "edge-26.12.3",
-				Previous:      "edge-24.7.3",
+				LatestChart:   "2026.12.4",
+				PreviousChart: "2026.12.3",
+				Latest:        "edge-26.12.4",
+				Previous:      "edge-26.12.3",
 			},
 			Namespace: "linkerd",
 		},

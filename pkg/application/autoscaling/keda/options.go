@@ -15,10 +15,10 @@ func newOptions() (options *KedaOptions, flags cmd.Flags) {
 	options = &KedaOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "2.21.1",
-				Latest:        "2.21.1",
-				PreviousChart: "2.7.2",
-				Previous:      "2.7.1",
+				LatestChart:   "2.21.2",
+				Latest:        "2.21.2",
+				PreviousChart: "2.21.1",
+				Previous:      "2.21.1",
 			},
 			Namespace:      "keda",
 			ServiceAccount: "keda-operator",

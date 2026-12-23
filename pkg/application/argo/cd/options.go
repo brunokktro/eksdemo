@@ -15,9 +15,9 @@ func newOptions() (options *ArgoCdOptions, flags cmd.Flags) {
 	options = &ArgoCdOptions{
 		ApplicationOptions: application.ApplicationOptions{
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "10.20.12",
-				Latest:        "v3.6.6",
-				PreviousChart: "10.20.9",
+				LatestChart:   "10.20.13",
+				Latest:        "v3.6.7",
+				PreviousChart: "10.20.12",
 				Previous:      "v3.6.6",
 			},
 			DisableServiceAccountFlag:    true,

@@ -25,10 +25,10 @@ func newOptions() (options *Options, flags cmd.Flags) {
 			BuiltIntoAutoMode: "Auto Mode creates the load balancers itself. Use an IngressClass with controller " +
 				"\"eks.amazonaws.com/alb\", or a Service with loadBalancerClass \"eks.amazonaws.com/nlb\"",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "3.7.1",
-				Latest:        "v3.7.1",
-				PreviousChart: "1.9.0",
-				Previous:      "v2.9.0",
+				LatestChart:   "3.8.0",
+				Latest:        "v3.8.0",
+				PreviousChart: "3.7.1",
+				Previous:      "v3.7.1",
 			},
 		},
 		DefaultTargetType: "ip",

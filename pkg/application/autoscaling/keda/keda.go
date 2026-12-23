@@ -13,7 +13,7 @@ import (
 // GitHub:  https://github.com/kedacore/keda
 // Helm:    https://github.com/kedacore/charts/tree/main/keda
 // Repo:    ghcr.io/kedacore/keda
-// Version: Latest is Chart 2.21.1, App 2.21.1 (as of 12/11/26)
+// Version: Latest is Chart 2.21.2, App 2.21.2 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	options, flags := newOptions()
