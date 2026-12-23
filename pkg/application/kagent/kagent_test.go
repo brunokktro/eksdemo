@@ -45,6 +45,26 @@ func TestChartValues(t *testing.T) {
 	}
 }
 
+func TestHours(t *testing.T) {
+	if got := hours(1); got != "1 hour" {
+		t.Errorf("hours(1) = %q", got)
+	}
+	if got := hours(12); got != "12 hours" {
+		t.Errorf("hours(12) = %q", got)
+	}
+}
+
+func TestCheckNodes(t *testing.T) {
+	if err := checkNodes(false, "demo"); err != nil {
+		t.Errorf("a cluster with node groups was refused: %v", err)
+	}
+
+	err := checkNodes(true, "demo")
+	if err == nil || !strings.Contains(err.Error(), `"demo" runs EKS Auto Mode`) || !strings.Contains(err.Error(), "node groups") {
+		t.Errorf("EKS Auto Mode: got %v, want a refusal that names the cluster and says where kagent runs", err)
+	}
+}
+
 func TestCheckStorageClass(t *testing.T) {
 	class := func(name, isDefault string) *storagev1.StorageClass {
 		return &storagev1.StorageClass{ObjectMeta: metav1.ObjectMeta{Name: name, Annotations: map[string]string{defaultClassAnnotation: isDefault}}}

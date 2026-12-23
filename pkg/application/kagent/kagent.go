@@ -126,6 +126,9 @@ func (i *cliInstaller) Install(options application.Options) error {
 	if o.KeyHours < 1 || o.KeyHours > 12 {
 		return fmt.Errorf("--key-hours must be from 1 to 12")
 	}
+	if err := checkNodes(application.IsAutoMode(o.Cluster), o.ClusterName); err != nil {
+		return err
+	}
 
 	if i.dryRun {
 		fmt.Println("\nkagent CLI Installer Dry Run:")
@@ -159,7 +162,7 @@ func (i *cliInstaller) Install(options application.Options) error {
 	if err := applyKeySecret(client, o.Namespace, key); err != nil {
 		return err
 	}
-	fmt.Printf("Created Secret %q in namespace %q with a Bedrock API key that works for %d hours at most\n", keySecret, o.Namespace, o.KeyHours)
+	fmt.Printf("Wrote Secret %q in namespace %q with a Bedrock API key that works for %s at most\n", keySecret, o.Namespace, hours(o.KeyHours))
 
 	dir, err := os.MkdirTemp("", "eksdemo-kagent-")
 	if err != nil {
@@ -276,6 +279,26 @@ const defaultClassAnnotation = "storageclass.kubernetes.io/is-default-class"
 
 // checkStorageClass stops when no StorageClass is the default one: the PostgreSQL of kagent would stay Pending,
 // and the install would end with a timeout that does not say why.
+func hours(n int) string {
+	if n == 1 {
+		return "1 hour"
+	}
+	return fmt.Sprintf("%d hours", n)
+}
+
+// checkNodes stops on EKS Auto Mode. kagent 1.1.0 runs each agent in a gVisor sandbox, and on the Bottlerocket nodes
+// of Auto Mode that sandbox does not start ("runsc create: exit status 128"). The install itself ends without an
+// error and the agents never get ready, so it is better to say it before the three minutes of install.
+// Measured on Kubernetes 1.37 on 2026-12-23.
+func checkNodes(autoMode bool, cluster string) error {
+	if !autoMode {
+		return nil
+	}
+	return fmt.Errorf("cluster %q runs EKS Auto Mode, and the agents of kagent 1.1.0 do not start on its nodes: "+
+		"each agent runs in a gVisor sandbox, which fails to start there (runsc create: exit status 128). "+
+		"Install kagent on a cluster with node groups, for example: eksdemo create cluster <name>", cluster)
+}
+
 func checkStorageClass(client k8s.Interface, cluster string) error {
 	classes, err := client.StorageV1().StorageClasses().List(context.Background(), metav1.ListOptions{})
 	if err != nil {

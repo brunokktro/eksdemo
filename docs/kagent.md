@@ -27,14 +27,15 @@ Haiku 4.5 on Amazon Bedrock). The results are in [VALIDATED-DEMOS.md](VALIDATED-
 
 ## Before you start
 
-The install checks four things and stops with a message that says what to do when one is missing:
+The install checks five things and stops with a message that says what to do when one is missing:
 
 | What | Why |
 |---|---|
+| A cluster with node groups | kagent 1.1.0 runs each agent in a gVisor sandbox. On the nodes of EKS Auto Mode the sandbox does not start (`runsc create: exit status 128`), and the agents never get ready. The install refuses a cluster that runs EKS Auto Mode |
 | The `kagent` CLI on the `PATH` | It is the installer. Get it from the [releases of kagent](https://github.com/kagent-dev/kagent/releases) |
 | Helm 3, version 3.17 or later | The installer of kagent 1.1.0 fails with Helm 4. If your `helm` is version 4, put a Helm 3 first on the `PATH` for this command |
 | `kubectl` pointing to the cluster of `-c` | The `kagent` CLI installs in the current context |
-| A default StorageClass | The database of kagent needs a volume. On a cluster with node groups, `eksdemo install storage-ebs-csi -c demo` creates one. EKS Auto Mode has one when created by eksdemo |
+| A default StorageClass | The database of kagent needs a volume. On a cluster with node groups, `eksdemo install storage-ebs-csi -c demo` creates one |
 
 Your account also needs access to the model in Amazon Bedrock, in the Region of the cluster.
 
@@ -127,6 +128,11 @@ no namespace of Substrate. The namespace `kagent` stays, empty: delete it with
   for 12 hours at most, or until the credentials that made it expire, only in the Region it was made for, and
   only for Amazon Bedrock. For Bedrock it has the permissions of whoever ran the install. That is fine for a
   demo that is deleted the same day, and it is not how to run agents in production.
+* **When the key expires, run the install again.** The agent then answers
+  `AccessDeniedException: Bearer Token has expired`. `eksdemo install kagent -c demo` writes a new key in the
+  same Secret, and the agents use it at once, with no restart. In a run with `--key-hours 1`, the agent failed
+  that way 62 minutes after the install, the second install took 128 seconds, kept the same Pods, and the agent
+  answered again in 9 seconds.
 * `--key-hours` makes the key shorter, from 1 to 12.
 * `--bedrock-model` takes any model or inference profile of Amazon Bedrock that your account can call.
 * With your approval the agents can change the cluster, not only read it. Keep the demo on a cluster that
