@@ -3,6 +3,59 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.25.0
+
+Released on 2026-12-23. Three demos more, for cost and for AI on the cluster, the MCP server describes the
+architecture of an install so that an agent can draw it, and every demo of the README was run again on
+Kubernetes 1.37 and read against the AWS Well-Architected Framework. See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) and [docs/well-architected.md](docs/well-architected.md).
+
+### Added
+
+- `eksdemo install opencost` (chart 2.5.37, OpenCost 1.122.0): cost by namespace and workload, with no
+  Prometheus, no volume and no IAM role. `--prometheus-url` reads a Prometheus that the cluster already has.
+  The Pod also has the MCP server of OpenCost ([tutorial](docs/opencost.md)).
+- `eksdemo install kagent` (kagent 1.1.0): AI agents that operate the cluster, with a model of Amazon Bedrock.
+  It runs the installer of kagent and adds a short-term Bedrock API key, made from your credentials and kept in
+  a Secret ([tutorial](docs/kagent.md)).
+- `eksdemo install example-llm` (vLLM v0.35.0): an open model from Hugging Face, with presets for DeepSeek, GLM
+  and Kimi, on a GPU node that the cluster adds for it and removes with it. `--gpus` and `--max-model-len` are
+  for a model that needs more than one GPU. On EKS Auto Mode and, with Karpenter, on node groups
+  ([tutorial](docs/llm-inference.md)).
+- MCP server: the tool `describe_architecture` and the prompt `draw_architecture`. They return what an install
+  would create as components to draw, with a guide to turn them into an AWS architecture diagram
+  ([tutorial](docs/mcp.md#draw-the-architecture-of-an-application)).
+- [docs/well-architected.md](docs/well-architected.md): each demo against the AWS Well-Architected Framework,
+  with the id of each best practice, what the demo follows, where it deviates on purpose and what to change
+  before you keep it running.
+
+### Changed
+
+- 21 chart pins moved to the upstream version, each one installed on a real cluster: Argo CD 10.20.13 (v3.6.7),
+  Argo Rollouts 2.44.2, Argo Workflows 2.0.23 (v4.1.8), KEDA 2.21.2, AWS Load Balancer Controller 3.8.0, Fluent
+  Bit 0.59.1, cert-manager 1.22.0, Cilium 1.20.6, podinfo 7.1.0, Goldilocks 11.3.3, Headlamp 0.47.0, Contour
+  0.10.0 (1.34.0), Istio 1.32.2 (base and istiod), kube-prometheus-stack 96.9.4 (with and without Amazon
+  Managed Prometheus), Linkerd 2026.12.4 (CRDs and control plane), Prometheus Node Exporter 6.0.1 (1.13.1), EFS
+  CSI driver 5.0.1 (4.0.1) and Velero 12.2.6.
+- `agent-sandbox` v1.0.15.
+- `create vscode`: `kubectl` v1.37.4 in the IDE. It was v1.35.12, two minor versions behind the default cluster.
+- `storage-ebs-csi`: the default StorageClass `gp3` creates encrypted volumes, like the node volumes and the
+  default class of EKS Auto Mode. A cluster that already has the class keeps the old one: the parameters of a
+  StorageClass cannot be changed in place.
+- MCP server: an application can be named with a dash, the way the documentation writes it (`example-llm`,
+  `autoscaling-keda`). It used to answer "unknown application".
+
+### Fixed
+
+- `uninstall kube-prometheus-stack` and `uninstall kube-prometheus-stack-amp` could leave the Prometheus and the
+  Alertmanager in `Terminating`, with their Pods running: the operator was gone before it removed its finalizer.
+  The uninstall releases them, and also removes the Secret `prometheus-admission`.
+- `install storage-ebs-csi` on a cluster that already had it took the default from its own StorageClass `gp3`
+  and then stopped, which left the cluster with no default StorageClass. It leaves its own class alone.
+- `uninstall istio istiod` left the ConfigMap `istio-ca-crl` in every namespace of the cluster.
+- `delete cluster` left the log groups that `aws-fluent-bit` and CloudWatch Container Insights create for the
+  cluster. It deletes them with the log group of the control plane, and `--keep-logs` keeps them all.
+
 ## v0.24.0
 
 Released on 2026-12-16. The five charts that needed code are bumped, 13 tutorials were run again from the first

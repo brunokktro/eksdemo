@@ -129,3 +129,8 @@ Session Manager plugin.
   cluster VPC and the cluster security group allowing HTTPS from the IDE security group.
 * **Updating the tools.** Delete and create the IDE again. The pinned versions live in the `Parameters` section of
   the template, each next to its SHA-256.
+* **`delete vscode` returned and the stack stays in `DELETE_IN_PROGRESS`.** Seen once in three deletes on
+  2026-12-23, and not reproduced: the instance ended `stopped` and not `terminated`, and CloudFormation went on
+  waiting for it. Terminate the instance and the stack finishes in under a minute:
+  `aws ec2 terminate-instances --instance-ids <instance id>`. The id is in the resources of the stack
+  `eksdemo-vscode-<name>`.

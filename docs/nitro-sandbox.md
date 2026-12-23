@@ -9,14 +9,16 @@ pool" blueprints were run as they are on the cluster of this tutorial first, and
 below.
 
 Every command and output below comes from a run on 2026-12-12 in `us-east-1`, on an EKS Auto Mode cluster with
-Kubernetes 1.36. The results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
+Kubernetes 1.36. The demos were run again on 2026-12-23 in `us-east-2`, on Kubernetes 1.37 with agent-sandbox
+v1.0.15, with the same results. The results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
 
 1. [Prerequisites](#prerequisites)
 2. [Three Pods, one difference](#three-pods-one-difference)
 3. [Size the sandbox](#size-the-sandbox)
 4. [A warm pool: a sandbox in about a second](#a-warm-pool-a-sandbox-in-about-a-second)
 5. [Any application in a sandbox](#any-application-in-a-sandbox)
-6. [Clean up](#clean-up)
+6. [Volumes, IAM roles and confidential mode](#volumes-iam-roles-and-confidential-mode)
+7. [Clean up](#clean-up)
 
 ## Prerequisites
 
@@ -179,6 +181,16 @@ eksdemo install example-game-2048 -c demo -n game-sandbox --public --runtime-cla
 
 Both games answer in the browser. Inside, `cat /sys/class/dmi/id/product_name` prints the node for the first one
 and `c8a.enclave` for the second one.
+
+## Volumes, IAM roles and confidential mode
+
+Three things a real workload asks for, tried on 2026-12-23 with a Pod that has `runtimeClassName` set:
+
+| What | Result |
+|---|---|
+| A volume claim on the default StorageClass | Works. The Pod wrote a file to the volume, which is a disk of the sandbox (`/dev/vdd`) |
+| An IAM role through EKS Pod Identity | Works. `eksdemo install example-pod-identity`, with the runtime class added to its Deployment: the Pod in the sandbox got the role of the association |
+| `runtimeClassName: confidential-sandbox` | A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". The policy is not covered here: see the confidential blueprint of [aws-samples/sample-eks-nitro-sandbox](https://aws-samples.github.io/sample-eks-nitro-sandbox/) |
 
 ## Clean up
 

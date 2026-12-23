@@ -1,6 +1,6 @@
 # Install EKS optimized Kubecost using Amazon Managed Prometheus
 
-> **Version note.** This tutorial installs `kubecost-eks-amp`: Kubecost 2.8.4, from the `cost-analyzer` chart, with Amazon Managed Prometheus. `kubecost-vendor` and `kubecost-eks` install Kubecost 3.3.2 from the `kubecost` chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of `cost-analyzer` is not used: in our test it did not install without a federated store.
+> **Version note.** This tutorial installs `kubecost-eks-amp`: Kubecost 2.8.4, from the `cost-analyzer` chart, with Amazon Managed Prometheus. `kubecost-vendor` and `kubecost-eks` install Kubecost 3.3.2 from the `kubecost` chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of `cost-analyzer` is not used, and that is on purpose: it is a migration release. Chart 2.9.6 stops with "Kubecost 2.9.x is only used for preparing agents to upgrade to 3.0" until it has a federated store in an object bucket, so it is a step on the way to Kubecost 3, not a version to run. For cost by namespace with nothing else installed, see also [OpenCost](opencost.md).
 
 Kubecost helps customers monitor and manage Kubernetes spend. `eksdemo` supports 3 different install options for Kubecost:
 
@@ -19,7 +19,8 @@ This tutorial walks through the 3rd option, the installation of the EKS optimize
 2. [Install EKS optimized Kubecost using Amazon Managed Prometheus](#install-eks-optimized-kubecost-using-amazon-managed-prometheus-1)
 3. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
 4. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
-5. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
+5. [Clean up](#clean-up)
+6. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
 
 The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
 
@@ -444,6 +445,18 @@ To view the raw output of the AWS API response use the `-o yaml` output option. 
     Tags: {}
     WorkspaceId: ws-1ce6b1f6-f186-4957-85db-91715aa5541a
   WorkspaceLogging: null
+```
+
+## Clean up
+
+```
+eksdemo uninstall kubecost-eks-amp -c <cluster-name> --delete-dependencies
+```
+
+`--delete-dependencies` also deletes the Amazon Managed Prometheus workspace and both IAM roles. When Kubecost was installed with an Ingress and a password, two Secrets stay in the namespace: `basic-auth`, which `eksdemo` creates after the install, and `cost-analyzer-tls`, because cert-manager keeps the Secret of a certificate. Delete them with:
+
+```
+kubectl -n kubecost delete secret basic-auth cost-analyzer-tls
 ```
 
 ## (Optional) Alternate Installation Options
