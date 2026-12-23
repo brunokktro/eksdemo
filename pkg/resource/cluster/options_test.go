@@ -69,6 +69,56 @@ func TestWaitUntilGone(t *testing.T) {
 	}
 }
 
+// The defect: after "delete cluster" the account still had /aws/fluentbit/<cluster>/application and .../dataplane,
+// which aws-fluent-bit had created.
+func TestDeleteLogGroupsOfTheClusterOnly(t *testing.T) {
+	account := map[string]bool{
+		"/aws/fluentbit/demo/application":         true,
+		"/aws/fluentbit/demo/dataplane":           true,
+		"/aws/containerinsights/demo/performance": true,
+		"/aws/fluentbit/demo2/application":        true, // another cluster, whose name starts the same way
+		"/aws/eks/demo/cluster":                   true, // the control plane, deleted by its own step
+		"/aws/lambda/of-the-user":                 true,
+	}
+	// Like the API with a prefix, and also like a careless caller: it returns more than the prefix asked for.
+	list := func(prefix string) ([]string, error) {
+		names := []string{}
+		for name := range account {
+			if strings.HasPrefix(name, strings.TrimSuffix(prefix, "/")) {
+				names = append(names, name)
+			}
+		}
+		return names, nil
+	}
+	del := func(name string) error { delete(account, name); return nil }
+
+	deleted, err := deleteLogGroups(applicationLogGroupPrefixes("demo"), list, del)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(deleted) != 3 {
+		t.Errorf("deleted %v, want the 3 groups of the cluster demo", deleted)
+	}
+	for _, kept := range []string{"/aws/fluentbit/demo2/application", "/aws/eks/demo/cluster", "/aws/lambda/of-the-user"} {
+		if !account[kept] {
+			t.Errorf("%s was deleted", kept)
+		}
+	}
+
+	// A failure of one prefix does not stop the other one, and is reported.
+	denied := errors.New("access denied")
+	failing := func(prefix string) ([]string, error) {
+		if strings.Contains(prefix, "fluentbit") {
+			return nil, denied
+		}
+		return []string{"/aws/containerinsights/demo/host"}, nil
+	}
+	deleted, err = deleteLogGroups(applicationLogGroupPrefixes("demo"), failing, func(string) error { return nil })
+	if !errors.Is(err, denied) || len(deleted) != 1 {
+		t.Errorf("deleted %v with error %v, want 1 group and the error of the list", deleted, err)
+	}
+}
+
 func TestControlPlaneLogGroup(t *testing.T) {
 	if got := controlPlaneLogGroup("demo"); got != "/aws/eks/demo/cluster" {
 		t.Errorf("log group = %q", got)

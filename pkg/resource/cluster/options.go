@@ -296,7 +296,7 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 		&cmd.BoolFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "keep-logs",
-				Description: "keep the CloudWatch log group of the control plane",
+				Description: "keep the CloudWatch log groups of the cluster: the control plane and what Fluent Bit or Container Insights wrote",
 			},
 			Option: &options.KeepLogs,
 		},
@@ -419,10 +419,11 @@ func controlPlaneLogGroup(clusterName string) string {
 // How long to wait for EKS to delete the control plane before its log group is deleted.
 const controlPlaneGoneTimeout = 20 * time.Minute
 
-// deleteControlPlaneLogs deletes the log group of the control plane, after the control plane is gone. A control
-// plane that is still being deleted keeps writing logs, and EKS creates the log group again on the next write:
-// deleting it earlier leaves it in the account. A failure does not fail the deletion of the cluster, it is
-// reported with the command that removes the log group.
+// deleteControlPlaneLogs deletes the log group of the control plane, after the control plane is gone, and then
+// the log groups that applications of the catalog wrote for the cluster. A control plane that is still being
+// deleted keeps writing logs, and EKS creates the log group again on the next write: deleting it earlier leaves
+// it in the account. A failure does not fail the deletion of the cluster, it is reported with the command that
+// removes the log group.
 func (o *ClusterOptions) deleteControlPlaneLogs() {
 	name := controlPlaneLogGroup(o.ClusterName)
 	byHand := fmt.Sprintf("Remove it when the cluster is gone with: eksdemo delete log-group %s", name)
@@ -444,16 +445,75 @@ func (o *ClusterOptions) deleteControlPlaneLogs() {
 		return
 	}
 
-	err := aws.NewCloudwatchlogsClient().DeleteLogGroup(name)
-	if err == nil {
-		fmt.Printf("Deleted log group %q of the control plane\n", name)
-		return
-	}
+	logs := aws.NewCloudwatchlogsClient()
 
+	err := logs.DeleteLogGroup(name)
 	var notFound *logstypes.ResourceNotFoundException
-	if !errors.As(err, &notFound) {
+	switch {
+	case err == nil:
+		fmt.Printf("Deleted log group %q of the control plane\n", name)
+	case !errors.As(err, &notFound):
 		fmt.Printf("Warning: failed to delete log group %q: %s\n%s\n", name, err, byHand)
 	}
+
+	// The nodes are gone with the control plane, so nothing writes to these any more.
+	list := func(prefix string) ([]string, error) {
+		groups, err := logs.DescribeLogGroups(prefix)
+		names := make([]string, 0, len(groups))
+		for _, g := range groups {
+			names = append(names, awssdk.ToString(g.LogGroupName))
+		}
+		return names, err
+	}
+	deleted, err := deleteLogGroups(applicationLogGroupPrefixes(o.ClusterName), list, logs.DeleteLogGroup)
+	for _, group := range deleted {
+		fmt.Printf("Deleted log group %q, written by an application of the cluster\n", group)
+	}
+	if err != nil {
+		fmt.Printf("Warning: %s\nList what is left with: eksdemo get log-group\n", err)
+	}
+}
+
+// applicationLogGroupPrefixes are the log groups that applications of the catalog write for a cluster: Fluent Bit
+// (aws-fluent-bit) and CloudWatch Container Insights create them when the first log arrives, so they belong to no
+// stack and no Helm release. The slash at the end keeps the cluster "demo" away from the groups of "demo2".
+func applicationLogGroupPrefixes(clusterName string) []string {
+	return []string{
+		"/aws/fluentbit/" + clusterName + "/",
+		"/aws/containerinsights/" + clusterName + "/",
+	}
+}
+
+// deleteLogGroups deletes every log group that starts with one of the prefixes, and returns the ones it deleted.
+// It goes on after a failure, and returns the first one.
+func deleteLogGroups(prefixes []string, list func(prefix string) ([]string, error), del func(name string) error) ([]string, error) {
+	var deleted []string
+	var first error
+
+	for _, prefix := range prefixes {
+		names, err := list(prefix)
+		if err != nil {
+			if first == nil {
+				first = fmt.Errorf("failed to list the log groups under %q: %w", prefix, err)
+			}
+			continue
+		}
+		for _, name := range names {
+			// The API matches by prefix too, but a caller that passed another list must not delete outside it
+			if !strings.HasPrefix(name, prefix) {
+				continue
+			}
+			if err := del(name); err != nil {
+				if first == nil {
+					first = fmt.Errorf("failed to delete log group %q: %w", name, err)
+				}
+				continue
+			}
+			deleted = append(deleted, name)
+		}
+	}
+
+	return deleted, first
 }
 
 // waitUntilGone polls exists until it reports false. It gives up on the first error and after the timeout.
