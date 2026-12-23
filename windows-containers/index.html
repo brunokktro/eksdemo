@@ -2490,10 +2490,12 @@ components, a Windows node group, and an IIS sample app that only schedules on W
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  value: windows
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  effect: NoSchedule
 </code></pre></div>
-<p><code>--no-taints</code> creates the node group without it.
-* The Windows nodes also get the label <code>node.kubernetes.io/exclude-from-external-load-balancers=true</code>, so that a
+<p><code>--no-taints</code> creates the node group without it.</p>
+<ul>
+<li>The Windows nodes also get the label <code>node.kubernetes.io/exclude-from-external-load-balancers=true</code>, so that a
   load balancer does not send requests through them: those requests time out. Use <code>--nlb</code> with the AWS Load
-  Balancer Controller to expose an application on a cluster with Windows nodes.</p>
+  Balancer Controller to expose an application on a cluster with Windows nodes.</li>
+</ul>
 <h2 id="steps">Steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Create the cluster with its default Linux node group.</li>

@@ -2537,7 +2537,7 @@ Haiku 4.5 on Amazon Bedrock). The results are in <a href="../VALIDATED-DEMOS/">V
 <li><a href="#good-to-know">Good to know</a></li>
 </ol>
 <h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
-<p>The install checks four things and stops with a message that says what to do when one is missing:</p>
+<p>The install checks five things and stops with a message that says what to do when one is missing:</p>
 <table>
 <thead>
 <tr>
@@ -2546,6 +2546,10 @@ Haiku 4.5 on Amazon Bedrock). The results are in <a href="../VALIDATED-DEMOS/">V
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>A cluster with node groups</td>
+<td>kagent 1.1.0 runs each agent in a gVisor sandbox. On the nodes of EKS Auto Mode the sandbox does not start (<code>runsc create: exit status 128</code>), and the agents never get ready. The install refuses a cluster that runs EKS Auto Mode</td>
+</tr>
 <tr>
 <td>The <code>kagent</code> CLI on the <code>PATH</code></td>
 <td>It is the installer. Get it from the <a href="https://github.com/kagent-dev/kagent/releases">releases of kagent</a></td>
@@ -2560,7 +2564,7 @@ Haiku 4.5 on Amazon Bedrock). The results are in <a href="../VALIDATED-DEMOS/">V
 </tr>
 <tr>
 <td>A default StorageClass</td>
-<td>The database of kagent needs a volume. On a cluster with node groups, <code>eksdemo install storage-ebs-csi -c demo</code> creates one. EKS Auto Mode has one when created by eksdemo</td>
+<td>The database of kagent needs a volume. On a cluster with node groups, <code>eksdemo install storage-ebs-csi -c demo</code> creates one</td>
 </tr>
 </tbody>
 </table>
@@ -2630,6 +2634,11 @@ no namespace of Substrate. The namespace <code>kagent</code> stays, empty: delet
   for 12 hours at most, or until the credentials that made it expire, only in the Region it was made for, and
   only for Amazon Bedrock. For Bedrock it has the permissions of whoever ran the install. That is fine for a
   demo that is deleted the same day, and it is not how to run agents in production.</li>
+<li><strong>When the key expires, run the install again.</strong> The agent then answers
+  <code>AccessDeniedException: Bearer Token has expired</code>. <code>eksdemo install kagent -c demo</code> writes a new key in the
+  same Secret, and the agents use it at once, with no restart. In a run with <code>--key-hours 1</code>, the agent failed
+  that way 62 minutes after the install, the second install took 128 seconds, kept the same Pods, and the agent
+  answered again in 9 seconds.</li>
 <li><code>--key-hours</code> makes the key shorter, from 1 to 12.</li>
 <li><code>--bedrock-model</code> takes any model or inference profile of Amazon Bedrock that your account can call.</li>
 <li>With your approval the agents can change the cluster, not only read it. Keep the demo on a cluster that

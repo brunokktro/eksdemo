@@ -2331,8 +2331,8 @@
 <p>Generated 2026-12-23 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
 <ul>
 <li><strong>66</strong> chart pins in <code>pkg/application</code></li>
-<li><strong>4</strong> of the 51 resolvable pins are behind upstream</li>
-<li><strong>47</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/rollouts</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>falco</code>, <code>falco</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>harbor</code>, <code>headlamp</code>, <code>ingress/contour</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>k8sgpt</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>kubecost/kubecost_vendor</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>opencost</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
+<li><strong>2</strong> of the 51 resolvable pins are behind upstream</li>
+<li><strong>49</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/rollouts</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>falco</code>, <code>falco</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>harbor</code>, <code>headlamp</code>, <code>ingress/contour</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>k8sgpt</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>kubecost/kubecost_vendor</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>opencost</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
 <li><strong>15</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
 </ul>
 <p>A chart behind upstream is not necessarily broken. <a href="../VALIDATED-DEMOS/"><code>VALIDATED-DEMOS.md</code></a> lists the applications that
@@ -2350,13 +2350,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 </thead>
 <tbody>
 <tr>
-<td><code>csi/secretsstore/provideraws</code></td>
-<td>secrets-store-csi-driver-provider-aws</td>
-<td>3.2.0</td>
-<td>4.0.0</td>
-<td>major</td>
-</tr>
-<tr>
 <td><code>keycloak_amg</code></td>
 <td>keycloak</td>
 <td>9.6.8</td>
@@ -2369,13 +2362,6 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>0.122.1</td>
 <td>0.132.0</td>
 <td>minor</td>
-</tr>
-<tr>
-<td><code>autoscaling/vpa</code></td>
-<td>vpa</td>
-<td>5.2.1</td>
-<td>5.2.3</td>
-<td>patch</td>
 </tr>
 </tbody>
 </table>

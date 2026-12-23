@@ -2652,7 +2652,11 @@ is about recommendations, budgets or the bill of several clusters. The Kubecost 
 <li>The prices are the on-demand list prices. Savings Plans, Reserved Instances and Spot discounts are not in
   them, so the total is higher than the bill of an account that has discounts.</li>
 <li><code>--nlb</code>, <code>--public</code> and <code>--ingress-host</code> expose the UI the way they do for the other applications of the
-  catalog. OpenCost has no login, so keep it behind <code>kubectl port-forward</code> unless the load balancer is internal.</li>
+  catalog. OpenCost has no login, so keep it behind <code>kubectl port-forward</code> unless the load balancer is internal.
+  In a run with <code>--ingress-host</code>, the AWS Load Balancer Controller, ExternalDNS and a certificate of
+  <code>eksdemo create acm-certificate</code>, the page answered over HTTPS 132 seconds after the install, and port 80
+  redirected to it. ExternalDNS of eksdemo never deletes a record: remove the ones of the Ingress with
+  <code>eksdemo delete dns-record &lt;name&gt; -z &lt;zone&gt; -A</code>.</li>
 <li>The name of the cluster in the reports is the name of the EKS cluster.</li>
 </ul>
 

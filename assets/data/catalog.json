@@ -1,5 +1,5 @@
 {
- "release": "v0.25.0",
+ "release": "v0.25.1",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -473,7 +473,7 @@
    "name": "vpa",
    "desc": "Vertical Pod Autoscaler",
    "category": "Autoscaling",
-   "chart": "5.2.1",
+   "chart": "5.2.3",
    "version": "1.7.1",
    "options": [
     {
@@ -486,8 +486,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-23",
+    "checked": "A recommendation of 1168m of CPU for a container that asks for 50m and uses one core, 81 seconds after the install"
    }
   },
   {
@@ -2983,8 +2983,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-23",
+    "checked": "The secret of the example was mounted in the Pod with the driver of v0.25.1, with provider 3.2.0 and with chart 4.0.0. With the driver of v0.25.0 the Pods of the example stayed in `ContainerCreating` for 6 minutes: \"serviceAccount.tokens not provided\""
    }
   },
   {
@@ -2995,8 +2995,8 @@
    "name": "store-csi-driver-provider-aws",
    "desc": "AWS Secrets Manager and Config Provider for Secret Store CSI Driver",
    "category": "Security",
-   "chart": "3.2.0",
-   "version": "3.2.0",
+   "chart": "4.0.0",
+   "version": "4.0.0",
    "options": [],
    "tutorial": "",
    "validated": {

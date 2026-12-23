@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2656,6 +2667,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3370,6 +3392,77 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store">Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store<a class="headerlink" href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" title="Permanent link">&para;</a></h2>
+<p>Three more clusters in us-east-2, all on Kubernetes 1.37, created with the binary of v0.25.0 and deleted at the
+end: <code>eksdemo-n</code> (3 x <code>m5.xlarge</code>, 941 seconds), <code>eksdemo-a</code> (EKS Auto Mode, 822 seconds) and <code>eksdemo-h</code>
+(hybrid, 986 seconds). They ran what the run of the morning, in the next section, had left out.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A machine joins the hybrid cluster</td>
+<td>nodeadm for Kubernetes 1.37, Ubuntu 24.04, Cilium 1.20.6</td>
+<td>With <code>nodeadm init</code> as is, the join stopped at <code>cluster-access-validation</code>: the role of the hybrid nodes has <code>eks:DescribeCluster</code> and not <code>eks:ListAccessEntries</code>. With <code>--skip cluster-access-validation</code> the machine registered as a node 100 seconds after it started and was <code>Ready</code> 38 seconds after Cilium. A Pod ran on it with an address of the Pod network, and <code>kubectl logs</code> and <code>kubectl exec</code> worked. The network of the test did not route the Pod network back to the VPC, and DNS from that Pod did not answer. <code>delete cluster</code> then took 639 seconds and left nothing</td>
+</tr>
+<tr>
+<td><code>install kagent</code> on EKS Auto Mode</td>
+<td>kagent 1.1.0</td>
+<td>It does not work. The install ended without an error in 187 seconds and the <code>platform-agent</code> was not ready 552 seconds later: <code>golden build failed (GoldenActorCrashed) ... while running runsc create: exit status 128</code>, four times. The UI answered behind an Ingress written by hand, with an internal load balancer. v0.25.1 refuses the cluster and says why</td>
+</tr>
+<tr>
+<td><code>install kagent --key-hours 1</code>, and the key after it expires</td>
+<td>kagent 1.1.0, Claude Haiku 4.5</td>
+<td>On node groups: installed in 170 seconds, the agent answered in 10 seconds. 62 minutes later it failed with <code>AccessDeniedException: Bearer Token has expired</code>. A second <code>install kagent</code> took 128 seconds, wrote a new key in the same Secret and kept the same Pods, and the agent answered again in 9 seconds, with no restart. The key was in the output of neither install. The uninstall left no release, no custom resource definition and no volume</td>
+</tr>
+<tr>
+<td><code>install opencost --ingress-host</code></td>
+<td>chart 2.5.37, AWS Load Balancer Controller, ExternalDNS, ACM</td>
+<td>The page answered 200 over HTTPS, with the certificate checked, 132 seconds after the install; port 80 answered 301. After the uninstall the load balancer was gone and the namespace empty. The four records of the Ingress stayed in the hosted zone, as ExternalDNS of eksdemo never deletes: <code>delete dns-record</code> removed them</td>
+</tr>
+<tr>
+<td><code>install secrets store-csi-driver</code> and <code>example-ascp</code></td>
+<td>driver 1.6.2, provider 3.2.0 and 4.0.0</td>
+<td>The secret of the example was mounted in the Pod with the driver of v0.25.1, with provider 3.2.0 and with chart 4.0.0. With the driver of v0.25.0 the Pods of the example stayed in <code>ContainerCreating</code> for 6 minutes: "serviceAccount.tokens not provided"</td>
+</tr>
+<tr>
+<td><code>install autoscaling vpa</code></td>
+<td>chart 5.2.3, VPA 1.7.1</td>
+<td>A recommendation of 1168m of CPU for a container that asks for 50m and uses one core, 81 seconds after the install</td>
+</tr>
+<tr>
+<td><code>delete cluster</code> with the log collectors installed</td>
+<td><code>container-insights fluent-bit</code>, after <code>aws-fluent-bit</code></td>
+<td>The delete of v0.25.0 took 633 seconds and deleted the five log groups of the cluster: the one of the control plane, <code>/aws/fluentbit/&lt;cluster&gt;/application</code> and <code>dataplane</code>, and <code>/aws/containerinsights/&lt;cluster&gt;/application</code> and <code>dataplane</code>. No stack, instance, volume, VPC, role, policy or log group was left</td>
+</tr>
+<tr>
+<td><code>get nodes</code></td>
+<td>v0.25.1</td>
+<td>The nodes of EKS Auto Mode and the hybrid node are listed by their name, and the nodes of a node group keep the <code>.*</code> and the footnote with the domain</td>
+</tr>
+</tbody>
+</table>
+<p>Mistakes of the checks, not of <code>eksdemo</code>: <code>aws-fluent-bit</code> and <code>container-insights fluent-bit</code> were installed
+together, and the second one could not open port 2020 on the host network until the first was removed; a check
+for "no record left" counted the validation record of the certificate, which <code>delete acm-certificate</code> keeps;
+the first try of chart 4.0.0 of the provider had no run of the pin beside it, so it could not tell the chart
+from the driver; a script was edited while it ran and wrote a line that was not a measurement. The test network
+of the hybrid node was made three times: the first hit the limit of five VPCs of the Region, and the second
+passed the output of <code>nodeadm</code> through a filter that failed.</p>
+<p>Not validated:</p>
+<ul>
+<li>The recommendation of resource optimization after 12 hours, on Kubernetes 1.37. It was measured on Kubernetes
+  1.36 on 2026-12-12 (below).</li>
+<li>Kimi-K2 and the other models of hundreds of billions of parameters: described in
+  <a href="../llm-inference/#the-large-models">llm-inference.md</a>, not run.</li>
+<li>A hybrid node with the Pod network routed to the VPC, and more than one hybrid node.</li>
+<li>kagent on Bottlerocket node groups: only EKS Auto Mode was measured.</li>
+</ul>
 <h2 id="validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps">Validated on 2026-12-23: every demo again on Kubernetes 1.37, OpenCost, kagent, LLM inference, 21 chart bumps<a class="headerlink" href="#validated-on-2026-12-23-every-demo-again-on-kubernetes-137-opencost-kagent-llm-inference-21-chart-bumps" title="Permanent link">&para;</a></h2>
 <p>Three clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end, all on Kubernetes 1.37. <code>eksdemo-n</code>:
 3 x <code>m5.xlarge</code> on Amazon Linux 2023, created in 906 seconds. <code>eksdemo-a</code>: EKS Auto Mode, created in 812
@@ -3720,15 +3813,11 @@ is only used for preparing agents to upgrade to 3.0". It is a migration release,
 <code>argoproj.io</code> definition blamed Argo Rollouts for the ones of Argo CD and Argo Workflows; a check for "no arm64
 node" found the <code>system</code> node of Auto Mode; an install started seconds after the uninstall of the same
 namespace had its Service deleted with the namespace. Each one was run again with the check corrected.</p>
-<p>Not validated in this run:</p>
-<ul>
-<li>The recommendation of resource optimization after 12 hours, and a machine joining the hybrid cluster.</li>
-<li>Kimi-K2 and the other models of hundreds of billions of parameters: described in
-  <a href="../llm-inference/#the-large-models">llm-inference.md</a>, not run.</li>
-<li>kagent with a second key after the first one expired, and kagent on EKS Auto Mode.</li>
-<li>OpenCost and kagent behind an Ingress.</li>
-<li><code>secrets-store-csi-driver-provider-aws</code> stays on chart 3.2.0: 4.0.0 is a major version and was not tried.</li>
-</ul>
+<p>Not validated in this run, and run later the same day (the section before this one): a machine joining the
+hybrid cluster, kagent with a second key and on EKS Auto Mode, OpenCost behind an Ingress, and chart 4.0.0 of
+<code>secrets-store-csi-driver-provider-aws</code>. Still not run: the recommendation of resource optimization after 12
+hours on Kubernetes 1.37, and Kimi-K2 and the other models of hundreds of billions of parameters, described in
+<a href="../llm-inference/#the-large-models">llm-inference.md</a>.</p>
 <h2 id="validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137">Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" title="Permanent link">&para;</a></h2>
 <p>Two clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end. <code>eksdemo-a</code>: Kubernetes 1.35, three
 <code>m5.xlarge</code> on Amazon Linux 2023. <code>eksdemo-b</code>: Kubernetes 1.37, created with <code>--public-access-cidrs</code> set to the
