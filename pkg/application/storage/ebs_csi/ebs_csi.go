@@ -36,7 +36,7 @@ func NewApp() *application.Application {
 
 		Installer: &installer.HelmInstaller{
 			ChartName:     "aws-ebs-csi-driver",
-			ReleaseName:   "storage-ebs-csi",
+			ReleaseName:   releaseName,
 			RepositoryURL: "https://kubernetes-sigs.github.io/aws-ebs-csi-driver",
 			ValuesTemplate: &template.TextTemplate{
 				Template: valuesTemplate,
@@ -64,8 +64,11 @@ storageClasses:
   allowVolumeExpansion: true
   annotations:
     storageclass.kubernetes.io/is-default-class: "true"
+  # Encrypted with the AWS managed key of EBS, like the node volumes and the default class of EKS Auto Mode.
+  # The class "gp3-encrypted" below stays for manifests that name it.
   parameters:
     csi.storage.k8s.io/fstype: ext4
+    encrypted: "true"
     type: gp3
   volumeBindingMode: WaitForFirstConsumer
 - name: gp3-encrypted

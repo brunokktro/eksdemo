@@ -7,6 +7,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
+	storagev1 "k8s.io/api/storage/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -18,6 +19,12 @@ type EbsCsiOptions struct {
 }
 
 const IsDefaultStorageClassAnnotation = "storageclass.kubernetes.io/is-default-class"
+
+// The Helm release of this application, and the annotation Helm puts on what a release owns.
+const (
+	releaseName           = "storage-ebs-csi"
+	helmReleaseAnnotation = "meta.helm.sh/release-name"
+)
 
 func newOptions() (options *EbsCsiOptions, flags cmd.Flags) {
 	options = &EbsCsiOptions{
@@ -79,17 +86,30 @@ func (o *EbsCsiOptions) PreInstall() error {
 		return err
 	}
 
-	for _, sc := range scList.Items {
-		if sc.Annotations[IsDefaultStorageClassAnnotation] != "true" {
-			continue
-		}
+	for _, sc := range otherDefaultClasses(scList.Items, releaseName) {
 		fmt.Printf("Marking StorageClass %q as non-default...", sc.Name)
 
 		sc.Annotations[IsDefaultStorageClassAnnotation] = "false"
-		k8sclient.StorageV1().StorageClasses().Update(context.Background(), &sc, metav1.UpdateOptions{})
+		if _, err := k8sclient.StorageV1().StorageClasses().Update(context.Background(), &sc, metav1.UpdateOptions{}); err != nil {
+			return fmt.Errorf("failed to mark StorageClass %q as non-default: %w", sc.Name, err)
+		}
 
 		fmt.Println("done")
 	}
 
 	return nil
+}
+
+// otherDefaultClasses returns the default StorageClasses that are not of this release. The class "gp3" of an
+// earlier install is left alone: a second install stops at Helm ("cannot re-use a name"), and when this step had
+// already taken the default from "gp3", the cluster was left with no default StorageClass at all.
+func otherDefaultClasses(classes []storagev1.StorageClass, release string) []storagev1.StorageClass {
+	out := []storagev1.StorageClass{}
+	for _, sc := range classes {
+		if sc.Annotations[IsDefaultStorageClassAnnotation] != "true" || sc.Annotations[helmReleaseAnnotation] == release {
+			continue
+		}
+		out = append(out, sc)
+	}
+	return out
 }

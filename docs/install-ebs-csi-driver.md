@@ -5,8 +5,8 @@ The [Amazon Elastic Block Store (EBS) CSI Driver](https://github.com/kubernetes-
 EKS versions 1.23 and higher enable the Kubernetes in-tree to container storage interface (CSI) volume migration feature. This means the EBS CSI Driver is required to dynamically provision EBS volumes in response to a `PersistentVolumeClaim`.
 
 The `eksdemo` install of the EBS CSI Driver includes a gp3 `StorageClass` and will set it as the default.  List of Storage Classes created:
-* `gp3` (default)
-* `gp3-encrypted`
+* `gp3` (default). Its volumes are encrypted with the AWS managed key of Amazon EBS
+* `gp3-encrypted`, the same settings under the name that older manifests use
 
 You can disable this with the `--no-storageclasses` flag.
 
@@ -127,6 +127,7 @@ storageClasses:
     storageclass.kubernetes.io/is-default-class: "true"
   parameters:
     csi.storage.k8s.io/fstype: ext4
+    encrypted: "true"
     type: gp3
   volumeBindingMode: WaitForFirstConsumer
 - name: gp3-encrypted
