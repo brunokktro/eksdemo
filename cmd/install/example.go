@@ -12,6 +12,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/keda_sqs"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
+	"github.com/brunokktro/eksdemo/pkg/application/example/llm"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/opentofu"
@@ -70,6 +71,7 @@ func init() {
 		game_2048.NewApp,
 		ghost.New,
 		inflate.NewApp,
+		llm.NewApp,
 		nitro_sandbox.NewApp,
 		nopcommerce.NewApp,
 		opentofu.NewApp,
