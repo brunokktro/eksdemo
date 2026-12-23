@@ -25,7 +25,7 @@ func (p *NodePrinter) PrintTable(writer io.Writer) error {
 
 	for _, node := range p.nodes {
 		age := durafmt.ParseShort(time.Since(node.CreationTimestamp.Time))
-		name := strings.Split(node.Name, ".")[0] + ".*"
+		name, _ := shortName(node.Name)
 
 		instanceId := node.Spec.ProviderID[strings.LastIndex(node.Spec.ProviderID, "/")+1:]
 		if !strings.HasPrefix(instanceId, "i-") {
@@ -63,10 +63,11 @@ func (p *NodePrinter) PrintTable(writer io.Writer) error {
 	}
 
 	table.Print(writer)
-	if len(p.nodes) > 0 {
-		node := p.nodes[0]
-		nodeSuffix := node.Name[strings.Index(node.Name, ".")+1:]
-		fmt.Printf("* Names end with %q\n", nodeSuffix)
+	for _, node := range p.nodes {
+		if _, suffix := shortName(node.Name); suffix != "" {
+			fmt.Printf("* Names end with %q\n", suffix)
+			break
+		}
 	}
 
 	return nil
@@ -78,4 +79,14 @@ func (p *NodePrinter) PrintJSON(writer io.Writer) error {
 
 func (p *NodePrinter) PrintYAML(writer io.Writer) error {
 	return printer.EncodeYAML(writer, p.nodes)
+}
+
+// shortName cuts the domain of a node name and marks the cut with ".*". The nodes of EKS Auto Mode and the hybrid
+// nodes have a name with no domain ("i-0123456789abcdef0", "mi-0123456789abcdef0"): they are printed as they are.
+func shortName(name string) (short, suffix string) {
+	host, domain, found := strings.Cut(name, ".")
+	if !found {
+		return name, ""
+	}
+	return host + ".*", domain
 }
