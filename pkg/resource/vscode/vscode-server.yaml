@@ -54,8 +54,8 @@ Parameters:
   # Tool versions and SHA-256 checksums. Update both together.
   CodeServerVersion: {Type: String, Default: "4.149.1"}
   CodeServerSha256: {Type: String, Default: eb18011d0d554d441cba8a522c600dd5ebf3c345aa7827813ae732e315ce4fe1}
-  KubectlVersion: {Type: String, Default: v1.35.12}
-  KubectlSha256: {Type: String, Default: 8f92535a14b567adbda5b48f8192105ad42f53027d9b5f9edb869451809917e6}
+  KubectlVersion: {Type: String, Default: v1.37.4}
+  KubectlSha256: {Type: String, Default: dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8}
   EksctlVersion: {Type: String, Default: v0.234.0}
   EksctlSha256: {Type: String, Default: d79a3fb8f60031685b685718d4fcf7ca11cc55f1eb35e441c95a8f4c57c8dae2}
   HelmVersion: {Type: String, Default: v4.3.3}
