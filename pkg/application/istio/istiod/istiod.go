@@ -11,7 +11,7 @@ import (
 // GitHub:  https://github.com/istio/istio
 // Helm:    https://github.com/istio/istio/tree/master/manifests/charts/istio-control/istio-discovery
 // Repo:    https://hub.docker.com/r/istio/pilot
-// Version: Latest is v1.32.1 (as of 12/12/26)
+// Version: Latest is Chart 1.32.2, App 1.32.2 (as of 12/23/26)
 
 func NewApp() *application.Application {
 	app := &application.Application{
@@ -26,23 +26,26 @@ func NewApp() *application.Application {
 			Namespace:      "istio-system",
 			ServiceAccount: "istiod",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.32.1",
-				Latest:        "1.32.1",
-				PreviousChart: "1.14.1",
-				Previous:      "1.14.1",
+				LatestChart:   "1.32.2",
+				Latest:        "1.32.2",
+				PreviousChart: "1.32.1",
+				Previous:      "1.32.1",
 			},
 			// Service Account name is hard coded in the Chart
 			// https://github.com/istio/istio/blob/master/manifests/charts/istio-control/istio-discovery/templates/serviceaccount.yaml#L10
 			DisableServiceAccountFlag: true,
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName:     "istiod",
-			ReleaseName:   "istio-istiod",
-			RepositoryURL: "https://blob.istio.io/istio-release/charts",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName:     "istiod",
+				ReleaseName:   "istio-istiod",
+				RepositoryURL: "https://blob.istio.io/istio-release/charts",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
 			},
+			After: cleanup,
 		},
 
 		// TODO: option to choose namespace for monitors

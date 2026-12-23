@@ -22,9 +22,9 @@ func NewApp() *application.Application {
 		Options: &application.ApplicationOptions{
 			Namespace: "istio-system",
 			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "1.32.1",
+				LatestChart:   "1.32.2",
 				Latest:        "none",
-				PreviousChart: "1.14.1",
+				PreviousChart: "1.32.1",
 				Previous:      "none",
 			},
 			DisableServiceAccountFlag: true,
