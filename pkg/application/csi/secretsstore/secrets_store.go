@@ -49,6 +49,12 @@ linux:
       tag: {{ .Version }}
 syncSecret:
   enabled: true
+# The AWS provider (3.x and later) gets the token of the Pod from the driver, for IAM roles for service accounts
+# and for EKS Pod Identity. Without these audiences in the CSIDriver the mount fails with
+# "serviceAccount.tokens not provided - ensure tokenRequests is configured in CSIDriver spec".
+tokenRequests:
+  - audience: sts.amazonaws.com
+  - audience: pods.eks.amazonaws.com
 {{- if .RotateEnabled }}
 enableSecretRotation: {{ .RotateEnabled }}
 rotationPollInterval: {{ .RotationPollInterval }}
