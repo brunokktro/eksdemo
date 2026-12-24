@@ -1,5 +1,5 @@
 {
- "release": "v0.25.2",
+ "release": "v0.26.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -790,6 +790,23 @@
    "validated": {
     "date": "2026-12-13",
     "checked": "Healthy 41 seconds after the install, with its IAM role. `uninstall --delete-dependencies` removed the role"
+   }
+  },
+  {
+   "id": "example-ambient",
+   "command": "eksdemo install example-ambient -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "ambient",
+   "desc": "Three small services to put in a service mesh: a client, a frontend and a backend",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [],
+   "tutorial": "istio-ambient.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Outside the mesh the three calls answered 200. After the label `istio.io/dataplane-mode=ambient` on the namespace: the same three Pods, by UID, with one container and no restart. `ztunnel` logged 12 to 14 connections from the client to the frontend with the identity of both service accounts, on port 15008"
    }
   },
   {
@@ -1646,14 +1663,28 @@
    "desc": "Canary release with Argo Rollouts: a new version takes over one step at a time",
    "category": "Examples",
    "chart": "",
-   "version": "6.16.0",
+   "version": "7.0.0",
    "options": [
+    {
+     "name": "analysis",
+     "short": "",
+     "type": "bool",
+     "desc": "let the success rate in Prometheus decide: promote a good version, roll back a bad one",
+     "default": ""
+    },
     {
      "name": "pause",
      "short": "",
      "type": "string",
      "desc": "how long each step of the canary waits before the next one (default \"30s\")",
      "default": "30s"
+    },
+    {
+     "name": "prometheus",
+     "short": "",
+     "type": "string",
+     "desc": "address of the Prometheus that --analysis reads (default \"http://prometheus-operated.monitoring.svc:9090\")",
+     "default": "http://prometheus-operated.monitoring.svc:9090"
     },
     {
      "name": "replicas",
@@ -1816,8 +1847,16 @@
    "category": "Security",
    "chart": "9.2.2",
    "version": "0.45.2",
-   "options": [],
-   "tutorial": "",
+   "options": [
+    {
+     "name": "ui",
+     "short": "",
+     "type": "bool",
+     "desc": "add Falcosidekick and its web UI, to see the alerts in a browser",
+     "default": ""
+    }
+   ],
+   "tutorial": "falco.md",
    "validated": {
     "date": "2026-12-16",
     "checked": "0 alerts before the generator and 94 after 75 seconds"
@@ -1842,7 +1881,7 @@
      "default": "1"
     }
    ],
-   "tutorial": "",
+   "tutorial": "falco.md",
    "validated": {
     "date": "2026-12-16",
     "checked": "0 alerts before the generator and 94 after 75 seconds"
@@ -2131,6 +2170,23 @@
    "validated": {
     "date": "2026-12-11",
     "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "istio-ambient",
+   "command": "eksdemo install istio-ambient -c <cluster>",
+   "group": "istio",
+   "group_desc": "Istio Service Mesh",
+   "name": "ambient",
+   "desc": "Istio ambient mode: a service mesh with no sidecar (base, istiod, CNI and ztunnel)",
+   "category": "Service mesh",
+   "chart": "1.32.2",
+   "version": "1.32.2",
+   "options": [],
+   "tutorial": "istio-ambient.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Returned in 50 and 75 seconds on the node group cluster (two runs) and in 50 on Auto Mode, with `istiod`, and `istio-cni-node` and `ztunnel` ready on every node"
    }
   },
   {
@@ -2879,10 +2935,10 @@
      "default": "1"
     }
    ],
-   "tutorial": "",
+   "tutorial": "opa-gatekeeper.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "The `psp.enabled` value was removed: the chart no longer has it"
+    "date": "2026-12-24",
+    "checked": "Ready in 57 and 76 seconds. The two library templates created their kinds in 5 seconds"
    }
   },
   {
