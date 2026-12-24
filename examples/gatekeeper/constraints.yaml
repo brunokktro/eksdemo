@@ -1,0 +1,38 @@
+# Two guardrails for the demo "Policy guardrails with OPA Gatekeeper".
+#
+# A constraint is a use of a ConstraintTemplate: the template has the logic, the constraint says where it applies
+# and with which parameters. The two templates come from the Gatekeeper Library, unchanged:
+#   https://github.com/open-policy-agent/gatekeeper-library
+# Apply the templates first (the tutorial has the two commands), then this file.
+
+# 1. No Pod may ask for privileged mode. Refused at the door.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sPSPPrivilegedContainer
+metadata:
+  name: no-privileged-containers
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+    - apiGroups: [""]
+      kinds: ["Pod"]
+    # The node agents of EKS run privileged in kube-system.
+    excludedNamespaces: ["kube-system", "gatekeeper-system"]
+---
+# 2. Every namespace says who owns it. It starts as a dry run: nothing is refused, and the audit of Gatekeeper
+#    lists the namespaces that already exist without the label. That is how a rule enters a cluster that has
+#    workloads. Change enforcementAction to deny when the list is empty.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLabels
+metadata:
+  name: namespaces-must-have-an-owner
+spec:
+  enforcementAction: dryrun
+  match:
+    kinds:
+    - apiGroups: [""]
+      kinds: ["Namespace"]
+    excludedNamespaces: ["kube-system", "kube-public", "kube-node-lease", "gatekeeper-system"]
+  parameters:
+    labels:
+    - key: owner
