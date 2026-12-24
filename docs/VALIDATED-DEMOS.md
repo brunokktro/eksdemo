@@ -189,6 +189,49 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis
+
+Two clusters in us-east-2 on Kubernetes 1.37.4: one with a managed node group (three `m5.xlarge`, Amazon Linux
+2023, created in 15 minutes with the binary of v0.25.2) and one with EKS Auto Mode (12 minutes, with a binary
+built from the source of v0.26.0, which also installed every demo). Where two numbers are given, the first is of
+the node group cluster and the second of EKS Auto Mode.
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `install falco --ui` | chart 9.2.2, Falco 0.45.2, Falcosidekick 2.35.1, UI 2.2.0 | Ready in 55 and 69 seconds. `cat /etc/shadow` inside a Pod was the alert `Read sensitive file untrusted` in the log of Falco 4 seconds later, on both, with the names of the Pod and the namespace, and it was in the API of the UI. No PersistentVolumeClaim |
+| `install falco-event-generator` | chart 0.4.0, 0.13.0 | After 60 seconds the UI had 84 and 74 alerts of 19 rules |
+| `uninstall falco`, `uninstall falco-event-generator` | same | Nothing left in the namespace after 30 seconds, no custom resource definition |
+| `install istio ambient` | Istio 1.32.2, four charts | Returned in 50 and 75 seconds on the node group cluster (two runs) and in 50 on Auto Mode, with `istiod`, and `istio-cni-node` and `ztunnel` ready on every node |
+| `install example-ambient` | podinfo 7.1.0 | Outside the mesh the three calls answered 200. After the label `istio.io/dataplane-mode=ambient` on the namespace: the same three Pods, by UID, with one container and no restart. `ztunnel` logged 12 to 14 connections from the client to the frontend with the identity of both service accounts, on port 15008 |
+| An `AuthorizationPolicy` by identity | same | Client to backend: no answer, `curl` error 56, and `ztunnel` logged `connection closed due to policy rejection`. Client to frontend to backend: 200 |
+| `uninstall istio ambient` | same | First run, before the fix: the namespace kept the Secret `istio-ca-secret` and three ConfigMaps of leader elections. With the fix, on both clusters: the four objects deleted, nothing left in the namespace in 35 and 30 seconds, no DaemonSet, webhook configuration or cluster role. The 15 definitions of Istio stay, as the `base` chart asks |
+| `install policy opa-gatekeeper` | chart 3.24.0, v3.24.0 | Ready in 57 and 76 seconds. The two library templates created their kinds in 5 seconds |
+| The constraint `no-privileged-containers` | Gatekeeper Library at `ed70ef0` | A privileged Pod was refused by the webhook with the name of the constraint, a Pod without it ran. A Deployment patched to ask for privileged mode kept its old Pod, and the Pod of its new ReplicaSet was refused by a `ValidatingAdmissionPolicy` that Gatekeeper had generated |
+| The constraint `namespaces-must-have-an-owner` in dry run | same | The audit listed the four namespaces with no `owner` label, two lines each. After the switch to `deny`, a namespace with no owner was refused and one with the label was created |
+| `uninstall policy opa-gatekeeper` | same | Namespace empty in 31 and 30 seconds, no webhook configuration. The 18 definitions and the namespace stay |
+| `examples/admission-policy/disallow-privileged.yaml` | Kubernetes 1.37 | With no engine installed, a privileged Pod was refused with the message of the policy and a Pod without it ran |
+| `install example-rollout --analysis` with no Prometheus | podinfo 7.0.0 | The install stopped and named the command that installs `kube-prometheus-stack`. No Rollout was created |
+| A good release with analysis | Argo Rollouts v1.11.0, kube-prometheus-stack | Image 7.0.0 to 7.1.0: the analysis ended `Successful` with the values 1, 1, 1 between 90 and 99 seconds after the change, and the Rollout was `Healthy` with four Pods of 7.1.0 at about 130 seconds. Run three times, twice on the node group cluster and once on Auto Mode |
+| A bad release with analysis | same | The same image with `PODINFO_RANDOM_ERROR=true`: the first reading was 0.77 and 0.78, the analysis ended `Failed`, the Rollout was aborted 55 and 54 seconds after the change, and the four Pods of the good version kept serving |
+| `install example-rollout`, with no analysis | podinfo 7.0.0 to 7.1.0 | The steps of 25%, 50% and all came at 12, 38 and 71 seconds |
+| `uninstall example-rollout`, `argo-rollouts`, `kube-prometheus-stack` | same | Nothing left in the three namespaces, no definition of Argo Rollouts |
+| `delete cluster` | built from v0.26.0 | The node group cluster: returned in 680 seconds and left no stack, instance, volume, VPC, network interface, security group, load balancer, role, policy, log group or instance profile |
+
+Found by the run and fixed before the release:
+
+* The uninstall of `istiod` left four objects in its namespace (the row above).
+* The first manifest of `--analysis` failed to install: `function "args" not defined`. The manifest is rendered
+  twice, and the argument that Argo Rollouts writes between double braces has to survive both passes.
+* The second analysis failed on a good release with an empty answer of Prometheus: the Prometheus of
+  `kube-prometheus-stack` reads only the PodMonitors with the label `release: kube-prometheus-stack`. The
+  PodMonitor of the example has it now. That an empty answer fails the analysis is kept on purpose.
+* The first query counted only the 5xx as errors. podinfo answers its random errors with 400, 409 and 500, so
+  the reading of a bad release was 0.91, too close to the threshold of 0.95. The query counts the 2xx now, and
+  the reading is 0.77.
+
+Not run: the waypoint proxy of Istio ambient mode (rules about HTTP), which needs `istioctl` and the Gateway API
+definitions. The tutorial says so.
+
 ## Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37
 
 One EKS Auto Mode cluster in us-east-2 on Kubernetes 1.37, created with the binary of v0.25.0 and deleted with

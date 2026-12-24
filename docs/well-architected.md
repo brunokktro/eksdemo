@@ -79,6 +79,10 @@ with what to do for a workload that stays.
 | Backup and restore | [REL09-BP01], [REL09-BP04]: the restore is part of the demo, not a promise. The role reaches one bucket | | A schedule, and a restore test on a calendar |
 | Scale to zero on a queue | [SUS02-BP01], [PERF02-BP04]. [SEC03-BP01]: the operator and the workers have a role each, and neither can do what the other does | | |
 | Canary release with Argo Rollouts | [OPS04-BP01]: a new version takes traffic in steps, with a pause at each | The steps are promoted by time, not by a metric | An analysis step that reads a metric and rolls back |
+| A canary that rolls itself back | [OPS04-BP02]: the rollback is automatic, decided by a metric of the new version. [OPS04-BP01]: both a good and a bad release were run | The 25% of the first step got the errors of the bad version for about 50 seconds | Traffic splitting, so that the first step is 1% of the requests, and more than one metric |
+| A service mesh with no sidecar | [SEC09-BP02], [SEC09-BP03]: the traffic between the Pods is encrypted and each end proves who it is. [SEC05-BP02]: who may call the backend is a rule about identity | One namespace, and rules at the connection level only | The mesh for every namespace with workloads, and a certificate authority of your own in place of the one `istiod` creates |
+| Policy guardrails with OPA Gatekeeper | [SEC01-BP05], [FND05-BP01]: the control is code, and a rule in dry run lists what already breaks it before it refuses anything | Two constraints, as an example | The policy set of your organization, each rule in dry run first |
+| Runtime security with Falco | [FND05-BP07]: what a container does after it starts is watched, and an alert names the Pod, the file and the process | The web UI has no login and is reached with `kubectl port-forward`. The alerts stay in memory, in the cluster | The alerts sent to where the team already looks, and Amazon GuardDuty Runtime Monitoring for detection as a managed service |
 | An IAM role for one Pod | [SEC03-BP01], [FND02-BP10]: two Pods on the same node, and only one can call AWS | | |
 | Browser IDE for the demo | No inbound access: the IDE is reached through AWS Systems Manager. IMDSv2, an encrypted volume, a password kept in AWS Secrets Manager ([SEC02-BP03]), and it stops when idle | `--policy-arn` gives the IDE the AWS permissions you choose, and a broad policy is your decision | The narrowest policy the demo needs |
 | Clean up | [FND01-BP04], [COST03-BP02] | | |
@@ -109,11 +113,14 @@ A demo that is still there a week later is no longer a demo. If that is the plan
 
 [FND01-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd01-bp04.html
 [FND02-BP10]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd02-bp10.html
+[FND05-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05-bp01.html
+[FND05-BP07]: https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05-bp07.html
 [COST02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html
 [COST03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html
 [COST07-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp01.html
 [OPS03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03-bp02.html
 [OPS04-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html
+[OPS04-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp02.html
 [PERF02-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp01.html
 [PERF02-BP03]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp03.html
 [PERF02-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp04.html
@@ -133,6 +140,7 @@ A demo that is still there a week later is no longer a demo. If that is the plan
 [SEC06-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec06-bp02.html
 [SEC08-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08-bp02.html
 [SEC09-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09-bp02.html
+[SEC09-BP03]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09-bp03.html
 [SUS02-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02-bp01.html
 [SUS02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02-bp02.html
 [SUS03-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sus03-bp04.html

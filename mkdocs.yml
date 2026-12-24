@@ -137,6 +137,9 @@ nav:
           - Backup and restore with Velero: backup-restore.md
           - Scale to zero with KEDA: autoscaling-keda.md
           - Canary release with Argo Rollouts: argo-rollouts.md
+          - Istio ambient mode: istio-ambient.md
+          - Policy guardrails with OPA Gatekeeper: opa-gatekeeper.md
+          - Runtime security with Falco: falco.md
           - EKS Pod Identity: pod-identity.md
           - Cost by namespace with OpenCost: opencost.md
           - AI agents with kagent: kagent.md

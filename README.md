@@ -88,6 +88,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Infrastructure as code | not in the catalog | `flux-tofu-controller` and `example-opentofu`: an OpenTofu module in Git, planned and applied by the cluster, that creates a serverless application ([tutorial](docs/opentofu.md)) |
 | Crossplane | 1.16.0 with AWS providers 1.9.0 | **2.5.0** with AWS providers 2.10.0, which have the namespaced resources of Crossplane 2 |
 | Scaling and delivery demos | not in the catalog | `example-keda-sqs` (workers from zero on an SQS queue, [tutorial](docs/autoscaling-keda.md)), `argo-rollouts` and `example-rollout` (a canary in steps, [tutorial](docs/argo-rollouts.md)), `example-pod-identity` (an IAM role for one Pod, [tutorial](docs/pod-identity.md)) |
+| Security and service mesh demos | `falco`, `policy opa-gatekeeper`, `istio base` and `istio istiod` in the catalog, with no demo | `falco --ui` (alerts in a web UI, [tutorial](docs/falco.md)), `istio ambient` and `example-ambient` (a mesh with no sidecar, [tutorial](docs/istio-ambient.md)), guardrails with OPA Gatekeeper ([tutorial](docs/opa-gatekeeper.md)), `example-rollout --analysis` (a canary that Prometheus promotes or rolls back, [tutorial](docs/argo-rollouts.md#let-the-metric-decide)) |
 | AI on the cluster | `k8sgpt-operator` | `kagent` (agents that operate the cluster with a model of Amazon Bedrock, [tutorial](docs/kagent.md)), `example-llm` (DeepSeek, GLM or Kimi served by vLLM on a GPU node that scales from zero, [tutorial](docs/llm-inference.md)), and the MCP server describes the architecture of an install so that an agent can draw it ([tutorial](docs/mcp.md#draw-the-architecture-of-an-application)) |
 | Cost | Kubecost 1.103.3 | `opencost` (the CNCF project, with no Prometheus by default, [tutorial](docs/opencost.md)) next to Kubecost 3.3.2 |
 | Bitnami images | `docker.io/bitnami` images, which Bitnami removed in 2025 | `example-wordpress` and `example-ghost` on Docker Official Images, `ingress-contour` on the chart of the Contour project. `keycloak-amg` stays on the frozen `bitnamilegacy` images |
@@ -155,6 +156,7 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 |---|---|---|---|
 | GitOps | Argo CD running, with the admin login you chose | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
 | Canary release with Argo Rollouts | A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between | `eksdemo install argo-rollouts -c demo`, `eksdemo install example-rollout -c demo`, then change the image ([tutorial](docs/argo-rollouts.md)) | Yes |
+| A canary that rolls itself back | The same canary, and Prometheus decides: a good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back 55 seconds after its release, with nobody watching | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>`, `eksdemo install argo-rollouts -c demo`, `eksdemo install example-rollout -c demo --analysis`, then change the image ([tutorial](docs/argo-rollouts.md#let-the-metric-decide)) | Yes |
 | OpenTofu from Git | An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers `curl` and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval | `eksdemo install flux-controllers -c demo`, `eksdemo install flux-tofu-controller -c demo`, `eksdemo install example-opentofu -c demo` ([tutorial](docs/opentofu.md)) | Yes |
 
 ### Platform engineering
@@ -164,6 +166,12 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
 | Your own API with Crossplane | The same `WebApp` kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. `--api-style v1` builds it the Crossplane 1 way, with a claim | `eksdemo install crossplane-core -c demo`, `eksdemo install crossplane-s3-provider -c demo`, `eksdemo install example-crossplane-webapp -c demo` ([tutorial](docs/platform-demo-crossplane.md)) | Yes |
 | Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes |
+
+### Networking and service mesh
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| A service mesh with no sidecar | A namespace joins Istio ambient mode with its Pods running: no sidecar, no restart, mutual TLS between them, and a policy that lets only the frontend call the backend | `eksdemo install istio ambient -c demo`, `eksdemo install example-ambient -c demo`, then one label on the namespace ([tutorial](docs/istio-ambient.md)) | Yes |
 
 ### Observability and cost
 
@@ -178,6 +186,8 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Demo | What it shows | Commands | Run on a real cluster |
 |---|---|---|---|
 | Policy guardrails | A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs | `eksdemo install policy kyverno -c demo`, then `kubectl apply` of one policy file ([tutorial](docs/policy-guardrails.md)) | Yes |
+| Policy guardrails with OPA Gatekeeper | The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and with the admission policy that Kubernetes has built in | `eksdemo install policy opa-gatekeeper -c demo`, then `kubectl apply` of two templates and one file of constraints ([tutorial](docs/opa-gatekeeper.md)) | Yes |
+| Runtime security with Falco | A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI | `eksdemo install falco -c demo --ui`, then `kubectl exec` into any Pod ([tutorial](docs/falco.md)) | Yes |
 | An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
 | Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
 | Backup and restore | A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it | `eksdemo install velero -c demo`, `eksdemo install example-podinfo -c demo`, then a `Backup` and a `Restore` ([tutorial](docs/backup-restore.md)) | Yes |
@@ -426,6 +436,7 @@ The application catalog includes:
     * `iam-provider` - Crossplane IAM Provider
     * `s3-provider` - Crossplane S3 Provider
 * `example` - Example Applications
+    * `ambient` - Three small services to put in a service mesh: a client, a frontend and a backend
     * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
     * `crossplane-webapp` - WebApp API built with Crossplane: Deployment, Service and an optional S3 bucket
     * `dotnet` - ASP.NET Core sample app on Linux (x86 or Graviton) or Windows nodes
@@ -462,6 +473,7 @@ The application catalog includes:
     * `emissary` - Open Source API Gateway from Ambassador
     * `nginx` - Ingress NGINX Controller
 * `istio` - Istio Service Mesh
+    * `ambient` - Istio ambient mode: a service mesh with no sidecar (base, istiod, CNI and ztunnel)
     * `base` - Istio Base (includes CRDs)
     * `istiod` - Istio Control Plane
 * `k8sgpt-operator` - K8sGPT Operator
@@ -618,6 +630,9 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Backup and restore with Velero](/docs/backup-restore.md)
 * [Scale to zero on an SQS queue with KEDA](/docs/autoscaling-keda.md)
 * [Canary release with Argo Rollouts](/docs/argo-rollouts.md)
+* [A service mesh with no sidecar: Istio ambient mode](/docs/istio-ambient.md)
+* [Policy guardrails with OPA Gatekeeper](/docs/opa-gatekeeper.md)
+* [Runtime security with Falco](/docs/falco.md)
 * [EKS Pod Identity: an IAM role for one Pod](/docs/pod-identity.md)
 * [Cost by namespace with OpenCost](/docs/opencost.md)
 * [AI agents that operate the cluster, with kagent and Amazon Bedrock](/docs/kagent.md)

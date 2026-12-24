@@ -3,6 +3,41 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.26.0
+
+Released on 2026-12-24. Four demos more, for delivery, service mesh and security, and a ninth category on the
+site, Networking and service mesh. Each one was run on Kubernetes 1.37, on managed node groups and on EKS Auto
+Mode, and has a row in the Well-Architected review. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `eksdemo install istio ambient` (Istio 1.32.2): the four charts of ambient mode as one application, installed
+  in the order Istio documents and removed in reverse. `eksdemo install example-ambient` is a sample to put in
+  the mesh: a client, a frontend and a backend, each with a service account
+  ([tutorial](docs/istio-ambient.md)).
+- `eksdemo install example-rollout --analysis`: the canary asks Prometheus for the success rate of the new
+  version. A good version is promoted and a bad one is rolled back with nobody watching. `--prometheus` is the
+  address it reads ([tutorial](docs/argo-rollouts.md#let-the-metric-decide)).
+- `eksdemo install falco --ui`: Falcosidekick and its web UI, to see the alerts in a browser
+  ([tutorial](docs/falco.md)).
+- Policy guardrails with OPA Gatekeeper: a tutorial for `eksdemo install policy opa-gatekeeper` with two
+  templates of the Gatekeeper Library and two constraints of this repository, one of them in dry run, and the
+  same guardrail as a `ValidatingAdmissionPolicy`, with a table of the three ways
+  ([tutorial](docs/opa-gatekeeper.md)).
+
+### Changed
+
+- `eksdemo install example-rollout` installs podinfo 7.0.0, and its tutorial releases 7.1.0. It was 6.16.0 and
+  6.17.0.
+- The README and the site have 35 demos in nine categories. Every new demo has a card on the home page with the
+  logo of its project.
+
+### Fixed
+
+- `eksdemo uninstall istio istiod` left, in the namespace of Istio, the Secret with the key of the certificate
+  authority of `istiod` and three ConfigMaps of its leader elections. None of them is in a chart. They are
+  deleted now, and the same cleanup runs for `eksdemo uninstall istio ambient`.
+
 ## Documentation after v0.25.2
 
 2026-12-24. No change to the binary.
