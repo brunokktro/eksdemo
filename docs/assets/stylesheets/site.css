@@ -1330,3 +1330,81 @@
     transition: none;
   }
 }
+
+/* Demo categories: a jump bar of chips with the number of demos in each, and a heading per category.
+   The category is always written out: nothing is told by colour alone. */
+.md-typeset .ek-cats ul,
+.ek-home .ek-cats ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.2rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .ek-cats ul li,
+.ek-home .ek-cats ul li {
+  margin: 0;
+  list-style: none;
+}
+
+.md-typeset .ek-cats a,
+.ek-home .ek-cats a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--ek-border);
+  border-radius: 999px;
+  background: var(--ek-card);
+  color: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.md-typeset .ek-cats a:hover,
+.md-typeset .ek-cats a:focus-visible,
+.ek-home .ek-cats a:hover,
+.ek-home .ek-cats a:focus-visible {
+  border-color: var(--ek-orange);
+}
+
+.ek-count {
+  color: var(--ek-muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.ek-cats .ek-count {
+  padding: 0 0.4rem;
+  border: 1px solid var(--ek-border);
+  border-radius: 999px;
+}
+
+.md-typeset h2.ek-cat,
+.ek-home h3.ek-cat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 2rem 0 0.2rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--ek-orange);
+  font-size: 1.05rem;
+  font-weight: 700;
+  scroll-margin-top: 6rem;
+}
+
+.ek-home .ek-cats ul {
+  justify-content: center;
+}
+
+.ek-demo .ek-logos {
+  float: right;
+  margin: 0 0 0.4rem 0.8rem;
+}
+
+.ek-demo header {
+  clear: none;
+}

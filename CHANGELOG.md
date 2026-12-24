@@ -3,6 +3,21 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## Documentation after v0.25.2
+
+2026-12-24. No change to the binary.
+
+- The demos are in eight categories, in the README and on the site: Start here, Compute and scaling,
+  Applications, Delivery and GitOps, Platform engineering, Observability and cost, Security and resilience, and AI
+  on the cluster. The Demos page has a bar that jumps to each one, and each card has the logos of its demo.
+- Three demos have the tool in the title: Observability with Prometheus and Grafana, Cost by namespace with
+  OpenCost, and Canary release with Argo Rollouts. Kubecost has a demo of its own, Cost with Kubecost.
+- The tutorials of [Prometheus and Grafana](docs/install-kube-prometheus.md) and of
+  [Kubecost](docs/install-kubecost.md) start with the short way: two commands and `kubectl port-forward`.
+- Resource optimization of EKS Auto Mode was read on Kubernetes 1.37: the same recommendation as on 1.36, and the
+  Pods resized in place 51 seconds after the policy was switched to `Apply`
+  ([docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md)).
+
 ## v0.25.2
 
 Released on 2026-12-23. A machine joins a hybrid cluster with `nodeadm init` as is.

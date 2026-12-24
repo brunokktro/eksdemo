@@ -120,8 +120,8 @@ nav:
           - VS Code IDE in the browser: vscode-ide.md
       - Advanced:
           - Karpenter: install-karpenter.md
-          - Kubecost: install-kubecost.md
-          - Kube Prometheus Stack: install-kube-prometheus.md
+          - Cost with Kubecost: install-kubecost.md
+          - Prometheus and Grafana: install-kube-prometheus.md
           - VPC Lattice controller: install-vpc-lattice-controller.md
           - HashiCorp Consul: install-hashicorp-consul.md
           - Windows containers: windows-containers.md

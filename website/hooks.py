@@ -80,8 +80,10 @@ DEMO_LOGOS = {
     "Online store with microservices": ["eks"],
     "Modern .NET on Linux, Graviton and Windows": ["dotnet"],
     "A complete .NET store": ["dotnet"],
-    "Observability": ["prometheus", "grafana"],
-    "Cost by namespace": ["opencost"],
+    "Observability with Prometheus and Grafana": ["prometheus", "grafana"],
+    "Cost by namespace with OpenCost": ["opencost"],
+    # No unchanged copy of the Kubecost logo was found in a public repository of the project, so the card has none.
+    "Cost with Kubecost": [],
     "GitOps": ["argo"],
     "Graviton nodes": ["ec2"],
     "Windows containers": ["eks"],
@@ -101,7 +103,7 @@ DEMO_LOGOS = {
     "Policy guardrails": ["kyverno"],
     "Backup and restore": ["velero"],
     "Scale to zero on a queue": ["keda"],
-    "Canary release": ["argo"],
+    "Canary release with Argo Rollouts": ["argo"],
     "An IAM role for one Pod": ["eks"],
     "Browser IDE for the demo": ["code-server"],
     "Clean up": ["cleanup"],
@@ -280,8 +282,11 @@ def catalog_html(data, anchors, used_in):
 def demo_rows(sections, anchors, data):
     """The rows of the demo recipes table of the README, with the commands and the applications of each one."""
     ids = {a["id"] for a in data["apps"]}
-    rows = []
+    rows, category = [], None
     for line in sections["Demo recipes"].splitlines():
+        if line.startswith("### "):
+            category = line[4:].strip()
+            continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) != 4 or cells[0] == "Demo" or set(cells[0]) <= set("-: "):
             continue
@@ -295,8 +300,9 @@ def demo_rows(sections, anchors, data):
                 app = "-".join(words) if "-".join(words) in ids else words[0]
                 need(app in ids, f'the demo "{cells[0]}" installs `{m.group(1)}`, which is not an application of the binary')
                 pieces.append(app)
+        need(category, f'the demo "{cells[0]}" is in a table with no "### <category>" heading above it')
         rows.append({"name": cells[0], "shows": inline(cells[1], anchors), "commands_md": cells[2], "commands": commands,
-                     "pieces": pieces, "run": cells[3]})
+                     "pieces": pieces, "run": cells[3], "category": category})
     need(rows, "the demo recipes table of README.md was not found, or does not have four columns")
     return rows
 
@@ -313,14 +319,40 @@ def demo_logos(name):
     return logos
 
 
-def demos_html(rows, anchors):
-    out = ['<div class="ek-demos">']
+def demo_groups(rows):
+    """The demos by category, in the order of the README: [(category, [row, ...]), ...]."""
+    groups = []
     for r in rows:
-        copy = html.escape("\n".join(r["commands"]))
-        pieces = "".join(f'<li><a href="../catalog/#{p}">{html.escape(p)}</a></li>' for p in r["pieces"])
-        out.append(
-            f'<article class="ek-demo" id="{slug(r["name"])}">'
-            f'<header><h3>{html.escape(r["name"])}</h3>'
+        if not groups or groups[-1][0] != r["category"]:
+            need(r["category"] not in [g[0] for g in groups], f'the category "{r["category"]}" appears twice in the README')
+            groups.append((r["category"], []))
+        groups[-1][1].append(r)
+    return groups
+
+
+def demos_html(rows, anchors):
+    groups = demo_groups(rows)
+    # the jump bar: every category with the number of demos in it
+    out = ['<nav class="ek-cats" aria-label="Demo categories"><ul>'
+           + "".join(f'<li><a href="#{slug(c)}">{html.escape(c)} <span class="ek-count">{len(rs)}</span></a></li>' for c, rs in groups)
+           + '</ul></nav>']
+    for category, group in groups:
+        out.append(f'<h2 class="ek-cat" id="{slug(category)}">{html.escape(category)} '
+                   f'<span class="ek-count">{len(group)} demo{"s" if len(group) != 1 else ""}</span></h2>')
+        out.append('<div class="ek-demos">')
+        out.extend(demo_card(r, anchors) for r in group)
+        out.append('</div>')
+    return "\n".join(out)
+
+
+def demo_card(r, anchors):
+    copy = html.escape("\n".join(r["commands"]))
+    pieces = "".join(f'<li><a href="../catalog/#{p}">{html.escape(p)}</a></li>' for p in r["pieces"])
+    logos = "".join(f'<img src="../{l["src"]}" alt="{html.escape(l["alt"])}" title="{html.escape(l["alt"])}" width="46" height="46" loading="lazy">'
+                    for l in demo_logos(r["name"]))
+    return (f'<article class="ek-demo" id="{slug(r["name"])}">'
+            + (f'<span class="ek-logos">{logos}</span>' if logos else "")
+            + f'<header><h3>{html.escape(r["name"])}</h3>'
             f'<span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: {html.escape(r["run"])}</span></header>'
             f'<p class="ek-shows">{r["shows"]}</p>'
             f'<p class="ek-cmds">{inline(r["commands_md"], anchors, "../")}</p>'
@@ -328,8 +360,6 @@ def demos_html(rows, anchors):
             f'<button type="button" class="ek-copy" data-ek-copy="{copy}" aria-label="Copy the commands of this demo">Copy the commands</button>'
             + (f'<ul class="ek-meta"><li class="ek-label">Building blocks</li>{pieces}</ul>' if pieces else "")
             + '</div></article>')
-    out.append('</div>')
-    return "\n".join(out)
 
 
 def get_html(data):
@@ -364,7 +394,10 @@ def pages(sections, anchors, data):
             lines = body.splitlines()
             table = [k for k, l in enumerate(lines) if l.startswith("|")]
             need(table, "the demo recipes section of README.md has no table")
-            body = "\n".join(lines[:table[0]]) + "\n\n" + demos_html(rows, anchors) + "\n\n" + "\n".join(lines[table[-1] + 1:])
+            first = table[0]
+            while first > 0 and (not lines[first - 1].strip() or lines[first - 1].startswith("#")):
+                first -= 1  # the heading of the first category belongs to the cards
+            body = "\n".join(lines[:first]) + "\n\n" + demos_html(rows, anchors) + "\n\n" + "\n".join(lines[table[-1] + 1:])
         if page == "catalog.md":
             marker = "The application catalog includes:"
             need(marker in body, f'the catalog section of README.md lost the line "{marker}"')
@@ -448,7 +481,10 @@ def home(sections, anchors, data):
     need(shots, "the screenshots section of README.md has no captioned image")
 
     recipes = [{"name": r["name"], "shows": r["shows"], "commands": inline(r["commands_md"], anchors), "run": r["run"],
-                "anchor": slug(r["name"]), "logos": demo_logos(r["name"])} for r in demo_rows(sections, anchors, data)]
+                "anchor": slug(r["name"]), "logos": demo_logos(r["name"]), "category": r["category"]}
+               for r in demo_rows(sections, anchors, data)]
+    groups = [{"name": c, "anchor": slug(c), "recipes": [x for x in recipes if x["category"] == c]}
+              for c, _ in demo_groups(recipes)]
     stale = sorted(set(DEMO_LOGOS) - {r["name"] for r in recipes})
     need(not stale, f"DEMO_LOGOS in website/hooks.py names demos that are not in the README: {stale}")
 
@@ -465,6 +501,7 @@ def home(sections, anchors, data):
         "step_command": command.group(1),
         "steps": [inline(s, anchors) for s in steps],
         "recipes": recipes,
+        "recipe_groups": groups,
         "mcp": mcp_home(),
     }
 

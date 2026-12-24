@@ -57,8 +57,9 @@ with what to do for a workload that stays.
 | Online store with microservices | The store is private by default | The databases run in Pods, with the data in the cluster | Managed databases, as the Retail Store Sample App documents |
 | Modern .NET on Linux, Graviton and Windows | [SUS03-BP04]: the same image on Graviton. The Pod has a memory limit and .NET reads it | | |
 | A complete .NET store | The volume of the database is encrypted | The password of the administrator is on the command line. One PostgreSQL Pod on one volume, in one Availability Zone | Amazon RDS |
-| Observability | [REL06-BP01] | One replica of Prometheus, and the password of Grafana on the command line | Amazon Managed Service for Prometheus, which the catalog installs with `kube-prometheus-stack-amp` |
-| Cost by namespace | [COST02-BP02]: cost by namespace and workload | The UI and the API have no login. They are not exposed | An Ingress with authentication in front, or the API only inside the cluster |
+| Observability with Prometheus and Grafana | [REL06-BP01] | One replica of Prometheus, and the password of Grafana on the command line | Amazon Managed Service for Prometheus, which the catalog installs with `kube-prometheus-stack-amp` |
+| Cost by namespace with OpenCost | [COST02-BP02]: cost by namespace and workload | The UI and the API have no login. They are not exposed | An Ingress with authentication in front, or the API only inside the cluster |
+| Cost with Kubecost | [COST02-BP02]: cost by namespace and workload | The UI has no login. It is not exposed. The cost data is on volumes in the cluster, in one Availability Zone | `kubecost-eks-amp`, which keeps the metrics in Amazon Managed Service for Prometheus, and an Ingress with authentication in front |
 | GitOps | [REL08-BP05]: changes come from Git | The password of the administrator is on the command line | Single sign-on |
 | Graviton nodes | [SUS03-BP04], [PERF02-BP01] | | |
 | Windows containers | The Windows nodes have a taint, so a Linux Pod cannot land on them by accident | | |
@@ -77,7 +78,7 @@ with what to do for a workload that stays.
 | Policy guardrails | [SEC01-BP05]: a control that is code, applied by the cluster to everyone | One policy, as an example | The policy set of your organization, in audit mode first |
 | Backup and restore | [REL09-BP01], [REL09-BP04]: the restore is part of the demo, not a promise. The role reaches one bucket | | A schedule, and a restore test on a calendar |
 | Scale to zero on a queue | [SUS02-BP01], [PERF02-BP04]. [SEC03-BP01]: the operator and the workers have a role each, and neither can do what the other does | | |
-| Canary release | [OPS04-BP01]: a new version takes traffic in steps, with a pause at each | The steps are promoted by time, not by a metric | An analysis step that reads a metric and rolls back |
+| Canary release with Argo Rollouts | [OPS04-BP01]: a new version takes traffic in steps, with a pause at each | The steps are promoted by time, not by a metric | An analysis step that reads a metric and rolls back |
 | An IAM role for one Pod | [SEC03-BP01], [FND02-BP10]: two Pods on the same node, and only one can call AWS | | |
 | Browser IDE for the demo | No inbound access: the IDE is reached through AWS Systems Manager. IMDSv2, an encrypted volume, a password kept in AWS Secrets Manager ([SEC02-BP03]), and it stops when idle | `--policy-arn` gives the IDE the AWS permissions you choose, and a broad policy is your decision | The narrowest policy the demo needs |
 | Clean up | [FND01-BP04], [COST03-BP02] | | |

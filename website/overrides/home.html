@@ -96,8 +96,13 @@
     <div class="ek-wrap">
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
+      <nav class="ek-cats" aria-label="Demo categories"><ul>
+        {% for group in h.recipe_groups %}<li><a href="#demos-{{ group.anchor }}">{{ group.name | e }} <span class="ek-count">{{ group.recipes | length }}</span></a></li>{% endfor %}
+      </ul></nav>
+      {% for group in h.recipe_groups %}
+      <h3 class="ek-cat" id="demos-{{ group.anchor }}">{{ group.name | e }}</h3>
       <div class="ek-recipes">
-        {% for recipe in h.recipes %}
+        {% for recipe in group.recipes %}
         <a class="ek-recipe" href="{{ 'demos/' | url }}#{{ recipe.anchor }}">
           {% if recipe.logos %}
           <span class="ek-logos">
@@ -110,6 +115,7 @@
         </a>
         {% endfor %}
       </div>
+      {% endfor %}
       <p class="ek-more"><a class="ek-btn ek-btn--outline" href="{{ 'demos/' | url }}">The commands of each demo {% include ".icons/material/arrow-right.svg" %}</a></p>
       <p class="ek-logos-note">The logos identify the project or the AWS service of each demo. They belong to their owners and are shown unchanged. <a href="https://github.com/brunokktro/eksdemo/blob/main/docs/assets/logos/README.md">Where each one comes from</a>.</p>
     </div>

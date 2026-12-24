@@ -1,4 +1,4 @@
-# Install EKS optimized Kubecost using Amazon Managed Prometheus
+# Cost with Kubecost
 
 > **Version note.** This tutorial installs `kubecost-eks-amp`: Kubecost 2.8.4, from the `cost-analyzer` chart, with Amazon Managed Prometheus. `kubecost-vendor` and `kubecost-eks` install Kubecost 3.3.2 from the `kubecost` chart. Kubecost 3 has no Prometheus and keeps its data in its own aggregator, so those two do not use Amazon Managed Prometheus. Chart 2.9 of `cost-analyzer` is not used, and that is on purpose: it is a migration release. Chart 2.9.6 stops with "Kubecost 2.9.x is only used for preparing agents to upgrade to 3.0" until it has a federated store in an object bucket, so it is a step on the way to Kubecost 3, not a version to run. For cost by namespace with nothing else installed, see also [OpenCost](opencost.md).
 
@@ -15,14 +15,35 @@ This tutorial walks through the 3rd option, the installation of the EKS optimize
 * Install Kubecost configured to use the AMP workspace
 * Secure the Kubecost dashboard behind a password (HTTP basic authentication)
 
-1. [Prerequisites](#prerequisites)
-2. [Install EKS optimized Kubecost using Amazon Managed Prometheus](#install-eks-optimized-kubecost-using-amazon-managed-prometheus-1)
-3. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
-4. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
-5. [Clean up](#clean-up)
-6. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
+1. [Kubecost in two commands](#kubecost-in-two-commands)
+2. [Prerequisites](#prerequisites)
+3. [Install EKS optimized Kubecost using Amazon Managed Prometheus](#install-eks-optimized-kubecost-using-amazon-managed-prometheus)
+4. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
+5. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
+6. [Clean up](#clean-up)
+7. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
 
 The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
+## Kubecost in two commands
+
+The short way is `kubecost-eks`, Kubecost 3.3.2 with its own storage, with no domain and no Amazon Managed
+Service for Prometheus. The cluster needs a default StorageClass: on node groups,
+`eksdemo install storage-ebs-csi -c <cluster-name>` creates one.
+
+```
+eksdemo install kubecost-eks -c <cluster-name>
+kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
+```
+
+Open `http://localhost:9090`. The cost by namespace takes a while to appear: in the run of 2026-12-16, 14
+namespaces had a cost 17 minutes after the install. For cost in a few minutes, with nothing to store, see
+[OpenCost](opencost.md).
+
+`eksdemo uninstall kubecost-eks -c <cluster-name>` removes it, with its volumes.
+
+The rest of this page is the longer way: `kubecost-eks-amp`, on a domain of yours, with the metrics in Amazon
+Managed Service for Prometheus.
 
 ## Prerequisites
 

@@ -120,41 +120,79 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 
 *Ephemeral demos instead of long-lived lab accounts. Source: [`docs/architecture/eksdemo-demo-lifecycle.drawio`](docs/architecture/eksdemo-demo-lifecycle.drawio).*
 
+### Start here
+
 | Demo | What it shows | Commands | Run on a real cluster |
 |---|---|---|---|
-| Karpenter scaling | 12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
 | Sample app without a public URL | The 2048 game in your browser through `kubectl port-forward`, with nothing exposed to the internet | `eksdemo install example-game-2048 -c demo` then `kubectl -n game-2048 port-forward service/service-2048 8080:80` | Yes |
 | Sample app behind a load balancer | The AWS Load Balancer Controller creates a Network Load Balancer for the game | `eksdemo install aws-lb-controller -c demo` then `eksdemo install example-game-2048 -c demo --nlb` ([tutorial](docs/install-game-2048.md) for an ALB with TLS) | Yes |
-| Online store with microservices | The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order | `eksdemo install example-retail-store -c demo` then `kubectl -n retail-store port-forward service/ui 8080:80`, or add `--public` for a load balancer ([tutorial](docs/example-apps.md#retail-store-sample-app)) | Yes |
-| Modern .NET on Linux, Graviton and Windows | The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod | `eksdemo install example-dotnet -c demo`, with `--arch arm64` for Graviton or `--os windows` for Windows nodes ([tutorial](docs/example-apps.md#aspnet-core-on-linux-graviton-and-windows)) | Yes |
-| A complete .NET store | nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is | `eksdemo install example-nopcommerce -c demo -P <admin-password>` then `kubectl -n nopcommerce port-forward service/nopcommerce 8080:80` ([tutorial](docs/example-apps.md#nopcommerce)) | Yes |
-| Observability | Prometheus and Grafana for the cluster, reached through `kubectl port-forward` | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
-| Cost by namespace | What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent | `eksdemo install opencost -c demo` then `kubectl -n opencost port-forward service/opencost 9090` ([tutorial](docs/opencost.md)) | Yes |
-| GitOps | Argo CD running, with the admin login you chose | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
-| Graviton nodes | arm64 nodes next to the x86 ones | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
-| Windows containers | A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
-| EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes (AWS side) |
-| EKS Auto Mode | A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them | `eksdemo create cluster demo --auto-mode`, `eksdemo install example-inflate -c demo --replicas 5`, `eksdemo install example-game-2048 -c demo --public` ([tutorial](docs/auto-mode.md)) | Yes |
-| In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes. The recommendation comes after about 12 hours of usage |
-| Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
-| Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/nitro-sandbox.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes |
-| Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes |
-| An AI agent drives eksdemo | An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them | `eksdemo mcp config`, pasted into the agent ([tutorial](docs/mcp.md)) | Yes |
-| AI agents that operate the cluster | An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock | `eksdemo install kagent -c demo`, then ask the `platform-agent` ([tutorial](docs/kagent.md)) | Yes |
-| An open LLM on a GPU node | DeepSeek, GLM or Kimi from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it | `eksdemo install example-llm -c demo --model glm` then `kubectl -n llm port-forward service/vllm 8000` ([tutorial](docs/llm-inference.md)) | Yes |
-| Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
-| Your own API with Crossplane | The same `WebApp` kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. `--api-style v1` builds it the Crossplane 1 way, with a claim | `eksdemo install crossplane-core -c demo`, `eksdemo install crossplane-s3-provider -c demo`, `eksdemo install example-crossplane-webapp -c demo` ([tutorial](docs/platform-demo-crossplane.md)) | Yes |
-| OpenTofu from Git | An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers `curl` and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval | `eksdemo install flux-controllers -c demo`, `eksdemo install flux-tofu-controller -c demo`, `eksdemo install example-opentofu -c demo` ([tutorial](docs/opentofu.md)) | Yes |
-| Policy guardrails | A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs | `eksdemo install policy kyverno -c demo`, then `kubectl apply` of one policy file ([tutorial](docs/policy-guardrails.md)) | Yes |
-| Backup and restore | A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it | `eksdemo install velero -c demo`, `eksdemo install example-podinfo -c demo`, then a `Backup` and a `Restore` ([tutorial](docs/backup-restore.md)) | Yes |
-| Scale to zero on a queue | No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done | `eksdemo install autoscaling-keda -c demo`, `eksdemo install example-keda-sqs -c demo`, then send messages to the queue ([tutorial](docs/autoscaling-keda.md)) | Yes |
-| Canary release | A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between | `eksdemo install argo-rollouts -c demo`, `eksdemo install example-rollout -c demo`, then change the image ([tutorial](docs/argo-rollouts.md)) | Yes |
-| An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
 | Browser IDE for the demo | VS Code in the browser with `kubectl` and the Kubernetes tools, with no inbound access to the instance | `eksdemo create vscode demo-ide -c demo` then `eksdemo connect vscode demo-ide` ([tutorial](docs/vscode-ide.md)) | Yes |
 | Clean up | Nothing of the demo is left in the account | `eksdemo delete vscode demo-ide` then `eksdemo delete cluster demo` | Yes |
 
+### Compute and scaling
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| Karpenter scaling | 12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone | `eksdemo install karpenter -c demo` then `eksdemo install example-inflate -c demo --replicas 12`. Watch it with [`eks-node-viewer`](https://github.com/awslabs/eks-node-viewer), preinstalled in the [browser IDE](docs/vscode-ide.md) ([tutorial](docs/install-karpenter.md)) | Yes |
+| EKS Auto Mode | A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them | `eksdemo create cluster demo --auto-mode`, `eksdemo install example-inflate -c demo --replicas 5`, `eksdemo install example-game-2048 -c demo --public` ([tutorial](docs/auto-mode.md)) | Yes |
+| Graviton nodes | arm64 nodes next to the x86 ones | `eksdemo create nodegroup graviton -c demo -i m7g.large`, or a whole cluster with `eksdemo create cluster demo -i m7g.large` | Yes (node group) |
+| Windows containers | A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes | `eksdemo create nodegroup windows -c demo --os WindowsServer2022FullContainer -i m5.large` then `eksdemo install example-windows-iis -c demo` ([tutorial](docs/windows-containers.md)) | Yes |
+| EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes. A machine joins with `nodeadm init` as it is | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes, a machine joined |
+| In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes, on Kubernetes 1.36 and 1.37. The recommendation comes after about 12 hours of usage |
+| Scale to zero on a queue | No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done | `eksdemo install autoscaling-keda -c demo`, `eksdemo install example-keda-sqs -c demo`, then send messages to the queue ([tutorial](docs/autoscaling-keda.md)) | Yes |
+
+### Applications
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| Online store with microservices | The Retail Store Sample App: a storefront, 5 services in Java, Go and Node.js, and their databases, 10 Pods in all. Browse, fill the cart and place an order | `eksdemo install example-retail-store -c demo` then `kubectl -n retail-store port-forward service/ui 8080:80`, or add `--public` for a load balancer ([tutorial](docs/example-apps.md#retail-store-sample-app)) | Yes |
+| Modern .NET on Linux, Graviton and Windows | The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod | `eksdemo install example-dotnet -c demo`, with `--arch arm64` for Graviton or `--os windows` for Windows nodes ([tutorial](docs/example-apps.md#aspnet-core-on-linux-graviton-and-windows)) | Yes |
+| A complete .NET store | nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is | `eksdemo install example-nopcommerce -c demo -P <admin-password>` then `kubectl -n nopcommerce port-forward service/nopcommerce 8080:80` ([tutorial](docs/example-apps.md#nopcommerce)) | Yes |
+
+### Delivery and GitOps
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| GitOps | Argo CD running, with the admin login you chose | `eksdemo install argo-cd -c demo -P <admin-password>` | Yes |
+| Canary release with Argo Rollouts | A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between | `eksdemo install argo-rollouts -c demo`, `eksdemo install example-rollout -c demo`, then change the image ([tutorial](docs/argo-rollouts.md)) | Yes |
+| OpenTofu from Git | An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers `curl` and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval | `eksdemo install flux-controllers -c demo`, `eksdemo install flux-tofu-controller -c demo`, `eksdemo install example-opentofu -c demo` ([tutorial](docs/opentofu.md)) | Yes |
+
+### Platform engineering
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
+| Your own API with Crossplane | The same `WebApp` kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. `--api-style v1` builds it the Crossplane 1 way, with a claim | `eksdemo install crossplane-core -c demo`, `eksdemo install crossplane-s3-provider -c demo`, `eksdemo install example-crossplane-webapp -c demo` ([tutorial](docs/platform-demo-crossplane.md)) | Yes |
+| Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes |
+
+### Observability and cost
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| Observability with Prometheus and Grafana | Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them. Both stay inside the cluster and you open Grafana through `kubectl port-forward`, as `admin` with the password you chose. With Karpenter installed, one more command adds its two dashboards | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` then `kubectl -n monitoring port-forward service/grafana 3000:80`. For Karpenter: `eksdemo install kube-prometheus-karpenter-dashboards -c demo` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
+| Cost by namespace with OpenCost | What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent | `eksdemo install opencost -c demo` then `kubectl -n opencost port-forward service/opencost 9090` ([tutorial](docs/opencost.md)) | Yes |
+| Cost with Kubecost | Kubecost 3 in its own UI: cost by namespace about 17 minutes after the install, kept on volumes of its own. `kubecost-eks-amp` is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above | `eksdemo install kubecost-eks -c demo` then `kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090` ([tutorial](docs/install-kubecost.md)) | Yes |
+
+### Security and resilience
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| Policy guardrails | A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs | `eksdemo install policy kyverno -c demo`, then `kubectl apply` of one policy file ([tutorial](docs/policy-guardrails.md)) | Yes |
+| An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
+| Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
+| Backup and restore | A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it | `eksdemo install velero -c demo`, `eksdemo install example-podinfo -c demo`, then a `Backup` and a `Restore` ([tutorial](docs/backup-restore.md)) | Yes |
+
+### AI on the cluster
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
+| An AI agent drives eksdemo | An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them | `eksdemo mcp config`, pasted into the agent ([tutorial](docs/mcp.md)) | Yes |
+| AI agents that operate the cluster | An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock | `eksdemo install kagent -c demo`, then ask the `platform-agent` ([tutorial](docs/kagent.md)) | Yes |
+| An open LLM on a GPU node | DeepSeek, GLM or Kimi from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it | `eksdemo install example-llm -c demo --model glm` then `kubectl -n llm port-forward service/vllm 8000` ([tutorial](docs/llm-inference.md)) | Yes |
+| Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/nitro-sandbox.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes |
+
 "Run on a real cluster" means the commands were executed on a real cluster and the result was checked, not only installed.
-Every row was run again on Kubernetes 1.37 on 2026-12-23. The details, versions and dates are in [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md).
+Every row was run again on Kubernetes 1.37 on 2026-12-23, except Kubecost, run on 2026-12-16. The details, versions and dates are in [`docs/VALIDATED-DEMOS.md`](docs/VALIDATED-DEMOS.md).
 
 Every demo was also read against the AWS Well-Architected Framework: what it follows, where it deviates on purpose, and what
 to change before you keep it running. See [`docs/well-architected.md`](docs/well-architected.md).
@@ -562,8 +600,8 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 
 ### Advanced
 * [Install Karpenter autoscaler and test node provisioning and consolidation](/docs/install-karpenter.md)
-* [Install EKS optimized Kubecost using Amazon Managed Prometheus](/docs/install-kubecost.md)
-* [Install Kube Prometheus Stack using Amazon Managed Prometheus](/docs/install-kube-prometheus.md)
+* [Cost with Kubecost, with Amazon Managed Prometheus](/docs/install-kubecost.md)
+* [Prometheus and Grafana with kube-prometheus-stack, with Amazon Managed Prometheus](/docs/install-kube-prometheus.md)
 * [Install Amazon VPC Lattice (Gateway API) Controller](/docs/install-vpc-lattice-controller.md)
 * [Install HashiCorp Consul Application with Consul self-signed TLS](/docs/install-hashicorp-consul.md)
 * [Run Windows containers with a Windows node group and an IIS sample](/docs/windows-containers.md)

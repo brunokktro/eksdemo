@@ -1,4 +1,4 @@
-# Install Kube Prometheus Stack using Amazon Managed Prometheus
+# Prometheus and Grafana with the Kube Prometheus Stack
 
 The Kube Prometheus Stack uses Prometheus Operator to monitor Kubernetes. `eksdemo` supports 2 different install options:
 
@@ -19,14 +19,38 @@ The Kube Prometheus Stack includes:
 * kube-state-metrics
 * prometheus-node-exporter
 
-1. [Prerequisites](#prerequisites)
-2. [Install Kube Prometheus Stack using Amazon Managed Prometheus](#install-kube-prometheus-stack-using-amazon-managed-prometheus-1)
-3. [(Optional) Inspect Kube Prometheus Stack IAM Roles](#optional-inspect-kube-prometheus-stack-iam-roles)
-4. [(Optional) Inspect Kube Prometheus Stack Amazon Managed Prometheus Workspace](#optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace)
-5. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
-6. [(Optional) Install Karpenter Dashboards](#optional-install-karpenter-dashboards)
+1. [Grafana in two commands](#grafana-in-two-commands)
+2. [Prerequisites](#prerequisites)
+3. [Install Kube Prometheus Stack using Amazon Managed Prometheus](#install-kube-prometheus-stack-using-amazon-managed-prometheus)
+4. [(Optional) Inspect Kube Prometheus Stack IAM Roles](#optional-inspect-kube-prometheus-stack-iam-roles)
+5. [(Optional) Inspect Kube Prometheus Stack Amazon Managed Prometheus Workspace](#optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace)
+6. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
+7. [(Optional) Install Karpenter Dashboards](#optional-install-karpenter-dashboards)
 
 The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
+
+## Grafana in two commands
+
+The short way needs no domain, no certificate and no Amazon Managed Service for Prometheus: Prometheus and
+Grafana run in the cluster and stay inside it.
+
+```
+eksdemo install kube-prometheus-stack -c <cluster-name> -P <your-password>
+kubectl -n monitoring port-forward service/grafana 3000:80
+```
+
+Open `http://localhost:3000` and sign in as `admin` with the password of `-P`. The dashboards are under
+**Dashboards**: the cluster, the nodes, the namespaces and the Pods, more than a dozen, already connected to the
+Prometheus of the cluster. With Karpenter installed, `eksdemo install kube-prometheus-karpenter-dashboards -c
+<cluster-name>` adds its [two dashboards](#optional-install-karpenter-dashboards).
+
+In the run of 2026-12-23 on Kubernetes 1.37, with chart 96.9.4, Grafana answered its health check and the
+sign-in, and Prometheus had 26 targets up.
+
+`eksdemo uninstall kube-prometheus-stack -c <cluster-name>` removes both.
+
+The rest of this page is the longer way: Grafana on a domain of yours, with the metrics in Amazon Managed Service
+for Prometheus.
 
 ## Prerequisites
 
