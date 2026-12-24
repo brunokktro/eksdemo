@@ -1827,6 +1827,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../istio-ambient/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Istio ambient mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opa-gatekeeper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with OPA Gatekeeper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../falco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime security with Falco
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2779,6 +2863,30 @@ with what to do for a workload that stays.</p>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html">OPS04-BP01</a>: a new version takes traffic in steps, with a pause at each</td>
 <td>The steps are promoted by time, not by a metric</td>
 <td>An analysis step that reads a metric and rolls back</td>
+</tr>
+<tr>
+<td>A canary that rolls itself back</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp02.html">OPS04-BP02</a>: the rollback is automatic, decided by a metric of the new version. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html">OPS04-BP01</a>: both a good and a bad release were run</td>
+<td>The 25% of the first step got the errors of the bad version for about 50 seconds</td>
+<td>Traffic splitting, so that the first step is 1% of the requests, and more than one metric</td>
+</tr>
+<tr>
+<td>A service mesh with no sidecar</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09-bp02.html">SEC09-BP02</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09-bp03.html">SEC09-BP03</a>: the traffic between the Pods is encrypted and each end proves who it is. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp02.html">SEC05-BP02</a>: who may call the backend is a rule about identity</td>
+<td>One namespace, and rules at the connection level only</td>
+<td>The mesh for every namespace with workloads, and a certificate authority of your own in place of the one <code>istiod</code> creates</td>
+</tr>
+<tr>
+<td>Policy guardrails with OPA Gatekeeper</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01-bp05.html">SEC01-BP05</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05-bp01.html">FND05-BP01</a>: the control is code, and a rule in dry run lists what already breaks it before it refuses anything</td>
+<td>Two constraints, as an example</td>
+<td>The policy set of your organization, each rule in dry run first</td>
+</tr>
+<tr>
+<td>Runtime security with Falco</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05-bp07.html">FND05-BP07</a>: what a container does after it starts is watched, and an alert names the Pod, the file and the process</td>
+<td>The web UI has no login and is reached with <code>kubectl port-forward</code>. The alerts stay in memory, in the cluster</td>
+<td>The alerts sent to where the team already looks, and Amazon GuardDuty Runtime Monitoring for detection as a managed service</td>
 </tr>
 <tr>
 <td>An IAM role for one Pod</td>

@@ -1737,6 +1737,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../istio-ambient/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Istio ambient mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opa-gatekeeper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with OPA Gatekeeper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../falco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime security with Falco
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2329,7 +2413,7 @@
 <p>Short, repeatable demos. Each one starts and ends with an empty account. Add <code>--dry-run</code> to any command to see every step first.</p>
 <p><img alt="Demo lifecycle: create the cluster, install the apps, present with get commands, then delete the cluster; compared with a long-lived lab account that bills every hour and drifts out of date." src="../images/eksdemo-demo-lifecycle.png" /></p>
 <p><em>Ephemeral demos instead of long-lived lab accounts. Source: <a href="../architecture/eksdemo-demo-lifecycle.drawio"><code>docs/architecture/eksdemo-demo-lifecycle.drawio</code></a>.</em></p>
-<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">7</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">3</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">3</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">4</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li></ul></nav>
+<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">7</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">4</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#networking-and-service-mesh">Networking and service mesh <span class="ek-count">1</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">3</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">6</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li></ul></nav>
 <h2 class="ek-cat" id="start-here">Start here <span class="ek-count">4 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="sample-app-without-a-public-url"><span class="ek-logos"><img src="../assets/logos/kubernetes.svg" alt="Kubernetes" title="Kubernetes" width="46" height="46" loading="lazy"></span><header><h3>Sample app without a public URL</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The 2048 game in your browser through <code>kubectl port-forward</code>, with nothing exposed to the internet</p><p class="ek-cmds"><code>eksdemo install example-game-2048 -c demo</code> then <code>kubectl -n game-2048 port-forward service/service-2048 8080:80</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-game-2048 -c demo
@@ -2367,11 +2451,14 @@ kubectl -n retail-store port-forward service/ui 8080:80" aria-label="Copy the co
 <article class="ek-demo" id="a-complete-net-store"><span class="ek-logos"><img src="../assets/logos/dotnet.svg" alt=".NET" title=".NET" width="46" height="46" loading="lazy"></span><header><h3>A complete .NET store</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is</p><p class="ek-cmds"><code>eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;</code> then <code>kubectl -n nopcommerce port-forward service/nopcommerce 8080:80</code> (<a href="../example-apps/#nopcommerce">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nopcommerce -c demo -P &lt;admin-password&gt;
 kubectl -n nopcommerce port-forward service/nopcommerce 8080:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nopcommerce">example-nopcommerce</a></li></ul></div></article>
 </div>
-<h2 class="ek-cat" id="delivery-and-gitops">Delivery and GitOps <span class="ek-count">3 demos</span></h2>
+<h2 class="ek-cat" id="delivery-and-gitops">Delivery and GitOps <span class="ek-count">4 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="gitops"><span class="ek-logos"><img src="../assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy"></span><header><h3>GitOps</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Argo CD running, with the admin login you chose</p><p class="ek-cmds"><code>eksdemo install argo-cd -c demo -P &lt;admin-password&gt;</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install argo-cd -c demo -P &lt;admin-password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#argo-cd">argo-cd</a></li></ul></div></article>
 <article class="ek-demo" id="canary-release-with-argo-rollouts"><span class="ek-logos"><img src="../assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy"></span><header><h3>Canary release with Argo Rollouts</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between</p><p class="ek-cmds"><code>eksdemo install argo-rollouts -c demo</code>, <code>eksdemo install example-rollout -c demo</code>, then change the image (<a href="../argo-rollouts/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install argo-rollouts -c demo
 eksdemo install example-rollout -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#argo-rollouts">argo-rollouts</a></li><li><a href="../catalog/#example-rollout">example-rollout</a></li></ul></div></article>
+<article class="ek-demo" id="a-canary-that-rolls-itself-back"><span class="ek-logos"><img src="../assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy"><img src="../assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy"></span><header><h3>A canary that rolls itself back</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The same canary, and Prometheus decides: a good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back 55 seconds after its release, with nobody watching</p><p class="ek-cmds"><code>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;</code>, <code>eksdemo install argo-rollouts -c demo</code>, <code>eksdemo install example-rollout -c demo --analysis</code>, then change the image (<a href="../argo-rollouts/#let-the-metric-decide">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;
+eksdemo install argo-rollouts -c demo
+eksdemo install example-rollout -c demo --analysis" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kube-prometheus-stack">kube-prometheus-stack</a></li><li><a href="../catalog/#argo-rollouts">argo-rollouts</a></li><li><a href="../catalog/#example-rollout">example-rollout</a></li></ul></div></article>
 <article class="ek-demo" id="opentofu-from-git"><span class="ek-logos"><img src="../assets/logos/opentofu.svg" alt="OpenTofu" title="OpenTofu" width="46" height="46" loading="lazy"><img src="../assets/logos/flux.svg" alt="Flux" title="Flux" width="46" height="46" loading="lazy"></span><header><h3>OpenTofu from Git</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers <code>curl</code> and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p><p class="ek-cmds"><code>eksdemo install flux-controllers -c demo</code>, <code>eksdemo install flux-tofu-controller -c demo</code>, <code>eksdemo install example-opentofu -c demo</code> (<a href="../opentofu/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install flux-controllers -c demo
 eksdemo install flux-tofu-controller -c demo
 eksdemo install example-opentofu -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#flux-controllers">flux-controllers</a></li><li><a href="../catalog/#flux-tofu-controller">flux-tofu-controller</a></li><li><a href="../catalog/#example-opentofu">example-opentofu</a></li></ul></div></article>
@@ -2388,6 +2475,11 @@ eksdemo install example-crossplane-webapp -c demo" aria-label="Copy the commands
 eksdemo install cert-manager -c demo
 eksdemo install rancher -c demo -P &lt;password&gt;" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#ingress-nginx">ingress-nginx</a></li><li><a href="../catalog/#cert-manager">cert-manager</a></li><li><a href="../catalog/#rancher">rancher</a></li></ul></div></article>
 </div>
+<h2 class="ek-cat" id="networking-and-service-mesh">Networking and service mesh <span class="ek-count">1 demo</span></h2>
+<div class="ek-demos">
+<article class="ek-demo" id="a-service-mesh-with-no-sidecar"><span class="ek-logos"><img src="../assets/logos/istio.svg" alt="Istio" title="Istio" width="46" height="46" loading="lazy"></span><header><h3>A service mesh with no sidecar</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A namespace joins Istio ambient mode with its Pods running: no sidecar, no restart, mutual TLS between them, and a policy that lets only the frontend call the backend</p><p class="ek-cmds"><code>eksdemo install istio ambient -c demo</code>, <code>eksdemo install example-ambient -c demo</code>, then one label on the namespace (<a href="../istio-ambient/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install istio ambient -c demo
+eksdemo install example-ambient -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#istio-ambient">istio-ambient</a></li><li><a href="../catalog/#example-ambient">example-ambient</a></li></ul></div></article>
+</div>
 <h2 class="ek-cat" id="observability-and-cost">Observability and cost <span class="ek-count">3 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="observability-with-prometheus-and-grafana"><span class="ek-logos"><img src="../assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy"><img src="../assets/logos/grafana.svg" alt="Grafana" title="Grafana" width="46" height="46" loading="lazy"></span><header><h3>Observability with Prometheus and Grafana</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them. Both stay inside the cluster and you open Grafana through <code>kubectl port-forward</code>, as <code>admin</code> with the password you chose. With Karpenter installed, one more command adds its two dashboards</p><p class="ek-cmds"><code>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;</code> then <code>kubectl -n monitoring port-forward service/grafana 3000:80</code>. For Karpenter: <code>eksdemo install kube-prometheus-karpenter-dashboards -c demo</code> (<a href="../install-kube-prometheus/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;
@@ -2398,10 +2490,14 @@ kubectl -n opencost port-forward service/opencost 9090" aria-label="Copy the com
 <article class="ek-demo" id="cost-with-kubecost"><header><h3>Cost with Kubecost</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Kubecost 3 in its own UI: cost by namespace about 17 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above</p><p class="ek-cmds"><code>eksdemo install kubecost-eks -c demo</code> then <code>kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090</code> (<a href="../install-kubecost/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install kubecost-eks -c demo
 kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#kubecost-eks">kubecost-eks</a></li></ul></div></article>
 </div>
-<h2 class="ek-cat" id="security-and-resilience">Security and resilience <span class="ek-count">4 demos</span></h2>
+<h2 class="ek-cat" id="security-and-resilience">Security and resilience <span class="ek-count">6 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="policy-guardrails"><span class="ek-logos"><img src="../assets/logos/kyverno.svg" alt="Kyverno" title="Kyverno" width="46" height="46" loading="lazy"></span><header><h3>Policy guardrails</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p><p class="ek-cmds"><code>eksdemo install policy kyverno -c demo</code>, then <code>kubectl apply</code> of one policy file (<a href="../policy-guardrails/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install policy kyverno -c demo
 kubectl apply" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#policy-kyverno">policy-kyverno</a></li></ul></div></article>
+<article class="ek-demo" id="policy-guardrails-with-opa-gatekeeper"><span class="ek-logos"><img src="../assets/logos/opa.svg" alt="Open Policy Agent" title="Open Policy Agent" width="46" height="46" loading="lazy"></span><header><h3>Policy guardrails with OPA Gatekeeper</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and with the admission policy that Kubernetes has built in</p><p class="ek-cmds"><code>eksdemo install policy opa-gatekeeper -c demo</code>, then <code>kubectl apply</code> of two templates and one file of constraints (<a href="../opa-gatekeeper/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install policy opa-gatekeeper -c demo
+kubectl apply" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#policy-opa-gatekeeper">policy-opa-gatekeeper</a></li></ul></div></article>
+<article class="ek-demo" id="runtime-security-with-falco"><span class="ek-logos"><img src="../assets/logos/falco.svg" alt="Falco" title="Falco" width="46" height="46" loading="lazy"></span><header><h3>Runtime security with Falco</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI</p><p class="ek-cmds"><code>eksdemo install falco -c demo --ui</code>, then <code>kubectl exec</code> into any Pod (<a href="../falco/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install falco -c demo --ui
+kubectl exec" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#falco">falco</a></li></ul></div></article>
 <article class="ek-demo" id="an-iam-role-for-one-pod"><span class="ek-logos"><img src="../assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy"></span><header><h3>An IAM role for one Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot</p><p class="ek-cmds"><code>eksdemo install example-pod-identity -c demo</code> then read the logs of both (<a href="../pod-identity/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-pod-identity -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-pod-identity">example-pod-identity</a></li></ul></div></article>
 <article class="ek-demo" id="nitro-sandbox-for-a-pod"><span class="ek-logos"><img src="../assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy"></span><header><h3>Nitro Sandbox for a Pod</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p><p class="ek-cmds"><code>eksdemo install example-nitro-sandbox -c demo</code> then <code>kubectl -n nitro-sandbox logs sandboxed</code> (<a href="../nitro-sandbox/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-nitro-sandbox -c demo
 kubectl -n nitro-sandbox logs sandboxed" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-nitro-sandbox">example-nitro-sandbox</a></li></ul></div></article>

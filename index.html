@@ -388,9 +388,9 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.25.2</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.26.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 31 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 35 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,9 +432,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="31">31</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="32">32</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="98">98</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="35">35</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="35">35</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="100">100</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -486,7 +486,7 @@
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
       <nav class="ek-cats" aria-label="Demo categories"><ul>
-        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">7</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">3</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">3</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">4</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li>
+        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">7</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">4</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">1</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">3</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">6</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li>
       </ul></nav>
       
       <h3 class="ek-cat" id="demos-start-here">Start here</h3>
@@ -683,6 +683,17 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#a-canary-that-rolls-itself-back">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy"><img src="assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>A canary that rolls itself back</h3>
+          <p>The same canary, and Prometheus decides: a good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back 55 seconds after its release, with nobody watching</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
         <a class="ek-recipe" href="demos/#opentofu-from-git">
           
           <span class="ek-logos">
@@ -734,6 +745,22 @@
         
       </div>
       
+      <h3 class="ek-cat" id="demos-networking-and-service-mesh">Networking and service mesh</h3>
+      <div class="ek-recipes">
+        
+        <a class="ek-recipe" href="demos/#a-service-mesh-with-no-sidecar">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/istio.svg" alt="Istio" title="Istio" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>A service mesh with no sidecar</h3>
+          <p>A namespace joins Istio ambient mode with its Pods running: no sidecar, no restart, mutual TLS between them, and a policy that lets only the frontend call the backend</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+      </div>
+      
       <h3 class="ek-cat" id="demos-observability-and-cost">Observability and cost</h3>
       <div class="ek-recipes">
         
@@ -779,6 +806,28 @@
           
           <h3>Policy guardrails</h3>
           <p>A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#policy-guardrails-with-opa-gatekeeper">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/opa.svg" alt="Open Policy Agent" title="Open Policy Agent" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Policy guardrails with OPA Gatekeeper</h3>
+          <p>The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and with the admission policy that Kubernetes has built in</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#runtime-security-with-falco">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/falco.svg" alt="Falco" title="Falco" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Runtime security with Falco</h3>
+          <p>A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         

@@ -16,7 +16,7 @@
         <link rel="prev" href="../autoscaling-keda/">
       
       
-        <link rel="next" href="../pod-identity/">
+        <link rel="next" href="../istio-ambient/">
       
       
         
@@ -1776,6 +1776,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#let-the-metric-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Let the metric decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-to-point-out-during-the-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1812,6 +1823,90 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../istio-ambient/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Istio ambient mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opa-gatekeeper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with OPA Gatekeeper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../falco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime security with Falco
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2411,6 +2506,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#let-the-metric-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Let the metric decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-to-point-out-during-the-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2476,10 +2582,14 @@ and then finishes.</p>
 <ul>
 <li><code>eksdemo install argo-rollouts</code> installs the controller, with one replica.</li>
 <li><code>eksdemo install example-rollout</code> creates a <code>Rollout</code> of <a href="https://github.com/stefanprodan/podinfo">podinfo</a>
-  6.16.0 with 4 Pods, a Service <code>demo</code> in front of them, and the steps <code>25%, pause 30s, 50%, pause 30s</code>.</li>
+  7.0.0 with 4 Pods, a Service <code>demo</code> in front of them, and the steps <code>25%, pause 30s, 50%, pause 30s</code>.</li>
+<li><code>eksdemo install example-rollout --analysis</code> replaces the first pause with a question to Prometheus: is the
+  new version answering well? A good version is promoted and a bad one is rolled back, with nobody watching.
+  See <a href="#let-the-metric-decide">Let the metric decide</a>.</li>
 </ul>
-<p>Everything below was run on 2026-12-14 on a real cluster (us-east-2, Kubernetes 1.35, Argo Rollouts chart
-2.44.1, v1.11.0). The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
+<p>Everything below was run on a real cluster in us-east-2 with Argo Rollouts v1.11.0: the canary by time on
+2026-12-14 (Kubernetes 1.35, podinfo 6.16.0 to 6.17.0) and again on 2026-12-24 (Kubernetes 1.37, podinfo 7.0.0
+to 7.1.0), the canary with analysis on 2026-12-24. The results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
 <h2 id="run-it">Run it<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo create cluster demo
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>eksdemo install argo-rollouts -c demo
@@ -2492,9 +2602,10 @@ and then finishes.</p>
 </code></pre></div>
 <p>Then release the new version by changing the image:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>kubectl -n rollout patch rollout demo --type json \
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/stefanprodan/podinfo:6.17.0"}]'
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/stefanprodan/podinfo:7.1.0"}]'
 </code></pre></div>
-<p>What the run measured, with 40 requests to the Service at each moment:</p>
+<p>What the run of 2026-12-14 measured, with 40 requests to the Service at each moment. On 2026-12-24, with
+podinfo 7.0.0 to 7.1.0, the steps came at 12, 38 and 71 seconds:</p>
 <table>
 <thead>
 <tr>
@@ -2533,10 +2644,110 @@ and then finishes.</p>
 </table>
 <p>The <a href="https://argoproj.github.io/argo-rollouts/installation/#kubectl-plugin-installation">kubectl plugin</a> shows
 the same steps live, if you have it: <code>kubectl argo rollouts get rollout demo -n rollout --watch</code>.</p>
+<h2 id="let-the-metric-decide">Let the metric decide<a class="headerlink" href="#let-the-metric-decide" title="Permanent link">&para;</a></h2>
+<p>A pause gives a person time to look. An analysis looks by itself. With <code>--analysis</code> the example has, next to the
+<code>Rollout</code>:</p>
+<ul>
+<li>an <code>AnalysisTemplate</code> that asks Prometheus for the share of the answers of the new version that are a 2xx,
+  three times, 20 seconds apart, after a first wait of 45 seconds for the samples. Every answer must be 95% or
+  more.</li>
+<li>a <code>PodMonitor</code>, so that Prometheus scrapes the Pods and keeps the hash of their Pod template as a label. That
+  label is how the query tells the new version from the old one.</li>
+<li>a small Deployment <code>load</code> that calls the Service all the time, because a success rate needs requests.</li>
+</ul>
+<p>It needs a Prometheus Operator in the cluster, and says so when there is none:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>eksdemo install argo-rollouts -c demo
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>eksdemo install example-rollout -c demo --analysis
+</code></pre></div>
+<p>If the example is already installed with no analysis, uninstall it first. Wait about a minute for the first
+samples, then release a good version, the same change of image as above:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>kubectl -n rollout patch rollout demo --type json \
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/stefanprodan/podinfo:7.1.0"}]'
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>kubectl -n rollout get analysisrun
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>After</th>
+<th>Pods (old + new)</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7 s</td>
+<td>4 + 1</td>
+<td>the first Pod of the new version starts, the analysis runs</td>
+</tr>
+<tr>
+<td>19 s</td>
+<td>3 + 1</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>93 s</td>
+<td>3 + 2</td>
+<td>the analysis ended <code>Successful</code> with the values 1, 1, 1 and the release went on</td>
+</tr>
+<tr>
+<td>105 s</td>
+<td>2 + 2</td>
+<td>50%, pause</td>
+</tr>
+<tr>
+<td>129 s</td>
+<td>0 + 4</td>
+<td>done, <code>Healthy</code></td>
+</tr>
+</tbody>
+</table>
+<p>Now release a bad version. podinfo has a switch that makes one answer in three an error, so the "new version"
+is the same image with that switch on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl -n rollout patch rollout demo --type json \
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  -p '[{"op":"add","path":"/spec/template/spec/containers/0/env","value":[{"name":"PODINFO_RANDOM_ERROR","value":"true"}]}]'
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>After</th>
+<th>Pods (good + bad)</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 s</td>
+<td>4 + 1</td>
+<td>the first Pod of the bad version starts, the analysis runs</td>
+</tr>
+<tr>
+<td>18 s</td>
+<td>3 + 1</td>
+<td>25% of the Pods answer with errors</td>
+</tr>
+<tr>
+<td>55 s</td>
+<td>4 + 0</td>
+<td>the first answer of Prometheus was 0.77, below 0.95: the analysis ended <code>Failed</code>, the release was aborted and the bad Pod removed</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>kubectl -n rollout get rollout demo -o jsonpath='{.status.message}'
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>RolloutAborted: Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>"success-rate" assessed Failed due to failed (1) &gt; failureLimit (0)
+</code></pre></div>
+<p>The <code>Rollout</code> stays <code>Degraded</code>, with the four Pods of the good version serving, until somebody changes it
+again: the bad release was stopped, and the reason is written in the object. Both releases were run twice and
+ended the same way.</p>
 <h2 id="what-to-point-out-during-the-demo">What to point out during the demo<a class="headerlink" href="#what-to-point-out-during-the-demo" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Two versions answer at the same time.</strong> For about a minute both are in production, and only part of the
   users get the new one.</li>
+<li><strong>The gate is a query.</strong> With <code>--analysis</code>, what decides is a number that the team already has in Prometheus,
+  and the threshold is in Git next to the steps. The same template can ask Amazon CloudWatch or Amazon Managed
+  Service for Prometheus.</li>
 <li><strong>The steps are data.</strong> They are in the <code>Rollout</code>, next to the Pod template, and are reviewed like the rest
   of the manifest.</li>
 <li><strong>Stop or go back.</strong> <code>kubectl -n rollout patch rollout demo --type merge -p '{"spec":{"paused":true}}'</code> holds
@@ -2544,8 +2755,8 @@ the same steps live, if you have it: <code>kubectl argo rollouts get rollout dem
   version.</li>
 </ul>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>eksdemo uninstall example-rollout -c demo
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>eksdemo uninstall argo-rollouts -c demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>eksdemo uninstall example-rollout -c demo
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>eksdemo uninstall argo-rollouts -c demo
 </code></pre></div>
 <p>In the run no Pod and no custom resource definition of Argo Rollouts were left.</p>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
@@ -2554,6 +2765,13 @@ the same steps live, if you have it: <code>kubectl argo rollouts get rollout dem
   share of the Pods, so 25% means one Pod of four. With traffic splitting, Argo Rollouts can send 5% of the
   requests to one Pod.</li>
 <li><code>--replicas</code> and <code>--pause</code> change the example, for example <code>--pause 2m</code> to have time to talk at each step.</li>
+<li>With <code>--analysis</code>, the 25% that got the bad version for about 50 seconds did get errors. An analysis limits
+  the damage of a bad release to the first step, it does not remove it. Traffic splitting, with a service mesh
+  or an ingress controller, makes that first step as small as 1% of the requests.</li>
+<li><code>--prometheus</code> is the address the analysis reads, <code>http://prometheus-operated.monitoring.svc:9090</code> if not
+  given, which is the Prometheus of <code>eksdemo install kube-prometheus-stack</code>. The <code>PodMonitor</code> carries the label
+  <code>release: kube-prometheus-stack</code>, which that Prometheus asks for.</li>
+<li>The analysis fails when the query returns nothing, so a release is not promoted on no data.</li>
 </ul>
 
 
@@ -2607,13 +2825,13 @@ the same steps live, if you have it: <code>kubectl argo rollouts get rollout dem
         
         
           
-          <a href="../pod-identity/" class="md-footer__link md-footer__link--next" aria-label="Next: EKS Pod Identity">
+          <a href="../istio-ambient/" class="md-footer__link md-footer__link--next" aria-label="Next: Istio ambient mode">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                EKS Pod Identity
+                Istio ambient mode
               </div>
             </div>
             <div class="md-footer__button md-icon">

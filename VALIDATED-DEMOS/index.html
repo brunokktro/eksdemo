@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2036,6 +2047,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../istio-ambient/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Istio ambient mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opa-gatekeeper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy guardrails with OPA Gatekeeper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../falco/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime security with Falco
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2682,6 +2777,17 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis
       
     </span>
   </a>
@@ -3436,6 +3542,126 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis">Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis<a class="headerlink" href="#validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-2 on Kubernetes 1.37.4: one with a managed node group (three <code>m5.xlarge</code>, Amazon Linux
+2023, created in 15 minutes with the binary of v0.25.2) and one with EKS Auto Mode (12 minutes, with a binary
+built from the source of v0.26.0, which also installed every demo). Where two numbers are given, the first is of
+the node group cluster and the second of EKS Auto Mode.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install falco --ui</code></td>
+<td>chart 9.2.2, Falco 0.45.2, Falcosidekick 2.35.1, UI 2.2.0</td>
+<td>Ready in 55 and 69 seconds. <code>cat /etc/shadow</code> inside a Pod was the alert <code>Read sensitive file untrusted</code> in the log of Falco 4 seconds later, on both, with the names of the Pod and the namespace, and it was in the API of the UI. No PersistentVolumeClaim</td>
+</tr>
+<tr>
+<td><code>install falco-event-generator</code></td>
+<td>chart 0.4.0, 0.13.0</td>
+<td>After 60 seconds the UI had 84 and 74 alerts of 19 rules</td>
+</tr>
+<tr>
+<td><code>uninstall falco</code>, <code>uninstall falco-event-generator</code></td>
+<td>same</td>
+<td>Nothing left in the namespace after 30 seconds, no custom resource definition</td>
+</tr>
+<tr>
+<td><code>install istio ambient</code></td>
+<td>Istio 1.32.2, four charts</td>
+<td>Returned in 50 and 75 seconds on the node group cluster (two runs) and in 50 on Auto Mode, with <code>istiod</code>, and <code>istio-cni-node</code> and <code>ztunnel</code> ready on every node</td>
+</tr>
+<tr>
+<td><code>install example-ambient</code></td>
+<td>podinfo 7.1.0</td>
+<td>Outside the mesh the three calls answered 200. After the label <code>istio.io/dataplane-mode=ambient</code> on the namespace: the same three Pods, by UID, with one container and no restart. <code>ztunnel</code> logged 12 to 14 connections from the client to the frontend with the identity of both service accounts, on port 15008</td>
+</tr>
+<tr>
+<td>An <code>AuthorizationPolicy</code> by identity</td>
+<td>same</td>
+<td>Client to backend: no answer, <code>curl</code> error 56, and <code>ztunnel</code> logged <code>connection closed due to policy rejection</code>. Client to frontend to backend: 200</td>
+</tr>
+<tr>
+<td><code>uninstall istio ambient</code></td>
+<td>same</td>
+<td>First run, before the fix: the namespace kept the Secret <code>istio-ca-secret</code> and three ConfigMaps of leader elections. With the fix, on both clusters: the four objects deleted, nothing left in the namespace in 35 and 30 seconds, no DaemonSet, webhook configuration or cluster role. The 15 definitions of Istio stay, as the <code>base</code> chart asks</td>
+</tr>
+<tr>
+<td><code>install policy opa-gatekeeper</code></td>
+<td>chart 3.24.0, v3.24.0</td>
+<td>Ready in 57 and 76 seconds. The two library templates created their kinds in 5 seconds</td>
+</tr>
+<tr>
+<td>The constraint <code>no-privileged-containers</code></td>
+<td>Gatekeeper Library at <code>ed70ef0</code></td>
+<td>A privileged Pod was refused by the webhook with the name of the constraint, a Pod without it ran. A Deployment patched to ask for privileged mode kept its old Pod, and the Pod of its new ReplicaSet was refused by a <code>ValidatingAdmissionPolicy</code> that Gatekeeper had generated</td>
+</tr>
+<tr>
+<td>The constraint <code>namespaces-must-have-an-owner</code> in dry run</td>
+<td>same</td>
+<td>The audit listed the four namespaces with no <code>owner</code> label, two lines each. After the switch to <code>deny</code>, a namespace with no owner was refused and one with the label was created</td>
+</tr>
+<tr>
+<td><code>uninstall policy opa-gatekeeper</code></td>
+<td>same</td>
+<td>Namespace empty in 31 and 30 seconds, no webhook configuration. The 18 definitions and the namespace stay</td>
+</tr>
+<tr>
+<td><code>examples/admission-policy/disallow-privileged.yaml</code></td>
+<td>Kubernetes 1.37</td>
+<td>With no engine installed, a privileged Pod was refused with the message of the policy and a Pod without it ran</td>
+</tr>
+<tr>
+<td><code>install example-rollout --analysis</code> with no Prometheus</td>
+<td>podinfo 7.0.0</td>
+<td>The install stopped and named the command that installs <code>kube-prometheus-stack</code>. No Rollout was created</td>
+</tr>
+<tr>
+<td>A good release with analysis</td>
+<td>Argo Rollouts v1.11.0, kube-prometheus-stack</td>
+<td>Image 7.0.0 to 7.1.0: the analysis ended <code>Successful</code> with the values 1, 1, 1 between 90 and 99 seconds after the change, and the Rollout was <code>Healthy</code> with four Pods of 7.1.0 at about 130 seconds. Run three times, twice on the node group cluster and once on Auto Mode</td>
+</tr>
+<tr>
+<td>A bad release with analysis</td>
+<td>same</td>
+<td>The same image with <code>PODINFO_RANDOM_ERROR=true</code>: the first reading was 0.77 and 0.78, the analysis ended <code>Failed</code>, the Rollout was aborted 55 and 54 seconds after the change, and the four Pods of the good version kept serving</td>
+</tr>
+<tr>
+<td><code>install example-rollout</code>, with no analysis</td>
+<td>podinfo 7.0.0 to 7.1.0</td>
+<td>The steps of 25%, 50% and all came at 12, 38 and 71 seconds</td>
+</tr>
+<tr>
+<td><code>uninstall example-rollout</code>, <code>argo-rollouts</code>, <code>kube-prometheus-stack</code></td>
+<td>same</td>
+<td>Nothing left in the three namespaces, no definition of Argo Rollouts</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>built from v0.26.0</td>
+<td>The node group cluster: returned in 680 seconds and left no stack, instance, volume, VPC, network interface, security group, load balancer, role, policy, log group or instance profile</td>
+</tr>
+</tbody>
+</table>
+<p>Found by the run and fixed before the release:</p>
+<ul>
+<li>The uninstall of <code>istiod</code> left four objects in its namespace (the row above).</li>
+<li>The first manifest of <code>--analysis</code> failed to install: <code>function "args" not defined</code>. The manifest is rendered
+  twice, and the argument that Argo Rollouts writes between double braces has to survive both passes.</li>
+<li>The second analysis failed on a good release with an empty answer of Prometheus: the Prometheus of
+  <code>kube-prometheus-stack</code> reads only the PodMonitors with the label <code>release: kube-prometheus-stack</code>. The
+  PodMonitor of the example has it now. That an empty answer fails the analysis is kept on purpose.</li>
+<li>The first query counted only the 5xx as errors. podinfo answers its random errors with 400, 409 and 500, so
+  the reading of a bad release was 0.91, too close to the threshold of 0.95. The query counts the 2xx now, and
+  the reading is 0.77.</li>
+</ul>
+<p>Not run: the waypoint proxy of Istio ambient mode (rules about HTTP), which needs <code>istioctl</code> and the Gateway API
+definitions. The tutorial says so.</p>
 <h2 id="validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137">Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137" title="Permanent link">&para;</a></h2>
 <p>One EKS Auto Mode cluster in us-east-2 on Kubernetes 1.37, created with the binary of v0.25.0 and deleted with
 the one of v0.25.2. It ran six <code>example-inflate</code> Pods, each asking for 1 CPU, with the policy of
