@@ -268,14 +268,16 @@ kubectl patch clusterresourceoptimizationpolicy eksdemo --type merge -p '{"spec"
 
 > **Plan this demo a day ahead:** resource optimization needs about 12 hours of usage history before it writes the first recommendation. Create the cluster and install the workload and the policy the day before.
 
-After 12 hours, the object has a recommendation. In the run of this tutorial, six `example-inflate` Pods asked for 1 CPU each and used almost none:
+After 12 hours, the object has a recommendation. This tutorial was run on Kubernetes 1.36 and on 1.37, each time with six `example-inflate` Pods that asked for 1 CPU each and used almost none. Both runs got the same recommendation:
 
 ```
 $ kubectl -n inflate get resourceoptimization inflate-deploy -o jsonpath='{.status.recommendations[*].verticalRecommendations[*].request}'
 {"cpu":"500m","memory":"20Mi"}
 ```
 
-With the policy switched to `Apply`, the six Pods had the new request 39 seconds later. They are the same Pods: same UID, no restart.
+The object keeps only its newest recommendation, with the time it was made in `createTime`, and makes a new one as the usage goes on: read 19 hours after the policy was created, on Kubernetes 1.37, it held one made an hour and 19 minutes before.
+
+With the policy switched to `Apply`, the six Pods had the new request 39 seconds later on Kubernetes 1.36 and 51 seconds later on 1.37. They are the same Pods: same UID, no restart.
 
 ```
 POD                        UID                                    CPU BEFORE   CPU AFTER   RESTARTS
@@ -284,7 +286,7 @@ inflate-6f8f969479-9gr95   09f1d8e8-6f95-475b-9730-a8846410d3f2   1            5
 inflate-6f8f969479-lbt44   010f1c0e-546c-44f0-94e7-bbbc9aa9e593   1            500m        0
 ```
 
-The memory part of the recommendation was not applied: the container declares no memory request, and the object says so ("this is a recommendation only"). Then Auto Mode followed the smaller Pods: within 8 minutes the `c6a.2xlarge` that hosted them was replaced by a `c6a.xlarge`. That second step is the usual node consolidation: the Pods moved to the new node, as new Pods with the request of 500m.
+The memory part of the recommendation was not applied: the container declares no memory request, and the object says so ("this is a recommendation only"). Then Auto Mode followed the smaller Pods: within 8 minutes the `c6a.2xlarge` that hosted them was replaced by a `c6a.xlarge`, in both runs. That second step is the usual node consolidation: the Pods moved to the new node, as new Pods with the request of 500m.
 
 `eksdemo uninstall autoscaling rightsizing -c demo` deletes the policy. The install stops with a message on a
 cluster without Auto Mode or older than Kubernetes 1.36.

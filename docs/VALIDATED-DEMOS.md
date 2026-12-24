@@ -189,6 +189,23 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37
+
+One EKS Auto Mode cluster in us-east-2 on Kubernetes 1.37, created with the binary of v0.25.0 and deleted with
+the one of v0.25.2. It ran six `example-inflate` Pods, each asking for 1 CPU, with the policy of
+`install autoscaling rightsizing --target-namespace inflate` in `Recommend` mode from 2026-12-23 19:35 UTC.
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| Recommendation of `autoscaling rightsizing` | API `eks.amazonaws.com/v1beta1` (preview) | Read 19 hours and 23 minutes after the policy was created: CPU request 500m, memory request 20Mi, the same as on Kubernetes 1.36. The object holds only its newest recommendation, and that one was made 18 hours and 4 minutes after the policy. It said that the memory part is a recommendation only, because the container declares no memory request |
+| The policy switched to `Apply` | same | 51 seconds later the six Pods had a CPU request of 500m. Same UID and restart count 0 for the six, before and after |
+| The nodes follow | n/a | Within 8 minutes Auto Mode replaced the `c6a.2xlarge` of the Pods by a `c6a.xlarge`, and the Pods moved to it |
+| `delete cluster` | v0.25.2 | It returned in 125 seconds. Five minutes after it started, the cluster, its stacks, its VPC, its instances and its log groups were gone |
+
+The recommendation was meant to be read 12 hours after the policy. The job that was to read it could not reach
+AWS, so the first moment a recommendation existed on Kubernetes 1.37 was not measured: on Kubernetes 1.36 it
+was there after 12 hours and 2 minutes (2026-12-12, below).
+
 ## Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods
 
 One hybrid cluster in us-east-2 on Kubernetes 1.37, created in 943 seconds with the binary of this version and
@@ -231,8 +248,8 @@ passed the output of `nodeadm` through a filter that failed.
 
 Not validated:
 
-* The recommendation of resource optimization after 12 hours, on Kubernetes 1.37. It was measured on Kubernetes
-  1.36 on 2026-12-12 (below).
+* The recommendation of resource optimization on Kubernetes 1.37: read the day after, in the first section of
+  this page.
 * Kimi-K2 and the other models of hundreds of billions of parameters: described in
   [llm-inference.md](llm-inference.md#the-large-models), not run.
 * A hybrid node with the Pod network routed to the VPC, and more than one hybrid node.
@@ -359,8 +376,9 @@ namespace had its Service deleted with the namespace. Each one was run again wit
 
 Not validated in this run, and run later the same day (the section before this one): a machine joining the
 hybrid cluster, kagent with a second key and on EKS Auto Mode, OpenCost behind an Ingress, and chart 4.0.0 of
-`secrets-store-csi-driver-provider-aws`. Still not run: the recommendation of resource optimization after 12
-hours on Kubernetes 1.37, and Kimi-K2 and the other models of hundreds of billions of parameters, described in
+`secrets-store-csi-driver-provider-aws`. The recommendation of resource optimization on Kubernetes 1.37 was read the
+day after (the first section of this page). Still not run: Kimi-K2 and the other models of hundreds of billions
+of parameters, described in
 [llm-inference.md](llm-inference.md#the-large-models).
 
 ## Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37
