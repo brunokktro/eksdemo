@@ -2,6 +2,7 @@ package install
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/istio/ambient"
 	"github.com/brunokktro/eksdemo/pkg/application/istio/istio_base"
 	"github.com/brunokktro/eksdemo/pkg/application/istio/istiod"
 	"github.com/spf13/cobra"
@@ -43,6 +44,7 @@ func NewUninstallIstioCmd() *cobra.Command {
 
 func init() {
 	istioApps = []func() *application.Application{
+		ambient.NewApp,
 		// bookinfo.NewApp,
 		istio_base.NewApp,
 		// istio_egress.NewApp,

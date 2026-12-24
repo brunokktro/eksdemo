@@ -54,3 +54,58 @@ func TestDeleteCAConfigMapsInEveryNamespace(t *testing.T) {
 		t.Errorf("second run: %v", err)
 	}
 }
+
+// The defect, seen with the four charts of ambient mode 1.32.2: after the uninstall the namespace of Istio still
+// had the Secret "istio-ca-secret" and three ConfigMaps of leader elections.
+func TestDeleteControlPlaneStateOnlyInTheNamespaceOfIstio(t *testing.T) {
+	election := map[string]string{"control-plane.alpha.kubernetes.io/leader": "{}"}
+	client := fake.NewSimpleClientset(
+		&corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "istio-ca-secret", Namespace: "istio-system"}, Type: "istio.io/ca-root"},
+		&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "istio-leader", Namespace: "istio-system", Annotations: election}},
+		&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "istio-ip-autoallocate", Namespace: "istio-system", Annotations: election}},
+		// Same prefix, not a leader election: stays
+		&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "istio-notes", Namespace: "istio-system"}},
+		// A leader election of something else: stays
+		&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "my-controller", Namespace: "istio-system", Annotations: election}},
+		// Another namespace: stays
+		&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Name: "istio-leader", Namespace: "other", Annotations: election}},
+		&corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "istio-ca-secret", Namespace: "other"}, Type: "istio.io/ca-root"},
+	)
+
+	if err := deleteControlPlaneState(client, "istio-system"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	got := map[string]bool{}
+	cms, _ := client.CoreV1().ConfigMaps(metav1.NamespaceAll).List(context.Background(), metav1.ListOptions{})
+	for _, cm := range cms.Items {
+		got["cm/"+cm.Namespace+"/"+cm.Name] = true
+	}
+	secrets, _ := client.CoreV1().Secrets(metav1.NamespaceAll).List(context.Background(), metav1.ListOptions{})
+	for _, s := range secrets.Items {
+		got["secret/"+s.Namespace+"/"+s.Name] = true
+	}
+
+	want := []string{"cm/istio-system/istio-notes", "cm/istio-system/my-controller", "cm/other/istio-leader", "secret/other/istio-ca-secret"}
+	if len(got) != len(want) {
+		t.Fatalf("left: got %v, want %v", got, want)
+	}
+	for _, name := range want {
+		if !got[name] {
+			t.Errorf("%s was deleted and is not of istiod in its namespace", name)
+		}
+	}
+}
+
+// A Secret with the name of the one of istiod and another type is not its certificate authority, and stays.
+func TestDeleteControlPlaneStateKeepsASecretOfAnotherType(t *testing.T) {
+	client := fake.NewSimpleClientset(
+		&corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "istio-ca-secret", Namespace: "istio-system"}, Type: corev1.SecretTypeOpaque},
+	)
+	if err := deleteControlPlaneState(client, "istio-system"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, err := client.CoreV1().Secrets("istio-system").Get(context.Background(), "istio-ca-secret", metav1.GetOptions{}); err != nil {
+		t.Fatalf("the Secret of another type was deleted: %v", err)
+	}
+}

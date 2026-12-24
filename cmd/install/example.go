@@ -2,6 +2,7 @@ package install
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/example/ambient"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/crossplane_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/dotnet"
@@ -64,6 +65,7 @@ func NewUninstallExampleCmd() *cobra.Command {
 
 func init() {
 	exampleApps = []func() *application.Application{
+		ambient.NewApp,
 		ascp.NewApp,
 		crossplane_webapp.NewApp,
 		dotnet.NewApp,
