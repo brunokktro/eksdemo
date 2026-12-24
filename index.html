@@ -390,7 +390,7 @@
       <div class="ek-hero__text">
         <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.25.2</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 30 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 31 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,7 +432,7 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="30">30</strong><span>demos, each run on a real cluster</span></a>
+      <a href="demos/"><strong data-ek-count-to="31">31</strong><span>demos, each run on a real cluster</span></a>
       <a href="tutorials/"><strong data-ek-count-to="32">32</strong><span>step-by-step tutorials</span></a>
       <a href="catalog/"><strong data-ek-count-to="98">98</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
@@ -485,18 +485,12 @@
     <div class="ek-wrap">
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
+      <nav class="ek-cats" aria-label="Demo categories"><ul>
+        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">7</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">3</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">3</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">4</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li>
+      </ul></nav>
+      
+      <h3 class="ek-cat" id="demos-start-here">Start here</h3>
       <div class="ek-recipes">
-        
-        <a class="ek-recipe" href="demos/#karpenter-scaling">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/karpenter.svg" alt="Karpenter" title="Karpenter" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Karpenter scaling</h3>
-          <p>12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
         
         <a class="ek-recipe" href="demos/#sample-app-without-a-public-url">
           
@@ -519,6 +513,115 @@
           <p>The AWS Load Balancer Controller creates a Network Load Balancer for the game</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
+        
+        <a class="ek-recipe" href="demos/#browser-ide-for-the-demo">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/code-server.svg" alt="code-server, VS Code in the browser" title="code-server, VS Code in the browser" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Browser IDE for the demo</h3>
+          <p>VS Code in the browser with <code>kubectl</code> and the Kubernetes tools, with no inbound access to the instance</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#clean-up">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/cleanup.svg" alt="Clean up" title="Clean up" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Clean up</h3>
+          <p>Nothing of the demo is left in the account</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+      </div>
+      
+      <h3 class="ek-cat" id="demos-compute-and-scaling">Compute and scaling</h3>
+      <div class="ek-recipes">
+        
+        <a class="ek-recipe" href="demos/#karpenter-scaling">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/karpenter.svg" alt="Karpenter" title="Karpenter" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Karpenter scaling</h3>
+          <p>12 pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the pods are gone</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#eks-auto-mode">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>EKS Auto Mode</h3>
+          <p>A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#graviton-nodes">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-ec2.svg" alt="Amazon EC2" title="Amazon EC2" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Graviton nodes</h3>
+          <p>arm64 nodes next to the x86 ones</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node group)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#windows-containers">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Windows containers</h3>
+          <p>A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#eks-hybrid-nodes">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks-anywhere.svg" alt="Amazon EKS on your own infrastructure (icon of Amazon EKS Anywhere)" title="Amazon EKS on your own infrastructure (icon of Amazon EKS Anywhere)" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>EKS Hybrid Nodes</h3>
+          <p>A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes. A machine joins with <code>nodeadm init</code> as it is</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes, a machine joined</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#in-place-pod-resize-and-rightsizing">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kubernetes.svg" alt="Kubernetes" title="Kubernetes" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>In-place Pod resize and rightsizing</h3>
+          <p>The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes, on Kubernetes 1.36 and 1.37. The recommendation comes after about 12 hours of usage</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#scale-to-zero-on-a-queue">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/keda.svg" alt="KEDA" title="KEDA" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Scale to zero on a queue</h3>
+          <p>No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+      </div>
+      
+      <h3 class="ek-cat" id="demos-applications">Applications</h3>
+      <div class="ek-recipes">
         
         <a class="ek-recipe" href="demos/#online-store-with-microservices">
           
@@ -553,27 +656,10 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#observability">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy"><img src="assets/logos/grafana.svg" alt="Grafana" title="Grafana" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Observability</h3>
-          <p>Prometheus and Grafana for the cluster, reached through <code>kubectl port-forward</code></p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#cost-by-namespace">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/opencost.svg" alt="OpenCost" title="OpenCost" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Cost by namespace</h3>
-          <p>What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
+      </div>
+      
+      <h3 class="ek-cat" id="demos-delivery-and-gitops">Delivery and GitOps</h3>
+      <div class="ek-recipes">
         
         <a class="ek-recipe" href="demos/#gitops">
           
@@ -586,80 +672,52 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#graviton-nodes">
+        <a class="ek-recipe" href="demos/#canary-release-with-argo-rollouts">
           
           <span class="ek-logos">
-            <img src="assets/logos/amazon-ec2.svg" alt="Amazon EC2" title="Amazon EC2" width="46" height="46" loading="lazy">
+            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy">
           </span>
           
-          <h3>Graviton nodes</h3>
-          <p>arm64 nodes next to the x86 ones</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node group)</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#windows-containers">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Windows containers</h3>
-          <p>A Windows Server node group and IIS answering inside a pod. Linux Pods stay off the Windows nodes</p>
+          <h3>Canary release with Argo Rollouts</h3>
+          <p>A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#eks-hybrid-nodes">
+        <a class="ek-recipe" href="demos/#opentofu-from-git">
           
           <span class="ek-logos">
-            <img src="assets/logos/amazon-eks-anywhere.svg" alt="Amazon EKS on your own infrastructure (icon of Amazon EKS Anywhere)" title="Amazon EKS on your own infrastructure (icon of Amazon EKS Anywhere)" width="46" height="46" loading="lazy">
+            <img src="assets/logos/opentofu.svg" alt="OpenTofu" title="OpenTofu" width="46" height="46" loading="lazy"><img src="assets/logos/flux.svg" alt="Flux" title="Flux" width="46" height="46" loading="lazy">
           </span>
           
-          <h3>EKS Hybrid Nodes</h3>
-          <p>A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (AWS side)</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#eks-auto-mode">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>EKS Auto Mode</h3>
-          <p>A cluster with no node group: a node appears when Pods need it, a load balancer and a volume are created with nothing installed for them</p>
+          <h3>OpenTofu from Git</h3>
+          <p>An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers <code>curl</code> and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#in-place-pod-resize-and-rightsizing">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/kubernetes.svg" alt="Kubernetes" title="Kubernetes" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>In-place Pod resize and rightsizing</h3>
-          <p>The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes. The recommendation comes after about 12 hours of usage</p>
-        </a>
+      </div>
+      
+      <h3 class="ek-cat" id="demos-platform-engineering">Platform engineering</h3>
+      <div class="ek-recipes">
         
-        <a class="ek-recipe" href="demos/#nitro-sandbox-for-a-pod">
+        <a class="ek-recipe" href="demos/#your-own-api-with-kro-and-ack">
           
           <span class="ek-logos">
-            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+            <img src="assets/logos/kro.png" alt="kro" title="kro" width="46" height="46" loading="lazy"><img src="assets/logos/ack.png" alt="AWS Controllers for Kubernetes" title="AWS Controllers for Kubernetes" width="46" height="46" loading="lazy">
           </span>
           
-          <h3>Nitro Sandbox for a Pod</h3>
-          <p>Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p>
+          <h3>Your own API with kro and ACK</h3>
+          <p>A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#sandboxes-for-ai-agents-in-a-second">
+        <a class="ek-recipe" href="demos/#your-own-api-with-crossplane">
           
           <span class="ek-logos">
-            <img src="assets/logos/agent-sandbox.svg" alt="Agent Sandbox" title="Agent Sandbox" width="46" height="46" loading="lazy">
+            <img src="assets/logos/crossplane.svg" alt="Crossplane" title="Crossplane" width="46" height="46" loading="lazy">
           </span>
           
-          <h3>Sandboxes for AI agents in a second</h3>
-          <p>A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p>
+          <h3>Your own API with Crossplane</h3>
+          <p>The same <code>WebApp</code> kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. <code>--api-style v1</code> builds it the Crossplane 1 way, with a claim</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -673,6 +731,94 @@
           <p>Rancher managing the cluster it runs on, with no domain name of your own</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
+        
+      </div>
+      
+      <h3 class="ek-cat" id="demos-observability-and-cost">Observability and cost</h3>
+      <div class="ek-recipes">
+        
+        <a class="ek-recipe" href="demos/#observability-with-prometheus-and-grafana">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy"><img src="assets/logos/grafana.svg" alt="Grafana" title="Grafana" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Observability with Prometheus and Grafana</h3>
+          <p>Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them. Both stay inside the cluster and you open Grafana through <code>kubectl port-forward</code>, as <code>admin</code> with the password you chose. With Karpenter installed, one more command adds its two dashboards</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#cost-by-namespace-with-opencost">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/opencost.svg" alt="OpenCost" title="OpenCost" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Cost by namespace with OpenCost</h3>
+          <p>What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#cost-with-kubecost">
+          
+          <h3>Cost with Kubecost</h3>
+          <p>Kubecost 3 in its own UI: cost by namespace about 17 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+      </div>
+      
+      <h3 class="ek-cat" id="demos-security-and-resilience">Security and resilience</h3>
+      <div class="ek-recipes">
+        
+        <a class="ek-recipe" href="demos/#policy-guardrails">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kyverno.svg" alt="Kyverno" title="Kyverno" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Policy guardrails</h3>
+          <p>A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#an-iam-role-for-one-pod">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>An IAM role for one Pod</h3>
+          <p>Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#nitro-sandbox-for-a-pod">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Nitro Sandbox for a Pod</h3>
+          <p>Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#backup-and-restore">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/velero.svg" alt="Velero" title="Velero" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Backup and restore</h3>
+          <p>A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+      </div>
+      
+      <h3 class="ek-cat" id="demos-ai-on-the-cluster">AI on the cluster</h3>
+      <div class="ek-recipes">
         
         <a class="ek-recipe" href="demos/#an-ai-agent-drives-eksdemo">
           
@@ -707,117 +853,19 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
-        <a class="ek-recipe" href="demos/#your-own-api-with-kro-and-ack">
+        <a class="ek-recipe" href="demos/#sandboxes-for-ai-agents-in-a-second">
           
           <span class="ek-logos">
-            <img src="assets/logos/kro.png" alt="kro" title="kro" width="46" height="46" loading="lazy"><img src="assets/logos/ack.png" alt="AWS Controllers for Kubernetes" title="AWS Controllers for Kubernetes" width="46" height="46" loading="lazy">
+            <img src="assets/logos/agent-sandbox.svg" alt="Agent Sandbox" title="Agent Sandbox" width="46" height="46" loading="lazy">
           </span>
           
-          <h3>Your own API with kro and ACK</h3>
-          <p>A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#your-own-api-with-crossplane">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/crossplane.svg" alt="Crossplane" title="Crossplane" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Your own API with Crossplane</h3>
-          <p>The same <code>WebApp</code> kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. <code>--api-style v1</code> builds it the Crossplane 1 way, with a claim</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#opentofu-from-git">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/opentofu.svg" alt="OpenTofu" title="OpenTofu" width="46" height="46" loading="lazy"><img src="assets/logos/flux.svg" alt="Flux" title="Flux" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>OpenTofu from Git</h3>
-          <p>An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers <code>curl</code> and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#policy-guardrails">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/kyverno.svg" alt="Kyverno" title="Kyverno" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Policy guardrails</h3>
-          <p>A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#backup-and-restore">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/velero.svg" alt="Velero" title="Velero" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Backup and restore</h3>
-          <p>A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#scale-to-zero-on-a-queue">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/keda.svg" alt="KEDA" title="KEDA" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Scale to zero on a queue</h3>
-          <p>No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#canary-release">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Canary release</h3>
-          <p>A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#an-iam-role-for-one-pod">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>An IAM role for one Pod</h3>
-          <p>Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#browser-ide-for-the-demo">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/code-server.svg" alt="code-server, VS Code in the browser" title="code-server, VS Code in the browser" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Browser IDE for the demo</h3>
-          <p>VS Code in the browser with <code>kubectl</code> and the Kubernetes tools, with no inbound access to the instance</p>
-          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
-        </a>
-        
-        <a class="ek-recipe" href="demos/#clean-up">
-          
-          <span class="ek-logos">
-            <img src="assets/logos/cleanup.svg" alt="Clean up" title="Clean up" width="46" height="46" loading="lazy">
-          </span>
-          
-          <h3>Clean up</h3>
-          <p>Nothing of the demo is left in the account</p>
+          <h3>Sandboxes for AI agents in a second</h3>
+          <p>A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
       </div>
+      
       <p class="ek-more"><a class="ek-btn ek-btn--outline" href="demos/">The commands of each demo <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a></p>
       <p class="ek-logos-note">The logos identify the project or the AWS service of each demo. They belong to their owners and are shown unchanged. <a href="https://github.com/brunokktro/eksdemo/blob/main/docs/assets/logos/README.md">Where each one comes from</a>.</p>
     </div>

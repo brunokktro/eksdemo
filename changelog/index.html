@@ -1251,7 +1251,7 @@
   <span class="md-ellipsis">
     
   
-    Kubecost
+    Cost with Kubecost
   
 
     
@@ -1279,7 +1279,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -2107,6 +2107,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#documentation-after-v0252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation after v0.25.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0252" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2820,6 +2831,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#documentation-after-v0252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation after v0.25.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v0252" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3311,6 +3333,20 @@
 <h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
 <p>All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.</p>
+<h2 id="documentation-after-v0252">Documentation after v0.25.2<a class="headerlink" href="#documentation-after-v0252" title="Permanent link">&para;</a></h2>
+<p>2026-12-24. No change to the binary.</p>
+<ul>
+<li>The demos are in eight categories, in the README and on the site: Start here, Compute and scaling,
+  Applications, Delivery and GitOps, Platform engineering, Observability and cost, Security and resilience, and AI
+  on the cluster. The Demos page has a bar that jumps to each one, and each card has the logos of its demo.</li>
+<li>Three demos have the tool in the title: Observability with Prometheus and Grafana, Cost by namespace with
+  OpenCost, and Canary release with Argo Rollouts. Kubecost has a demo of its own, Cost with Kubecost.</li>
+<li>The tutorials of <a href="../install-kube-prometheus/">Prometheus and Grafana</a> and of
+  <a href="../install-kubecost/">Kubecost</a> start with the short way: two commands and <code>kubectl port-forward</code>.</li>
+<li>Resource optimization of EKS Auto Mode was read on Kubernetes 1.37: the same recommendation as on 1.36, and the
+  Pods resized in place 51 seconds after the policy was switched to <code>Apply</code>
+  (<a href="../VALIDATED-DEMOS/">docs/VALIDATED-DEMOS.md</a>).</li>
+</ul>
 <h2 id="v0252">v0.25.2<a class="headerlink" href="#v0252" title="Permanent link">&para;</a></h2>
 <p>Released on 2026-12-23. A machine joins a hybrid cluster with <code>nodeadm init</code> as is.</p>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>

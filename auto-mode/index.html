@@ -1264,7 +1264,7 @@
   <span class="md-ellipsis">
     
   
-    Kubecost
+    Cost with Kubecost
   
 
     
@@ -1292,7 +1292,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -2813,17 +2813,18 @@ namespace except the system ones. To let it resize Pods:</p>
 <blockquote>
 <p><strong>Plan this demo a day ahead:</strong> resource optimization needs about 12 hours of usage history before it writes the first recommendation. Create the cluster and install the workload and the policy the day before.</p>
 </blockquote>
-<p>After 12 hours, the object has a recommendation. In the run of this tutorial, six <code>example-inflate</code> Pods asked for 1 CPU each and used almost none:</p>
+<p>After 12 hours, the object has a recommendation. This tutorial was run on Kubernetes 1.36 and on 1.37, each time with six <code>example-inflate</code> Pods that asked for 1 CPU each and used almost none. Both runs got the same recommendation:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$ kubectl -n inflate get resourceoptimization inflate-deploy -o jsonpath='{.status.recommendations[*].verticalRecommendations[*].request}'
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>{"cpu":"500m","memory":"20Mi"}
 </code></pre></div>
-<p>With the policy switched to <code>Apply</code>, the six Pods had the new request 39 seconds later. They are the same Pods: same UID, no restart.</p>
+<p>The object keeps only its newest recommendation, with the time it was made in <code>createTime</code>, and makes a new one as the usage goes on: read 19 hours after the policy was created, on Kubernetes 1.37, it held one made an hour and 19 minutes before.</p>
+<p>With the policy switched to <code>Apply</code>, the six Pods had the new request 39 seconds later on Kubernetes 1.36 and 51 seconds later on 1.37. They are the same Pods: same UID, no restart.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>POD                        UID                                    CPU BEFORE   CPU AFTER   RESTARTS
 <a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>inflate-6f8f969479-5kgrh   2e5a290e-cc74-402a-8011-1a92cb908065   1            500m        0
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>inflate-6f8f969479-9gr95   09f1d8e8-6f95-475b-9730-a8846410d3f2   1            500m        0
 <a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>inflate-6f8f969479-lbt44   010f1c0e-546c-44f0-94e7-bbbc9aa9e593   1            500m        0
 </code></pre></div>
-<p>The memory part of the recommendation was not applied: the container declares no memory request, and the object says so ("this is a recommendation only"). Then Auto Mode followed the smaller Pods: within 8 minutes the <code>c6a.2xlarge</code> that hosted them was replaced by a <code>c6a.xlarge</code>. That second step is the usual node consolidation: the Pods moved to the new node, as new Pods with the request of 500m.</p>
+<p>The memory part of the recommendation was not applied: the container declares no memory request, and the object says so ("this is a recommendation only"). Then Auto Mode followed the smaller Pods: within 8 minutes the <code>c6a.2xlarge</code> that hosted them was replaced by a <code>c6a.xlarge</code>, in both runs. That second step is the usual node consolidation: the Pods moved to the new node, as new Pods with the request of 500m.</p>
 <p><code>eksdemo uninstall autoscaling rightsizing -c demo</code> deletes the policy. The install stops with a message on a
 cluster without Auto Mode or older than Kubernetes 1.36.</p>
 <h2 id="a-pod-in-its-own-nitro-sandbox">A Pod in its own Nitro Sandbox<a class="headerlink" href="#a-pod-in-its-own-nitro-sandbox" title="Permanent link">&para;</a></h2>

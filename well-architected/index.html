@@ -1358,7 +1358,7 @@
   <span class="md-ellipsis">
     
   
-    Kubecost
+    Cost with Kubecost
   
 
     
@@ -1386,7 +1386,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -2649,16 +2649,22 @@ with what to do for a workload that stays.</p>
 <td>Amazon RDS</td>
 </tr>
 <tr>
-<td>Observability</td>
+<td>Observability with Prometheus and Grafana</td>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel06-bp01.html">REL06-BP01</a></td>
 <td>One replica of Prometheus, and the password of Grafana on the command line</td>
 <td>Amazon Managed Service for Prometheus, which the catalog installs with <code>kube-prometheus-stack-amp</code></td>
 </tr>
 <tr>
-<td>Cost by namespace</td>
+<td>Cost by namespace with OpenCost</td>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">COST02-BP02</a>: cost by namespace and workload</td>
 <td>The UI and the API have no login. They are not exposed</td>
 <td>An Ingress with authentication in front, or the API only inside the cluster</td>
+</tr>
+<tr>
+<td>Cost with Kubecost</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">COST02-BP02</a>: cost by namespace and workload</td>
+<td>The UI has no login. It is not exposed. The cost data is on volumes in the cluster, in one Availability Zone</td>
+<td><code>kubecost-eks-amp</code>, which keeps the metrics in Amazon Managed Service for Prometheus, and an Ingress with authentication in front</td>
 </tr>
 <tr>
 <td>GitOps</td>
@@ -2769,7 +2775,7 @@ with what to do for a workload that stays.</p>
 <td></td>
 </tr>
 <tr>
-<td>Canary release</td>
+<td>Canary release with Argo Rollouts</td>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html">OPS04-BP01</a>: a new version takes traffic in steps, with a pause at each</td>
 <td>The steps are promoted by time, not by a metric</td>
 <td>An analysis step that reads a metric and rolls back</td>

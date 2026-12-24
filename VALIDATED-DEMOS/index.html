@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1556,7 +1567,7 @@
   <span class="md-ellipsis">
     
   
-    Kubecost
+    Cost with Kubecost
   
 
     
@@ -1584,7 +1595,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -2678,6 +2689,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3414,6 +3436,44 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137">Validated on 2026-12-24: the recommendation of resource optimization on Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-24-the-recommendation-of-resource-optimization-on-kubernetes-137" title="Permanent link">&para;</a></h2>
+<p>One EKS Auto Mode cluster in us-east-2 on Kubernetes 1.37, created with the binary of v0.25.0 and deleted with
+the one of v0.25.2. It ran six <code>example-inflate</code> Pods, each asking for 1 CPU, with the policy of
+<code>install autoscaling rightsizing --target-namespace inflate</code> in <code>Recommend</code> mode from 2026-12-23 19:35 UTC.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recommendation of <code>autoscaling rightsizing</code></td>
+<td>API <code>eks.amazonaws.com/v1beta1</code> (preview)</td>
+<td>Read 19 hours and 23 minutes after the policy was created: CPU request 500m, memory request 20Mi, the same as on Kubernetes 1.36. The object holds only its newest recommendation, and that one was made 18 hours and 4 minutes after the policy. It said that the memory part is a recommendation only, because the container declares no memory request</td>
+</tr>
+<tr>
+<td>The policy switched to <code>Apply</code></td>
+<td>same</td>
+<td>51 seconds later the six Pods had a CPU request of 500m. Same UID and restart count 0 for the six, before and after</td>
+</tr>
+<tr>
+<td>The nodes follow</td>
+<td>n/a</td>
+<td>Within 8 minutes Auto Mode replaced the <code>c6a.2xlarge</code> of the Pods by a <code>c6a.xlarge</code>, and the Pods moved to it</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>v0.25.2</td>
+<td>It returned in 125 seconds. Five minutes after it started, the cluster, its stacks, its VPC, its instances and its log groups were gone</td>
+</tr>
+</tbody>
+</table>
+<p>The recommendation was meant to be read 12 hours after the policy. The job that was to read it could not reach
+AWS, so the first moment a recommendation existed on Kubernetes 1.37 was not measured: on Kubernetes 1.36 it
+was there after 12 hours and 2 minutes (2026-12-12, below).</p>
 <h2 id="validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods">Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods<a class="headerlink" href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" title="Permanent link">&para;</a></h2>
 <p>One hybrid cluster in us-east-2 on Kubernetes 1.37, created in 943 seconds with the binary of this version and
 deleted at the end.</p>
@@ -3514,8 +3574,8 @@ of the hybrid node was made three times: the first hit the limit of five VPCs of
 passed the output of <code>nodeadm</code> through a filter that failed.</p>
 <p>Not validated:</p>
 <ul>
-<li>The recommendation of resource optimization after 12 hours, on Kubernetes 1.37. It was measured on Kubernetes
-  1.36 on 2026-12-12 (below).</li>
+<li>The recommendation of resource optimization on Kubernetes 1.37: read the day after, in the first section of
+  this page.</li>
 <li>Kimi-K2 and the other models of hundreds of billions of parameters: described in
   <a href="../llm-inference/#the-large-models">llm-inference.md</a>, not run.</li>
 <li>A hybrid node with the Pod network routed to the VPC, and more than one hybrid node.</li>
@@ -3873,8 +3933,9 @@ node" found the <code>system</code> node of Auto Mode; an install started second
 namespace had its Service deleted with the namespace. Each one was run again with the check corrected.</p>
 <p>Not validated in this run, and run later the same day (the section before this one): a machine joining the
 hybrid cluster, kagent with a second key and on EKS Auto Mode, OpenCost behind an Ingress, and chart 4.0.0 of
-<code>secrets-store-csi-driver-provider-aws</code>. Still not run: the recommendation of resource optimization after 12
-hours on Kubernetes 1.37, and Kimi-K2 and the other models of hundreds of billions of parameters, described in
+<code>secrets-store-csi-driver-provider-aws</code>. The recommendation of resource optimization on Kubernetes 1.37 was read the
+day after (the first section of this page). Still not run: Kimi-K2 and the other models of hundreds of billions
+of parameters, described in
 <a href="../llm-inference/#the-large-models">llm-inference.md</a>.</p>
 <h2 id="validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137">Validated on 2026-12-14: KEDA, Argo Rollouts, Pod Identity, OpenTofu serverless, official images, Kubernetes 1.37<a class="headerlink" href="#validated-on-2026-12-14-keda-argo-rollouts-pod-identity-opentofu-serverless-official-images-kubernetes-137" title="Permanent link">&para;</a></h2>
 <p>Two clusters in us-east-2, created with <code>eksdemo</code> and deleted at the end. <code>eksdemo-a</code>: Kubernetes 1.35, three

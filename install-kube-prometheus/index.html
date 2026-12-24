@@ -27,7 +27,7 @@
     
     
       
-        <title>Kube Prometheus Stack - eksdemo</title>
+        <title>Prometheus and Grafana - eksdemo</title>
       
     
     
@@ -66,7 +66,7 @@
   
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="eksdemo">
-  <meta property="og:title" content="Kube Prometheus Stack | eksdemo">
+  <meta property="og:title" content="Prometheus and Grafana | eksdemo">
   <meta property="og:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
   <meta property="og:url" content="https://brunokktro.github.io/eksdemo/install-kube-prometheus/">
   <meta property="og:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
@@ -74,7 +74,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="eksdemo: the easy button for Amazon EKS. Short, repeatable demos, one command each.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Kube Prometheus Stack | eksdemo">
+  <meta name="twitter:title" content="Prometheus and Grafana | eksdemo">
   <meta name="twitter:description" content="The easy button for learning, testing and demoing Amazon EKS. Create a cluster, install applications with their dependencies, show the result and delete everything, one command each.">
   <meta name="twitter:image" content="https://brunokktro.github.io/eksdemo/assets/social-card.png">
 
@@ -97,7 +97,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus" class="md-skip">
+        <a href="#prometheus-and-grafana-with-the-kube-prometheus-stack" class="md-skip">
           Skip to content
         </a>
       
@@ -132,7 +132,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Kube Prometheus Stack
+              Prometheus and Grafana
             
           </span>
         </div>
@@ -1264,7 +1264,7 @@
   <span class="md-ellipsis">
     
   
-    Kubecost
+    Cost with Kubecost
   
 
     
@@ -1301,7 +1301,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -1319,7 +1319,7 @@
   <span class="md-ellipsis">
     
   
-    Kube Prometheus Stack
+    Prometheus and Grafana
   
 
     
@@ -1345,6 +1345,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#grafana-in-two-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grafana in two commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1356,7 +1367,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus_1" class="md-nav__link">
+  <a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus" class="md-nav__link">
     <span class="md-ellipsis">
       
         Install Kube Prometheus Stack using Amazon Managed Prometheus
@@ -2422,6 +2433,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#grafana-in-two-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grafana in two commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2433,7 +2455,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus_1" class="md-nav__link">
+  <a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus" class="md-nav__link">
     <span class="md-ellipsis">
       
         Install Kube Prometheus Stack using Amazon Managed Prometheus
@@ -2512,7 +2534,7 @@
   
 
 
-<h1 id="install-kube-prometheus-stack-using-amazon-managed-prometheus">Install Kube Prometheus Stack using Amazon Managed Prometheus<a class="headerlink" href="#install-kube-prometheus-stack-using-amazon-managed-prometheus" title="Permanent link">&para;</a></h1>
+<h1 id="prometheus-and-grafana-with-the-kube-prometheus-stack">Prometheus and Grafana with the Kube Prometheus Stack<a class="headerlink" href="#prometheus-and-grafana-with-the-kube-prometheus-stack" title="Permanent link">&para;</a></h1>
 <p>The Kube Prometheus Stack uses Prometheus Operator to monitor Kubernetes. <code>eksdemo</code> supports 2 different install options:</p>
 <ol>
 <li><code>kube-prometheus-stack</code> — Kube Prometheus Stack</li>
@@ -2537,15 +2559,31 @@
 <p>prometheus-node-exporter</p>
 </li>
 <li>
-<p><a href="#prerequisites">Prerequisites</a></p>
+<p><a href="#grafana-in-two-commands">Grafana in two commands</a></p>
 </li>
-<li><a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus_1">Install Kube Prometheus Stack using Amazon Managed Prometheus</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#install-kube-prometheus-stack-using-amazon-managed-prometheus">Install Kube Prometheus Stack using Amazon Managed Prometheus</a></li>
 <li><a href="#optional-inspect-kube-prometheus-stack-iam-roles">(Optional) Inspect Kube Prometheus Stack IAM Roles</a></li>
 <li><a href="#optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace">(Optional) Inspect Kube Prometheus Stack Amazon Managed Prometheus Workspace</a></li>
 <li><a href="#optional-alternate-installation-options">(Optional) Alternate Installation Options</a></li>
 <li><a href="#optional-install-karpenter-dashboards">(Optional) Install Karpenter Dashboards</a></li>
 </ul>
 <p>The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with <code>eksdemo</code> 0.24.0.</p>
+<h2 id="grafana-in-two-commands">Grafana in two commands<a class="headerlink" href="#grafana-in-two-commands" title="Permanent link">&para;</a></h2>
+<p>The short way needs no domain, no certificate and no Amazon Managed Service for Prometheus: Prometheus and
+Grafana run in the cluster and stay inside it.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo install kube-prometheus-stack -c &lt;cluster-name&gt; -P &lt;your-password&gt;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>kubectl -n monitoring port-forward service/grafana 3000:80
+</code></pre></div>
+<p>Open <code>http://localhost:3000</code> and sign in as <code>admin</code> with the password of <code>-P</code>. The dashboards are under
+<strong>Dashboards</strong>: the cluster, the nodes, the namespaces and the Pods, more than a dozen, already connected to the
+Prometheus of the cluster. With Karpenter installed, <code>eksdemo install kube-prometheus-karpenter-dashboards -c
+&lt;cluster-name&gt;</code> adds its <a href="#optional-install-karpenter-dashboards">two dashboards</a>.</p>
+<p>In the run of 2026-12-23 on Kubernetes 1.37, with chart 96.9.4, Grafana answered its health check and the
+sign-in, and Prometheus had 26 targets up.</p>
+<p><code>eksdemo uninstall kube-prometheus-stack -c &lt;cluster-name&gt;</code> removes both.</p>
+<p>The rest of this page is the longer way: Grafana on a domain of yours, with the metrics in Amazon Managed Service
+for Prometheus.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Click on the name of the prerequisites in the list below for a link to detailed instructions.</p>
 <ul>
@@ -2556,38 +2594,38 @@
 <li><a href="../create-acm-cert/">ACM Certificate</a> — Certificate for Grafana. Can be a wildcard certificate.</li>
 </ul>
 <p>If you want to deploy with no prerequisites, see the <a href="#optional-alternate-installation-options">(Optional) Alternate Installation Options</a></p>
-<h2 id="install-kube-prometheus-stack-using-amazon-managed-prometheus_1">Install Kube Prometheus Stack using Amazon Managed Prometheus<a class="headerlink" href="#install-kube-prometheus-stack-using-amazon-managed-prometheus_1" title="Permanent link">&para;</a></h2>
+<h2 id="install-kube-prometheus-stack-using-amazon-managed-prometheus">Install Kube Prometheus Stack using Amazon Managed Prometheus<a class="headerlink" href="#install-kube-prometheus-stack-using-amazon-managed-prometheus" title="Permanent link">&para;</a></h2>
 <p>In this section we walk through the process of installing the Kube Prometheus Stack using Amazon Managed Prometheus. The command for performing the installation is: <code>eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt;</code></p>
 <p>Let’s expore the command and it’s options by using the <code>-h</code> help shorthand flag.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>» eksdemo install kube-prometheus-stack-amp -h
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Install kube-prometheus-stack-amp
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Usage:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  eksdemo install kube-prometheus-stack-amp [flags]
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Aliases:
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  kube-prometheus-stack-amp, kube-prometheus-amp
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Flags:
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      --chart-version string   chart version (default "96.2.1")
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  -c, --cluster string         cluster to install application (required)
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>      --dry-run                don't install, just print out all installation steps
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  -P, --grafana-pass string    grafana admin password (required)
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  -h, --help                   help for kube-prometheus-stack-amp
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --ingress-class string   name of IngressClass (default "alb")
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  -n, --namespace string       namespace to install (default "monitoring")
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --nlb                    expose with an internet-facing NLB (when not using Ingress)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --set strings            set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>      --use-previous           use previous working chart/app versions ("51.2.0"/"v0.68.0")
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  -v, --version string         application version (default "v0.95.2")
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>Global Flags:
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --region string    the region to use, overrides config/env settings
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install kube-prometheus-stack-amp -h
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Install kube-prometheus-stack-amp
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Usage:
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  eksdemo install kube-prometheus-stack-amp [flags]
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>Aliases:
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  kube-prometheus-stack-amp, kube-prometheus-amp
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Flags:
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      --chart-version string   chart version (default "96.2.1")
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  -c, --cluster string         cluster to install application (required)
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      --dry-run                don't install, just print out all installation steps
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  -P, --grafana-pass string    grafana admin password (required)
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  -h, --help                   help for kube-prometheus-stack-amp
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>      --ingress-class string   name of IngressClass (default "alb")
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  -n, --namespace string       namespace to install (default "monitoring")
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      --set strings            set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>      --use-previous           use previous working chart/app versions ("51.2.0"/"v0.68.0")
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  -v, --version string         application version (default "v0.95.2")
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>Global Flags:
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The Kube Prometheus Stack specific flag is:</p>
 <ul>
@@ -2610,182 +2648,182 @@
 <li>Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone</li>
 <li>Replace <code>&lt;your-password&gt;</code> with a secure password</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt; --dry-run
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Creating dependency: prometheus-amp-irsa
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Eksctl Resource Manager Dry Run:
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>eksctl create iamserviceaccount -f - --approve
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>---
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>apiVersion: eksctl.io/v1alpha5
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>kind: ClusterConfig
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>metadata:
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  name: blue
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  region: us-east-2
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  tags:
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    eksdemo.io/version: 0.24.0
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>iam:
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  withOIDC: true
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  serviceAccounts:
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>  - metadata:
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      name: prometheus-prometheus
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      namespace: monitoring
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    roleOnly: true
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    attachPolicy:
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>      Version: "2012-10-17"
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>      Statement:
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>      - Effect: Allow
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        Action:
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        - aps:RemoteWrite
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        - aps:GetSeries
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        - aps:GetLabels
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>        - aps:GetMetricMetadata
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        Resource: "*"
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>Creating dependency: grafana-amp-irsa
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>Eksctl Resource Manager Dry Run:
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>eksctl create iamserviceaccount -f - --approve
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>---
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>apiVersion: eksctl.io/v1alpha5
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>kind: ClusterConfig
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>metadata:
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>  name: blue
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>  region: us-east-2
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>  tags:
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    eksdemo.io/version: 0.24.0
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>iam:
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>  withOIDC: true
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>  serviceAccounts:
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>  - metadata:
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>      name: prometheus-grafana
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>      namespace: monitoring
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-grafana
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>    roleOnly: true
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>    attachPolicyARNs:
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>Creating dependency: amazon-managed-prometheus-workspace
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>AMP Resource Manager Dry Run:
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>Amazon Managed Service for Prometheus API Call "CreateWorkspace" with request parameters:
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>alias: "blue-kube-prometheus"
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>Helm Installer Dry Run:
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>+---------------------+----------------------------------------------------+
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>| Application Version | v0.95.2                                            |
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>| Chart Version       | 96.2.1                                             |
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>| Chart Repository    | https://prometheus-community.github.io/helm-charts |
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>| Chart Name          | kube-prometheus-stack                              |
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>| Release Name        | kube-prometheus-stack-amp                          |
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>| Namespace           | monitoring                                         |
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>| Wait                | false                                              |
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>+---------------------+----------------------------------------------------+
-<a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>Set Values: []
-<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>Values File:
-<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>---
-<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>fullnameOverride: prometheus
-<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>defaultRules:
-<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>  rules:
-<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>    alertmanager: false
-<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>alertmanager:
-<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>  enabled: false
-<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>grafana:
-<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>  fullnameOverride: grafana
-<a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>  serviceAccount:
-<a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>    name: prometheus-grafana
-<a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>    annotations:
-<a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-grafana
-<a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>  ingress:
-<a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>    enabled: true
-<a id="__codelineno-1-93" name="__codelineno-1-93" href="#__codelineno-1-93"></a>    ingressClassName: alb
-<a id="__codelineno-1-94" name="__codelineno-1-94" href="#__codelineno-1-94"></a>    annotations:
-<a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
-<a id="__codelineno-1-96" name="__codelineno-1-96" href="#__codelineno-1-96"></a>      alb.ingress.kubernetes.io/scheme: internet-facing
-<a id="__codelineno-1-97" name="__codelineno-1-97" href="#__codelineno-1-97"></a>      alb.ingress.kubernetes.io/ssl-redirect: '443'
-<a id="__codelineno-1-98" name="__codelineno-1-98" href="#__codelineno-1-98"></a>      alb.ingress.kubernetes.io/target-type: ip
-<a id="__codelineno-1-99" name="__codelineno-1-99" href="#__codelineno-1-99"></a>    hosts:
-<a id="__codelineno-1-100" name="__codelineno-1-100" href="#__codelineno-1-100"></a>    - kprom.example.com
-<a id="__codelineno-1-101" name="__codelineno-1-101" href="#__codelineno-1-101"></a>    tls:
-<a id="__codelineno-1-102" name="__codelineno-1-102" href="#__codelineno-1-102"></a>    - hosts:
-<a id="__codelineno-1-103" name="__codelineno-1-103" href="#__codelineno-1-103"></a>      - kprom.example.com
-<a id="__codelineno-1-104" name="__codelineno-1-104" href="#__codelineno-1-104"></a>  sidecar:
-<a id="__codelineno-1-105" name="__codelineno-1-105" href="#__codelineno-1-105"></a>    datasources:
-<a id="__codelineno-1-106" name="__codelineno-1-106" href="#__codelineno-1-106"></a>      defaultDatasourceEnabled: false
-<a id="__codelineno-1-107" name="__codelineno-1-107" href="#__codelineno-1-107"></a>  additionalDataSources:
-<a id="__codelineno-1-108" name="__codelineno-1-108" href="#__codelineno-1-108"></a>  - name: Amazon Managed Service for Prometheus
-<a id="__codelineno-1-109" name="__codelineno-1-109" href="#__codelineno-1-109"></a>    type: prometheus
-<a id="__codelineno-1-110" name="__codelineno-1-110" href="#__codelineno-1-110"></a>    url: &lt;-amp_endpoint_url_will_go_here-&gt;
-<a id="__codelineno-1-111" name="__codelineno-1-111" href="#__codelineno-1-111"></a>    access: proxy
-<a id="__codelineno-1-112" name="__codelineno-1-112" href="#__codelineno-1-112"></a>    isDefault: true
-<a id="__codelineno-1-113" name="__codelineno-1-113" href="#__codelineno-1-113"></a>    jsonData:
-<a id="__codelineno-1-114" name="__codelineno-1-114" href="#__codelineno-1-114"></a>      sigV4Auth: true
-<a id="__codelineno-1-115" name="__codelineno-1-115" href="#__codelineno-1-115"></a>      sigV4AuthType: default
-<a id="__codelineno-1-116" name="__codelineno-1-116" href="#__codelineno-1-116"></a>      sigV4Region: us-east-2
-<a id="__codelineno-1-117" name="__codelineno-1-117" href="#__codelineno-1-117"></a>    timeInterval: 30s
-<a id="__codelineno-1-118" name="__codelineno-1-118" href="#__codelineno-1-118"></a>  service:
-<a id="__codelineno-1-119" name="__codelineno-1-119" href="#__codelineno-1-119"></a>    annotations:
-<a id="__codelineno-1-120" name="__codelineno-1-120" href="#__codelineno-1-120"></a>      {}
-<a id="__codelineno-1-121" name="__codelineno-1-121" href="#__codelineno-1-121"></a>    type: ClusterIP
-<a id="__codelineno-1-122" name="__codelineno-1-122" href="#__codelineno-1-122"></a>  # Temporary fix for issue: https://github.com/prometheus-community/helm-charts/issues/1867
-<a id="__codelineno-1-123" name="__codelineno-1-123" href="#__codelineno-1-123"></a>  # Note the "serviceMonitorSelectorNilUsesHelmValues: false" below also resolves the issue
-<a id="__codelineno-1-124" name="__codelineno-1-124" href="#__codelineno-1-124"></a>  serviceMonitor:
-<a id="__codelineno-1-125" name="__codelineno-1-125" href="#__codelineno-1-125"></a>    labels:
-<a id="__codelineno-1-126" name="__codelineno-1-126" href="#__codelineno-1-126"></a>      release: kube-prometheus-stack-amp
-<a id="__codelineno-1-127" name="__codelineno-1-127" href="#__codelineno-1-127"></a>  adminPassword: &lt;your-password&gt;
-<a id="__codelineno-1-128" name="__codelineno-1-128" href="#__codelineno-1-128"></a>  grafana.ini:
-<a id="__codelineno-1-129" name="__codelineno-1-129" href="#__codelineno-1-129"></a>    auth:
-<a id="__codelineno-1-130" name="__codelineno-1-130" href="#__codelineno-1-130"></a>      sigv4_auth_enabled: true
-<a id="__codelineno-1-131" name="__codelineno-1-131" href="#__codelineno-1-131"></a>kubeControllerManager:
-<a id="__codelineno-1-132" name="__codelineno-1-132" href="#__codelineno-1-132"></a>  enabled: false
-<a id="__codelineno-1-133" name="__codelineno-1-133" href="#__codelineno-1-133"></a>kubeEtcd:
-<a id="__codelineno-1-134" name="__codelineno-1-134" href="#__codelineno-1-134"></a>  enabled: false
-<a id="__codelineno-1-135" name="__codelineno-1-135" href="#__codelineno-1-135"></a>kubeScheduler:
-<a id="__codelineno-1-136" name="__codelineno-1-136" href="#__codelineno-1-136"></a>  enabled: false
-<a id="__codelineno-1-137" name="__codelineno-1-137" href="#__codelineno-1-137"></a>kube-state-metrics:
-<a id="__codelineno-1-138" name="__codelineno-1-138" href="#__codelineno-1-138"></a>  fullnameOverride: kube-state-metrics
-<a id="__codelineno-1-139" name="__codelineno-1-139" href="#__codelineno-1-139"></a>prometheus-node-exporter:
-<a id="__codelineno-1-140" name="__codelineno-1-140" href="#__codelineno-1-140"></a>  fullnameOverride: node-exporter
-<a id="__codelineno-1-141" name="__codelineno-1-141" href="#__codelineno-1-141"></a>prometheusOperator:
-<a id="__codelineno-1-142" name="__codelineno-1-142" href="#__codelineno-1-142"></a>  image:
-<a id="__codelineno-1-143" name="__codelineno-1-143" href="#__codelineno-1-143"></a>    tag: v0.95.2
-<a id="__codelineno-1-144" name="__codelineno-1-144" href="#__codelineno-1-144"></a>prometheus:
-<a id="__codelineno-1-145" name="__codelineno-1-145" href="#__codelineno-1-145"></a>  serviceAccount:
-<a id="__codelineno-1-146" name="__codelineno-1-146" href="#__codelineno-1-146"></a>    name: prometheus-prometheus
-<a id="__codelineno-1-147" name="__codelineno-1-147" href="#__codelineno-1-147"></a>    annotations:
-<a id="__codelineno-1-148" name="__codelineno-1-148" href="#__codelineno-1-148"></a>      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
-<a id="__codelineno-1-149" name="__codelineno-1-149" href="#__codelineno-1-149"></a>  prometheusSpec:
-<a id="__codelineno-1-150" name="__codelineno-1-150" href="#__codelineno-1-150"></a>    # selects ServiceMonitors without the "release: kube-prometheus-stack-amp" label
-<a id="__codelineno-1-151" name="__codelineno-1-151" href="#__codelineno-1-151"></a>    serviceMonitorSelectorNilUsesHelmValues: false
-<a id="__codelineno-1-152" name="__codelineno-1-152" href="#__codelineno-1-152"></a>    remoteWrite:
-<a id="__codelineno-1-153" name="__codelineno-1-153" href="#__codelineno-1-153"></a>    - url: &lt;-amp_endpoint_url_will_go_here-&gt;api/v1/remote_write
-<a id="__codelineno-1-154" name="__codelineno-1-154" href="#__codelineno-1-154"></a>      sigv4:
-<a id="__codelineno-1-155" name="__codelineno-1-155" href="#__codelineno-1-155"></a>        region: us-east-2
-<a id="__codelineno-1-156" name="__codelineno-1-156" href="#__codelineno-1-156"></a>      queueConfig:
-<a id="__codelineno-1-157" name="__codelineno-1-157" href="#__codelineno-1-157"></a>        maxSamplesPerSend: 1000
-<a id="__codelineno-1-158" name="__codelineno-1-158" href="#__codelineno-1-158"></a>        maxShards: 200
-<a id="__codelineno-1-159" name="__codelineno-1-159" href="#__codelineno-1-159"></a>        capacity: 2500
-<a id="__codelineno-1-160" name="__codelineno-1-160" href="#__codelineno-1-160"></a>    remoteWriteDashboards: true
-<a id="__codelineno-1-161" name="__codelineno-1-161" href="#__codelineno-1-161"></a>cleanPrometheusOperatorObjectNames: true
-<a id="__codelineno-1-162" name="__codelineno-1-162" href="#__codelineno-1-162"></a>
-<a id="__codelineno-1-163" name="__codelineno-1-163" href="#__codelineno-1-163"></a>Helm Installer Post Render Kustomize Dry Run:
-<a id="__codelineno-1-164" name="__codelineno-1-164" href="#__codelineno-1-164"></a>---
-<a id="__codelineno-1-165" name="__codelineno-1-165" href="#__codelineno-1-165"></a>resources:
-<a id="__codelineno-1-166" name="__codelineno-1-166" href="#__codelineno-1-166"></a>- manifest.yaml
-<a id="__codelineno-1-167" name="__codelineno-1-167" href="#__codelineno-1-167"></a>patches:
-<a id="__codelineno-1-168" name="__codelineno-1-168" href="#__codelineno-1-168"></a># Delete the AlertManager dashboard as it's disabled
-<a id="__codelineno-1-169" name="__codelineno-1-169" href="#__codelineno-1-169"></a>- patch: |-
-<a id="__codelineno-1-170" name="__codelineno-1-170" href="#__codelineno-1-170"></a>    $patch: delete
-<a id="__codelineno-1-171" name="__codelineno-1-171" href="#__codelineno-1-171"></a>    apiVersion: v1
-<a id="__codelineno-1-172" name="__codelineno-1-172" href="#__codelineno-1-172"></a>    kind: ConfigMap
-<a id="__codelineno-1-173" name="__codelineno-1-173" href="#__codelineno-1-173"></a>    metadata:
-<a id="__codelineno-1-174" name="__codelineno-1-174" href="#__codelineno-1-174"></a>      name: needed-but-not-used
-<a id="__codelineno-1-175" name="__codelineno-1-175" href="#__codelineno-1-175"></a>  target:
-<a id="__codelineno-1-176" name="__codelineno-1-176" href="#__codelineno-1-176"></a>    name: ".*alertmanager-overview$"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt; --dry-run
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: prometheus-amp-irsa
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>Eksctl Resource Manager Dry Run:
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>eksctl create iamserviceaccount -f - --approve
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>---
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>apiVersion: eksctl.io/v1alpha5
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>kind: ClusterConfig
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>metadata:
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  name: blue
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  region: us-east-2
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  tags:
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>iam:
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  withOIDC: true
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  serviceAccounts:
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  - metadata:
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>      name: prometheus-prometheus
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>      namespace: monitoring
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    roleOnly: true
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    attachPolicy:
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>      Version: "2012-10-17"
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>      Statement:
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>      - Effect: Allow
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        Action:
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>        - aps:RemoteWrite
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>        - aps:GetSeries
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>        - aps:GetLabels
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>        - aps:GetMetricMetadata
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>        Resource: "*"
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>Creating dependency: grafana-amp-irsa
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>Eksctl Resource Manager Dry Run:
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>eksctl create iamserviceaccount -f - --approve
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>---
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>apiVersion: eksctl.io/v1alpha5
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>kind: ClusterConfig
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>metadata:
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>  name: blue
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a>  region: us-east-2
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a>  tags:
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>    eksdemo.io/version: 0.24.0
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>iam:
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a>  withOIDC: true
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>  serviceAccounts:
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>  - metadata:
+<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>      name: prometheus-grafana
+<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>      namespace: monitoring
+<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>    roleName: eksdemo.us-east-2.blue.monitoring.prometheus-grafana
+<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>    roleOnly: true
+<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>    attachPolicyARNs:
+<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>    - arn:aws:iam::aws:policy/AmazonPrometheusQueryAccess
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>Creating dependency: amazon-managed-prometheus-workspace
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>AMP Resource Manager Dry Run:
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>Amazon Managed Service for Prometheus API Call "CreateWorkspace" with request parameters:
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>alias: "blue-kube-prometheus"
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a>
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a>Helm Installer Dry Run:
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>+---------------------+----------------------------------------------------+
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>| Application Version | v0.95.2                                            |
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a>| Chart Version       | 96.2.1                                             |
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a>| Chart Repository    | https://prometheus-community.github.io/helm-charts |
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a>| Chart Name          | kube-prometheus-stack                              |
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a>| Release Name        | kube-prometheus-stack-amp                          |
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a>| Namespace           | monitoring                                         |
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a>| Wait                | false                                              |
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a>+---------------------+----------------------------------------------------+
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a>Set Values: []
+<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a>Values File:
+<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a>---
+<a id="__codelineno-2-79" name="__codelineno-2-79" href="#__codelineno-2-79"></a>fullnameOverride: prometheus
+<a id="__codelineno-2-80" name="__codelineno-2-80" href="#__codelineno-2-80"></a>defaultRules:
+<a id="__codelineno-2-81" name="__codelineno-2-81" href="#__codelineno-2-81"></a>  rules:
+<a id="__codelineno-2-82" name="__codelineno-2-82" href="#__codelineno-2-82"></a>    alertmanager: false
+<a id="__codelineno-2-83" name="__codelineno-2-83" href="#__codelineno-2-83"></a>alertmanager:
+<a id="__codelineno-2-84" name="__codelineno-2-84" href="#__codelineno-2-84"></a>  enabled: false
+<a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>grafana:
+<a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a>  fullnameOverride: grafana
+<a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a>  serviceAccount:
+<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>    name: prometheus-grafana
+<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>    annotations:
+<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-grafana
+<a id="__codelineno-2-91" name="__codelineno-2-91" href="#__codelineno-2-91"></a>  ingress:
+<a id="__codelineno-2-92" name="__codelineno-2-92" href="#__codelineno-2-92"></a>    enabled: true
+<a id="__codelineno-2-93" name="__codelineno-2-93" href="#__codelineno-2-93"></a>    ingressClassName: alb
+<a id="__codelineno-2-94" name="__codelineno-2-94" href="#__codelineno-2-94"></a>    annotations:
+<a id="__codelineno-2-95" name="__codelineno-2-95" href="#__codelineno-2-95"></a>      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS":443}]'
+<a id="__codelineno-2-96" name="__codelineno-2-96" href="#__codelineno-2-96"></a>      alb.ingress.kubernetes.io/scheme: internet-facing
+<a id="__codelineno-2-97" name="__codelineno-2-97" href="#__codelineno-2-97"></a>      alb.ingress.kubernetes.io/ssl-redirect: '443'
+<a id="__codelineno-2-98" name="__codelineno-2-98" href="#__codelineno-2-98"></a>      alb.ingress.kubernetes.io/target-type: ip
+<a id="__codelineno-2-99" name="__codelineno-2-99" href="#__codelineno-2-99"></a>    hosts:
+<a id="__codelineno-2-100" name="__codelineno-2-100" href="#__codelineno-2-100"></a>    - kprom.example.com
+<a id="__codelineno-2-101" name="__codelineno-2-101" href="#__codelineno-2-101"></a>    tls:
+<a id="__codelineno-2-102" name="__codelineno-2-102" href="#__codelineno-2-102"></a>    - hosts:
+<a id="__codelineno-2-103" name="__codelineno-2-103" href="#__codelineno-2-103"></a>      - kprom.example.com
+<a id="__codelineno-2-104" name="__codelineno-2-104" href="#__codelineno-2-104"></a>  sidecar:
+<a id="__codelineno-2-105" name="__codelineno-2-105" href="#__codelineno-2-105"></a>    datasources:
+<a id="__codelineno-2-106" name="__codelineno-2-106" href="#__codelineno-2-106"></a>      defaultDatasourceEnabled: false
+<a id="__codelineno-2-107" name="__codelineno-2-107" href="#__codelineno-2-107"></a>  additionalDataSources:
+<a id="__codelineno-2-108" name="__codelineno-2-108" href="#__codelineno-2-108"></a>  - name: Amazon Managed Service for Prometheus
+<a id="__codelineno-2-109" name="__codelineno-2-109" href="#__codelineno-2-109"></a>    type: prometheus
+<a id="__codelineno-2-110" name="__codelineno-2-110" href="#__codelineno-2-110"></a>    url: &lt;-amp_endpoint_url_will_go_here-&gt;
+<a id="__codelineno-2-111" name="__codelineno-2-111" href="#__codelineno-2-111"></a>    access: proxy
+<a id="__codelineno-2-112" name="__codelineno-2-112" href="#__codelineno-2-112"></a>    isDefault: true
+<a id="__codelineno-2-113" name="__codelineno-2-113" href="#__codelineno-2-113"></a>    jsonData:
+<a id="__codelineno-2-114" name="__codelineno-2-114" href="#__codelineno-2-114"></a>      sigV4Auth: true
+<a id="__codelineno-2-115" name="__codelineno-2-115" href="#__codelineno-2-115"></a>      sigV4AuthType: default
+<a id="__codelineno-2-116" name="__codelineno-2-116" href="#__codelineno-2-116"></a>      sigV4Region: us-east-2
+<a id="__codelineno-2-117" name="__codelineno-2-117" href="#__codelineno-2-117"></a>    timeInterval: 30s
+<a id="__codelineno-2-118" name="__codelineno-2-118" href="#__codelineno-2-118"></a>  service:
+<a id="__codelineno-2-119" name="__codelineno-2-119" href="#__codelineno-2-119"></a>    annotations:
+<a id="__codelineno-2-120" name="__codelineno-2-120" href="#__codelineno-2-120"></a>      {}
+<a id="__codelineno-2-121" name="__codelineno-2-121" href="#__codelineno-2-121"></a>    type: ClusterIP
+<a id="__codelineno-2-122" name="__codelineno-2-122" href="#__codelineno-2-122"></a>  # Temporary fix for issue: https://github.com/prometheus-community/helm-charts/issues/1867
+<a id="__codelineno-2-123" name="__codelineno-2-123" href="#__codelineno-2-123"></a>  # Note the "serviceMonitorSelectorNilUsesHelmValues: false" below also resolves the issue
+<a id="__codelineno-2-124" name="__codelineno-2-124" href="#__codelineno-2-124"></a>  serviceMonitor:
+<a id="__codelineno-2-125" name="__codelineno-2-125" href="#__codelineno-2-125"></a>    labels:
+<a id="__codelineno-2-126" name="__codelineno-2-126" href="#__codelineno-2-126"></a>      release: kube-prometheus-stack-amp
+<a id="__codelineno-2-127" name="__codelineno-2-127" href="#__codelineno-2-127"></a>  adminPassword: &lt;your-password&gt;
+<a id="__codelineno-2-128" name="__codelineno-2-128" href="#__codelineno-2-128"></a>  grafana.ini:
+<a id="__codelineno-2-129" name="__codelineno-2-129" href="#__codelineno-2-129"></a>    auth:
+<a id="__codelineno-2-130" name="__codelineno-2-130" href="#__codelineno-2-130"></a>      sigv4_auth_enabled: true
+<a id="__codelineno-2-131" name="__codelineno-2-131" href="#__codelineno-2-131"></a>kubeControllerManager:
+<a id="__codelineno-2-132" name="__codelineno-2-132" href="#__codelineno-2-132"></a>  enabled: false
+<a id="__codelineno-2-133" name="__codelineno-2-133" href="#__codelineno-2-133"></a>kubeEtcd:
+<a id="__codelineno-2-134" name="__codelineno-2-134" href="#__codelineno-2-134"></a>  enabled: false
+<a id="__codelineno-2-135" name="__codelineno-2-135" href="#__codelineno-2-135"></a>kubeScheduler:
+<a id="__codelineno-2-136" name="__codelineno-2-136" href="#__codelineno-2-136"></a>  enabled: false
+<a id="__codelineno-2-137" name="__codelineno-2-137" href="#__codelineno-2-137"></a>kube-state-metrics:
+<a id="__codelineno-2-138" name="__codelineno-2-138" href="#__codelineno-2-138"></a>  fullnameOverride: kube-state-metrics
+<a id="__codelineno-2-139" name="__codelineno-2-139" href="#__codelineno-2-139"></a>prometheus-node-exporter:
+<a id="__codelineno-2-140" name="__codelineno-2-140" href="#__codelineno-2-140"></a>  fullnameOverride: node-exporter
+<a id="__codelineno-2-141" name="__codelineno-2-141" href="#__codelineno-2-141"></a>prometheusOperator:
+<a id="__codelineno-2-142" name="__codelineno-2-142" href="#__codelineno-2-142"></a>  image:
+<a id="__codelineno-2-143" name="__codelineno-2-143" href="#__codelineno-2-143"></a>    tag: v0.95.2
+<a id="__codelineno-2-144" name="__codelineno-2-144" href="#__codelineno-2-144"></a>prometheus:
+<a id="__codelineno-2-145" name="__codelineno-2-145" href="#__codelineno-2-145"></a>  serviceAccount:
+<a id="__codelineno-2-146" name="__codelineno-2-146" href="#__codelineno-2-146"></a>    name: prometheus-prometheus
+<a id="__codelineno-2-147" name="__codelineno-2-147" href="#__codelineno-2-147"></a>    annotations:
+<a id="__codelineno-2-148" name="__codelineno-2-148" href="#__codelineno-2-148"></a>      eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eksdemo.us-east-2.blue.monitoring.prometheus-prometheus
+<a id="__codelineno-2-149" name="__codelineno-2-149" href="#__codelineno-2-149"></a>  prometheusSpec:
+<a id="__codelineno-2-150" name="__codelineno-2-150" href="#__codelineno-2-150"></a>    # selects ServiceMonitors without the "release: kube-prometheus-stack-amp" label
+<a id="__codelineno-2-151" name="__codelineno-2-151" href="#__codelineno-2-151"></a>    serviceMonitorSelectorNilUsesHelmValues: false
+<a id="__codelineno-2-152" name="__codelineno-2-152" href="#__codelineno-2-152"></a>    remoteWrite:
+<a id="__codelineno-2-153" name="__codelineno-2-153" href="#__codelineno-2-153"></a>    - url: &lt;-amp_endpoint_url_will_go_here-&gt;api/v1/remote_write
+<a id="__codelineno-2-154" name="__codelineno-2-154" href="#__codelineno-2-154"></a>      sigv4:
+<a id="__codelineno-2-155" name="__codelineno-2-155" href="#__codelineno-2-155"></a>        region: us-east-2
+<a id="__codelineno-2-156" name="__codelineno-2-156" href="#__codelineno-2-156"></a>      queueConfig:
+<a id="__codelineno-2-157" name="__codelineno-2-157" href="#__codelineno-2-157"></a>        maxSamplesPerSend: 1000
+<a id="__codelineno-2-158" name="__codelineno-2-158" href="#__codelineno-2-158"></a>        maxShards: 200
+<a id="__codelineno-2-159" name="__codelineno-2-159" href="#__codelineno-2-159"></a>        capacity: 2500
+<a id="__codelineno-2-160" name="__codelineno-2-160" href="#__codelineno-2-160"></a>    remoteWriteDashboards: true
+<a id="__codelineno-2-161" name="__codelineno-2-161" href="#__codelineno-2-161"></a>cleanPrometheusOperatorObjectNames: true
+<a id="__codelineno-2-162" name="__codelineno-2-162" href="#__codelineno-2-162"></a>
+<a id="__codelineno-2-163" name="__codelineno-2-163" href="#__codelineno-2-163"></a>Helm Installer Post Render Kustomize Dry Run:
+<a id="__codelineno-2-164" name="__codelineno-2-164" href="#__codelineno-2-164"></a>---
+<a id="__codelineno-2-165" name="__codelineno-2-165" href="#__codelineno-2-165"></a>resources:
+<a id="__codelineno-2-166" name="__codelineno-2-166" href="#__codelineno-2-166"></a>- manifest.yaml
+<a id="__codelineno-2-167" name="__codelineno-2-167" href="#__codelineno-2-167"></a>patches:
+<a id="__codelineno-2-168" name="__codelineno-2-168" href="#__codelineno-2-168"></a># Delete the AlertManager dashboard as it's disabled
+<a id="__codelineno-2-169" name="__codelineno-2-169" href="#__codelineno-2-169"></a>- patch: |-
+<a id="__codelineno-2-170" name="__codelineno-2-170" href="#__codelineno-2-170"></a>    $patch: delete
+<a id="__codelineno-2-171" name="__codelineno-2-171" href="#__codelineno-2-171"></a>    apiVersion: v1
+<a id="__codelineno-2-172" name="__codelineno-2-172" href="#__codelineno-2-172"></a>    kind: ConfigMap
+<a id="__codelineno-2-173" name="__codelineno-2-173" href="#__codelineno-2-173"></a>    metadata:
+<a id="__codelineno-2-174" name="__codelineno-2-174" href="#__codelineno-2-174"></a>      name: needed-but-not-used
+<a id="__codelineno-2-175" name="__codelineno-2-175" href="#__codelineno-2-175"></a>  target:
+<a id="__codelineno-2-176" name="__codelineno-2-176" href="#__codelineno-2-176"></a>    name: ".*alertmanager-overview$"
 </code></pre></div>
 <p>In the <code>--dry-run</code> output above, you will notice a placeholder:</p>
 <ul>
@@ -2798,30 +2836,30 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
 <li>Replace <code>&lt;example.com&gt;</code> with your Route 53 hosted zone</li>
 <li>Replace <code>&lt;your-password&gt;</code> with a secure password</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt;
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Creating dependency: prometheus-amp-irsa
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2026-12-16 10:06:15 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>2026-12-16 10:06:15 [ℹ]  1 iamserviceaccount (monitoring/prometheus-prometheus) was included (based on the include/exclude rules)
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>2026-12-16 10:06:15 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>2026-12-16 10:06:15 [ℹ]  1 task: { create IAM role for serviceaccount "monitoring/prometheus-prometheus" }
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>2026-12-16 10:06:15 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>2026-12-16 10:06:15 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>2026-12-16 10:06:15 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>2026-12-16 10:06:46 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>2026-12-16 10:07:28 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Creating dependency: grafana-amp-irsa
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>&lt;snip&gt;
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=kube-prometheus-stack-amp" -oname)
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  kubectl --namespace monitoring port-forward $POD_NAME 3000
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>Get your grafana admin user password by running:
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create &amp; configure Alertmanager and Prometheus instances using the Operator.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo install kube-prometheus-stack-amp -c &lt;cluster-name&gt; --ingress-host kprom.&lt;example.com&gt; --grafana-pass &lt;your-password&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Creating 3 dependencies for kube-prometheus-stack-amp
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Creating dependency: prometheus-amp-irsa
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2026-12-16 10:06:15 [ℹ]  5 existing iamserviceaccount(s) (awslb/aws-load-balancer-controller,cert-manager/cert-manager,external-dns/external-dns,karpenter/karpenter,kube-system/ebs-csi-controller-sa) will be excluded
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2026-12-16 10:06:15 [ℹ]  1 iamserviceaccount (monitoring/prometheus-prometheus) was included (based on the include/exclude rules)
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2026-12-16 10:06:15 [!]  serviceaccounts that exist in Kubernetes will be excluded, use --override-existing-serviceaccounts to override
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>2026-12-16 10:06:15 [ℹ]  1 task: { create IAM role for serviceaccount "monitoring/prometheus-prometheus" }
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>2026-12-16 10:06:15 [ℹ]  building iamserviceaccount stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>2026-12-16 10:06:15 [ℹ]  deploying stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>2026-12-16 10:06:15 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>2026-12-16 10:06:46 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>2026-12-16 10:07:28 [ℹ]  waiting for CloudFormation stack "eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus"
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>Creating dependency: grafana-amp-irsa
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>&lt;snip&gt;
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=kube-prometheus-stack-amp" -oname)
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  kubectl --namespace monitoring port-forward $POD_NAME 3000
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>Get your grafana admin user password by running:
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>  kubectl get secret --namespace monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath="{.items[0].data.admin-password}" | base64 --decode ; echo
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create &amp; configure Alertmanager and Prometheus instances using the Operator.
 </code></pre></div>
 <p>Open your web browser and enter <code>https://kprom.&lt;example.com&gt;</code> (<strong>replace <code>&lt;example.com&gt;</code> with your Hosted Zone</strong>) to load Grafana. When asked to sign-in, enter <code>admin</code> for username and the password you used with the <code>--grafana-pass</code> flag for password. </p>
 <p><img alt="Kube Prometheus Dashboard" src="../images/kube-prometheus.png" title="Kube Prometheus Dashboard" /></p>
@@ -2833,68 +2871,68 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
 <li>Grafana IAM Role (IRSA)</li>
 </ul>
 <p>Use the <code>eksdemo get iam-role</code> command and the <code>--search</code> flag to find the roles.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>» eksdemo get iam-role --search prometheus
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>+-----------+---------------------------------------------------------+
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>|    Age    |                          Role                           |
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>+-----------+---------------------------------------------------------+
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>| 2 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-grafana    |
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| 3 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-prometheus |
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+-----------+---------------------------------------------------------+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get iam-role --search prometheus
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+-----------+---------------------------------------------------------+
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|    Age    |                          Role                           |
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+-----------+---------------------------------------------------------+
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| 2 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-grafana    |
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>| 3 minutes | eksdemo.us-east-2.blue.monitoring.prometheus-prometheus |
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>+-----------+---------------------------------------------------------+
 </code></pre></div>
 <p><code>eksdemo</code> uses a specific naming convention for IRSA roles: <code>eksdemo.&lt;region&gt;.&lt;cluster-name&gt;.&lt;namespace&gt;.&lt;serviceaccount-name&gt;</code>. Replace <code>&lt;region&gt;</code> with the Region of your cluster, for example <code>us-east-2</code>. To view the permissions assigned to the role, use the <code>eksdemo get iam-policy</code> command and the <code>--role</code> command which lists only the policies assigned to the role. </p>
 <p>Let's view the Prometheus Server IAM Role. Replace <code>us-east-2</code> with your Region and <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.monitoring.prometheus-prometheus
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+------------------------------------------------------------------------------+--------+-------------+
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>|                                     Name                                     |  Type  | Description |
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>+------------------------------------------------------------------------------+--------+-------------+
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus-Policy1 | Inline |             |
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+------------------------------------------------------------------------------+--------+-------------+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.monitoring.prometheus-prometheus
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+------------------------------------------------------------------------------+--------+-------------+
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>|                                     Name                                     |  Type  | Description |
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>+------------------------------------------------------------------------------+--------+-------------+
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus-Policy1 | Inline |             |
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>+------------------------------------------------------------------------------+--------+-------------+
 </code></pre></div>
 <p>To view the details of the policy, including the policy document, you can use the <code>--output</code> flag or <code>-o</code> shorthand flag to output the raw AWS API responses in either JSON or YAML. In the example we'll use YAML.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.monitoring.prometheus-prometheus -o yaml
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>InlinePolicies:
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>- Name: eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus-Policy1
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  PolicyDocument: |-
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    {
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        "Version": "2012-10-17",
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        "Statement": [
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>            {
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>                "Action": [
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>                    "aps:RemoteWrite",
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>                    "aps:GetSeries",
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>                    "aps:GetLabels",
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>                    "aps:GetMetricMetadata"
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>                ],
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>                "Resource": "*",
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>                "Effect": "Allow"
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>            }
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>        ]
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    }
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>ManagedPolicies: []
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>» eksdemo get iam-policy --role eksdemo.us-east-2.&lt;cluster-name&gt;.monitoring.prometheus-prometheus -o yaml
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>InlinePolicies:
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>- Name: eksctl-blue-addon-iamserviceaccount-monitoring-prometheus-prometheus-Policy1
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  PolicyDocument: |-
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    {
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        "Version": "2012-10-17",
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        "Statement": [
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>            {
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>                "Action": [
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>                    "aps:RemoteWrite",
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>                    "aps:GetSeries",
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>                    "aps:GetLabels",
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>                    "aps:GetMetricMetadata"
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>                ],
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>                "Resource": "*",
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>                "Effect": "Allow"
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>            }
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>        ]
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>    }
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>ManagedPolicies: []
 </code></pre></div>
 <p>You can run the same commands to view the Grafana IAM role details.</p>
 <h2 id="optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace">(Optional) Inspect Kube Prometheus Stack Amazon Managed Prometheus Workspace<a class="headerlink" href="#optional-inspect-kube-prometheus-stack-amazon-managed-prometheus-workspace" title="Permanent link">&para;</a></h2>
 <p>The Kube Prometheus Stack install creates an Amazon Managed Prometheus (AMP) workspace to store the Kubernetes cluster performance metrics. Use the <code>eksdemo get amp-workspace</code> command to inspect the AMP workspace that was created.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>» eksdemo get amp-workspace
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>+----------+--------+----------------------+-----------------------------------------+
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>|   Age    | Status |        Alias         |              Workspace Id               |
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>+----------+--------+----------------------+-----------------------------------------+
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>| 1 minute | ACTIVE | blue-kube-prometheus | ws-428e8acd-f4e8-4a64-a329-830414c60d35 |
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>+----------+--------+----------------------+-----------------------------------------+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» eksdemo get amp-workspace
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>+----------+--------+----------------------+-----------------------------------------+
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>|   Age    | Status |        Alias         |              Workspace Id               |
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>+----------+--------+----------------------+-----------------------------------------+
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>| 1 minute | ACTIVE | blue-kube-prometheus | ws-428e8acd-f4e8-4a64-a329-830414c60d35 |
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>+----------+--------+----------------------+-----------------------------------------+
 </code></pre></div>
 <p>To view the raw output of the AWS API response use the <code>-o yaml</code> output option. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» eksdemo get amp-workspace &lt;cluster-name&gt;-kube-prometheus -o yaml
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>- Workspace:
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    Alias: blue-kube-prometheus
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    Arn: arn:aws:aps:us-east-2:123456789012:workspace/ws-428e8acd-f4e8-4a64-a329-830414c60d35
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    CreatedAt: "2026-12-16T13:08:05.879Z"
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    KmsKeyArn: null
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    PrometheusEndpoint: https://aps-workspaces.us-east-2.amazonaws.com/workspaces/ws-428e8acd-f4e8-4a64-a329-830414c60d35/
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    Status:
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>      StatusCode: ACTIVE
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    Tags: {}
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    WorkspaceId: ws-428e8acd-f4e8-4a64-a329-830414c60d35
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  WorkspaceLogging: null
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>» eksdemo get amp-workspace &lt;cluster-name&gt;-kube-prometheus -o yaml
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>- Workspace:
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    Alias: blue-kube-prometheus
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    Arn: arn:aws:aps:us-east-2:123456789012:workspace/ws-428e8acd-f4e8-4a64-a329-830414c60d35
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    CreatedAt: "2026-12-16T13:08:05.879Z"
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    KmsKeyArn: null
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    PrometheusEndpoint: https://aps-workspaces.us-east-2.amazonaws.com/workspaces/ws-428e8acd-f4e8-4a64-a329-830414c60d35/
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    Status:
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>      StatusCode: ACTIVE
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    Tags: {}
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    WorkspaceId: ws-428e8acd-f4e8-4a64-a329-830414c60d35
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>  WorkspaceLogging: null
 </code></pre></div>
 <h2 id="optional-alternate-installation-options">(Optional) Alternate Installation Options<a class="headerlink" href="#optional-alternate-installation-options" title="Permanent link">&para;</a></h2>
 <p><code>eksdemo</code> makes it easy to make changes to the Kube Prometheus Stack install with 2 different application installs and different command line flags. The following are just a few examples of different install options:</p>
@@ -2927,11 +2965,11 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
 </li>
 </ul>
 <p>The command is <code>eksdemo install kube-prometheus-karpenter-dashboards -c &lt;cluster-name&gt;</code>. Replace <code>&lt;cluster-name&gt;</code> with the name of your EKS cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>» eksdemo install kube-prometheus-karpenter-dashboards -c blue
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Helm installing...
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>2026/12/16 10:10:05 creating 1 resource(s)
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>2026/12/16 10:10:06 creating 3 resource(s)
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>Using chart version "n/a", installed "kube-prometheus-karpenter-dashboards" version "n/a" in namespace "monitoring"
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» eksdemo install kube-prometheus-karpenter-dashboards -c blue
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Helm installing...
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>2026/12/16 10:10:05 creating 1 resource(s)
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>2026/12/16 10:10:06 creating 3 resource(s)
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Using chart version "n/a", installed "kube-prometheus-karpenter-dashboards" version "n/a" in namespace "monitoring"
 </code></pre></div>
 <p><img alt="Karpenter Performance Dashboard" src="../images/karpenter-perf-dashboard.png" title="Karpenter Performance Dashboard" /></p>
 
@@ -2969,7 +3007,7 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../install-kubecost/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Kubecost">
+          <a href="../install-kubecost/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cost with Kubecost">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2979,7 +3017,7 @@ This will be replaced with the actual AMP Workspace Endpoint URL after the Works
                 Previous
               </span>
               <div class="md-ellipsis">
-                Kubecost
+                Cost with Kubecost
               </div>
             </div>
           </a>
