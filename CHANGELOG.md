@@ -3,6 +3,22 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.25.2
+
+Released on 2026-12-23. A machine joins a hybrid cluster with `nodeadm init` as is.
+
+### Fixed
+
+- `create cluster --hybrid-node-cidrs`: the role of the hybrid nodes gets `eks:ListAccessEntries` on the cluster,
+  in the inline policy `eksdemo-list-access-entries`. eksctl creates the role with `eks:DescribeCluster` only, and
+  `nodeadm init` stopped at `cluster-access-validation` unless it was told to skip that check. `delete cluster`
+  removes the policy before the role is deleted.
+
+### Changed
+
+- [docs/hybrid-nodes.md](docs/hybrid-nodes.md): what DNS from a Pod on a hybrid node needs when CoreDNS runs on
+  the nodes in AWS, with the two rules that a run needed.
+
 ## v0.25.1
 
 Released on 2026-12-23. What the validation of v0.25.0 had left out was run on Kubernetes 1.37: a machine that

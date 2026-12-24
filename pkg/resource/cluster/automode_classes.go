@@ -42,6 +42,12 @@ parameters:
 // PostCreate runs after `eksctl create cluster` returned. On an Auto Mode cluster it creates the IngressClass and
 // the StorageClass that the applications of the catalog expect.
 func (o *ClusterOptions) PostCreate() error {
+	if len(o.HybridNodeCIDRs) > 0 {
+		if err := o.allowHybridNodesToListAccessEntries(); err != nil {
+			return err
+		}
+	}
+
 	if !o.AutoMode {
 		return nil
 	}

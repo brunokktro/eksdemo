@@ -370,6 +370,10 @@ func (o *ClusterOptions) PreDelete() error {
 		return err
 	}
 
+	if err := removeHybridAccessPolicy(o.ClusterName); err != nil {
+		return err
+	}
+
 	cloudformationClient := aws.NewCloudformationClient()
 	stacks, err := cloudformation_stack.NewGetter(cloudformationClient).GetStacksByCluster(o.ClusterName, "")
 	if err != nil {

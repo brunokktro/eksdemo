@@ -189,6 +189,21 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods
+
+One hybrid cluster in us-east-2 on Kubernetes 1.37, created in 943 seconds with the binary of this version and
+deleted at the end.
+
+| What | Version | What was checked |
+|---|---|---|
+| `create cluster --hybrid-node-cidrs` | v0.25.2 | The role of the hybrid nodes had the inline policy `eksdemo-list-access-entries`: `eks:ListAccessEntries`, on this cluster only |
+| A machine joins | nodeadm for Kubernetes 1.37, Ubuntu 24.04, Cilium 1.20.6 | `nodeadm init` with no flag. The machine registered as a node 102 seconds after it started and was `Ready` 50 seconds after Cilium. With the role that eksctl creates, the same join had stopped at `cluster-access-validation` (the row of v0.25.1 below) |
+| DNS from a Pod on the hybrid node | CoreDNS on the node in AWS | No name resolved. After port 53, UDP and TCP, was opened to the node network in the security group of the cluster, `kubernetes.default.svc.cluster.local` resolved and an HTTPS request to the internet worked |
+| `delete cluster` | v0.25.2 | It removed the inline policy first. 742 seconds, and no stack, role, policy, VPC or log group was left |
+
+Mistake of a check, not of `eksdemo`: the HTTPS request was marked as failed because the client printed a note
+before the word the check waited for.
+
 ## Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store
 
 Three more clusters in us-east-2, all on Kubernetes 1.37, created with the binary of v0.25.0 and deleted at the

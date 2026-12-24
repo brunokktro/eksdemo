@@ -45,15 +45,15 @@ aws cloudformation describe-stacks --stack-name eksctl-hybrid-demo-cluster \
 4. On each machine, install `nodeadm`, create a Systems Manager hybrid activation for the role above and join the
    cluster. Follow [Connect hybrid nodes](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-join.html).
 
-   The role has `eks:DescribeCluster` and not `eks:ListAccessEntries`, so join with the flag that the
-   [user guide](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-creds.html) names for that case:
+   `nodeadm init` checks that the role has an access entry on the cluster, and for that it lists the access
+   entries. eksctl creates the role with `eks:DescribeCluster` only, so `eksdemo create cluster` adds the inline
+   policy `eksdemo-list-access-entries` to it: `eks:ListAccessEntries`, on this cluster only. `eksdemo delete
+   cluster` removes it before the role is deleted.
 
-   ```
-   nodeadm init -c file://nodeConfig.yaml --skip cluster-access-validation
-   ```
-
-   Without the flag, `nodeadm init` stops at `cluster-access-validation` with
-   `not authorized to perform: eks:ListAccessEntries`.
+   A cluster created with eksdemo v0.25.1 or earlier has no such policy. There, `nodeadm init` stops at
+   `cluster-access-validation` with `not authorized to perform: eks:ListAccessEntries`: join with
+   `nodeadm init -c file://nodeConfig.yaml --skip cluster-access-validation`, the flag that the
+   [user guide](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-creds.html) names for that case.
 
 5. Install a CNI for the hybrid nodes. The Amazon VPC CNI does not run on them; Cilium and Calico are supported.
    See [Configure a CNI for hybrid nodes](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-cni.html).
@@ -68,12 +68,25 @@ kubectl get nodes -L eks.amazonaws.com/compute-type
 Hybrid nodes report the compute type `hybrid`.
 
 In a run on Kubernetes 1.37, an Ubuntu 24.04 machine in a network of its own (10.80.0.0/16, reached from the VPC
-of the cluster) registered as a node 100 seconds after it started. It was `Ready` 38 seconds after Cilium 1.20.6
-was installed for the nodes of compute type `hybrid`, with the Pod network 10.85.0.0/16. A Pod ran on it with an
-address of that network, and `kubectl logs` and `kubectl exec` worked. `eksdemo get nodes` lists it with the type
-`hybrid`. The network of that run did not route the Pod network back to the VPC, and DNS from that Pod did not
-answer: route both remote networks, as the
-[networking prerequisites](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-networking.html) ask.
+of the cluster) joined with `nodeadm init` as is and registered as a node 102 seconds after it started. It was
+`Ready` 50 seconds after Cilium 1.20.6 was installed for the nodes of compute type `hybrid`, with the Pod network
+10.85.0.0/16. A Pod ran on it with an address of that network, and `kubectl logs` and `kubectl exec` worked.
+`eksdemo get nodes` lists the node with the type `hybrid`.
+
+**DNS from a Pod on a hybrid node.** CoreDNS runs on the nodes of the cluster in AWS, and the security group of
+the cluster lets the remote networks reach port 443 only. In that run the Pod on the hybrid node resolved no
+name, and did so right after port 53 (UDP and TCP) was opened to the node network:
+
+```
+aws ec2 authorize-security-group-ingress --group-id <cluster security group> --protocol udp --port 53 --cidr 10.80.0.0/16
+aws ec2 authorize-security-group-ingress --group-id <cluster security group> --protocol tcp --port 53 --cidr 10.80.0.0/16
+```
+
+`aws eks describe-cluster --name hybrid-demo --query cluster.resourcesVpcConfig.clusterSecurityGroupId` gives the
+group. The node network is enough when the CNI sends the traffic that leaves the node with the address of the
+node, which is what Cilium does by default. With the Pod network routed to the VPC, open it to that network as
+well. The [networking prerequisites](https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-networking.html)
+have the full list of ports.
 
 ## Clean up
 
