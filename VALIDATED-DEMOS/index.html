@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2667,6 +2678,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3392,6 +3414,42 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods">Validated on 2026-12-23, v0.25.2: a hybrid node joins with no flag, and DNS from its Pods<a class="headerlink" href="#validated-on-2026-12-23-v0252-a-hybrid-node-joins-with-no-flag-and-dns-from-its-pods" title="Permanent link">&para;</a></h2>
+<p>One hybrid cluster in us-east-2 on Kubernetes 1.37, created in 943 seconds with the binary of this version and
+deleted at the end.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create cluster --hybrid-node-cidrs</code></td>
+<td>v0.25.2</td>
+<td>The role of the hybrid nodes had the inline policy <code>eksdemo-list-access-entries</code>: <code>eks:ListAccessEntries</code>, on this cluster only</td>
+</tr>
+<tr>
+<td>A machine joins</td>
+<td>nodeadm for Kubernetes 1.37, Ubuntu 24.04, Cilium 1.20.6</td>
+<td><code>nodeadm init</code> with no flag. The machine registered as a node 102 seconds after it started and was <code>Ready</code> 50 seconds after Cilium. With the role that eksctl creates, the same join had stopped at <code>cluster-access-validation</code> (the row of v0.25.1 below)</td>
+</tr>
+<tr>
+<td>DNS from a Pod on the hybrid node</td>
+<td>CoreDNS on the node in AWS</td>
+<td>No name resolved. After port 53, UDP and TCP, was opened to the node network in the security group of the cluster, <code>kubernetes.default.svc.cluster.local</code> resolved and an HTTPS request to the internet worked</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>v0.25.2</td>
+<td>It removed the inline policy first. 742 seconds, and no stack, role, policy, VPC or log group was left</td>
+</tr>
+</tbody>
+</table>
+<p>Mistake of a check, not of <code>eksdemo</code>: the HTTPS request was marked as failed because the client printed a note
+before the word the check waited for.</p>
 <h2 id="validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store">Validated on 2026-12-23, v0.25.1: a hybrid node, kagent on Auto Mode and with an expired key, Ingress, secrets store<a class="headerlink" href="#validated-on-2026-12-23-v0251-a-hybrid-node-kagent-on-auto-mode-and-with-an-expired-key-ingress-secrets-store" title="Permanent link">&para;</a></h2>
 <p>Three more clusters in us-east-2, all on Kubernetes 1.37, created with the binary of v0.25.0 and deleted at the
 end: <code>eksdemo-n</code> (3 x <code>m5.xlarge</code>, 941 seconds), <code>eksdemo-a</code> (EKS Auto Mode, 822 seconds) and <code>eksdemo-h</code>

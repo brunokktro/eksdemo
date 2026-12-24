@@ -2528,12 +2528,14 @@ gateway and your network is yours to set up.</p>
 <li>On each machine, install <code>nodeadm</code>, create a Systems Manager hybrid activation for the role above and join the
    cluster. Follow <a href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-join.html">Connect hybrid nodes</a>.</li>
 </ol>
-<p>The role has <code>eks:DescribeCluster</code> and not <code>eks:ListAccessEntries</code>, so join with the flag that the
-   <a href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-creds.html">user guide</a> names for that case:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nodeadm init -c file://nodeConfig.yaml --skip cluster-access-validation
-</code></pre></div>
-<p>Without the flag, <code>nodeadm init</code> stops at <code>cluster-access-validation</code> with
-   <code>not authorized to perform: eks:ListAccessEntries</code>.</p>
+<p><code>nodeadm init</code> checks that the role has an access entry on the cluster, and for that it lists the access
+   entries. eksctl creates the role with <code>eks:DescribeCluster</code> only, so <code>eksdemo create cluster</code> adds the inline
+   policy <code>eksdemo-list-access-entries</code> to it: <code>eks:ListAccessEntries</code>, on this cluster only. <code>eksdemo delete
+   cluster</code> removes it before the role is deleted.</p>
+<p>A cluster created with eksdemo v0.25.1 or earlier has no such policy. There, <code>nodeadm init</code> stops at
+   <code>cluster-access-validation</code> with <code>not authorized to perform: eks:ListAccessEntries</code>: join with
+   <code>nodeadm init -c file://nodeConfig.yaml --skip cluster-access-validation</code>, the flag that the
+   <a href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-creds.html">user guide</a> names for that case.</p>
 <ol>
 <li>
 <p>Install a CNI for the hybrid nodes. The Amazon VPC CNI does not run on them; Cilium and Calico are supported.
@@ -2544,16 +2546,25 @@ gateway and your network is yours to set up.</p>
 <p>Check the nodes.</p>
 </li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubectl get nodes -L eks.amazonaws.com/compute-type
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>kubectl get nodes -L eks.amazonaws.com/compute-type
 </code></pre></div>
 <p>Hybrid nodes report the compute type <code>hybrid</code>.</p>
 <p>In a run on Kubernetes 1.37, an Ubuntu 24.04 machine in a network of its own (10.80.0.0/16, reached from the VPC
-of the cluster) registered as a node 100 seconds after it started. It was <code>Ready</code> 38 seconds after Cilium 1.20.6
-was installed for the nodes of compute type <code>hybrid</code>, with the Pod network 10.85.0.0/16. A Pod ran on it with an
-address of that network, and <code>kubectl logs</code> and <code>kubectl exec</code> worked. <code>eksdemo get nodes</code> lists it with the type
-<code>hybrid</code>. The network of that run did not route the Pod network back to the VPC, and DNS from that Pod did not
-answer: route both remote networks, as the
-<a href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-networking.html">networking prerequisites</a> ask.</p>
+of the cluster) joined with <code>nodeadm init</code> as is and registered as a node 102 seconds after it started. It was
+<code>Ready</code> 50 seconds after Cilium 1.20.6 was installed for the nodes of compute type <code>hybrid</code>, with the Pod network
+10.85.0.0/16. A Pod ran on it with an address of that network, and <code>kubectl logs</code> and <code>kubectl exec</code> worked.
+<code>eksdemo get nodes</code> lists the node with the type <code>hybrid</code>.</p>
+<p><strong>DNS from a Pod on a hybrid node.</strong> CoreDNS runs on the nodes of the cluster in AWS, and the security group of
+the cluster lets the remote networks reach port 443 only. In that run the Pod on the hybrid node resolved no
+name, and did so right after port 53 (UDP and TCP) was opened to the node network:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>aws ec2 authorize-security-group-ingress --group-id &lt;cluster security group&gt; --protocol udp --port 53 --cidr 10.80.0.0/16
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>aws ec2 authorize-security-group-ingress --group-id &lt;cluster security group&gt; --protocol tcp --port 53 --cidr 10.80.0.0/16
+</code></pre></div>
+<p><code>aws eks describe-cluster --name hybrid-demo --query cluster.resourcesVpcConfig.clusterSecurityGroupId</code> gives the
+group. The node network is enough when the CNI sends the traffic that leaves the node with the address of the
+node, which is what Cilium does by default. With the Pod network routed to the VPC, open it to that network as
+well. The <a href="https://docs.aws.amazon.com/eks/latest/userguide/hybrid-nodes-networking.html">networking prerequisites</a>
+have the full list of ports.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
 <p>Remove the machines from the cluster first, then:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>eksdemo delete cluster hybrid-demo
