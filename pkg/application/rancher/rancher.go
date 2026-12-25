@@ -114,45 +114,29 @@ func NewApp() *application.Application {
 	}
 }
 
-// rancherInstaller is the Helm installer plus a note at uninstall. Rancher installs other Helm releases, about
-// a hundred custom resource definitions and a dozen namespaces next to its own release, and the uninstall of
-// the chart removes only part of them.
+// rancherInstaller is the Helm installer plus, at uninstall, the removal of what the chart leaves. Rancher installs
+// other Helm releases, about a hundred custom resource definitions and a dozen namespaces next to its own release,
+// and the uninstall of the chart removes only part of them.
 type rancherInstaller struct {
 	installer.HelmInstaller
 }
 
-const leftAfterUninstall = `
-Rancher is removed. What the uninstall of its chart leaves in the cluster: the namespaces and the custom
-resource definitions that Rancher created (names with "cattle" and "fleet") and the Helm releases "fleet-crd"
-and "rancher-turtles". With Rancher 2.16.0 the uninstall also ends with the error "job rancher-post-delete
-failed": the job of the chart that removes those components fails on the Turtles one.
-
-To remove the rest, run the cleanup job that Rancher publishes, which takes about 7 minutes:
-  kubectl create -f https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-  kubectl -n kube-system wait job/cleanup-job --for=condition=complete --timeout=20m
-  kubectl delete -f https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-  kubectl delete namespace cattle-local-user-passwords cattle-ui-plugin-system
-Read https://github.com/rancher/rancher-cleanup first: the job deletes everything Rancher manages.
-For a demo cluster, "eksdemo delete cluster" removes it all.
-`
-
 // The job that the chart of Rancher runs after its release is deleted fails with Rancher 2.16.0, also with a
-// plain "helm uninstall". By then the release is gone, so the uninstall did what it is for: it ends without an
-// error, and says what happened. An uninstall that ends with an error stops whoever runs it in a sequence, such
-// as the cleanup of a demo, with the ingress controller and cert-manager still to remove.
+// plain "helm uninstall". By then the release is gone, so the uninstall goes on to the cleanup, and says what
+// happened.
 const postDeleteJobFailed = "job rancher-post-delete failed"
 
 func (i *rancherInstaller) Uninstall(options application.Options) error {
 	err := i.HelmInstaller.Uninstall(options)
-	fmt.Print(leftAfterUninstall)
-
-	if err != nil && strings.Contains(err.Error(), postDeleteJobFailed) {
+	switch {
+	case err != nil && strings.Contains(err.Error(), postDeleteJobFailed):
 		fmt.Printf("The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known "+
 			"for this version: %v\n", err)
-		return nil
+	case err != nil:
+		return err
 	}
 
-	return err
+	return removeLeftovers(options.KubeContext())
 }
 
 // What a dry run prints for the host name when the cluster has no load balancer to read it from.

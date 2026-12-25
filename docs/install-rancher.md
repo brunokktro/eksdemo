@@ -109,44 +109,38 @@ eksdemo uninstall rancher -c demo
 ```
 
 Rancher installs more than its own Helm release: other releases (Fleet, the webhook, Turtles), about a hundred
-custom resource definitions and a dozen namespaces. The uninstall removes Rancher and prints what it leaves.
+custom resource definitions and a dozen namespaces. The uninstall of its chart leaves most of that in the
+cluster, so the command does three things, and says each one:
 
-In the runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404) after
-about 70 seconds, and the job that the chart runs afterwards failed:
+1. It uninstalls the release of Rancher. The job that the chart runs afterwards fails in Rancher 2.16.0
+   (`job rancher-post-delete failed: BackoffLimitExceeded`). The command says so and goes on, because the release
+   is gone.
+2. It runs the [cleanup job](https://github.com/rancher/rancher-cleanup) that Rancher publishes, which deletes
+   the namespaces, the custom resource definitions, the webhooks and the other Helm releases. This is most of the
+   time of the uninstall, about 8 minutes.
+3. It deletes what that job leaves: the namespaces whose name starts with `cattle-`, and the cluster roles and
+   bindings of Rancher and of the Cluster API that Rancher installs.
 
-```
-The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known for this
-version: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
-	* job rancher-post-delete failed: BackoffLimitExceeded
-```
+cert-manager and the ingress controller are not touched.
 
-Since v0.27.0 the command says so and ends without an error, because the release is gone: before, it ended with
-that error, which stopped a script or an agent that was removing the ingress controller and cert-manager next.
+**On a cluster that is not a demo:** the cleanup job deletes everything Rancher manages in the cluster. Read
+[its page](https://github.com/rancher/rancher-cleanup) before you run the uninstall anywhere you want to keep
+something of Rancher.
 
-The job of the chart that removes the other components fails on the Turtles one. Left in the cluster: 16
-namespaces, 97 custom resource definitions and the Helm releases `fleet-crd` and `rancher-turtles`. The same
-happened with `helm uninstall` on a Rancher installed with `helm install`, so it comes from the chart of
-Rancher 2.16.0, not from `eksdemo`.
+What was measured on 2026-12-25, on a new cluster each time (`us-east-2`, Kubernetes 1.37, EKS Auto Mode, Rancher
+2.16.0), with the demo brought up and down through the [MCP server](mcp.md):
 
-Do not install Rancher again over what is left. In the run of 2026-12-24 a second install on the same cluster
-returned in 30 seconds and, 15 minutes later, still had `helm-operation` Pods in `Error` in the namespace
-`cattle-system`. Run the cleanup job below first, or use a new cluster.
+| | Left in the cluster after the uninstall |
+|---|---|
+| `eksdemo` v0.27.0, which uninstalled the chart only | 16 namespaces, 97 custom resource definitions, the Helm releases `fleet-crd` and `rancher-turtles`, 2 webhook configurations, 27 cluster roles |
+| The cleanup job of Rancher, run by hand after that (457 seconds) | 2 namespaces, 5 cluster roles and 9 cluster role bindings |
+| `eksdemo` v0.28.0 | Nothing: no namespace, custom resource definition, Helm release, webhook configuration, cluster role or binding of Rancher |
 
-To remove everything, Rancher publishes a [cleanup job](https://github.com/rancher/rancher-cleanup). Read its
-page first: it deletes everything Rancher manages in the cluster.
+With v0.28.0 the three uninstalls of the demo (Rancher, cert-manager and the ingress controller) took 612 seconds.
 
-```bash
-kubectl create -f https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-kubectl -n kube-system wait job/cleanup-job --for=condition=complete --timeout=20m
-kubectl delete -f https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-```
-
-In the run the job took a little over 7 minutes and removed every custom resource definition and Helm release
-of Rancher. It left two namespaces, which the command below removes. cert-manager and the ingress
-controller were not touched.
-
-```bash
-kubectl delete namespace cattle-local-user-passwords cattle-ui-plugin-system
-```
+A second install on the same cluster works after that. In the run, Rancher installed on the cluster that had been
+cleaned had its Pods ready 376 seconds after the command, answered `ping`, accepted the login and showed the
+cluster `local` as active. Before v0.28.0 a second install over what the chart left did not get ready: 15 minutes
+later it still had `helm-operation` Pods in `Error`.
 
 For a demo, deleting the cluster is simpler: `eksdemo delete cluster demo`.
