@@ -52,7 +52,10 @@ func NewApp() *application.Application {
 
 		Installer: &installer.WithCleanup{
 			Installer: &installer.HelmInstaller{
-				ChartName:     "opentelemetry-operator",
+				ChartName: "opentelemetry-operator",
+				// The install returns when the Pods are ready. The next step of a demo creates objects that the admission
+				// webhook of this application has to answer for, and a webhook with no Pod behind it refuses them.
+				Wait:          true,
 				ReleaseName:   "adot-operator",
 				RepositoryURL: "https://open-telemetry.github.io/opentelemetry-helm-charts",
 				ValuesTemplate: &template.TextTemplate{

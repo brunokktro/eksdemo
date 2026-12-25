@@ -38,7 +38,10 @@ func NewApp() *application.Application {
 		},
 
 		Installer: &installer.HelmInstaller{
-			ChartName:     "keda",
+			ChartName: "keda",
+			// The install returns when the Pods are ready. The next step of a demo creates objects that the admission
+			// webhook of this application has to answer for, and a webhook with no Pod behind it refuses them.
+			Wait:          true,
 			ReleaseName:   "autoscaling-keda",
 			RepositoryURL: "https://kedacore.github.io/charts",
 			ValuesTemplate: &template.TextTemplate{

@@ -22,7 +22,10 @@ func NewApp() *application.Application {
 		},
 
 		Installer: &installer.HelmInstaller{
-			ChartName:     "ingress-nginx",
+			ChartName: "ingress-nginx",
+			// The install returns when the Pods are ready. The next step of a demo creates objects that the admission
+			// webhook of this application has to answer for, and a webhook with no Pod behind it refuses them.
+			Wait:          true,
 			ReleaseName:   "ingress-nginx",
 			RepositoryURL: "https://kubernetes.github.io/ingress-nginx",
 			ValuesTemplate: &template.TextTemplate{
