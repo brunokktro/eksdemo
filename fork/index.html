@@ -1804,6 +1804,146 @@
   
   
     <li class="md-nav__item">
+      <a href="../chaos-mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chaos engineering with Chaos Mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../knative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions that scale to zero with Knative
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubescape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security posture with Kubescape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../longhorn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A volume that survives its node with Longhorn
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentelemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traces with no code change with OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2533,7 +2673,7 @@
 <tr>
 <td>AI agents</td>
 <td>no integration</td>
-<td><code>eksdemo mcp</code>: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with <code>--dry-run</code> and, when allowed, creates and installs (<a href="../mcp/">tutorial</a>)</td>
+<td><code>eksdemo mcp</code>: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with <code>--dry-run</code> and, when allowed, creates and installs. It also knows the demos of this page: it lists them, brings one or several up with your options, and brings them down (<a href="../mcp/#demos-one-or-several-as-they-are-or-changed">tutorial</a>)</td>
 </tr>
 <tr>
 <td>Real applications for a demo</td>
@@ -2599,6 +2739,11 @@
 <td>Security and service mesh demos</td>
 <td><code>falco</code>, <code>policy opa-gatekeeper</code>, <code>istio base</code> and <code>istio istiod</code> in the catalog, with no demo</td>
 <td><code>falco --ui</code> (alerts in a web UI, <a href="../falco/">tutorial</a>), <code>istio ambient</code> and <code>example-ambient</code> (a mesh with no sidecar, <a href="../istio-ambient/">tutorial</a>), guardrails with OPA Gatekeeper (<a href="../opa-gatekeeper/">tutorial</a>), <code>example-rollout --analysis</code> (a canary that Prometheus promotes or rolls back, <a href="../argo-rollouts/#let-the-metric-decide">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Tracing, chaos, posture, serverless and storage demos</td>
+<td><code>adot-operator</code> in the catalog, with no demo. The others are not in the catalog</td>
+<td><code>example-otel</code> (traces of two services with no change to their code, <a href="../opentelemetry/">tutorial</a>), <code>chaos-mesh</code> and <code>example-chaos</code> (a Pod killed on a schedule while a probe counts what the users see, <a href="../chaos-mesh/">tutorial</a>), <code>kubescape</code> (a workload scanned before and after it is hardened, <a href="../kubescape/">tutorial</a>), <code>knative-serving</code> and <code>example-knative</code> (a service that scales to zero, <a href="../knative/">tutorial</a>), <code>longhorn</code> and <code>example-longhorn</code> (a volume that survives the node of its Pod, <a href="../longhorn/">tutorial</a>)</td>
 </tr>
 <tr>
 <td>AI on the cluster</td>

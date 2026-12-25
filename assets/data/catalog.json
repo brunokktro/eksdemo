@@ -1,5 +1,5 @@
 {
- "release": "v0.26.0",
+ "release": "v0.27.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -579,6 +579,23 @@
    }
   },
   {
+   "id": "chaos-mesh",
+   "command": "eksdemo install chaos-mesh -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "chaos-mesh",
+   "desc": "Chaos engineering for Kubernetes: break things on purpose, as objects",
+   "category": "Security",
+   "chart": "2.8.10",
+   "version": "v2.8.10",
+   "options": [],
+   "tutorial": "chaos-mesh.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Controller and dashboard ready in 35 seconds. The dashboard answered 200 through `kubectl port-forward`"
+   }
+  },
+  {
    "id": "cilium",
    "command": "eksdemo install cilium -c <cluster>",
    "group": "",
@@ -837,6 +854,38 @@
    ],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-chaos",
+   "command": "eksdemo install example-chaos -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "chaos",
+   "desc": "A web application whose Pod is killed on a schedule, and a probe that counts what the users see",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [
+    {
+     "name": "interval",
+     "short": "",
+     "type": "string",
+     "desc": "how often one Pod of the web application is killed (default \"30s\")",
+     "default": "30s"
+    },
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of Pods of the web application (default 1)",
+     "default": "1"
+    }
+   ],
+   "tutorial": "chaos-mesh.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "One Pod killed every 30 seconds for 150 seconds: with one replica the probe counted `answered=845 failed=5` and `answered=846 failed=4`, with three replicas no request failed on either cluster (`answered=900 failed=0` on the node group one)"
+   }
   },
   {
    "id": "example-crossplane-webapp",
@@ -1239,6 +1288,38 @@
    }
   },
   {
+   "id": "example-knative",
+   "command": "eksdemo install example-knative -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "knative",
+   "desc": "A Knative Service that has no Pod until a request comes, and a client to call it",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [
+    {
+     "name": "max-scale",
+     "short": "",
+     "type": "int",
+     "desc": "the most Pods the service may have under load (default 10)",
+     "default": "10"
+    },
+    {
+     "name": "window",
+     "short": "",
+     "type": "string",
+     "desc": "how long with no request before the Pods go away (default \"30s\")",
+     "default": "30s"
+    }
+   ],
+   "tutorial": "knative.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "No Pod before a request. The first request answered 200 in 1.26 to 4.05 seconds in five runs on three clusters, the next in 0.006 to 0.013. 200 requests, 40 at a time, brought 6 Pods, and there was none 30 to 38 seconds after the last one"
+   }
+  },
+  {
    "id": "example-kro-webapp",
    "command": "eksdemo install example-kro-webapp -c <cluster>",
    "group": "example",
@@ -1356,6 +1437,31 @@
    "validated": {
     "date": "2026-12-23",
     "checked": "A `g6e.12xlarge`, after `InsufficientInstanceCapacity` events. The model answered, with about 43 GiB used on each of two GPUs. Without `--max-model-len` vLLM stopped: the cache of the 131,072 tokens of the model did not fit"
+   }
+  },
+  {
+   "id": "example-longhorn",
+   "command": "eksdemo install example-longhorn -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "longhorn",
+   "desc": "A Pod that writes a line a second to a Longhorn volume, to lose its node and keep its data",
+   "category": "Examples",
+   "chart": "",
+   "version": "stable",
+   "options": [
+    {
+     "name": "size",
+     "short": "",
+     "type": "string",
+     "desc": "size of the volume (default \"1Gi\")",
+     "default": "1Gi"
+    }
+   ],
+   "tutorial": "longhorn.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "A volume with three replicas, `healthy`. The instance of the Pod was terminated: a new Pod was on another node about a minute later and running after 399 seconds, and it read the 43 lines written on the node that was gone. The volume was `healthy` again, with a third replica on the node that replaced it, 1,011 seconds after the termination"
    }
   },
   {
@@ -1515,6 +1621,31 @@
    "validated": {
     "date": "2026-12-13",
     "checked": "The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With `--manual-approval` no bucket was created until the plan was approved, then it existed after 27 seconds. `uninstall` waited for the destroy (34 seconds) and left no bucket, no object and no state"
+   }
+  },
+  {
+   "id": "example-otel",
+   "command": "eksdemo install example-otel -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "otel",
+   "desc": "Traces with no code change: two services with no OpenTelemetry in them, a collector and Jaeger",
+   "category": "Examples",
+   "chart": "",
+   "version": "22-alpine",
+   "options": [
+    {
+     "name": "jaeger-version",
+     "short": "",
+     "type": "string",
+     "desc": "version of Jaeger, the place where the traces are kept and seen (default \"2.23.0\")",
+     "default": "2.23.0"
+    }
+   ],
+   "tutorial": "opentelemetry.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Operator ready in 62 seconds. Jaeger had both services 27 seconds after the install of the example, and 20 traces of 3 spans across the frontend and the backend on both clusters. The first try sent the traces to port 4317 and Jaeger stayed empty with no error: the agent speaks HTTP, on port 4318"
    }
   },
   {
@@ -2384,6 +2515,23 @@
    "validated": null
   },
   {
+   "id": "knative-serving",
+   "command": "eksdemo install knative-serving -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "knative-serving",
+   "desc": "Serverless containers that scale to zero (Knative Serving with the Kourier ingress)",
+   "category": "Autoscaling",
+   "chart": "v1.24.2",
+   "version": "v1.24.2",
+   "options": [],
+   "tutorial": "knative.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "The install returns with Knative Serving ready: 52 and 55 seconds"
+   }
+  },
+  {
    "id": "kro",
    "command": "eksdemo install kro -c <cluster>",
    "group": "",
@@ -2768,6 +2916,23 @@
    }
   },
   {
+   "id": "kubescape",
+   "command": "eksdemo install kubescape -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kubescape",
+   "desc": "Security posture of the cluster: every workload scanned against the hardening frameworks",
+   "category": "Security",
+   "chart": "1.43.0",
+   "version": "1.43.0",
+   "options": [],
+   "tutorial": "kubescape.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Three Pods ready in 53 seconds, no DaemonSet and no volume"
+   }
+  },
+  {
    "id": "linkerd-control-plane",
    "command": "eksdemo install linkerd-control-plane -c <cluster>",
    "group": "linkerd",
@@ -2799,6 +2964,31 @@
    "validated": {
     "date": "2026-12-13",
     "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+   }
+  },
+  {
+   "id": "longhorn",
+   "command": "eksdemo install longhorn -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "longhorn",
+   "desc": "Distributed block storage on the disks of the nodes: volumes with replicas on several nodes",
+   "category": "Storage",
+   "chart": "",
+   "version": "v1.13.1",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "number of copies of each volume, each on a different node (default 3)",
+     "default": "3"
+    }
+   ],
+   "tutorial": "longhorn.md",
+   "validated": {
+    "date": "2026-12-24",
+    "checked": "Returned in 42 seconds, with `iscsid` active on the three nodes. On EKS Auto Mode the install stopped with the reason and created nothing"
    }
   },
   {

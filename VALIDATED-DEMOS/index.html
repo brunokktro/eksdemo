@@ -680,6 +680,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-v0270-every-demo-through-the-mcp-server-and-five-new-demos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24, v0.27.0: every demo through the MCP server, and five new demos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2131,6 +2142,146 @@
   
   
     <li class="md-nav__item">
+      <a href="../chaos-mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chaos engineering with Chaos Mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../knative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions that scale to zero with Knative
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubescape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security posture with Kubescape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../longhorn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A volume that survives its node with Longhorn
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentelemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traces with no code change with OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2777,6 +2928,17 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2026-12-24-v0270-every-demo-through-the-mcp-server-and-five-new-demos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2026-12-24, v0.27.0: every demo through the MCP server, and five new demos
       
     </span>
   </a>
@@ -3542,6 +3704,208 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2026-12-24-v0270-every-demo-through-the-mcp-server-and-five-new-demos">Validated on 2026-12-24, v0.27.0: every demo through the MCP server, and five new demos<a class="headerlink" href="#validated-on-2026-12-24-v0270-every-demo-through-the-mcp-server-and-five-new-demos" title="Permanent link">&para;</a></h2>
+<p>Four clusters in us-east-2 on Kubernetes 1.37.4: two with a managed node group (three <code>m5.xlarge</code>, Amazon
+Linux 2023, created in 16 minutes each) and two with EKS Auto Mode (13 and 14 minutes), the second one in the
+first hours of 2026-12-25, for the first defect of the list below. Every install, uninstall and delete was done with a binary built from the source
+of v0.27.0. Where two numbers are given, the first
+is of a node group cluster and the second of EKS Auto Mode.</p>
+<p><strong>The demos through the MCP server.</strong> A client spoke to <code>eksdemo mcp --allow-changes</code> over stdio and, for each
+demo: <code>plan_demo</code>, <code>run_demo</code>, a wait until the job ended and every Pod outside the system namespaces was ready,
+then <code>cleanup_demo</code> and a check that nothing was left in the namespaces of the demo. Of the 37 demos that have
+commands to run on a cluster, 36 passed the three checks, some of them after the fixes listed below. The other
+one is Rancher: its first run passed the first two, its cleanup passed after the fix, on a second install, and
+that second install did not have every Pod ready (see the end of this section). The three demos left (the clean
+up, EKS Hybrid Nodes and the MCP server itself) have nothing to run on a cluster, and <code>run_demo</code> refuses them.</p>
+<table>
+<thead>
+<tr>
+<th>Demos</th>
+<th>Cluster</th>
+<th>What the run measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 2048 game, the 2048 game behind a load balancer, the browser IDE</td>
+<td>node groups</td>
+<td>Commands in 10, 130 and 830 seconds, cleanup in 23, 22 and 11</td>
+</tr>
+<tr>
+<td>Karpenter scaling, Graviton nodes, Windows containers</td>
+<td>node groups</td>
+<td>13 Pods ready 225 seconds after the call for Karpenter. The Graviton node group took 210 seconds and the Windows one 711</td>
+</tr>
+<tr>
+<td>Canary, canary with analysis, Istio ambient mode</td>
+<td>node groups</td>
+<td>Commands in 30, 100 and 60 seconds, Pods ready 62, 138 and 101 seconds after the call, cleanup in 31, 36 and 51</td>
+</tr>
+<tr>
+<td>Prometheus and Grafana, OPA Gatekeeper, Falco with its event generator as an optional step</td>
+<td>node groups</td>
+<td>Pods ready 112, 171 and 116 seconds after the call</td>
+</tr>
+<tr>
+<td>Three demos in one call: Prometheus and Grafana, canary with analysis, OpenCost</td>
+<td>node groups</td>
+<td>4 commands in 100 seconds, with Prometheus installed once for the first two. 15 Pods ready 202 seconds after the call. Cleanup: 5 commands in 46 seconds</td>
+</tr>
+<tr>
+<td>kagent, an open LLM on a GPU node</td>
+<td>node groups</td>
+<td>kagent: 2 commands in 200 seconds, 19 Pods ready 258 seconds after the call, cleanup in 116. The LLM: its Pod ready 971 and 733 seconds after the call in two runs, cleanup in 402</td>
+</tr>
+<tr>
+<td>EKS Auto Mode, Karpenter scaling, in-place Pod resize, Nitro Sandbox, sandboxes for agents</td>
+<td>Auto Mode</td>
+<td>The Karpenter demo skipped its install with <code>the cluster already does the job of this application</code>, and its 12 Pods were ready 42 seconds after the call</td>
+</tr>
+<tr>
+<td>Retail store, .NET, nopCommerce, Argo CD, OpenTofu, kro and ACK, Crossplane, Rancher</td>
+<td>Auto Mode</td>
+<td>The 10 Pods of the store were ready 81 seconds after the call. OpenTofu: 3 commands in 130 seconds. Rancher: 3 commands in 180 seconds and 15 Pods ready 762 seconds after the call</td>
+</tr>
+<tr>
+<td>OpenCost, Kubecost, Kyverno, Pod Identity, backup and restore, KEDA on a queue</td>
+<td>Auto Mode</td>
+<td>Cleanup in 16, 46, 55, 15, 28 and 49 seconds, nothing left</td>
+</tr>
+<tr>
+<td>Chaos Mesh, OpenTelemetry, Knative, Kubescape</td>
+<td>both</td>
+<td>Commands in 40, 80, 60 and 30 seconds on the node group cluster, the same on Auto Mode except Kubescape, 40. Cleanup in 22, 31, 92 and 49 seconds, and 22, 22, 82 and 12</td>
+</tr>
+<tr>
+<td>Longhorn</td>
+<td>node groups</td>
+<td>2 commands in 60 seconds, 25 Pods ready 192 seconds after the call, cleanup in 111 seconds</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The five new demos, each one also run by hand.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Version installed</th>
+<th>What was checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install chaos-mesh</code></td>
+<td>chart 2.8.10</td>
+<td>Controller and dashboard ready in 35 seconds. The dashboard answered 200 through <code>kubectl port-forward</code></td>
+</tr>
+<tr>
+<td><code>install example-chaos</code></td>
+<td>same</td>
+<td>One Pod killed every 30 seconds for 150 seconds: with one replica the probe counted <code>answered=845 failed=5</code> and <code>answered=846 failed=4</code>, with three replicas no request failed on either cluster (<code>answered=900 failed=0</code> on the node group one)</td>
+</tr>
+<tr>
+<td><code>uninstall example-chaos</code>, <code>uninstall chaos-mesh</code></td>
+<td>same</td>
+<td>Nothing left in the two namespaces after 56 and 59 seconds. The 23 definitions stay</td>
+</tr>
+<tr>
+<td><code>install adot-operator</code>, <code>install example-otel</code></td>
+<td>operator chart of ADOT, agent image for Node.js 0.78.0, Jaeger 2.23.0</td>
+<td>Operator ready in 62 seconds. Jaeger had both services 27 seconds after the install of the example, and 20 traces of 3 spans across the frontend and the backend on both clusters. The first try sent the traces to port 4317 and Jaeger stayed empty with no error: the agent speaks HTTP, on port 4318</td>
+</tr>
+<tr>
+<td><code>uninstall example-otel</code>, <code>uninstall adot-operator</code></td>
+<td>same</td>
+<td>Nothing left after 46 and 57 seconds, no definition</td>
+</tr>
+<tr>
+<td><code>install knative-serving</code></td>
+<td>operator chart v1.24.2, Knative Serving 1.24.0</td>
+<td>The install returns with Knative Serving ready: 52 and 55 seconds</td>
+</tr>
+<tr>
+<td><code>install example-knative</code></td>
+<td>podinfo 7.1.0</td>
+<td>No Pod before a request. The first request answered 200 in 1.26 to 4.05 seconds in five runs on three clusters, the next in 0.006 to 0.013. 200 requests, 40 at a time, brought 6 Pods, and there was none 30 to 38 seconds after the last one</td>
+</tr>
+<tr>
+<td><code>uninstall example-knative</code>, <code>uninstall knative-serving</code></td>
+<td>same</td>
+<td>76 and 86 seconds, the namespace of Knative Serving gone and nothing left in the other two. The 12 definitions stay</td>
+</tr>
+<tr>
+<td><code>install kubescape</code></td>
+<td>chart 1.43.0</td>
+<td>Three Pods ready in 53 seconds, no DaemonSet and no volume</td>
+</tr>
+<tr>
+<td><code>examples/kubescape/risky.yaml</code> and <code>hardened.yaml</code></td>
+<td>same</td>
+<td>A scan asked for with a Job showed 30 seconds later: 27 of 64 controls failed (11 high, 10 medium, 6 low). The hardened Deployment, 39 seconds after the second scan: 11 failed (3 high, 5 medium, 3 low). On the EKS Auto Mode cluster, which had 49 namespaces after twenty other demos, the same two results came 257 and 718 seconds after their scans were asked for.</td>
+</tr>
+<tr>
+<td><code>uninstall kubescape</code></td>
+<td>same</td>
+<td>Nothing left in the namespace after 48 and 46 seconds. The 11 definitions stay</td>
+</tr>
+<tr>
+<td><code>install longhorn</code></td>
+<td>chart 1.13.1</td>
+<td>Returned in 42 seconds, with <code>iscsid</code> active on the three nodes. On EKS Auto Mode the install stopped with the reason and created nothing</td>
+</tr>
+<tr>
+<td><code>install example-longhorn</code></td>
+<td>busybox</td>
+<td>A volume with three replicas, <code>healthy</code>. The instance of the Pod was terminated: a new Pod was on another node about a minute later and running after 399 seconds, and it read the 43 lines written on the node that was gone. The volume was <code>healthy</code> again, with a third replica on the node that replaced it, 1,011 seconds after the termination</td>
+</tr>
+<tr>
+<td><code>uninstall example-longhorn</code>, <code>uninstall longhorn</code></td>
+<td>same</td>
+<td>With the Longhorn node of a terminated instance still there: returned in 87 seconds, nothing left in the two namespaces, no definition and no StorageClass of Longhorn</td>
+</tr>
+</tbody>
+</table>
+<p>Found by the run and fixed before the release:</p>
+<ul>
+<li>The cleanup of the OpenTofu demo left a Lambda function, an API, a DynamoDB table, a role and a log group in
+  the account. The check of each cleanup looked at the namespaces of the demo, which were empty: the leftovers
+  were found by the check of the account after the cluster was deleted. The role had been created less than a
+  minute before the cleanup ended: the apply was in flight, the uninstall read the module as never applied and
+  removed it without a destroy. The uninstall waits for the controller to settle now. On a new cluster, the
+  uninstall at four moments of the module, each with nothing left in the account or the cluster: during the
+  apply (45 seconds), with a plan that waits for an approval (27), with a plan that failed (14) and after the
+  apply (36). The demo through the server again, with the same timing as the run that leaked: cleanup in 91
+  seconds, where it had been 43, and nothing in the account.</li>
+<li><code>eksdemo install aws-lb-controller</code> returned before its webhook had a Pod, and the install of the 2048 game
+  right after it failed. Six installs wait for their Pods now, and the same demo passed.</li>
+<li><code>eksdemo uninstall crossplane core</code> failed with <code>failed to list bucketrequestpaymentconfigurations</code> right
+  after the uninstall of the provider. A definition that goes away between two calls is skipped now.</li>
+<li><code>eksdemo uninstall rancher</code> ended with the error of the job that its chart runs afterwards, which stopped the
+  cleanup of the demo before the ingress controller and cert-manager. It ends without an error now: 3 commands
+  in 112 seconds.</li>
+<li><code>eksdemo uninstall karpenter</code> gave up after 5 minutes with the GPU node of the LLM demo still going away. The
+  node was gone 67 seconds later. With a wait of 10 minutes the same cleanup passed in 402 seconds.</li>
+<li>The demo of kagent failed on a cluster with node groups: <code>the cluster has no default StorageClass</code>. Its first
+  step installs one now.</li>
+<li>The install of Knative returned in 22 seconds, 47 seconds before Knative Serving was ready, and the example
+  installed right after it found no Knative. The install waits now.</li>
+<li>The uninstall of Knative, three versions: the object and the namespace deleted together took more than five
+  minutes and ended with an error. The namespace deleted as soon as the object was gone was fine on a node group
+  cluster (118 seconds) and took 297 seconds and more than 319 on EKS Auto Mode, where a Pod was still ending and
+  the namespace stayed in <code>Terminating</code> with nothing in it. An empty namespace on the same cluster was deleted in
+  9 seconds. The uninstall waits for the Pods before it deletes the namespace now: 76 and 86 seconds.</li>
+<li>The uninstall of Longhorn after a node was terminated ran for 916 seconds and failed: Longhorn keeps the node
+  object of the instance and refuses to delete it while it takes replicas. The uninstall removes those objects
+  first now. It also left the StorageClass <code>longhorn-static</code>, which Longhorn creates at run time, and the
+  uninstall of Kubescape left the Secret <code>storage-tls-ca</code>, which its chart keeps. Both are deleted now.</li>
+<li>The first install of Kubescape failed because the chart refuses an application version that is not its own,
+  and the first DaemonSet of Longhorn failed because the image had no <code>nsenter</code> for the mount namespace of the
+  node. With the continuous scan of Kubescape on, a changed Deployment had no new result two and a half minutes
+  later, so it is off and the demo asks for a scan.</li>
+</ul>
+<p>Not clean, and said in the tutorial: a second install of Rancher on the same cluster, over what its uninstall
+leaves, had <code>helm-operation</code> Pods in <code>Error</code> 15 minutes later.</p>
+<p><code>delete cluster</code>, with the binary built from v0.27.0: the two node group clusters returned in 658 and 663 seconds and the two EKS Auto Mode ones in 141 and 125. After each one no stack, instance, volume, VPC, network interface, security group, load balancer, target group, role, policy, log group or instance profile of the cluster was left, with one exception: after the first EKS Auto Mode cluster, the role and the log group of the OpenTofu leftovers described above. They were deleted by hand, with the function, the API and the table.</p>
 <h2 id="validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis">Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis<a class="headerlink" href="#validated-on-2026-12-24-v0260-falco-with-a-ui-istio-ambient-mode-opa-gatekeeper-a-canary-with-analysis" title="Permanent link">&para;</a></h2>
 <p>Two clusters in us-east-2 on Kubernetes 1.37.4: one with a managed node group (three <code>m5.xlarge</code>, Amazon Linux
 2023, created in 15 minutes with the binary of v0.25.2) and one with EKS Auto Mode (12 minutes, with a binary

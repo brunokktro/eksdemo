@@ -1930,6 +1930,146 @@
   
   
     <li class="md-nav__item">
+      <a href="../chaos-mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chaos engineering with Chaos Mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../knative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions that scale to zero with Knative
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubescape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security posture with Kubescape
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../longhorn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A volume that survives its node with Longhorn
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentelemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Traces with no code change with OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../pod-identity/" class="md-nav__link">
         
   
@@ -2676,15 +2816,21 @@ balancer: <code>--ingress-class traefik --load-balancer traefik/traefik</code>.<
 </code></pre></div>
 <p>Rancher installs more than its own Helm release: other releases (Fleet, the webhook, Turtles), about a hundred
 custom resource definitions and a dozen namespaces. The uninstall removes Rancher and prints what it leaves.</p>
-<p>In the three runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404)
-and ended with an error after about 70 seconds:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Error: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    * job rancher-post-delete failed: BackoffLimitExceeded
+<p>In the runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404) after
+about 70 seconds, and the job that the chart runs afterwards failed:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known for this
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>version: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    * job rancher-post-delete failed: BackoffLimitExceeded
 </code></pre></div>
+<p>Since v0.27.0 the command says so and ends without an error, because the release is gone: before, it ended with
+that error, which stopped a script or an agent that was removing the ingress controller and cert-manager next.</p>
 <p>The job of the chart that removes the other components fails on the Turtles one. Left in the cluster: 16
 namespaces, 97 custom resource definitions and the Helm releases <code>fleet-crd</code> and <code>rancher-turtles</code>. The same
 happened with <code>helm uninstall</code> on a Rancher installed with <code>helm install</code>, so it comes from the chart of
 Rancher 2.16.0, not from <code>eksdemo</code>.</p>
+<p>Do not install Rancher again over what is left. In the run of 2026-12-24 a second install on the same cluster
+returned in 30 seconds and, 15 minutes later, still had <code>helm-operation</code> Pods in <code>Error</code> in the namespace
+<code>cattle-system</code>. Run the cleanup job below first, or use a new cluster.</p>
 <p>To remove everything, Rancher publishes a <a href="https://github.com/rancher/rancher-cleanup">cleanup job</a>. Read its
 page first: it deletes everything Rancher manages in the cluster.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
