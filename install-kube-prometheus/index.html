@@ -1941,6 +1941,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2799,6 +2911,9 @@ Grafana run in the cluster and stay inside it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo install kube-prometheus-stack -c &lt;cluster-name&gt; -P &lt;your-password&gt;
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>kubectl -n monitoring port-forward service/grafana 3000:80
 </code></pre></div>
+<p>The dashboards show what runs in the cluster. For the Pods of an application in them, install one, such as
+<code>eksdemo install example-retail-store -c &lt;cluster-name&gt;</code>: in the run of 2026-12-25 Prometheus had the CPU of the
+store 88 to 90 seconds after its own install.</p>
 <p>Open <code>http://localhost:3000</code> and sign in as <code>admin</code> with the password of <code>-P</code>. The dashboards are under
 <strong>Dashboards</strong>: the cluster, the nodes, the namespaces and the Pods, more than a dozen, already connected to the
 Prometheus of the cluster. With Karpenter installed, <code>eksdemo install kube-prometheus-karpenter-dashboards -c

@@ -1,5 +1,5 @@
 {
- "release": "v0.27.0",
+ "release": "v0.28.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -1249,6 +1249,23 @@
    "validated": null
   },
   {
+   "id": "example-kargo",
+   "command": "eksdemo install example-kargo -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kargo",
+   "desc": "One image promoted across three stages (dev, staging, prod) by Kargo, each stage an Argo CD Application",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [],
+   "tutorial": "kargo.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "cert-manager and Argo CD in 200 to 233 seconds, Kargo in 50 to 83. The Warehouse had the Freight of podinfo 7.1.0 after 15 to 19 seconds, and `dev` was running it after 23 to 33, with nobody asking. A promotion straight to `prod` was refused by the API with HTTP 400, `Freight ... is not available to Stage \"prod\"`, and `prod` stayed empty. Promoted through the API: `staging` ready 9 and 8 seconds after the call with `prod` still empty, then `prod` 4 and 9 seconds after its call. The admin login was accepted and a wrong password got HTTP 403. The UI showed the three Stages `Ready` and `Healthy` with the version"
+   }
+  },
+  {
    "id": "example-keda-sqs",
    "command": "eksdemo install example-keda-sqs -c <cluster>",
    "group": "example",
@@ -1392,6 +1409,31 @@
    ],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-kubevirt",
+   "command": "eksdemo install example-kubevirt -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kubevirt",
+   "desc": "A small virtual machine that answers HTTP behind a Service, and a Pod that calls it",
+   "category": "Examples",
+   "chart": "",
+   "version": "v1.10.0",
+   "options": [
+    {
+     "name": "memory",
+     "short": "",
+     "type": "string",
+     "desc": "memory of the virtual machine (default \"256Mi\")",
+     "default": "256Mi"
+    }
+   ],
+   "tutorial": "kubevirt.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "Returned in 130 seconds with `1 of 4 nodes can run virtual machines with hardware virtualization`. The machine was `Running` 16 seconds after the install of the example, on the c8i node, and answered a Pod through its Service after 26 seconds, from a 5.3 kernel on a node with a 6.18 one. The domain type was `kvm`. Stopped in 9 seconds, answered again 13 seconds after the start"
+   }
   },
   {
    "id": "example-llm",
@@ -1844,6 +1886,45 @@
    "options": [],
    "tutorial": "",
    "validated": null
+  },
+  {
+   "id": "example-trainjob",
+   "command": "eksdemo install example-trainjob -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "trainjob",
+   "desc": "A PyTorch model trained on two GPU nodes that appear for the job and go away after it",
+   "category": "Examples",
+   "chart": "",
+   "version": "2.15.0-cuda13.4-cudnn9-runtime",
+   "options": [
+    {
+     "name": "epochs",
+     "short": "",
+     "type": "int",
+     "desc": "passes over the training data (default 3)",
+     "default": "3"
+    },
+    {
+     "name": "instance-family",
+     "short": "",
+     "type": "string",
+     "desc": "EC2 instance family of the GPU nodes (default \"g6\")",
+     "default": "g6"
+    },
+    {
+     "name": "nodes",
+     "short": "",
+     "type": "int",
+     "desc": "Pods of the job, each with one GPU, each on a node of its own (default 2)",
+     "default": "2"
+    }
+   ],
+   "tutorial": "kubeflow-trainer.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "Trainer in 63 to 177 seconds. Two GPU nodes 59 and 74 seconds after the install of the example, the two Pods running after 135 and 125, the job complete after 165 and 155. Both ranks on `cuda (NVIDIA L4)`, 30,000 images on each node for every pass, 3 passes in 10.8 seconds, accuracy on the 10,000 test images 87.4% and 88.2%"
+   }
   },
   {
    "id": "example-windows-iis",
@@ -2412,6 +2493,31 @@
    }
   },
   {
+   "id": "kargo",
+   "command": "eksdemo install kargo -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kargo",
+   "desc": "Promotion of the same artifact from stage to stage (dev, staging, production), next to Argo CD",
+   "category": "GitOps",
+   "chart": "1.12.10",
+   "version": "v1.12.10",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "Kargo admin password (required)",
+     "default": ""
+    }
+   ],
+   "tutorial": "kargo.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "cert-manager and Argo CD in 200 to 233 seconds, Kargo in 50 to 83. The Warehouse had the Freight of podinfo 7.1.0 after 15 to 19 seconds, and `dev` was running it after 23 to 33, with nobody asking. A promotion straight to `prod` was refused by the API with HTTP 400, `Freight ... is not available to Stage \"prod\"`, and `prod` stayed empty. Promoted through the API: `staging` ready 9 and 8 seconds after the call with `prod` still empty, then `prod` 4 and 9 seconds after its call. The admin login was accepted and a wrong password got HTTP 403. The UI showed the three Stages `Ready` and `Healthy` with the version"
+   }
+  },
+  {
    "id": "karpenter",
    "command": "eksdemo install karpenter -c <cluster>",
    "group": "",
@@ -2916,6 +3022,23 @@
    }
   },
   {
+   "id": "kubeflow-trainer",
+   "command": "eksdemo install kubeflow-trainer -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kubeflow-trainer",
+   "desc": "Training jobs as Kubernetes objects: one TrainJob runs a model training on several nodes",
+   "category": "AI and data",
+   "chart": "2.4.0",
+   "version": "v2.4.0",
+   "options": [],
+   "tutorial": "kubeflow-trainer.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "Trainer in 63 to 177 seconds. Two GPU nodes 59 and 74 seconds after the install of the example, the two Pods running after 135 and 125, the job complete after 165 and 155. Both ranks on `cuda (NVIDIA L4)`, 30,000 images on each node for every pass, 3 passes in 10.8 seconds, accuracy on the 10,000 test images 87.4% and 88.2%"
+   }
+  },
+  {
    "id": "kubescape",
    "command": "eksdemo install kubescape -c <cluster>",
    "group": "",
@@ -2930,6 +3053,31 @@
    "validated": {
     "date": "2026-12-24",
     "checked": "Three Pods ready in 53 seconds, no DaemonSet and no volume"
+   }
+  },
+  {
+   "id": "kubevirt",
+   "command": "eksdemo install kubevirt -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kubevirt",
+   "desc": "Virtual machines as Kubernetes objects, next to the Pods, on nodes that can run a hypervisor",
+   "category": "Platform",
+   "chart": "",
+   "version": "v1.10.0",
+   "options": [
+    {
+     "name": "emulation",
+     "short": "",
+     "type": "bool",
+     "desc": "run the virtual machines by software emulation, for nodes with no hardware virtualization (slower)",
+     "default": ""
+    }
+   ],
+   "tutorial": "kubevirt.md",
+   "validated": {
+    "date": "2026-12-25",
+    "checked": "Returned in 130 seconds with `1 of 4 nodes can run virtual machines with hardware virtualization`. The machine was `Running` 16 seconds after the install of the example, on the c8i node, and answered a Pod through its Service after 26 seconds, from a 5.3 kernel on a node with a 6.18 one. The domain type was `kvm`. Stopped in 9 seconds, answered again 13 seconds after the start"
    }
   },
   {

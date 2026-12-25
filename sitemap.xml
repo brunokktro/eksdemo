@@ -109,11 +109,23 @@
          <lastmod>2026-12-25</lastmod>
     </url>
     <url>
+         <loc>https://brunokktro.github.io/eksdemo/kargo/</loc>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
          <loc>https://brunokktro.github.io/eksdemo/knative/</loc>
          <lastmod>2026-12-25</lastmod>
     </url>
     <url>
+         <loc>https://brunokktro.github.io/eksdemo/kubeflow-trainer/</loc>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
          <loc>https://brunokktro.github.io/eksdemo/kubescape/</loc>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/kubevirt/</loc>
          <lastmod>2026-12-25</lastmod>
     </url>
     <url>
@@ -146,6 +158,10 @@
     </url>
     <url>
          <loc>https://brunokktro.github.io/eksdemo/opentofu/</loc>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/operators/</loc>
          <lastmod>2026-12-25</lastmod>
     </url>
     <url>

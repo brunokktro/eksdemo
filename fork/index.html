@@ -1804,6 +1804,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2683,7 +2795,7 @@
 <tr>
 <td>Rancher</td>
 <td>not in the catalog</td>
-<td><code>install rancher</code>, on the DNS name of a load balancer, with no domain name of your own (<a href="../install-rancher/">tutorial</a>)</td>
+<td><code>install rancher</code>, on the DNS name of a load balancer, with no domain name of your own, and an uninstall that also removes what the chart of Rancher leaves in the cluster (<a href="../install-rancher/">tutorial</a>)</td>
 </tr>
 <tr>
 <td><code>delete cluster</code> leftovers</td>
@@ -2744,6 +2856,11 @@
 <td>Tracing, chaos, posture, serverless and storage demos</td>
 <td><code>adot-operator</code> in the catalog, with no demo. The others are not in the catalog</td>
 <td><code>example-otel</code> (traces of two services with no change to their code, <a href="../opentelemetry/">tutorial</a>), <code>chaos-mesh</code> and <code>example-chaos</code> (a Pod killed on a schedule while a probe counts what the users see, <a href="../chaos-mesh/">tutorial</a>), <code>kubescape</code> (a workload scanned before and after it is hardened, <a href="../kubescape/">tutorial</a>), <code>knative-serving</code> and <code>example-knative</code> (a service that scales to zero, <a href="../knative/">tutorial</a>), <code>longhorn</code> and <code>example-longhorn</code> (a volume that survives the node of its Pod, <a href="../longhorn/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Promotion, virtual machines, training and operators</td>
+<td>not in the catalog</td>
+<td><code>kargo</code> and <code>example-kargo</code> (a version promoted from dev to staging to production, <a href="../kargo/">tutorial</a>), <code>kubevirt</code>, <code>example-kubevirt</code> and <code>create nodegroup --nested-virtualization</code> (a virtual machine next to the Pods, <a href="../kubevirt/">tutorial</a>), <code>kubeflow-trainer</code> and <code>example-trainjob</code> (a model trained on two GPU nodes that come and go with the job, <a href="../kubeflow-trainer/">tutorial</a>), and <a href="https://github.com/brunokktro/eksdemo/blob/main/examples/operators"><code>examples/operators</code></a>, two operators to build with the Operator SDK (<a href="../operators/">tutorial</a>)</td>
 </tr>
 <tr>
 <td>AI on the cluster</td>

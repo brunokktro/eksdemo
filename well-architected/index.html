@@ -1911,6 +1911,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2945,6 +3057,12 @@ with what to do for a workload that stays.</p>
 <td>A host name of your own with a public certificate</td>
 </tr>
 <tr>
+<td>Write your own operator</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html">COST03-BP02</a>: a workspace is deleted when its time is over, with everything in it. [REL12-BP05]: a troubleshooting lab that breaks an application on purpose and checks the fix</td>
+<td>The database of a workspace keeps its data on the disk of its Pod. No admission webhook</td>
+<td>A managed database for anything that has to last, and the manager in the cluster with the roles of the project</td>
+</tr>
+<tr>
 <td>An AI agent drives eksdemo</td>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec04-bp02.html">AGENTSEC04-BP02</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel02-bp05.html">AGENTREL02-BP05</a>: the server only reads and plans. It changes something only when started with the flag that allows it, and a plan is always a dry run. <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec02-bp01.html">AGENTSEC02-BP01</a>: a tool cannot leave its command</td>
 <td>The server runs with your AWS credentials, not with a role of its own (<a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentrel02-bp02.html">AGENTREL02-BP02</a>)</td>
@@ -2963,6 +3081,12 @@ with what to do for a workload that stays.</p>
 <td>A gateway with authentication, and the model in a bucket or a volume of yours</td>
 </tr>
 <tr>
+<td>Distributed training on GPU nodes</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp05.html">PERF02-BP05</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp04.html">PERF02-BP04</a>: the GPU nodes exist while the job does. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html">COST03-BP02</a></td>
+<td>On-Demand GPU instances. The data is downloaded by each Pod, and the model is not saved</td>
+<td>Spot for training that can restart from a checkpoint, and the data and the checkpoints on Amazon S3</td>
+</tr>
+<tr>
 <td>Your own API with kro and ACK</td>
 <td>The API hides the AWS details from who uses it</td>
 <td>The ACK controller of Amazon S3 has the managed policy <code>AmazonS3FullAccess</code>, which is what its project recommends</td>
@@ -2979,6 +3103,12 @@ with what to do for a workload that stays.</p>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03-bp01.html">SEC03-BP01</a>: the role of the runner can only touch resources named <code>eksdemo-tofu-*</code>. A change made by hand is undone, and <code>--manual-approval</code> waits for a person</td>
 <td>The state is a Secret in the cluster</td>
 <td>A remote state with locking</td>
+</tr>
+<tr>
+<td>Promotion from stage to stage with Kargo</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03-bp02.html">OPS03-BP02</a>: a version reaches production only after it ran in dev and in staging, and a promotion that skips a stage is refused. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08-bp05.html">REL08-BP05</a>: a promotion is one call, the same for every stage</td>
+<td>The promotion changes the Application in the cluster, with no Git commit. The API has no TLS and is reached with <code>kubectl port-forward</code></td>
+<td>A promotion that commits to Git, a verification between stages, and single sign-on</td>
 </tr>
 <tr>
 <td>Policy guardrails</td>
@@ -3039,6 +3169,12 @@ with what to do for a workload that stays.</p>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02-bp01.html">SUS02-BP01</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp04.html">PERF02-BP04</a>: capacity follows the requests, down to no Pod at all. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html">COST03-BP02</a></td>
 <td>The first request after a pause waits for a Pod, one to four seconds in the runs</td>
 <td>A minimum of one Pod for the services where that wait is not acceptable</td>
+</tr>
+<tr>
+<td>A virtual machine next to the Pods</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp01.html">PERF02-BP01</a>: a workload that cannot be a container yet runs as a virtual machine, on the same cluster and behind the same Services</td>
+<td>The machine has no persistent disk and no live migration. The node with nested virtualization runs for as long as its node group exists</td>
+<td>Amazon EC2 for a virtual machine that does not need to be next to the Pods</td>
 </tr>
 <tr>
 <td>Security posture with Kubescape</td>

@@ -1930,6 +1930,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2815,33 +2927,51 @@ balancer: <code>--ingress-class traefik --load-balancer traefik/traefik</code>.<
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>rancher<span class="w"> </span>-c<span class="w"> </span>demo
 </code></pre></div>
 <p>Rancher installs more than its own Helm release: other releases (Fleet, the webhook, Turtles), about a hundred
-custom resource definitions and a dozen namespaces. The uninstall removes Rancher and prints what it leaves.</p>
-<p>In the runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404) after
-about 70 seconds, and the job that the chart runs afterwards failed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known for this
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>version: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    * job rancher-post-delete failed: BackoffLimitExceeded
-</code></pre></div>
-<p>Since v0.27.0 the command says so and ends without an error, because the release is gone: before, it ended with
-that error, which stopped a script or an agent that was removing the ingress controller and cert-manager next.</p>
-<p>The job of the chart that removes the other components fails on the Turtles one. Left in the cluster: 16
-namespaces, 97 custom resource definitions and the Helm releases <code>fleet-crd</code> and <code>rancher-turtles</code>. The same
-happened with <code>helm uninstall</code> on a Rancher installed with <code>helm install</code>, so it comes from the chart of
-Rancher 2.16.0, not from <code>eksdemo</code>.</p>
-<p>Do not install Rancher again over what is left. In the run of 2026-12-24 a second install on the same cluster
-returned in 30 seconds and, 15 minutes later, still had <code>helm-operation</code> Pods in <code>Error</code> in the namespace
-<code>cattle-system</code>. Run the cleanup job below first, or use a new cluster.</p>
-<p>To remove everything, Rancher publishes a <a href="https://github.com/rancher/rancher-cleanup">cleanup job</a>. Read its
-page first: it deletes everything Rancher manages in the cluster.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>job/cleanup-job<span class="w"> </span>--for<span class="o">=</span><span class="nv">condition</span><span class="o">=</span><span class="nb">complete</span><span class="w"> </span>--timeout<span class="o">=</span>20m
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/rancher/rancher-cleanup/v1.1.1/deploy/rancher-cleanup.yaml
-</code></pre></div>
-<p>In the run the job took a little over 7 minutes and removed every custom resource definition and Helm release
-of Rancher. It left two namespaces, which the command below removes. cert-manager and the ingress
-controller were not touched.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>cattle-local-user-passwords<span class="w"> </span>cattle-ui-plugin-system
-</code></pre></div>
+custom resource definitions and a dozen namespaces. The uninstall of its chart leaves most of that in the
+cluster, so the command does three things, and says each one:</p>
+<ol>
+<li>It uninstalls the release of Rancher. The job that the chart runs afterwards fails in Rancher 2.16.0
+   (<code>job rancher-post-delete failed: BackoffLimitExceeded</code>). The command says so and goes on, because the release
+   is gone.</li>
+<li>It runs the <a href="https://github.com/rancher/rancher-cleanup">cleanup job</a> that Rancher publishes, which deletes
+   the namespaces, the custom resource definitions, the webhooks and the other Helm releases. This is most of the
+   time of the uninstall, about 8 minutes.</li>
+<li>It deletes what that job leaves: the namespaces whose name starts with <code>cattle-</code>, and the cluster roles and
+   bindings of Rancher and of the Cluster API that Rancher installs.</li>
+</ol>
+<p>cert-manager and the ingress controller are not touched.</p>
+<p><strong>On a cluster that is not a demo:</strong> the cleanup job deletes everything Rancher manages in the cluster. Read
+<a href="https://github.com/rancher/rancher-cleanup">its page</a> before you run the uninstall anywhere you want to keep
+something of Rancher.</p>
+<p>What was measured on 2026-12-25, on a new cluster each time (<code>us-east-2</code>, Kubernetes 1.37, EKS Auto Mode, Rancher
+2.16.0), with the demo brought up and down through the <a href="../mcp/">MCP server</a>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Left in the cluster after the uninstall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eksdemo</code> v0.27.0, which uninstalled the chart only</td>
+<td>16 namespaces, 97 custom resource definitions, the Helm releases <code>fleet-crd</code> and <code>rancher-turtles</code>, 2 webhook configurations, 27 cluster roles</td>
+</tr>
+<tr>
+<td>The cleanup job of Rancher, run by hand after that (457 seconds)</td>
+<td>2 namespaces, 5 cluster roles and 9 cluster role bindings</td>
+</tr>
+<tr>
+<td><code>eksdemo</code> v0.28.0</td>
+<td>Nothing: no namespace, custom resource definition, Helm release, webhook configuration, cluster role or binding of Rancher</td>
+</tr>
+</tbody>
+</table>
+<p>With v0.28.0 the three uninstalls of the demo (Rancher, cert-manager and the ingress controller) took 612 seconds.</p>
+<p>A second install on the same cluster works after that. In the run, Rancher installed on the cluster that had been
+cleaned had its Pods ready 376 seconds after the command, answered <code>ping</code>, accepted the login and showed the
+cluster <code>local</code> as active. Before v0.28.0 a second install over what the chart left did not get ready: 15 minutes
+later it still had <code>helm-operation</code> Pods in <code>Error</code>.</p>
 <p>For a demo, deleting the cluster is simpler: <code>eksdemo delete cluster demo</code>.</p>
 
 

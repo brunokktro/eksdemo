@@ -1817,6 +1817,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2794,15 +2906,23 @@ asks for and uses, prices it with the public AWS price list, and adds it up by n
 </code></pre></div>
 <p>Open <a href="http://localhost:9090">http://localhost:9090</a>. The first numbers take a few minutes: the collector has to see the cluster for a
 while before it has something to add up. In the run, three namespaces had a cost 455 seconds after the install.</p>
+<p>OpenCost prices what runs in the cluster. On a cluster with nothing but its system namespaces there is little to
+look at, so give it an application first, such as the Retail Store sample:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>eksdemo install example-retail-store -c demo
+</code></pre></div>
+<p>In the runs of 2026-12-25 the namespace <code>retail-store</code> had a cost 47 to 82 seconds after the install of OpenCost
+on a cluster with node groups, and 203 seconds after it on EKS Auto Mode, which adds nodes for the store first.
+Through the <a href="../mcp/#demos-one-or-several-as-they-are-or-changed">MCP server</a> the store is an optional step of this
+demo: ask for it with <code>include</code>.</p>
 <p>The same numbers come from the API, which is what a script or a dashboard would call:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl -s 'http://localhost:9003/allocation?window=1d&amp;aggregate=namespace&amp;accumulate=true'
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl -s 'http://localhost:9003/allocation?window=1d&amp;aggregate=namespace&amp;accumulate=true'
 </code></pre></div>
 <p>Change <code>aggregate</code> to <code>node</code>, <code>controller</code>, <code>pod</code> or <code>label:app</code> to cut the same cost another way.</p>
 <h2 id="with-a-prometheus-you-already-have">With a Prometheus you already have<a class="headerlink" href="#with-a-prometheus-you-already-have" title="Permanent link">&para;</a></h2>
 <p>The collector keeps its data in the memory of the Pod. For history that survives a restart, point OpenCost to a
 Prometheus:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>eksdemo install opencost -c demo --prometheus-url http://prometheus-prometheus.monitoring:9090
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>eksdemo install kube-prometheus-stack -c demo -P &lt;grafana-password&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>eksdemo install opencost -c demo --prometheus-url http://prometheus-prometheus.monitoring:9090
 </code></pre></div>
 <p>In the run, five namespaces had a cost on the first call to the API, because Prometheus already had the usage of
 the last minutes. The install created the <code>ServiceMonitor</code> named <code>opencost</code>, so the cost metrics are also in
@@ -2810,7 +2930,7 @@ Prometheus and can go on a Grafana dashboard.</p>
 <h2 id="ask-an-ai-agent">Ask an AI agent<a class="headerlink" href="#ask-an-ai-agent" title="Permanent link">&para;</a></h2>
 <p>OpenCost 1.122 has an MCP server in the same Pod. With the port-forward below, an agent that speaks the Model
 Context Protocol can ask for the cost of a namespace or of a workload:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>kubectl -n opencost port-forward service/opencost 8081
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>kubectl -n opencost port-forward service/opencost 8081
 </code></pre></div>
 <p>Then add <code>http://localhost:8081</code> to the agent as a streamable HTTP MCP server. In the run, the server answered the
 <code>initialize</code> request as <code>opencost-mcp-server 1.122.0</code>. It pairs well with the
@@ -2868,7 +2988,7 @@ comes with them.</p>
 is about recommendations, budgets or the bill of several clusters. The Kubecost tutorial is
 <a href="../install-kubecost/">here</a>.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>eksdemo uninstall opencost -c demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo uninstall opencost -c demo
 </code></pre></div>
 <p>In the run, nothing was left in the namespace and no ClusterRole or ClusterRoleBinding of OpenCost remained.</p>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>

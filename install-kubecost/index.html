@@ -1941,6 +1941,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../kubeflow-trainer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed training on GPU nodes with Kubeflow Trainer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kargo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promotion from stage to stage with Kargo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kubevirt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A virtual machine next to the Pods with KubeVirt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write your own operator with the Operator SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../chaos-mesh/" class="md-nav__link">
         
   
@@ -2791,14 +2903,20 @@
 <h2 id="kubecost-in-two-commands">Kubecost in two commands<a class="headerlink" href="#kubecost-in-two-commands" title="Permanent link">&para;</a></h2>
 <p>The short way is <code>kubecost-eks</code>, Kubecost 3.3.2 with its own storage, with no domain and no Amazon Managed
 Service for Prometheus. The cluster needs a default StorageClass: on node groups,
-<code>eksdemo install storage-ebs-csi -c &lt;cluster-name&gt;</code> creates one.</p>
+<code>eksdemo install storage-ebs-csi -c &lt;cluster-name&gt;</code> creates one. Without one the install stops and says so. Before
+v0.28.0 it installed, and its four volumes stayed <code>Pending</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo install kubecost-eks -c &lt;cluster-name&gt;
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
 </code></pre></div>
 <p>Open <code>http://localhost:9090</code>. The cost by namespace takes a while to appear: in the run of 2026-12-16, 14
-namespaces had a cost 17 minutes after the install. For cost in a few minutes, with nothing to store, see
+namespaces had a cost 17 minutes after the install. In the run of 2026-12-25, with the Retail Store sample in the
+cluster, Kubecost completed its first pass over the data 17 minutes and 27 seconds after the install, and the
+store had a cost from then on. On EKS Auto Mode it was 20 minutes and 5 seconds. Until then its API answered with no namespace at all. So install it, and an
+application for it to price, before the meeting. For cost in a few minutes, with nothing to store, see
 <a href="../opencost/">OpenCost</a>.</p>
-<p><code>eksdemo uninstall kubecost-eks -c &lt;cluster-name&gt;</code> removes it, with its volumes.</p>
+<p><code>eksdemo uninstall kubecost-eks -c &lt;cluster-name&gt;</code> removes it, with its volumes. The EBS CSI driver is what deletes
+the EBS volumes, a few seconds later. If you uninstall the driver too, <code>eksdemo uninstall storage-ebs-csi</code> waits
+for it to finish: before v0.28.0 a driver uninstalled right after Kubecost left two of the volumes in the account.</p>
 <p>The rest of this page is the longer way: <code>kubecost-eks-amp</code>, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>

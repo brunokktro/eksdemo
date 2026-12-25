@@ -388,9 +388,9 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.27.0</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.28.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 40 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 44 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,9 +432,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="40">40</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="40">40</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="108">108</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="44">44</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="44">44</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="114">114</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -445,7 +445,7 @@
       <div>
         <p class="ek-kicker ek-mcp__kicker"><img src="assets/logos/mcp.svg" alt="Model Context Protocol" width="28" height="28"> MCP server built in</p>
         <h2>Ask your AI agent for the demo</h2>
-        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. Kiro, Claude Code or Cursor, like any agent that speaks MCP, finds an application in the catalog, reads a cluster and shows what an install would create. It creates and deletes only when you allow it.</p>
+        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. Kiro, Claude Code or Cursor, like any agent that speaks MCP, finds an application or a ready-made demo in the catalog, reads a cluster and shows what an install would create. When you allow it, it brings a demo up, or several at once, and takes them down.</p>
         <div class="ek-install ek-install--light">
           <code>eksdemo mcp config</code>
           <button type="button" class="ek-copy" data-ek-copy="eksdemo mcp config" aria-label="Copy the command">Copy</button>
@@ -458,6 +458,8 @@
         <p class="ek-mcp__ask">Things to ask it</p>
         <ul class="ek-mcp__asks">
           <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Which demos do you have about security? What does each one show?</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Bring up the demo of cost by namespace on the cluster demo, with a sample application for it to price.</span></li>
+          <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Take down the demos you brought up, and tell me what is left on the cluster.</span></li>
           <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>What would the demo of the canary with analysis install on the cluster demo?</span></li>
           <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>Which applications does eksdemo have for autoscaling?</span></li>
           <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2zM4 4v13.17L5.17 16H20V4zm2 3h12v2H6zm0 4h9v2H6z"/></svg> <span>What is running on the cluster demo? How many nodes, of which instance types?</span></li>
@@ -488,7 +490,7 @@
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
       <nav class="ek-cats" aria-label="Demo categories"><ul>
-        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">8</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">4</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">3</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">1</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">7</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">4</span></a></li>
+        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">9</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">1</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">7</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li>
       </ul></nav>
       
       <h3 class="ek-cat" id="demos-start-here">Start here</h3>
@@ -631,6 +633,17 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#a-virtual-machine-next-to-the-pods">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kubevirt.svg" alt="KubeVirt" title="KubeVirt" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>A virtual machine next to the Pods</h3>
+          <p>A virtual machine created with <code>kubectl</code>, on a node that can run one: it gets an address of the Pod network, answers behind a Service, and stops and starts in seconds</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</p>
+        </a>
+        
       </div>
       
       <h3 class="ek-cat" id="demos-applications">Applications</h3>
@@ -718,6 +731,17 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#promotion-from-stage-to-stage-with-kargo">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kargo.png" alt="Kargo" title="Kargo" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Promotion from stage to stage with Kargo</h3>
+          <p>The same version of an application moves through dev, staging and production: dev takes it by itself, the other two wait for a person, and a version that was not in staging is refused in production</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
       </div>
       
       <h3 class="ek-cat" id="demos-platform-engineering">Platform engineering</h3>
@@ -753,6 +777,17 @@
           
           <h3>Rancher</h3>
           <p>Rancher managing the cluster it runs on, with no domain name of your own</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#write-your-own-operator">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/operator-framework.svg" alt="Operator Framework" title="Operator Framework" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Write your own operator</h3>
+          <p>Two small operators built with the Operator SDK: one breaks an application on purpose and knows when you fixed it, the other gives a team a namespace for a few hours and takes it back</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -802,7 +837,7 @@
         <a class="ek-recipe" href="demos/#cost-with-kubecost">
           
           <h3>Cost with Kubecost</h3>
-          <p>Kubecost 3 in its own UI: cost by namespace about 17 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above</p>
+          <p>Kubecost 3 in its own UI: cost by namespace 17 to 20 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -938,7 +973,7 @@
           </span>
           
           <h3>An AI agent drives eksdemo</h3>
-          <p>An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them</p>
+          <p>An agent lists the catalog and the demos, reads the cluster and shows what an install would do. When you allow it, it brings a demo up, or several, and takes them down</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -961,6 +996,17 @@
           
           <h3>An open LLM on a GPU node</h3>
           <p>DeepSeek, GLM or Kimi from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#distributed-training-on-gpu-nodes">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kubeflow.svg" alt="Kubeflow" title="Kubeflow" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Distributed training on GPU nodes</h3>
+          <p>A PyTorch model trained by two Pods on two GPU nodes, which appear for the job and go away after it, with Kubeflow Trainer</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -1057,7 +1103,7 @@
         <article>
           <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/></svg></span>
           <h3>Driven by an AI agent</h3>
-          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog and the cluster and plans with <code>--dry-run</code>. It changes things only when you allow it.</p>
+          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog, the demos and the cluster and plans with <code>--dry-run</code>. When you allow it, it brings a demo up and takes it down.</p>
         </article>
       </div>
     </div>
