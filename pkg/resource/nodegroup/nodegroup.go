@@ -39,7 +39,11 @@ func NewResource() *resource.Resource {
 const EksctlTemplate = `
 managedNodeGroups:
 - name: {{ .NodegroupName }}
-{{- if .AMI }}
+{{- if .LaunchTemplateID }}
+  launchTemplate:
+    id: {{ .LaunchTemplateID }}
+    version: {{ .LaunchTemplateVersion | printf "%q" }}
+{{- else if .AMI }}
   ami: {{ .AMI }}
 {{- end }}
   amiFamily: {{ .OperatingSystem }}
@@ -53,7 +57,7 @@ managedNodeGroups:
   instanceSelector:
     vCPUs: {{ .SpotvCPUs }}
     memory: {{ .SpotMemory | toString | printf "%q" }}
-{{- else }}
+{{- else if not .LaunchTemplateID }}
   instanceType: {{ .InstanceType }}
 {{- end }}
   minSize: {{ .MinSize }}
@@ -67,11 +71,13 @@ managedNodeGroups:
     marketType: capacity-block
 {{- end }}
 {{- end }}
+{{- if not .LaunchTemplateID }}
   volumeSize: {{ .VolumeSize }}
   volumeType: {{ .VolumeType }}
   volumeEncrypted: true
 {{- if gt .VolumeIOPS 0 }}
   volumeIOPS: {{ .VolumeIOPS }}
+{{- end }}
 {{- end }}
 {{- if and .AMI (ne .OperatingSystem "AmazonLinux2023") }}
   overrideBootstrapCommand: |

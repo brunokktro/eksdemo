@@ -80,6 +80,11 @@ type NodegroupOptions struct {
 	MinSize               int
 	MaxSize               int
 	NodegroupName         string
+	// The nodes can run virtual machines: the node group gets a launch template with the CPU option, in a
+	// CloudFormation stack of its own. The id and the version are those of that launch template.
+	NestedVirtualization  bool
+	LaunchTemplateID      string
+	LaunchTemplateVersion string
 	NoTaints              bool
 	// The nodes are left out of the load balancers that Kubernetes creates for Services. Set for Windows nodes.
 	NoExternalLoadBalancers bool
@@ -234,6 +239,13 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 			},
 			Option: &options.EnableEFA,
 		},
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "nested-virtualization",
+				Description: "nodes that can run virtual machines, as KubeVirt needs (use an instance type as c8i.xlarge)",
+			},
+			Option: &options.NestedVirtualization,
+		},
 	}
 
 	updateFlags = cmd.Flags{
@@ -264,7 +276,21 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 	return
 }
 
+// PreCreate checks the node group and looks up what eksctl needs. The launch template of a node group with
+// nested virtualization is created last, after every check: nothing is created for a command that is refused.
 func (o *NodegroupOptions) PreCreate() error {
+	if err := o.checkAndLookUp(); err != nil {
+		return err
+	}
+
+	if o.NestedVirtualization {
+		return o.createLaunchTemplate()
+	}
+
+	return nil
+}
+
+func (o *NodegroupOptions) checkAndLookUp() error {
 	instanceTypes, err := aws.NewEC2Client().DescribeInstanceTypes(
 		[]types.Filter{aws.NewEC2InstanceTypeFilter(o.InstanceType)},
 	)
@@ -296,6 +322,12 @@ func (o *NodegroupOptions) PreCreate() error {
 		strings.HasSuffix(instType, "gen"):
 
 		isGraviton = true
+	}
+
+	if o.NestedVirtualization {
+		if err := o.checkNestedVirtualization(instanceTypes[0]); err != nil {
+			return err
+		}
 	}
 
 	if o.IsWindows() && (isGraviton || isNeuron) {
