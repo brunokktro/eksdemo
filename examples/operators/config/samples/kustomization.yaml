@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- labs_v1alpha1_challengescenario.yaml
+- labs_v1alpha1_ephemeralworkspace.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

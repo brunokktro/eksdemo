@@ -1,0 +1,16 @@
+# A place to test a pull request that takes itself away: the namespace ws-pr-123, with a quota and a PostgreSQL,
+# for two hours or until 19:00 in Sao Paulo, whichever comes first.
+apiVersion: labs.eksdemo.io/v1alpha1
+kind: EphemeralWorkspace
+metadata:
+  name: pr-123
+spec:
+  ttl: 2h
+  endOfDay: "19:00"
+  timeZone: America/Sao_Paulo
+  owner: team-checkout
+  quota:
+    pods: "10"
+    requests.cpu: "2"
+    requests.memory: 4Gi
+  database: {}

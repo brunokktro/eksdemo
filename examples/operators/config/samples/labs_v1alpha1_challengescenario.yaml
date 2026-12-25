@@ -1,0 +1,20 @@
+# A troubleshooting lab with three steps. The operator starts a small web application, breaks it, and waits for
+# the fix before it breaks it again in another way. Read what to fix with:
+#   kubectl get scenario web-is-down -o jsonpath='{.status.task}'
+apiVersion: labs.eksdemo.io/v1alpha1
+kind: ChallengeScenario
+metadata:
+  name: web-is-down
+spec:
+  image: public.ecr.aws/nginx/nginx:stable
+  replicas: 2
+  steps:
+  - name: nobody-home
+    fault: ServiceSelector
+    task: The Pods of web-is-down-web are running and ready, and a request to the Service web-is-down-web gets no answer. Find out why and fix it.
+  - name: new-version
+    fault: ImageTag
+    task: Somebody released a new version of web-is-down-web, and the rollout does not end. Find out why and get every Pod on a version that works.
+  - name: never-ready
+    fault: ReadinessProbe
+    task: The new Pods of web-is-down-web start, and they never get ready. The application itself is fine. Find out why and fix it.

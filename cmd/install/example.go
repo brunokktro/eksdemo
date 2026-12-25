@@ -11,10 +11,12 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/game_2048"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ghost"
 	"github.com/brunokktro/eksdemo/pkg/application/example/inflate"
+	example_kargo "github.com/brunokktro/eksdemo/pkg/application/example/kargo"
 	"github.com/brunokktro/eksdemo/pkg/application/example/keda_sqs"
 	example_knative "github.com/brunokktro/eksdemo/pkg/application/example/knative"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
+	example_kubevirt "github.com/brunokktro/eksdemo/pkg/application/example/kubevirt"
 	"github.com/brunokktro/eksdemo/pkg/application/example/llm"
 	example_longhorn "github.com/brunokktro/eksdemo/pkg/application/example/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
@@ -26,6 +28,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/retail_store"
 	"github.com/brunokktro/eksdemo/pkg/application/example/rollout"
 	"github.com/brunokktro/eksdemo/pkg/application/example/sparkpi"
+	"github.com/brunokktro/eksdemo/pkg/application/example/trainjob"
 	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
 	"github.com/brunokktro/eksdemo/pkg/application/example/wordpress"
 	"github.com/spf13/cobra"
@@ -71,7 +74,10 @@ func init() {
 	exampleApps = []func() *application.Application{
 		ambient.NewApp,
 		chaos.NewApp,
+		example_kargo.NewApp,
 		example_knative.NewApp,
+		example_kubevirt.NewApp,
+		trainjob.NewApp,
 		example_longhorn.NewApp,
 		ascp.NewApp,
 		crossplane_webapp.NewApp,

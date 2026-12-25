@@ -19,12 +19,15 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/headlamp"
 	"github.com/brunokktro/eksdemo/pkg/application/k8sgpt"
 	"github.com/brunokktro/eksdemo/pkg/application/kagent"
+	"github.com/brunokktro/eksdemo/pkg/application/kargo"
 	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/application/keycloak_amg"
 	"github.com/brunokktro/eksdemo/pkg/application/knative"
 	"github.com/brunokktro/eksdemo/pkg/application/kro"
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
+	"github.com/brunokktro/eksdemo/pkg/application/kubeflow/trainer"
 	"github.com/brunokktro/eksdemo/pkg/application/kubescape"
+	"github.com/brunokktro/eksdemo/pkg/application/kubevirt"
 	"github.com/brunokktro/eksdemo/pkg/application/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
 	"github.com/brunokktro/eksdemo/pkg/application/opencost"
@@ -73,8 +76,11 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(externaldns.New().NewInstallCmd())
 	cmd.AddCommand(chaos_mesh.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewApp().NewInstallCmd())
+	cmd.AddCommand(kargo.NewApp().NewInstallCmd())
 	cmd.AddCommand(knative.NewApp().NewInstallCmd())
+	cmd.AddCommand(trainer.NewApp().NewInstallCmd())
 	cmd.AddCommand(kubescape.NewApp().NewInstallCmd())
+	cmd.AddCommand(kubevirt.NewApp().NewInstallCmd())
 	cmd.AddCommand(longhorn.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewEventGeneratorApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallFluxCmd())
