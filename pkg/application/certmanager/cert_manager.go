@@ -48,16 +48,20 @@ func NewApp() *application.Application {
 			},
 		},
 
-		Installer: &installer.HelmInstaller{
-			ChartName: "cert-manager",
-			// The install returns when the Pods are ready. The next step of a demo creates objects that the admission
-			// webhook of this application has to answer for, and a webhook with no Pod behind it refuses them.
-			Wait:          true,
-			ReleaseName:   "cert-manager",
-			RepositoryURL: "https://charts.jetstack.io",
-			ValuesTemplate: &template.TextTemplate{
-				Template: valuesTemplate,
+		Installer: &installer.WithCleanup{
+			Installer: &installer.HelmInstaller{
+				ChartName: "cert-manager",
+				// The install returns when the Pods are ready. The next step of a demo creates objects that the
+				// admission webhook of this application has to answer for, and a webhook with no Pod behind it
+				// refuses them.
+				Wait:          true,
+				ReleaseName:   "cert-manager",
+				RepositoryURL: "https://charts.jetstack.io",
+				ValuesTemplate: &template.TextTemplate{
+					Template: valuesTemplate,
+				},
 			},
+			After: cleanup,
 		},
 
 		PostInstallResources: []*resource.Resource{

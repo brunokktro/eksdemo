@@ -1,20 +1,18 @@
 package llm
 
 import (
-	"context"
 	"fmt"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/brunokktro/eksdemo/pkg/template"
 	"github.com/brunokktro/eksdemo/pkg/version"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 // Docs:    https://docs.vllm.ai/en/stable/deployment/k8s/
@@ -173,10 +171,6 @@ func (o *Options) EksdemoVersion() string {
 	return version.GetVersion()
 }
 
-var crdGVR = schema.GroupVersionResource{Group: "apiextensions.k8s.io", Version: "v1", Resource: "customresourcedefinitions"}
-
-const karpenterNodePoolCRD = "nodepools.karpenter.sh"
-
 // PreInstall picks who adds the GPU node. EKS Auto Mode does it with its own Karpenter and has the NVIDIA device
 // plugin in the node. On a cluster with node groups it is the Karpenter that "eksdemo install karpenter" installs,
 // and without it the Pod would stay Pending with nothing that says why.
@@ -190,16 +184,12 @@ func (o *Options) PreInstall() error {
 		return nil
 	}
 
-	dynamicClient, err := kubernetes.DynamicClient(o.KubeContext())
+	client, err := kubernetes.Client(o.KubeContext())
 	if err != nil {
 		return fmt.Errorf("failed creating kubernetes client: %w", err)
 	}
-	if _, err := dynamicClient.Resource(crdGVR).Get(context.Background(), karpenterNodePoolCRD, metav1.GetOptions{}); err != nil {
-		return fmt.Errorf("the GPU node of the model is added by Karpenter, which is not installed. "+
-			"Install it with: eksdemo install karpenter -c %s", o.ClusterName)
-	}
 
-	return nil
+	return karpenter.RequireController(client, o.ClusterName, "the GPU node of the model is")
 }
 
 // One NodePool only for GPU nodes, with a taint so that nothing else lands on them, and a limit of GPUs so that a
