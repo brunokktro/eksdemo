@@ -1,0 +1,29 @@
+# A workload for the demo "Security posture with Kubescape", written the way a first draft often is: it asks
+# for privileged mode and for the network of the node, and sets no limit, no user and no profile.
+# Kubescape scans it, and hardened.yaml is the same Deployment after the findings were dealt with.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scan-me
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: scan-me
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      hostNetwork: true
+      containers:
+      - name: web
+        image: public.ecr.aws/nginx/nginx:stable
+        securityContext:
+          privileged: true

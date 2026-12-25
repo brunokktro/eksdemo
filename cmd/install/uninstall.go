@@ -9,6 +9,7 @@ import (
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
 	"github.com/brunokktro/eksdemo/pkg/application/aws_fluent_bit"
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
+	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
@@ -20,8 +21,11 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/kagent"
 	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/application/keycloak_amg"
+	"github.com/brunokktro/eksdemo/pkg/application/knative"
 	"github.com/brunokktro/eksdemo/pkg/application/kro"
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
+	"github.com/brunokktro/eksdemo/pkg/application/kubescape"
+	"github.com/brunokktro/eksdemo/pkg/application/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
 	"github.com/brunokktro/eksdemo/pkg/application/opencost"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
@@ -67,7 +71,11 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(NewUninstallAliasCmds(exampleApps, "example-")...)
 	cmd.AddCommand(NewUninstallAliasCmds(exampleApps, "ex-")...)
 	cmd.AddCommand(externaldns.New().NewUninstallCmd())
+	cmd.AddCommand(chaos_mesh.NewApp().NewUninstallCmd())
 	cmd.AddCommand(falco.NewApp().NewUninstallCmd())
+	cmd.AddCommand(knative.NewApp().NewUninstallCmd())
+	cmd.AddCommand(kubescape.NewApp().NewUninstallCmd())
+	cmd.AddCommand(longhorn.NewApp().NewUninstallCmd())
 	cmd.AddCommand(falco.NewEventGeneratorApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallFluxCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(fluxApps, "flux-")...)

@@ -4,6 +4,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ambient"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
+	"github.com/brunokktro/eksdemo/pkg/application/example/chaos"
 	"github.com/brunokktro/eksdemo/pkg/application/example/crossplane_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/dotnet"
 	"github.com/brunokktro/eksdemo/pkg/application/example/eks_workshop"
@@ -11,12 +12,15 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/ghost"
 	"github.com/brunokktro/eksdemo/pkg/application/example/inflate"
 	"github.com/brunokktro/eksdemo/pkg/application/example/keda_sqs"
+	example_knative "github.com/brunokktro/eksdemo/pkg/application/example/knative"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
 	"github.com/brunokktro/eksdemo/pkg/application/example/llm"
+	example_longhorn "github.com/brunokktro/eksdemo/pkg/application/example/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/opentofu"
+	"github.com/brunokktro/eksdemo/pkg/application/example/otel"
 	"github.com/brunokktro/eksdemo/pkg/application/example/pod_identity"
 	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
 	"github.com/brunokktro/eksdemo/pkg/application/example/retail_store"
@@ -66,6 +70,9 @@ func NewUninstallExampleCmd() *cobra.Command {
 func init() {
 	exampleApps = []func() *application.Application{
 		ambient.NewApp,
+		chaos.NewApp,
+		example_knative.NewApp,
+		example_longhorn.NewApp,
 		ascp.NewApp,
 		crossplane_webapp.NewApp,
 		dotnet.NewApp,
@@ -77,6 +84,7 @@ func init() {
 		nitro_sandbox.NewApp,
 		nopcommerce.NewApp,
 		opentofu.NewApp,
+		otel.NewApp,
 		keda_sqs.NewApp,
 		kro_webapp.NewApp,
 		kube_ops_view.NewApp,

@@ -76,6 +76,18 @@ func TestSequenceUninstallsInReverseAndDoesNotStop(t *testing.T) {
 	}
 }
 
+func TestStrictSequenceStopsTheUninstallAtAnError(t *testing.T) {
+	var log []string
+	seq, _ := sequenceOf(&log, "b")
+	seq.Strict = true
+	if err := seq.Uninstall(nil); err == nil || err.Error() != "b failed" {
+		t.Fatalf("uninstall: got %v, want the error of b", err)
+	}
+	if want := []string{"uninstall c", "uninstall b"}; !reflect.DeepEqual(log, want) {
+		t.Fatalf("a strict sequence went on after the error: got %v, want %v", log, want)
+	}
+}
+
 func TestSequenceSetsDryRunOnEveryInstaller(t *testing.T) {
 	var log []string
 	seq, fakes := sequenceOf(&log, "")

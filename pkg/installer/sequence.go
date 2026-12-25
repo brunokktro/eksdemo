@@ -12,6 +12,10 @@ import (
 // the releases, and the uninstall has to remove the ones that are there. The errors are returned together.
 type Sequence struct {
 	Installers []application.Installer
+
+	// Strict makes the uninstall stop at the first error. It is for a sequence where a later removal is only safe
+	// once an earlier one has ended, such as an operator that has to outlive the objects it manages.
+	Strict bool
 }
 
 func (s *Sequence) Install(options application.Options) error {
@@ -27,6 +31,9 @@ func (s *Sequence) Uninstall(options application.Options) error {
 	var errs []error
 	for n := len(s.Installers) - 1; n >= 0; n-- {
 		if err := s.Installers[n].Uninstall(options); err != nil {
+			if s.Strict {
+				return err
+			}
 			errs = append(errs, err)
 		}
 	}

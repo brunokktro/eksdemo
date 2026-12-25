@@ -1,0 +1,47 @@
+# The Deployment of risky.yaml after the findings of Kubescape were dealt with. What changed, top to bottom:
+# no token of the service account in the Pod, the network of the Pod instead of the one of the node, an image
+# that runs as a user that is not root, no privilege and no way to gain one, a file system that cannot be
+# written (with a small volume for the files nginx needs), no Linux capability, the default seccomp profile,
+# and requests and limits for CPU and memory.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: scan-me
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: web
+        image: public.ecr.aws/nginx/nginx-unprivileged:stable
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 101
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}

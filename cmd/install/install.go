@@ -9,6 +9,7 @@ import (
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
 	"github.com/brunokktro/eksdemo/pkg/application/aws_fluent_bit"
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
+	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
@@ -20,8 +21,11 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/kagent"
 	"github.com/brunokktro/eksdemo/pkg/application/karpenter"
 	"github.com/brunokktro/eksdemo/pkg/application/keycloak_amg"
+	"github.com/brunokktro/eksdemo/pkg/application/knative"
 	"github.com/brunokktro/eksdemo/pkg/application/kro"
 	"github.com/brunokktro/eksdemo/pkg/application/kube_state_metrics"
+	"github.com/brunokktro/eksdemo/pkg/application/kubescape"
+	"github.com/brunokktro/eksdemo/pkg/application/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/metrics_server"
 	"github.com/brunokktro/eksdemo/pkg/application/opencost"
 	"github.com/brunokktro/eksdemo/pkg/application/prometheus_node_exporter"
@@ -67,7 +71,11 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(NewInstallAliasCmds(exampleApps, "example-")...)
 	cmd.AddCommand(NewInstallAliasCmds(exampleApps, "ex-")...)
 	cmd.AddCommand(externaldns.New().NewInstallCmd())
+	cmd.AddCommand(chaos_mesh.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewApp().NewInstallCmd())
+	cmd.AddCommand(knative.NewApp().NewInstallCmd())
+	cmd.AddCommand(kubescape.NewApp().NewInstallCmd())
+	cmd.AddCommand(longhorn.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewEventGeneratorApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallFluxCmd())
 	cmd.AddCommand(NewInstallAliasCmds(fluxApps, "flux-")...)
