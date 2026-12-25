@@ -26,15 +26,15 @@ OUT = f"{ROOT}/docs/assets/data/catalog.json"
 
 # Top-level `eksdemo install` command -> category shown as a filter on the catalog page.
 CATEGORIES = {
-    "Autoscaling": ["autoscaling", "karpenter", "goldilocks"],
+    "Autoscaling": ["autoscaling", "karpenter", "goldilocks", "knative-serving"],
     "Networking": ["aws-lb-controller", "ingress", "external-dns", "vpc-lattice-controller", "cilium"],
     "Service mesh": ["istio", "linkerd", "consul"],
     "Observability": ["adot-operator", "aws-fluent-bit", "container-insights", "kube-prometheus", "kube-state-metrics",
                       "prometheus-node-exporter", "metrics-server", "kubecost", "opencost"],
-    "Security": ["cert-manager", "falco", "falco-event-generator", "policy", "secrets", "vault", "keycloak-amg"],
+    "Security": ["cert-manager", "chaos-mesh", "falco", "falco-event-generator", "kubescape", "policy", "secrets", "vault", "keycloak-amg"],
     "GitOps": ["argo", "flux"],
     "Platform": ["ack", "crossplane", "kro", "headlamp", "harbor", "rancher"],
-    "Storage": ["storage", "velero"],
+    "Storage": ["storage", "velero", "longhorn"],
     "AI and data": ["neuron", "spark-operator", "k8sgpt-operator", "agent-sandbox", "kagent"],
     "Examples": ["example"],
 }
@@ -69,6 +69,14 @@ TUTORIALS = {
     "policy-opa-gatekeeper": "opa-gatekeeper.md",
     "falco": "falco.md",
     "falco-event-generator": "falco.md",
+    "chaos-mesh": "chaos-mesh.md",
+    "example-chaos": "chaos-mesh.md",
+    "knative-serving": "knative.md",
+    "example-knative": "knative.md",
+    "kubescape": "kubescape.md",
+    "longhorn": "longhorn.md",
+    "example-longhorn": "longhorn.md",
+    "example-otel": "opentelemetry.md",
     "example-pod-identity": "pod-identity.md",
     "opencost": "opencost.md",
     "kagent": "kagent.md",

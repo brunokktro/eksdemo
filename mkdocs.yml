@@ -140,6 +140,11 @@ nav:
           - Istio ambient mode: istio-ambient.md
           - Policy guardrails with OPA Gatekeeper: opa-gatekeeper.md
           - Runtime security with Falco: falco.md
+          - Chaos engineering with Chaos Mesh: chaos-mesh.md
+          - Functions that scale to zero with Knative: knative.md
+          - Security posture with Kubescape: kubescape.md
+          - A volume that survives its node with Longhorn: longhorn.md
+          - Traces with no code change with OpenTelemetry: opentelemetry.md
           - EKS Pod Identity: pod-identity.md
           - Cost by namespace with OpenCost: opencost.md
           - AI agents with kagent: kagent.md

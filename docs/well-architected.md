@@ -83,6 +83,11 @@ with what to do for a workload that stays.
 | A service mesh with no sidecar | [SEC09-BP02], [SEC09-BP03]: the traffic between the Pods is encrypted and each end proves who it is. [SEC05-BP02]: who may call the backend is a rule about identity | One namespace, and rules at the connection level only | The mesh for every namespace with workloads, and a certificate authority of your own in place of the one `istiod` creates |
 | Policy guardrails with OPA Gatekeeper | [SEC01-BP05], [FND05-BP01]: the control is code, and a rule in dry run lists what already breaks it before it refuses anything | Two constraints, as an example | The policy set of your organization, each rule in dry run first |
 | Runtime security with Falco | [FND05-BP07]: what a container does after it starts is watched, and an alert names the Pod, the file and the process | The web UI has no login and is reached with `kubectl port-forward`. The alerts stay in memory, in the cluster | The alerts sent to where the team already looks, and Amazon GuardDuty Runtime Monitoring for detection as a managed service |
+| Break it on purpose with Chaos Mesh | [REL12-BP04]: a fault is injected on a schedule and its effect on the users is counted | The dashboard has no login and is reached with `kubectl port-forward`. One kind of fault | Experiments with a stop condition, and AWS Fault Injection Service for faults on AWS resources |
+| Functions that scale to zero | [SUS02-BP01], [PERF02-BP04]: capacity follows the requests, down to no Pod at all. [COST03-BP02] | The first request after a pause waits for a Pod, one to four seconds in the runs | A minimum of one Pod for the services where that wait is not acceptable |
+| Security posture with Kubescape | [SEC01-BP02], [FND05-BP06]: the workloads are checked against published hardening frameworks, and a fix is verified by scanning again | Configuration scans only: no image vulnerability scan and no node agent. The results are in memory | The scans on a schedule with the results kept, and the vulnerability scan |
+| A volume that survives its node | [REL11-BP03]: the Pod and its volume move to another node with no hand on them, and the lost copy is rebuilt | The uninstall is allowed from the start, and it deletes every volume. Volumes on the root disk of the nodes | Amazon EBS or Amazon EFS for data that has to outlive the cluster. Dedicated disks for Longhorn |
+| Traces with no code change | [OPS01-BP04], [REL06-BP07]: every request is traced across the two services, with no change to their code | Jaeger keeps the traces in memory and has no login. Every request is sampled | The collector sending to AWS X-Ray or a managed backend, and a sampling rate |
 | An IAM role for one Pod | [SEC03-BP01], [FND02-BP10]: two Pods on the same node, and only one can call AWS | | |
 | Browser IDE for the demo | No inbound access: the IDE is reached through AWS Systems Manager. IMDSv2, an encrypted volume, a password kept in AWS Secrets Manager ([SEC02-BP03]), and it stops when idle | `--policy-arn` gives the IDE the AWS permissions you choose, and a broad policy is your decision | The narrowest policy the demo needs |
 | Clean up | [FND01-BP04], [COST03-BP02] | | |
@@ -118,6 +123,7 @@ A demo that is still there a week later is no longer a demo. If that is the plan
 [COST02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html
 [COST03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03-bp02.html
 [COST07-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07-bp01.html
+[OPS01-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops01-bp04.html
 [OPS03-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03-bp02.html
 [OPS04-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp01.html
 [OPS04-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04-bp02.html
@@ -131,6 +137,7 @@ A demo that is still there a week later is no longer a demo. If that is the plan
 [REL09-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html
 [REL09-BP04]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html
 [REL10-BP01]: https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html
+[SEC01-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01-bp02.html
 [SEC01-BP05]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01-bp05.html
 [SEC02-BP02]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02-bp02.html
 [SEC02-BP03]: https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02-bp03.html

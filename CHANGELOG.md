@@ -3,6 +3,55 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.27.0
+
+Released on 2026-12-25. The MCP server runs the demos, and five demos more. An AI agent lists the demos of this
+repository, brings one or several up on a cluster with the options you give, and brings them down. Every demo
+was run that way on Kubernetes 1.37, which found six defects in the installs and uninstalls that were already
+in the catalog, fixed here. The site has 40 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `eksdemo mcp`: the tools `list_demos`, `describe_demo` and `plan_demo`, which only read, and `run_demo` and
+  `cleanup_demo`, with `--allow-changes`. A demo is one to three applications in order, with its flags. Several
+  demos run as one job, an application they share is installed once, a step that is already installed or that
+  the cluster does by itself is skipped and said, and a flag that only you can give, such as a password, is asked
+  for. The prompt `present_demo` walks an agent through one demo. The demos are data in the binary, the same
+  names and order as the README, and a test fails when the two differ
+  ([tutorial](docs/mcp.md#demos-one-or-several-as-they-are-or-changed)).
+- Traces with no code change: `eksdemo install example-otel`, two services with no tracing code, an
+  `Instrumentation` of the OpenTelemetry Operator, a collector and Jaeger ([tutorial](docs/opentelemetry.md)).
+- Break it on purpose: `eksdemo install chaos-mesh` (2.8.10) and `eksdemo install example-chaos`, a Pod killed
+  on a schedule while a probe counts the requests that were not answered ([tutorial](docs/chaos-mesh.md)).
+- Security posture: `eksdemo install kubescape` (1.43.0), the configuration scan only, with a risky Deployment
+  and its hardened version in `examples/kubescape` ([tutorial](docs/kubescape.md)).
+- Functions that scale to zero: `eksdemo install knative-serving` (operator 1.24.2, Kourier as a `ClusterIP`
+  Service) and `eksdemo install example-knative` ([tutorial](docs/knative.md)).
+- A volume that survives its node: `eksdemo install longhorn` (1.13.1), which also installs the iSCSI initiator
+  on Amazon Linux 2023 nodes, and `eksdemo install example-longhorn`. For clusters with node groups: on EKS Auto
+  Mode the install stops and says why ([tutorial](docs/longhorn.md)).
+- A tenth category in the README and on the site, Storage and data, with Backup and restore and Longhorn.
+
+### Changed
+
+- `eksdemo install` of `aws-lb-controller`, `cert-manager`, `ingress-nginx`, `keda`, `adot-operator` and
+  `chaos-mesh` returns when their Pods are ready. It returned before the admission webhook had a Pod behind it,
+  and an install right after it failed with `no endpoints available for service`.
+- `eksdemo uninstall karpenter` and the Karpenter cleanup of `eksdemo delete cluster` wait up to 10 minutes for
+  the nodes of Karpenter to go, not 5. A GPU node took 6 minutes and 15 seconds.
+- `eksdemo uninstall rancher` ends without an error when the release is deleted and only the job that the chart
+  runs afterwards failed, which is known for Rancher 2.16.0. It says so.
+- The demo of kagent starts with `eksdemo install storage-ebs-csi`: kagent needs a default StorageClass, which a
+  cluster with node groups does not have.
+
+### Fixed
+
+- `eksdemo uninstall example-opentofu`, run while tofu-controller was still applying the module, removed the
+  request without a destroy, and what the apply had created stayed in the account: a Lambda function, an API, a
+  DynamoDB table, a role and a log group. The uninstall waits for the apply to end and then for the destroy.
+- `eksdemo uninstall crossplane core` stopped with `the server could not find the requested resource` when it
+  ran right after the uninstall of a provider, whose definitions were still going away.
+
 ## v0.26.0
 
 Released on 2026-12-24. Four demos more, for delivery, service mesh and security, and a ninth category on the

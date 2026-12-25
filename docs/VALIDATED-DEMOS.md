@@ -189,6 +189,98 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-24, v0.27.0: every demo through the MCP server, and five new demos
+
+Four clusters in us-east-2 on Kubernetes 1.37.4: two with a managed node group (three `m5.xlarge`, Amazon
+Linux 2023, created in 16 minutes each) and two with EKS Auto Mode (13 and 14 minutes), the second one in the
+first hours of 2026-12-25, for the first defect of the list below. Every install, uninstall and delete was done with a binary built from the source
+of v0.27.0. Where two numbers are given, the first
+is of a node group cluster and the second of EKS Auto Mode.
+
+**The demos through the MCP server.** A client spoke to `eksdemo mcp --allow-changes` over stdio and, for each
+demo: `plan_demo`, `run_demo`, a wait until the job ended and every Pod outside the system namespaces was ready,
+then `cleanup_demo` and a check that nothing was left in the namespaces of the demo. Of the 37 demos that have
+commands to run on a cluster, 36 passed the three checks, some of them after the fixes listed below. The other
+one is Rancher: its first run passed the first two, its cleanup passed after the fix, on a second install, and
+that second install did not have every Pod ready (see the end of this section). The three demos left (the clean
+up, EKS Hybrid Nodes and the MCP server itself) have nothing to run on a cluster, and `run_demo` refuses them.
+
+| Demos | Cluster | What the run measured |
+|---|---|---|
+| The 2048 game, the 2048 game behind a load balancer, the browser IDE | node groups | Commands in 10, 130 and 830 seconds, cleanup in 23, 22 and 11 |
+| Karpenter scaling, Graviton nodes, Windows containers | node groups | 13 Pods ready 225 seconds after the call for Karpenter. The Graviton node group took 210 seconds and the Windows one 711 |
+| Canary, canary with analysis, Istio ambient mode | node groups | Commands in 30, 100 and 60 seconds, Pods ready 62, 138 and 101 seconds after the call, cleanup in 31, 36 and 51 |
+| Prometheus and Grafana, OPA Gatekeeper, Falco with its event generator as an optional step | node groups | Pods ready 112, 171 and 116 seconds after the call |
+| Three demos in one call: Prometheus and Grafana, canary with analysis, OpenCost | node groups | 4 commands in 100 seconds, with Prometheus installed once for the first two. 15 Pods ready 202 seconds after the call. Cleanup: 5 commands in 46 seconds |
+| kagent, an open LLM on a GPU node | node groups | kagent: 2 commands in 200 seconds, 19 Pods ready 258 seconds after the call, cleanup in 116. The LLM: its Pod ready 971 and 733 seconds after the call in two runs, cleanup in 402 |
+| EKS Auto Mode, Karpenter scaling, in-place Pod resize, Nitro Sandbox, sandboxes for agents | Auto Mode | The Karpenter demo skipped its install with `the cluster already does the job of this application`, and its 12 Pods were ready 42 seconds after the call |
+| Retail store, .NET, nopCommerce, Argo CD, OpenTofu, kro and ACK, Crossplane, Rancher | Auto Mode | The 10 Pods of the store were ready 81 seconds after the call. OpenTofu: 3 commands in 130 seconds. Rancher: 3 commands in 180 seconds and 15 Pods ready 762 seconds after the call |
+| OpenCost, Kubecost, Kyverno, Pod Identity, backup and restore, KEDA on a queue | Auto Mode | Cleanup in 16, 46, 55, 15, 28 and 49 seconds, nothing left |
+| Chaos Mesh, OpenTelemetry, Knative, Kubescape | both | Commands in 40, 80, 60 and 30 seconds on the node group cluster, the same on Auto Mode except Kubescape, 40. Cleanup in 22, 31, 92 and 49 seconds, and 22, 22, 82 and 12 |
+| Longhorn | node groups | 2 commands in 60 seconds, 25 Pods ready 192 seconds after the call, cleanup in 111 seconds |
+
+**The five new demos, each one also run by hand.**
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `install chaos-mesh` | chart 2.8.10 | Controller and dashboard ready in 35 seconds. The dashboard answered 200 through `kubectl port-forward` |
+| `install example-chaos` | same | One Pod killed every 30 seconds for 150 seconds: with one replica the probe counted `answered=845 failed=5` and `answered=846 failed=4`, with three replicas no request failed on either cluster (`answered=900 failed=0` on the node group one) |
+| `uninstall example-chaos`, `uninstall chaos-mesh` | same | Nothing left in the two namespaces after 56 and 59 seconds. The 23 definitions stay |
+| `install adot-operator`, `install example-otel` | operator chart of ADOT, agent image for Node.js 0.78.0, Jaeger 2.23.0 | Operator ready in 62 seconds. Jaeger had both services 27 seconds after the install of the example, and 20 traces of 3 spans across the frontend and the backend on both clusters. The first try sent the traces to port 4317 and Jaeger stayed empty with no error: the agent speaks HTTP, on port 4318 |
+| `uninstall example-otel`, `uninstall adot-operator` | same | Nothing left after 46 and 57 seconds, no definition |
+| `install knative-serving` | operator chart v1.24.2, Knative Serving 1.24.0 | The install returns with Knative Serving ready: 52 and 55 seconds |
+| `install example-knative` | podinfo 7.1.0 | No Pod before a request. The first request answered 200 in 1.26 to 4.05 seconds in five runs on three clusters, the next in 0.006 to 0.013. 200 requests, 40 at a time, brought 6 Pods, and there was none 30 to 38 seconds after the last one |
+| `uninstall example-knative`, `uninstall knative-serving` | same | 76 and 86 seconds, the namespace of Knative Serving gone and nothing left in the other two. The 12 definitions stay |
+| `install kubescape` | chart 1.43.0 | Three Pods ready in 53 seconds, no DaemonSet and no volume |
+| `examples/kubescape/risky.yaml` and `hardened.yaml` | same | A scan asked for with a Job showed 30 seconds later: 27 of 64 controls failed (11 high, 10 medium, 6 low). The hardened Deployment, 39 seconds after the second scan: 11 failed (3 high, 5 medium, 3 low). On the EKS Auto Mode cluster, which had 49 namespaces after twenty other demos, the same two results came 257 and 718 seconds after their scans were asked for. |
+| `uninstall kubescape` | same | Nothing left in the namespace after 48 and 46 seconds. The 11 definitions stay |
+| `install longhorn` | chart 1.13.1 | Returned in 42 seconds, with `iscsid` active on the three nodes. On EKS Auto Mode the install stopped with the reason and created nothing |
+| `install example-longhorn` | busybox | A volume with three replicas, `healthy`. The instance of the Pod was terminated: a new Pod was on another node about a minute later and running after 399 seconds, and it read the 43 lines written on the node that was gone. The volume was `healthy` again, with a third replica on the node that replaced it, 1,011 seconds after the termination |
+| `uninstall example-longhorn`, `uninstall longhorn` | same | With the Longhorn node of a terminated instance still there: returned in 87 seconds, nothing left in the two namespaces, no definition and no StorageClass of Longhorn |
+
+Found by the run and fixed before the release:
+
+* The cleanup of the OpenTofu demo left a Lambda function, an API, a DynamoDB table, a role and a log group in
+  the account. The check of each cleanup looked at the namespaces of the demo, which were empty: the leftovers
+  were found by the check of the account after the cluster was deleted. The role had been created less than a
+  minute before the cleanup ended: the apply was in flight, the uninstall read the module as never applied and
+  removed it without a destroy. The uninstall waits for the controller to settle now. On a new cluster, the
+  uninstall at four moments of the module, each with nothing left in the account or the cluster: during the
+  apply (45 seconds), with a plan that waits for an approval (27), with a plan that failed (14) and after the
+  apply (36). The demo through the server again, with the same timing as the run that leaked: cleanup in 91
+  seconds, where it had been 43, and nothing in the account.
+* `eksdemo install aws-lb-controller` returned before its webhook had a Pod, and the install of the 2048 game
+  right after it failed. Six installs wait for their Pods now, and the same demo passed.
+* `eksdemo uninstall crossplane core` failed with `failed to list bucketrequestpaymentconfigurations` right
+  after the uninstall of the provider. A definition that goes away between two calls is skipped now.
+* `eksdemo uninstall rancher` ended with the error of the job that its chart runs afterwards, which stopped the
+  cleanup of the demo before the ingress controller and cert-manager. It ends without an error now: 3 commands
+  in 112 seconds.
+* `eksdemo uninstall karpenter` gave up after 5 minutes with the GPU node of the LLM demo still going away. The
+  node was gone 67 seconds later. With a wait of 10 minutes the same cleanup passed in 402 seconds.
+* The demo of kagent failed on a cluster with node groups: `the cluster has no default StorageClass`. Its first
+  step installs one now.
+* The install of Knative returned in 22 seconds, 47 seconds before Knative Serving was ready, and the example
+  installed right after it found no Knative. The install waits now.
+* The uninstall of Knative, three versions: the object and the namespace deleted together took more than five
+  minutes and ended with an error. The namespace deleted as soon as the object was gone was fine on a node group
+  cluster (118 seconds) and took 297 seconds and more than 319 on EKS Auto Mode, where a Pod was still ending and
+  the namespace stayed in `Terminating` with nothing in it. An empty namespace on the same cluster was deleted in
+  9 seconds. The uninstall waits for the Pods before it deletes the namespace now: 76 and 86 seconds.
+* The uninstall of Longhorn after a node was terminated ran for 916 seconds and failed: Longhorn keeps the node
+  object of the instance and refuses to delete it while it takes replicas. The uninstall removes those objects
+  first now. It also left the StorageClass `longhorn-static`, which Longhorn creates at run time, and the
+  uninstall of Kubescape left the Secret `storage-tls-ca`, which its chart keeps. Both are deleted now.
+* The first install of Kubescape failed because the chart refuses an application version that is not its own,
+  and the first DaemonSet of Longhorn failed because the image had no `nsenter` for the mount namespace of the
+  node. With the continuous scan of Kubescape on, a changed Deployment had no new result two and a half minutes
+  later, so it is off and the demo asks for a scan.
+
+Not clean, and said in the tutorial: a second install of Rancher on the same cluster, over what its uninstall
+leaves, had `helm-operation` Pods in `Error` 15 minutes later.
+
+`delete cluster`, with the binary built from v0.27.0: the two node group clusters returned in 658 and 663 seconds and the two EKS Auto Mode ones in 141 and 125. After each one no stack, instance, volume, VPC, network interface, security group, load balancer, target group, role, policy, log group or instance profile of the cluster was left, with one exception: after the first EKS Auto Mode cluster, the role and the log group of the OpenTofu leftovers described above. They were deleted by hand, with the function, the API and the table.
+
 ## Validated on 2026-12-24, v0.26.0: Falco with a UI, Istio ambient mode, OPA Gatekeeper, a canary with analysis
 
 Two clusters in us-east-2 on Kubernetes 1.37.4: one with a managed node group (three `m5.xlarge`, Amazon Linux
