@@ -3,6 +3,66 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.28.0
+
+Released on 2026-12-25. Four demos more, and an uninstall of Rancher that leaves nothing. Kargo promotes a version
+from stage to stage, KubeVirt runs a virtual machine next to the Pods on a node group with nested virtualization,
+Kubeflow Trainer trains a model on two GPU nodes that come and go with the job, and two small operators show what
+an operator is for. The demos that read the cluster can bring an application to read, and say how long they take
+to have something to show. Each one was run on Kubernetes 1.37, by hand and through the MCP server. The site has
+44 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- Promotion from stage to stage: `eksdemo install kargo` (1.12.10), with its API and UI as a `ClusterIP` Service,
+  and `eksdemo install example-kargo`, a project with a Warehouse, three Stages and three Argo CD Applications.
+  dev is promoted by itself, staging and production by a person, and a version that was not in staging is
+  refused in production. The promotion changes the Application in the cluster, so the example needs no Git
+  credential ([tutorial](docs/kargo.md)).
+- A virtual machine next to the Pods: `eksdemo install kubevirt` (v1.10.0) and `eksdemo install example-kubevirt`,
+  a small Linux that answers HTTP behind a Service. `--emulation` is for nodes with no hardware virtualization.
+  The install says how many nodes can run a virtual machine, and stops on EKS Auto Mode, where the agent of
+  KubeVirt does not start ([tutorial](docs/kubevirt.md)).
+- `eksdemo create nodegroup --nested-virtualization`: a managed node group whose nodes can run virtual machines,
+  on the instance types that EC2 lists for it (the 7th and 8th generation Intel families, such as C8i and M8i). The CPU option exists in a launch
+  template only, so the command creates one in a CloudFormation stack of its own, which `delete nodegroup` and
+  `delete cluster` remove. An instance type that cannot is refused before anything is created.
+- Distributed training on GPU nodes: `eksdemo install kubeflow-trainer` (2.4.0) and
+  `eksdemo install example-trainjob`, a PyTorch model trained by two Pods on two GPU nodes that Karpenter or EKS
+  Auto Mode adds for the job and removes after it ([tutorial](docs/kubeflow-trainer.md)).
+- Write your own operator: `examples/operators`, two operators built with the Operator SDK and run from the
+  source. `ChallengeScenario` breaks an application on purpose, step by step, and marks a step solved when the
+  application works again. `EphemeralWorkspace` creates a namespace with a quota, a PostgreSQL and an Ingress, and
+  deletes it after a TTL or at the end of the working day ([tutorial](docs/operators.md)).
+- `eksdemo mcp`: a demo that has nothing to show the moment its Pods are ready says so. `list_demos`,
+  `describe_demo` and `run_demo` return a `ready` note, how long the demo takes and what it needs in the cluster,
+  and the prompt `present_demo` tells the agent to say it. The demos of OpenCost, Kubecost and of Prometheus and
+  Grafana have an optional step, `example-retail-store`, for a cluster with nothing but its system namespaces
+  ([tutorial](docs/mcp.md#demos-one-or-several-as-they-are-or-changed)).
+- The home page of the site, its list of things to ask an agent, and the demo recipes of the README say that the
+  agent brings the demos up and down, which the MCP page already did.
+
+### Changed
+
+- `eksdemo uninstall rancher` removes what the chart of Rancher leaves. It runs the cleanup job that Rancher
+  publishes, then deletes the namespaces and the cluster roles that the job leaves. On a new cluster the uninstall
+  of v0.27.0 left 16 namespaces, 97 custom resource definitions, two Helm releases, two webhook configurations and
+  27 cluster roles, and a second install over them did not get ready. Now nothing is left, and the uninstall takes
+  about 8 minutes more ([tutorial](docs/install-rancher.md#uninstall)).
+- `eksdemo install kubecost-eks` and `kubecost-vendor` stop, with the command to run, on a cluster with no default
+  StorageClass. They installed, and four volumes stayed `Pending`. The demo of Kubecost starts with
+  `eksdemo install storage-ebs-csi`.
+- `eksdemo uninstall cert-manager` deletes the two Secrets that cert-manager writes for itself, which stayed in
+  the namespace, and the ClusterIssuer that the install creates, which stayed with the custom resource definitions
+  and made the next install warn that it already existed.
+- `eksdemo uninstall storage-ebs-csi` waits, up to 3 minutes, until the driver has deleted the volumes whose
+  claim was deleted, and stops if it has not. The driver is what deletes an EBS volume, some seconds after its
+  claim: uninstalled right after an application, as the cleanup of a demo does, it left two volumes of Kubecost
+  in the account, with nothing in the cluster that pointed at them.
+- `eksdemo install example-llm` asks for a Karpenter that is running. It looked for the custom resource
+  definitions of Karpenter, which an uninstall of Karpenter leaves: on such a cluster the example installed and
+  its Pod waited for a node that nobody would add.
+
 ## v0.27.0
 
 Released on 2026-12-25. The MCP server runs the demos, and five demos more. An AI agent lists the demos of this

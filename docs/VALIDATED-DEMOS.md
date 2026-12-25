@@ -189,6 +189,101 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-25, v0.28.0: Kargo, KubeVirt, Kubeflow Trainer, two operators, Rancher from nothing
+
+Three clusters in us-east-2 on Kubernetes 1.37: two with a managed node group (three `m5.xlarge`, Amazon Linux
+2023) and one with EKS Auto Mode, created with the binary of v0.27.0 in 14 to 16 minutes each. Two more with a
+managed node group were created after those were deleted, for the volumes that the check of the account found. Every install,
+uninstall and delete was done with a binary built from the source of v0.28.0. Where two numbers are given, the
+first is of a node group cluster and the second of EKS Auto Mode.
+
+**The four new demos, each one run by hand.**
+
+| Demo | Version installed | What was checked |
+|---|---|---|
+| `install kargo`, `install example-kargo` | Kargo 1.12.10, podinfo 7.1.0 | cert-manager and Argo CD in 200 to 233 seconds, Kargo in 50 to 83. The Warehouse had the Freight of podinfo 7.1.0 after 15 to 19 seconds, and `dev` was running it after 23 to 33, with nobody asking. A promotion straight to `prod` was refused by the API with HTTP 400, `Freight ... is not available to Stage "prod"`, and `prod` stayed empty. Promoted through the API: `staging` ready 9 and 8 seconds after the call with `prod` still empty, then `prod` 4 and 9 seconds after its call. The admin login was accepted and a wrong password got HTTP 403. The UI showed the three Stages `Ready` and `Healthy` with the version |
+| A Promotion created with `kubectl` | same | Refused by the webhook of Kargo for the identity that created the cluster: `is not permitted to create Promotions for Stage "staging"`. Promoting is a permission of its own |
+| `uninstall example-kargo`, `kargo`, `argo-cd`, `cert-manager` | same | 102 to 114 seconds for the four. No object left in the namespaces `kargo`, `argocd`, `cert-manager` and `kargo-demo-*`, no webhook configuration, no cluster role |
+| `create nodegroup --nested-virtualization` | `c8i.xlarge`, Amazon Linux 2023 | `m5.xlarge`, Bottlerocket and the default `t3.large` refused, each with what to use, and no stack, launch template or node group created. With `c8i.xlarge`: the node group in 153 seconds, the instance with `NestedVirtualization: enabled`, IMDSv2 required, an 80 GiB encrypted gp3 volume, and `/dev/kvm` on the node. The same command again did not fail |
+| `delete nodegroup` | same | The node group, its two stacks and its launch template gone 178 seconds after the command |
+| `install kubevirt`, `install example-kubevirt` | KubeVirt v1.10.0 | Returned in 130 seconds with `1 of 4 nodes can run virtual machines with hardware virtualization`. The machine was `Running` 16 seconds after the install of the example, on the c8i node, and answered a Pod through its Service after 26 seconds, from a 5.3 kernel on a node with a 6.18 one. The domain type was `kvm`. Stopped in 9 seconds, answered again 13 seconds after the start |
+| KubeVirt with `--emulation` | same | On three `m5.xlarge` and no other node: returned in 195 seconds with `None of the 3 nodes offers hardware virtualization`. The machine answered after 27 seconds, with the domain type `qemu`, and 25 seconds after a start that followed a stop |
+| KubeVirt with no node that can, and no `--emulation` | same | The install said that no node offers hardware virtualization and gave the command that adds one. The machine stayed `ErrorUnschedulable`, its Pod `Pending` with `Insufficient devices.kubevirt.io/kvm` |
+| `uninstall example-kubevirt`, `uninstall kubevirt` | same | 343 and 351 seconds for KubeVirt, most of them the wait for the kubelet of each node. Nothing left: no namespace, custom resource definition, webhook, API service or cluster role, and no label, annotation or device of KubeVirt on the nodes |
+| `install kubeflow-trainer`, `install example-trainjob` | Kubeflow Trainer 2.4.0, PyTorch 2.15.0 with CUDA 13.4, `g6.xlarge` | Trainer in 63 to 177 seconds. Two GPU nodes 59 and 74 seconds after the install of the example, the two Pods running after 135 and 125, the job complete after 165 and 155. Both ranks on `cuda (NVIDIA L4)`, 30,000 images on each node for every pass, 3 passes in 10.8 seconds, accuracy on the 10,000 test images 87.4% and 88.2% |
+| The GPU nodes after the job | same | Gone 502 and 480 seconds after the job ended, with the TrainJob still in the cluster as `Complete` |
+| `uninstall example-trainjob`, `kubeflow-trainer` (and `karpenter` on node groups) | same | 105 and 82 seconds. Nothing left in the namespaces `training` and `kubeflow-system`, no NodePool, webhook configuration or cluster role, and no GPU instance |
+| `examples/operators`, manager on a laptop (`make run`), twice, and in the cluster (`make deploy`) | Operator SDK 1.42.3, controller-runtime 0.21.0 | `ChallengeScenario`: three faults, each one seen from a Pod, then fixed with `kubectl`. A step was solved 3 to 9 seconds after its fix, once 21, and was not solved while left alone for 28 seconds nor by a `rollout restart` that keeps the fault. `EphemeralWorkspace`: namespace, quota, LimitRange and PostgreSQL ready in 10 to 15 seconds, a query with the Secret of the workspace answered, the namespace gone 256 to 260 seconds after the apply with a TTL of 4 minutes. The end of the working day won over a TTL of 2 hours. A workspace deleted early took its namespace in 9 to 12 seconds. A time zone that does not exist is said in the status and creates nothing, and `25:00` is refused by the API server. In the cluster, under the service account and the roles of the project, the log of the manager had no error |
+| The image of the manager | `linux/amd64` and `linux/arm64` | Built on an Apple Silicon laptop with the Dockerfile of the example and `GOPROXY=direct`. The one for `linux/amd64` is 33 MB and took 212 seconds, and 89 after a change of the code only |
+
+**The same demos through the MCP server**, with `plan_demo`, `run_demo`, a wait for the Pods, `cleanup_demo` and a
+check that nothing was left in the namespaces of the demo:
+
+| Demo | Cluster | What the run measured |
+|---|---|---|
+| A virtual machine next to the Pods | node groups | 3 commands in 350 seconds, the node group included. 16 Pods ready 360 seconds after the call, and the machine answered from the c8i node. Cleanup: 3 commands in 372 seconds, the node group and its launch template included |
+| Promotion from stage to stage with Kargo | both | Node groups: 4 commands in 290 seconds, then `dev` running podinfo 7.1.0 by itself with `staging` and `prod` empty. Cleanup: 4 commands in 52 seconds. Auto Mode: 310 seconds, the same result, cleanup in 42 seconds, and no ClusterIssuer left |
+| Distributed training on GPU nodes | both | Node groups: 3 commands in 360 seconds, Karpenter included, and the job complete 177 seconds after it was created. Auto Mode: 100 seconds, with the install of Karpenter skipped as `the cluster already does the job of this application`, and the job complete after 144 seconds. Cleanup: 3 commands in 432 seconds on node groups, where the uninstall of Karpenter waits for the GPU nodes to go, and 42 seconds on Auto Mode |
+| Write your own operator | none | `describe_demo` gives its seven commands and its tutorial. `run_demo` refuses it: `the demo "operators" has no command to run on a cluster` |
+
+**Rancher on a new cluster, twice.** The demo was brought up and down through the MCP server on the Auto Mode
+cluster, which had never had Rancher.
+
+| Run | What was measured |
+|---|---|
+| Up, both runs | 3 commands in 220 and 240 seconds. The Pods of Rancher ready 465 and 376 seconds after the call. `ping` answered 200, the login was accepted, a wrong password got 401, and the cluster `local` was `active` |
+| Down with the uninstall of v0.27.0 | Left: 16 namespaces, 97 custom resource definitions, the Helm releases `fleet-crd` and `rancher-turtles`, 2 webhook configurations and 27 cluster roles |
+| The cleanup job of Rancher, by hand | 457 seconds. Left: the namespaces `cattle-local-user-passwords` and `cattle-ui-plugin-system`, 5 cluster roles and 9 cluster role bindings |
+| Down with the uninstall of v0.28.0 | 3 commands in 612 seconds. Left: nothing. No namespace, custom resource definition, Helm release, webhook configuration, cluster role or binding of Rancher |
+
+**The demos that read the cluster.** With the Retail Store sample brought by the optional step of the demo,
+through the MCP server:
+
+| Demo | Cluster | What the run measured |
+|---|---|---|
+| Cost by namespace with OpenCost | both | 2 commands in 30 and 20 seconds. The store had a cost 82 and 203 seconds after the install: on Auto Mode the nodes of the store come first. Cleanup in 28 seconds on both |
+| Observability with Prometheus and Grafana | node groups | 2 commands in 100 seconds. Prometheus had the CPU of the store 90 seconds after the install. Cleanup in 35 seconds |
+| Cost with Kubecost | both | 3 commands in 60 seconds on node groups, the EBS CSI driver first, and its 4 volumes bound. Kubecost completed its first derivation with data 17 minutes and 27 seconds after the install, and the allocation of the day then had the store. Until then the API answered with no namespace. Cleanup in 50 seconds. On EKS Auto Mode: 3 commands in 40 seconds, with the EBS CSI driver skipped as `the cluster already does the job of this application`, 4 volumes bound, the store with a cost 20 minutes and 5 seconds after the install, cleanup in 50 seconds |
+| Kubecost (`kubecost-eks`, `kubecost-vendor`) with no default StorageClass | node groups | Both stopped with `the cluster has no default StorageClass` and the command that installs one. No release, Pod or volume created |
+
+**Found by these runs, and fixed in v0.28.0:**
+
+* The uninstall of Rancher left most of what Rancher installs, and a second install over it did not get ready. It
+  runs the cleanup job of Rancher and removes what that job leaves.
+* Kubecost on a cluster with node groups installed and stayed with four volumes `Pending`: there is no default
+  StorageClass there. The install stops and says which command creates one, and the demo starts with it.
+* The manifest of KubeVirt v1.10.0 asks for nodes with the role of control plane, which an EKS cluster does not
+  have: the operator, and then the job that installs the components, stayed `Pending`. The install removes that
+  requirement and places the components on any Linux node.
+* On EKS Auto Mode the agent of KubeVirt did not start, with and without emulation: `error relabeling file
+  /dev/net/tun ... operation not supported`. The install stops there and says so.
+* The uninstall of KubeVirt left 1,607 labels and 8 annotations on four nodes, and five devices at zero in the
+  capacity of each. It removes them.
+* The uninstall of Kargo left the service account of its controller in deletion for ever, held by a finalizer
+  whose owner the same uninstall removes, and the Secret of the certificate of its webhooks.
+* The uninstall of cert-manager left the two Secrets it writes for itself and the ClusterIssuer that the install
+  creates.
+* The cleanup of the Kubecost demo left two EBS volumes in the account, 32 GiB and 1 GiB, `available` and with
+  no object in the cluster. The demo uninstalls the EBS CSI driver after Kubecost, and the driver was gone before
+  it had deleted the volumes of the claims that the uninstall of Kubecost had just deleted. The check of the
+  account after the clusters were deleted found them. The uninstall of the driver now waits for the volumes on
+  their way out. Run again on a new cluster through the MCP server: with the demo up the account had the 4 volumes of Kubecost, the uninstall of the driver waited for the 4 before it deleted its IAM role, and no volume was in the account after the cleanup, at once and two minutes later.
+* Kubeflow Trainer refused the TrainJob of the example, created in the same release as its runtime: `specified
+  trainingRuntime must be created before the TrainJob is created`. The example creates the runtime, waits until
+  the webhook would accept the job, and creates it.
+* The examples that need Karpenter looked for its custom resource definitions, which an uninstall of Karpenter
+  leaves. On such a cluster the training example installed and its Pods waited for nodes that nobody would add.
+  The training example and `example-llm` look for a Karpenter that is running.
+* Three defects in the operators that their unit tests had not found: a status write refused as a conflict left a
+  scenario waiting for ever with the fault injected, the PostgreSQL of a workspace with a quota got no Pod because
+  it did not state its requests, and the short name `challenge` belongs to cert-manager.
+
+**What these runs did not cover.** KubeVirt was run with one small machine, with no live migration and no
+persistent disk. The training example was run with its default flags only. Kargo was run with one version of
+podinfo, the only one the Warehouse made Freight of. The node group with nested virtualization was run with
+`c8i.xlarge` only. Two test runs of Kargo at the same time used the same local port, so the calls of one went to
+the other: the numbers above are from the runs after that was fixed.
+
 ## Validated on 2026-12-24, v0.27.0: every demo through the MCP server, and five new demos
 
 Four clusters in us-east-2 on Kubernetes 1.37.4: two with a managed node group (three `m5.xlarge`, Amazon
