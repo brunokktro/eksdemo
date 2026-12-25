@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/brunokktro/eksdemo/pkg/demo"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/cobra"
 )
@@ -35,6 +36,8 @@ type Options struct {
 	Runner Runner
 	// JobDir is where the output of background jobs is written.
 	JobDir string
+	// Demos are the demos the server offers. Nil means the ones of the README. Tests replace them.
+	Demos []demo.Demo
 }
 
 // Application is one entry of the catalog: something `eksdemo install` can install.
@@ -115,7 +118,16 @@ func New(o Options) (*mcp.Server, error) {
 		return nil, fmt.Errorf("mcpserver: the command tree has no install or get command")
 	}
 
-	s := &server{options: o, install: install, get: get, jobs: newJobs(o.Runner, o.JobDir)}
+	demos := o.Demos
+	if demos == nil {
+		all, err := demo.All()
+		if err != nil {
+			return nil, err
+		}
+		demos = all
+	}
+
+	s := &server{options: o, install: install, get: get, jobs: newJobs(o.Runner, o.JobDir), demos: demos}
 
 	srv := mcp.NewServer(&mcp.Implementation{Name: "eksdemo", Title: "eksdemo", Version: o.Version}, &mcp.ServerOptions{
 		Instructions: instructions(o.AllowChanges),
@@ -162,6 +174,7 @@ func New(o Options) (*mcp.Server, error) {
 	}, s.planCreateCluster)
 
 	s.addArchitecture(srv)
+	s.addDemoTools(srv)
 
 	if o.AllowChanges {
 		s.addChangeTools(srv)
@@ -172,13 +185,17 @@ func New(o Options) (*mcp.Server, error) {
 
 func instructions(allowChanges bool) string {
 	text := "eksdemo creates Amazon EKS clusters for demos and installs applications on them. " +
+		"When the person asks to show something, start with list_demos: a demo is one or more applications in " +
+		"order, with the commands to see the result. describe_demo gives its steps and the flags that change it, " +
+		"and plan_demo shows what bringing it up would do. " +
 		"Use list_applications and describe_application to find an application and its flags, get to read what " +
 		"exists, and plan_install or plan_create_cluster to see what a command would do before it runs. " +
 		"To draw what an application creates, call describe_architecture and follow its guide. "
 
 	if allowChanges {
 		return text + "The tools that change things (create_cluster, delete_cluster, install_application, " +
-			"uninstall_application) start a background job and return its id: poll job_status until it ends. " +
+			"uninstall_application, run_demo, cleanup_demo) start a background job and return its id: poll " +
+			"job_status until it ends. run_demo takes several demos at once and runs their commands in order. " +
 			"Creating a cluster takes about 15 minutes. Show the plan to the person and get their agreement before a change."
 	}
 
@@ -191,6 +208,7 @@ type server struct {
 	install *cobra.Command
 	get     *cobra.Command
 	jobs    *jobs
+	demos   []demo.Demo
 }
 
 func (s *server) listApplications(_ context.Context, _ *mcp.CallToolRequest, in listApplicationsIn) (*mcp.CallToolResult, listApplicationsOut, error) {

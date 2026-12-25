@@ -3,16 +3,19 @@
 `eksdemo` has a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server built in. An AI agent
 that speaks MCP, such as Kiro, Claude Code or Cursor, can then use `eksdemo` the way you do: look up an
 application in the catalog, read what a cluster has, show what an install would do, and, when you allow it,
-create the cluster and install the application.
+create the cluster and install the application. It also knows the [demos](index.md) of this site: an agent can
+list them, bring up one or several on a cluster, change their options, and bring them down again.
 
-Everything below was run on 2026-12-12 against a real cluster (us-east-1, Kubernetes 1.36). The results are
-in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
+Everything below was run against real clusters: the catalog and cluster tools on 2026-12-12 (us-east-1,
+Kubernetes 1.36), the demo tools on 2026-12-24 (us-east-2, Kubernetes 1.37, on managed node groups and on EKS
+Auto Mode). The results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
 
 1. [Connect an agent](#connect-an-agent)
 2. [What the agent can do](#what-the-agent-can-do)
 3. [Allow changes](#allow-changes)
-4. [What the server refuses](#what-the-server-refuses)
-5. [Test it yourself](#test-it-yourself)
+4. [Demos: one or several, as they are or changed](#demos-one-or-several-as-they-are-or-changed)
+5. [What the server refuses](#what-the-server-refuses)
+6. [Test it yourself](#test-it-yourself)
 
 ## Connect an agent
 
@@ -44,7 +47,7 @@ agent runs in, the same ones `eksdemo` uses in your terminal.
 
 ## What the agent can do
 
-The server starts read-only. It offers seven tools, and none of them changes anything:
+The server starts read-only. It offers ten tools, and none of them changes anything:
 
 | Tool | What it does |
 |---|---|
@@ -54,10 +57,15 @@ The server starts read-only. It offers seven tools, and none of them changes any
 | `get` | `eksdemo get <resource>` as JSON: clusters, nodes, load balancers, IAM roles and the other get commands |
 | `plan_install` | `eksdemo install <application> --dry-run`: the IAM roles, the Helm chart and values or the manifests it would create |
 | `plan_create_cluster` | `eksdemo create cluster <name> --dry-run`: the `eksctl` configuration it would use |
+| `list_demos` | The ready-made demos: what each one shows, its category, the kind of cluster it runs on and the applications it installs, with a search |
+| `describe_demo` | One demo: its commands in order, the flags that change it, the flags it needs from you (a password), the commands to see it, how to remove it, and its tutorial |
+| `plan_demo` | What bringing up one or more demos would do: every command in order, each one run with `--dry-run` |
 | `describe_architecture` | What an install would create, as components to draw: IAM roles with the AWS services they reach, CloudFormation stacks with their resource types, Helm releases, Kubernetes objects and AWS API calls, plus a guide to draw them |
 
 Things to ask the agent, with the server connected:
 
+* "Which demos do you have about security? What does each one show?"
+* "What would the demo of the canary with analysis install on the cluster demo?"
 * "Which applications does eksdemo have for autoscaling?"
 * "What is running on the cluster demo? How many nodes, of which instance types?"
 * "Show me what installing Karpenter on the cluster demo would create."
@@ -114,7 +122,7 @@ An application can be named the way the documentation writes it, with a dash (`e
 ## Allow changes
 
 To let the agent create clusters and install applications, start the server with `--allow-changes`.
-`eksdemo mcp config --allow-changes` prints that configuration. Six more tools appear:
+`eksdemo mcp config --allow-changes` prints that configuration. Eight more tools appear:
 
 | Tool | What it does |
 |---|---|
@@ -122,7 +130,9 @@ To let the agent create clusters and install applications, start the server with
 | `uninstall_application` | `eksdemo uninstall <application>` |
 | `create_cluster` | `eksdemo create cluster <name>`, about 15 minutes |
 | `delete_cluster` | `eksdemo delete cluster <name>`. It cannot be undone |
-| `job_status` | State of a job: running, succeeded or failed, how long it has run and the end of its output |
+| `run_demo` | Brings up one or more demos: their commands in order, as one job |
+| `cleanup_demo` | Brings them down: the uninstalls in the reverse order, as one job |
+| `job_status` | State of a job: running, succeeded or failed, how long it has run, which command of a sequence is running, what was skipped, and the end of its output |
 | `list_jobs` | The jobs this server started |
 
 A change does not block the agent. The tool starts a background job and returns its id at once, and the agent
@@ -146,6 +156,80 @@ running if the agent goes away.
 Your agent asks you before it calls a tool, unless you told it not to. The tools say which ones only read and
 which ones delete, so that the agent can ask in the right cases. Keep that confirmation on for the change
 tools: a cluster costs money while it exists.
+
+## Demos: one or several, as they are or changed
+
+A demo is what a person asks for: "show a canary", "show what a namespace costs". It is one to three
+applications in an order, with the flags that make the point, and a few commands to look at the result. The
+server has the demos of this site as data, the same names and categories as the [demo tables](index.md), and a
+test fails when the two differ.
+
+Each demo stands by itself: its steps are everything it needs on a cluster with nothing installed. You can still
+install any application alone with `eksdemo install`, as before. The demo tools are for the whole thing at once.
+
+What an agent does with them, and what the run of 2026-12-24 measured:
+
+1. **`list_demos`** to find one. Forty demos in ten categories, each with the kind of cluster it runs on.
+2. **`describe_demo`** for the steps and the options. For the canary with analysis: three commands, the flag
+   `--grafana-pass` that it needs from you, every other flag of the three applications, three commands to see it,
+   and the uninstalls.
+3. **`plan_demo`** for the dry run of every command.
+4. **`run_demo`**, which starts one job. The canary with analysis was three commands in 100 seconds, and its 14
+   Pods were ready 138 seconds after the call. The answer has the commands to see the demo.
+5. **`cleanup_demo`** when you are done: three uninstalls in 36 seconds, nothing left in its namespaces.
+
+The three commands of that run, with the name of the cluster and the password replaced:
+
+```
+command 1 of 3: eksdemo install kube-prometheus stack --cluster demo -P <password>
+command 2 of 3: eksdemo install argo rollouts --cluster demo
+command 3 of 3: eksdemo install example rollout --cluster demo --analysis
+```
+
+**Change a demo.** `options` adds flags to a step, by the name of its application:
+
+```json
+{"demos": ["canary-analysis"], "cluster": "demo",
+ "options": {"kube-prometheus-stack": ["-P", "<password>"], "example-rollout": ["--replicas", "6"]}}
+```
+
+`include` runs the optional steps of a demo, such as the event generator of the Falco demo.
+
+**Several demos at once.** `demos` takes a list. Their commands run in order, and an application that two demos
+share is installed once. Observability, the canary with analysis and OpenCost together were four commands in
+100 seconds, with Prometheus installed once for the first two, and 15 Pods ready 202 seconds after the call.
+
+**What is skipped, and said.** A step whose application is already installed is kept as it is. A step that the
+cluster already does the job of is skipped: on EKS Auto Mode the Karpenter demo skipped the install of Karpenter
+with "the cluster already does the job of this application", and its 12 Pods had a node 42 seconds after the
+call. Both are in `skipped` of the job.
+
+**What stops a job.** The first command that really fails. The job says which one, and the commands after it
+do not run.
+
+**The demos that are not commands.** A cluster for hybrid nodes, the clean up, and this server itself are demos
+with nothing to run on a cluster: `describe_demo` says what they are, and `run_demo` refuses them.
+
+For a guided walk through one demo, the server has a prompt, `present_demo`, with the demo and the cluster as
+arguments: the agent reads the demo, asks you for what it needs, shows the plan, runs it with your agreement,
+gives you the commands to look at it and its tutorial, and offers the clean up.
+
+Found by running every demo this way, and fixed in v0.27.0:
+
+* An install that returned before its admission webhook had a Pod behind it made the next step fail. Six
+  applications wait for their Pods now, and the install of Knative waits until Knative Serving is ready.
+* The uninstall of Crossplane stopped when it ran right after the one of a provider.
+* The uninstall of Rancher ended with an error after it had removed Rancher.
+* The uninstall of Karpenter gave up after 5 minutes while the GPU node of the LLM demo was still going away,
+  which took 6 minutes and 15 seconds. It waits 10 minutes now.
+* The demo of kagent did not install the default StorageClass that kagent needs on a cluster with node groups.
+  It is its first step now.
+* The cleanup of the OpenTofu demo, run while the module was still being applied, removed it without a destroy
+  and left what it had created in the account. The uninstall waits for the apply to end now.
+
+One thing to know when you ask an agent for a cleanup: `cleanup_demo` reports what the uninstalls say. When a
+demo creates AWS resources, look at the account too, for instance with `eksdemo get iam-role` and
+`eksdemo get log-group`, which the agent can also run through the `get` tool.
 
 ## What the server refuses
 

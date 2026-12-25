@@ -1,8 +1,10 @@
 package mcpserver
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -28,14 +30,17 @@ const (
 
 // Job is one change started by a tool.
 type Job struct {
-	ID       string `json:"id"`
-	Command  string `json:"command" jsonschema:"the eksdemo command of the job"`
-	State    string `json:"state" jsonschema:"running, succeeded or failed"`
-	Started  string `json:"started"`
-	Elapsed  string `json:"elapsed"`
-	Error    string `json:"error,omitempty"`
-	LogFile  string `json:"log_file" jsonschema:"file with everything the command printed"`
-	Output   string `json:"output,omitempty" jsonschema:"the end of what the command printed so far"`
+	ID       string   `json:"id"`
+	Command  string   `json:"command" jsonschema:"the eksdemo command of the job"`
+	State    string   `json:"state" jsonschema:"running, succeeded or failed"`
+	Started  string   `json:"started"`
+	Elapsed  string   `json:"elapsed"`
+	Error    string   `json:"error,omitempty"`
+	LogFile  string   `json:"log_file" jsonschema:"file with everything the command printed"`
+	Steps    []string `json:"steps,omitempty" jsonschema:"the commands of a job that runs several, in order"`
+	Step     int      `json:"step,omitempty" jsonschema:"the number of the command that is running, or that failed"`
+	Skipped  []string `json:"skipped,omitempty" jsonschema:"commands that did not run to the end and why that is fine, such as an application that was already installed"`
+	Output   string   `json:"output,omitempty" jsonschema:"the end of what the command printed so far"`
 	started  time.Time
 	finished time.Time
 }
@@ -76,6 +81,16 @@ func pruneLogs(dir string, cutoff time.Time) {
 
 // start runs eksdemo with args in the background.
 func (j *jobs) start(args []string) (Job, error) {
+	return j.startSequence([][]string{args}, nil)
+}
+
+// startSequence runs several eksdemo commands in the background, one after the other, as one job. It stops at
+// the first command that fails, unless skip says, from what the command printed, that the failure is fine: the
+// reason goes to the log and the next command runs.
+func (j *jobs) startSequence(commands [][]string, skip func(output string) (reason string, ok bool)) (Job, error) {
+	if len(commands) == 0 {
+		return Job{}, fmt.Errorf("nothing to run")
+	}
 	if err := os.MkdirAll(j.dir, 0o700); err != nil {
 		return Job{}, fmt.Errorf("failed to create the job folder: %w", err)
 	}
@@ -92,7 +107,9 @@ func (j *jobs) start(args []string) (Job, error) {
 		return Job{}, fmt.Errorf("failed to create the job log: %w", err)
 	}
 
-	wait, err := j.runner.Start(args, log)
+	// The first command starts here, so that a binary that cannot run is an error of the tool call, not of a job.
+	var first bytes.Buffer
+	wait, err := j.runner.Start(commands[0], io.MultiWriter(log, &first))
 	if err != nil {
 		log.Close()
 		return Job{}, fmt.Errorf("failed to start eksdemo: %w", err)
@@ -100,10 +117,17 @@ func (j *jobs) start(args []string) (Job, error) {
 
 	job := &Job{
 		ID:      id,
-		Command: "eksdemo " + strings.Join(args, " "),
+		Command: "eksdemo " + strings.Join(commands[0], " "),
 		State:   StateRunning,
 		LogFile: logFile,
 		started: time.Now(),
+	}
+	if len(commands) > 1 {
+		for _, args := range commands {
+			job.Steps = append(job.Steps, "eksdemo "+strings.Join(args, " "))
+		}
+		job.Command = fmt.Sprintf("%d commands, starting with: %s", len(commands), job.Steps[0])
+		job.Step = 1
 	}
 
 	j.mu.Lock()
@@ -111,15 +135,49 @@ func (j *jobs) start(args []string) (Job, error) {
 	j.mu.Unlock()
 
 	go func() {
-		err := wait()
-		log.Close()
+		defer log.Close()
+
+		output := &first
+		var failure error
+		for n := range commands {
+			if n > 0 {
+				j.mu.Lock()
+				job.Step = n + 1
+				j.mu.Unlock()
+				fmt.Fprintf(log, "\n=== command %d of %d: %s\n", n+1, len(commands), job.Steps[n])
+
+				output = &bytes.Buffer{}
+				if wait, failure = j.runner.Start(commands[n], io.MultiWriter(log, output)); failure != nil {
+					break
+				}
+			}
+
+			if failure = wait(); failure == nil {
+				continue
+			}
+			reason, ok := "", false
+			if skip != nil {
+				reason, ok = skip(output.String())
+			}
+			if !ok {
+				break
+			}
+			fmt.Fprintf(log, "=== skipped: %s\n", reason)
+			j.mu.Lock()
+			job.Skipped = append(job.Skipped, fmt.Sprintf("eksdemo %s: %s", strings.Join(commands[n], " "), reason))
+			j.mu.Unlock()
+			failure = nil
+		}
 
 		j.mu.Lock()
 		defer j.mu.Unlock()
 		job.finished = time.Now()
 		job.State = StateSucceeded
-		if err != nil {
-			job.State, job.Error = StateFailed, err.Error()
+		if failure != nil {
+			job.State, job.Error = StateFailed, failure.Error()
+			if len(commands) > 1 {
+				job.Error = fmt.Sprintf("command %d of %d failed (%s): %v", job.Step, len(commands), job.Steps[job.Step-1], failure)
+			}
 		}
 	}()
 
@@ -267,4 +325,6 @@ func (s *server) addChangeTools(srv *mcp.Server) {
 	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, listJobsOut, error) {
 		return nil, listJobsOut{Jobs: s.jobs.list()}, nil
 	})
+
+	s.addDemoChangeTools(srv, change, remove)
 }

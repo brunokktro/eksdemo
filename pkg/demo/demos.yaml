@@ -1,0 +1,568 @@
+# The demos of the README, as data. One entry per row of its demo tables, with the same name and category, in
+# the same order: a test fails when the two differ.
+#
+# A demo stands by itself: its steps are everything it needs on a cluster that has nothing installed. A step
+# that another demo also has (Prometheus, Karpenter) is not run twice, and an application that EKS Auto Mode
+# already does the job of is skipped there. `same_as` names the demos that use the same sample with other
+# options: bring one down before the other goes up.
+
+# Start here
+- id: game-2048
+  name: Sample app without a public URL
+  category: Start here
+  shows: The 2048 game in your browser through kubectl port-forward, with nothing exposed to the internet
+  cluster: any
+  steps:
+  - install: example-game-2048
+  then:
+  - kubectl -n game-2048 port-forward service/service-2048 8080:80
+  - open http://localhost:8080
+  tutorial: install-game-2048/
+  same_as: [game-2048-load-balancer, auto-mode]
+
+- id: game-2048-load-balancer
+  name: Sample app behind a load balancer
+  category: Start here
+  shows: The AWS Load Balancer Controller creates a Network Load Balancer for the game
+  cluster: node-groups
+  cluster_note: On EKS Auto Mode the load balancer is built in. Use the demo auto-mode, which installs the game with --public.
+  steps:
+  - install: aws-lb-controller
+  - install: example-game-2048
+    args: [--nlb]
+  then:
+  - kubectl -n game-2048 get service service-2048 -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+  tutorial: install-game-2048/
+  same_as: [game-2048, auto-mode]
+
+- id: browser-ide
+  name: Browser IDE for the demo
+  category: Start here
+  shows: VS Code in the browser with kubectl and the Kubernetes tools, with no inbound access to the instance
+  cluster: any
+  steps:
+  - run: [create, vscode, demo-ide, --cluster, "{cluster}"]
+    undo: [delete, vscode, demo-ide]
+    note: An EC2 instance with code-server, reached through AWS Systems Manager
+  then:
+  - eksdemo connect vscode demo-ide
+  tutorial: vscode-ide/
+
+- id: clean-up
+  name: Clean up
+  category: Start here
+  shows: Nothing of the demo is left in the account
+  cluster: any
+  then:
+  - eksdemo delete vscode demo-ide
+  - eksdemo delete cluster demo
+
+# Compute and scaling
+- id: karpenter-scaling
+  name: Karpenter scaling
+  category: Compute and scaling
+  shows: 12 Pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the Pods are gone
+  cluster: node-groups
+  cluster_note: EKS Auto Mode has Karpenter built in. There the install of karpenter is skipped and the Pods bring the node.
+  steps:
+  - install: karpenter
+  - install: example-inflate
+    args: [--replicas, "12"]
+  then:
+  - kubectl get nodes -L karpenter.sh/nodepool -w
+  - kubectl -n inflate scale deploy/inflate --replicas 0
+  tutorial: install-karpenter/
+
+- id: auto-mode
+  name: EKS Auto Mode
+  category: Compute and scaling
+  shows: A cluster with no node group. A node appears when Pods need it, and a load balancer and a volume are created with nothing installed for them
+  cluster: auto-mode
+  cluster_args: [--auto-mode]
+  steps:
+  - install: example-inflate
+    args: [--replicas, "5"]
+  - install: example-game-2048
+    args: [--public]
+  then:
+  - kubectl get nodes -w
+  - kubectl -n game-2048 get service service-2048 -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+  tutorial: auto-mode/
+  same_as: [game-2048, game-2048-load-balancer]
+
+- id: graviton
+  name: Graviton nodes
+  category: Compute and scaling
+  shows: arm64 nodes next to the x86 ones
+  cluster: node-groups
+  cluster_note: Or a whole cluster on Graviton, with create cluster -i m7g.large.
+  steps:
+  - run: [create, nodegroup, graviton, --cluster, "{cluster}", -i, m7g.large]
+    undo: [delete, nodegroup, graviton, --cluster, "{cluster}"]
+  then:
+  - kubectl get nodes -L kubernetes.io/arch,node.kubernetes.io/instance-type
+
+- id: windows
+  name: Windows containers
+  category: Compute and scaling
+  shows: A Windows Server node group and IIS answering inside a Pod. Linux Pods stay off the Windows nodes
+  cluster: node-groups
+  steps:
+  - run: [create, nodegroup, windows, --cluster, "{cluster}", --os, WindowsServer2022FullContainer, -i, m5.large]
+    undo: [delete, nodegroup, windows, --cluster, "{cluster}"]
+  - install: example-windows-iis
+  then:
+  - kubectl get nodes -L kubernetes.io/os,node.kubernetes.io/windows-build
+  - kubectl -n windows-iis port-forward svc/windows-iis 8080:80
+  tutorial: windows-containers/
+
+- id: hybrid-nodes
+  name: EKS Hybrid Nodes
+  category: Compute and scaling
+  shows: A cluster ready for on-premises nodes, with the remote node and Pod networks and the IAM role for the nodes
+  cluster: node-groups
+  cluster_args: [--hybrid-node-cidrs, 10.80.0.0/16, --hybrid-pod-cidrs, 10.85.0.0/16, --hybrid-gateway, tgw-...]
+  cluster_note: The demo is the cluster itself. Replace the networks and the gateway with yours. A machine joins with nodeadm init.
+  then:
+  - eksdemo get cluster
+  tutorial: hybrid-nodes/
+
+- id: pod-resize
+  name: In-place Pod resize and rightsizing
+  category: Compute and scaling
+  shows: The CPU request of a running Pod changes with the same Pod and no restart. Resource optimization of Auto Mode (preview) does it from observed usage
+  cluster: auto-mode
+  cluster_args: [--auto-mode]
+  cluster_note: The resize by hand works on any cluster on Kubernetes 1.33 or later. The rightsizing step is for EKS Auto Mode, and its recommendation comes after about 12 hours of usage.
+  steps:
+  - install: example-inflate
+    args: [--replicas, "1"]
+  - install: autoscaling rightsizing
+    args: [--target-namespace, inflate]
+  then:
+  - POD=$(kubectl -n inflate get pods -o jsonpath='{.items[0].metadata.name}')
+  - kubectl -n inflate patch pod $POD --subresource resize --patch '{"spec":{"containers":[{"name":"inflate","resources":{"requests":{"cpu":"500m"}}}]}}'
+  - kubectl -n inflate get pod $POD -o jsonpath='{.spec.containers[0].resources.requests.cpu} {.status.containerStatuses[0].restartCount}'
+  tutorial: auto-mode/#resize-a-running-pod-in-place
+
+- id: keda-sqs
+  name: Scale to zero on a queue
+  category: Compute and scaling
+  shows: No worker runs while an SQS queue is empty. Messages bring up the workers, and they go back to zero when the work is done
+  cluster: any
+  steps:
+  - install: autoscaling keda
+  - install: example-keda-sqs
+  then:
+  - Q=$(aws sqs get-queue-url --queue-name eksdemo-keda-demo --query QueueUrl --output text)
+  - for i in $(seq 1 60); do aws sqs send-message --queue-url $Q --message-body "job $i" >/dev/null; done
+  - kubectl -n keda-sqs get deploy worker -w
+  tutorial: autoscaling-keda/
+
+- id: knative
+  name: Functions that scale to zero
+  category: Compute and scaling
+  shows: A Knative service with no Pod until a request comes. The first request starts one in a few seconds, a burst brings more, and half a minute after the last request there is none
+  cluster: any
+  steps:
+  - install: knative-serving
+  - install: example-knative
+  then:
+  - kubectl -n knative-demo get pods -l serving.knative.dev/service=hello
+  - kubectl -n knative-demo exec deploy/client -- curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://hello.knative-demo.svc.cluster.local/
+  - kubectl -n knative-demo get pods -l serving.knative.dev/service=hello -w
+  tutorial: knative/
+
+# Applications
+- id: retail-store
+  name: Online store with microservices
+  category: Applications
+  shows: The Retail Store Sample App, a storefront, five services in Java, Go and Node.js, and their databases. Browse, fill the cart and place an order
+  cluster: any
+  steps:
+  - install: example-retail-store
+  then:
+  - kubectl -n retail-store port-forward service/ui 8080:80
+  - open http://localhost:8080
+  tutorial: example-apps/#retail-store-sample-app
+
+- id: dotnet
+  name: Modern .NET on Linux, Graviton and Windows
+  category: Applications
+  shows: The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod
+  cluster: any
+  cluster_note: Add --arch arm64 for Graviton nodes or --os windows for Windows nodes, which the demos graviton and windows create.
+  steps:
+  - install: example-dotnet
+  then:
+  - kubectl -n dotnet port-forward service/dotnet 8080:80
+  tutorial: example-apps/#aspnet-core-on-linux-graviton-and-windows
+
+- id: nopcommerce
+  name: A complete .NET store
+  category: Applications
+  shows: nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is
+  cluster: any
+  steps:
+  - install: example-nopcommerce
+  then:
+  - kubectl -n nopcommerce port-forward service/nopcommerce 8080:80
+  tutorial: example-apps/#nopcommerce
+
+# Delivery and GitOps
+- id: argo-cd
+  name: GitOps
+  category: Delivery and GitOps
+  shows: Argo CD running, with the admin login you chose
+  cluster: any
+  steps:
+  - install: argo-cd
+  then:
+  - kubectl -n argocd port-forward service/argocd-server 8080:443
+  - open https://localhost:8080 and log in as admin
+
+- id: canary
+  name: Canary release with Argo Rollouts
+  category: Delivery and GitOps
+  shows: A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between
+  cluster: any
+  steps:
+  - install: argo-rollouts
+  - install: example-rollout
+  then:
+  - kubectl -n rollout patch rollout demo --type json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/stefanprodan/podinfo:7.1.0"}]'
+  - kubectl -n rollout get rollout demo -w
+  tutorial: argo-rollouts/
+  same_as: [canary-analysis]
+
+- id: canary-analysis
+  name: A canary that rolls itself back
+  category: Delivery and GitOps
+  shows: The same canary, and Prometheus decides. A good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back with nobody watching
+  cluster: any
+  steps:
+  - install: kube-prometheus-stack
+  - install: argo-rollouts
+  - install: example-rollout
+    args: [--analysis]
+  then:
+  - kubectl -n rollout patch rollout demo --type json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"ghcr.io/stefanprodan/podinfo:7.1.0"}]'
+  - kubectl -n rollout patch rollout demo --type json -p '[{"op":"add","path":"/spec/template/spec/containers/0/env","value":[{"name":"PODINFO_RANDOM_ERROR","value":"true"}]}]'
+  - kubectl -n rollout get analysisrun
+  tutorial: argo-rollouts/#let-the-metric-decide
+  same_as: [canary]
+
+- id: opentofu
+  name: OpenTofu from Git
+  category: Delivery and GitOps
+  shows: An OpenTofu module in Git becomes a serverless application. The cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall
+  cluster: any
+  steps:
+  - install: flux controllers
+  - install: flux tofu-controller
+  - install: example-opentofu
+  then:
+  - kubectl -n flux-system get gitrepository,terraform
+  tutorial: opentofu/
+
+# Platform engineering
+- id: kro-ack
+  name: Your own API with kro and ACK
+  category: Platform engineering
+  shows: A WebApp kind of your own. One manifest becomes a Deployment, a Service and, when asked for, an S3 bucket
+  cluster: any
+  steps:
+  - install: kro
+  - install: ack s3-controller
+  - install: example-kro-webapp
+  then:
+  - kubectl get resourcegraphdefinition
+  - kubectl get webapp,deployment,service
+  tutorial: platform-demo-kro-ack/
+
+- id: crossplane
+  name: Your own API with Crossplane
+  category: Platform engineering
+  shows: The same WebApp kind built with Crossplane 2, with no claim, a Deployment, a Service and, when asked for, an S3 bucket
+  cluster: any
+  steps:
+  - install: crossplane core
+  - install: crossplane s3-provider
+  - install: example-crossplane-webapp
+  then:
+  - kubectl get webapps.eksdemo.io,deployments,services,buckets.s3.aws.m.upbound.io
+  tutorial: platform-demo-crossplane/
+
+- id: rancher
+  name: Rancher
+  category: Platform engineering
+  shows: Rancher managing the cluster it runs on, with no domain name of your own
+  cluster: any
+  steps:
+  - install: ingress nginx
+  - install: cert-manager
+  - install: rancher
+  then:
+  - kubectl -n ingress-nginx get service ingress-nginx-controller
+  tutorial: install-rancher/
+
+# Networking and service mesh
+- id: istio-ambient
+  name: A service mesh with no sidecar
+  category: Networking and service mesh
+  shows: A namespace joins Istio ambient mode with its Pods running, with no sidecar and no restart, mutual TLS between them, and a policy that lets only the frontend call the backend
+  cluster: any
+  steps:
+  - install: istio ambient
+  - install: example-ambient
+  then:
+  - kubectl label namespace ambient istio.io/dataplane-mode=ambient
+  - kubectl -n ambient get pods
+  - kubectl -n ambient exec deploy/client -- curl -s -X POST -d hello http://frontend:9898/echo
+  - kubectl -n istio-system logs daemonset/ztunnel --all-pods=true --since=1m | grep ns/ambient
+  tutorial: istio-ambient/
+
+# Observability and cost
+- id: prometheus-grafana
+  name: Observability with Prometheus and Grafana
+  category: Observability and cost
+  shows: Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them
+  cluster: any
+  steps:
+  - install: kube-prometheus-stack
+  - install: kube-prometheus-karpenter-dashboards
+    optional: true
+    note: Two dashboards of Karpenter. Only for a cluster where Karpenter is installed
+  then:
+  - kubectl -n monitoring port-forward service/grafana 3000:80
+  - open http://localhost:3000 and log in as admin
+  tutorial: install-kube-prometheus/
+
+- id: opencost
+  name: Cost by namespace with OpenCost
+  category: Observability and cost
+  shows: What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role
+  cluster: any
+  steps:
+  - install: opencost
+  then:
+  - kubectl -n opencost port-forward service/opencost 9090
+  - open http://localhost:9090
+  tutorial: opencost/
+
+- id: kubecost
+  name: Cost with Kubecost
+  category: Observability and cost
+  shows: Kubecost 3 in its own UI, with cost by namespace about 17 minutes after the install, kept on volumes of its own
+  cluster: any
+  steps:
+  - install: kubecost eks
+  then:
+  - kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
+  tutorial: install-kubecost/
+
+- id: opentelemetry
+  name: Traces with no code change
+  category: Observability and cost
+  shows: Two services with no tracing code in them. One annotation on their Pods and every request is a trace across both, with the time spent in each, in Jaeger
+  cluster: any
+  steps:
+  - install: adot-operator
+  - install: example-otel
+  then:
+  - kubectl -n otel-demo port-forward service/jaeger 16686:16686
+  - open http://localhost:16686 and search for the service frontend
+  - kubectl -n otel-demo get pod -l app=frontend -o jsonpath='{range .items[0].spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}'
+  tutorial: opentelemetry/
+
+# Security and resilience
+- id: kyverno
+  name: Policy guardrails
+  category: Security and resilience
+  shows: A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment
+  cluster: any
+  steps:
+  - install: policy kyverno
+  then:
+  - kubectl apply -f https://raw.githubusercontent.com/brunokktro/eksdemo/main/examples/kyverno/disallow-privileged.yaml
+  - kubectl create namespace guardrail
+  - kubectl run bad -n guardrail --image=public.ecr.aws/docker/library/busybox:stable --privileged --command -- sleep 3600
+  tutorial: policy-guardrails/
+
+- id: gatekeeper
+  name: Policy guardrails with OPA Gatekeeper
+  category: Security and resilience
+  shows: The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and the built-in admission policy
+  cluster: any
+  steps:
+  - install: policy opa-gatekeeper
+  then:
+  - kubectl apply -f https://raw.githubusercontent.com/open-policy-agent/gatekeeper-library/ed70ef090927582c0814f568587f55d1ab2a1a53/library/pod-security-policy/privileged-containers/template.yaml
+  - kubectl apply -f https://raw.githubusercontent.com/open-policy-agent/gatekeeper-library/ed70ef090927582c0814f568587f55d1ab2a1a53/library/general/requiredlabels/template.yaml
+  - kubectl apply -f https://raw.githubusercontent.com/brunokktro/eksdemo/main/examples/gatekeeper/constraints.yaml
+  - kubectl create namespace guardrail
+  - kubectl run bad -n guardrail --image=public.ecr.aws/docker/library/busybox:stable --privileged --command -- sleep 3600
+  tutorial: opa-gatekeeper/
+
+- id: falco
+  name: Runtime security with Falco
+  category: Security and resilience
+  shows: A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI
+  cluster: any
+  steps:
+  - install: falco
+    args: [--ui]
+  - install: falco-event-generator
+    optional: true
+    note: Suspicious actions on purpose, in a loop, to fill the UI. For a demo cluster only
+  then:
+  - kubectl -n falco port-forward service/falco-falcosidekick-ui 2802:2802
+  - kubectl create namespace shop
+  - kubectl -n shop run web --image=public.ecr.aws/nginx/nginx:stable
+  - kubectl -n shop exec web -- sh -c 'cat /etc/shadow > /dev/null'
+  tutorial: falco/
+
+- id: kubescape
+  name: Security posture with Kubescape
+  category: Security and resilience
+  shows: Every workload scanned against the hardening frameworks. A first draft of a Deployment fails 27 controls, the same Deployment hardened fails 11, and the difference is a list of what to change
+  cluster: any
+  steps:
+  - install: kubescape
+  then:
+  - kubectl apply -f https://raw.githubusercontent.com/brunokktro/eksdemo/main/examples/kubescape/risky.yaml
+  - kubectl -n kubescape create job --from=cronjob/kubescape-scheduler scan-1
+  - kubectl -n scan-me get workloadconfigurationscansummaries deployment-web -o jsonpath='{.spec.severities}'
+  - kubectl apply -f https://raw.githubusercontent.com/brunokktro/eksdemo/main/examples/kubescape/hardened.yaml
+  - kubectl -n kubescape create job --from=cronjob/kubescape-scheduler scan-2
+  - kubectl -n scan-me get workloadconfigurationscansummaries deployment-web -o jsonpath='{.spec.severities}'
+  tutorial: kubescape/
+
+- id: pod-identity
+  name: An IAM role for one Pod
+  category: Security and resilience
+  shows: Two Pods with the same image on the same node. The one with an EKS Pod Identity association can call AWS, the other one cannot
+  cluster: any
+  steps:
+  - install: example-pod-identity
+  then:
+  - kubectl -n pod-identity logs deploy/with-identity --tail=2
+  - kubectl -n pod-identity logs deploy/without-identity --tail=2
+  tutorial: pod-identity/
+
+- id: nitro-sandbox
+  name: Nitro Sandbox for a Pod
+  category: Security and resilience
+  shows: Three Pods with the same command. The regular one sees the node, the sandboxed ones see a small machine of their own, and one of them has no network
+  cluster: auto-mode
+  cluster_args: [--auto-mode]
+  steps:
+  - install: example-nitro-sandbox
+  then:
+  - kubectl -n nitro-sandbox logs regular
+  - kubectl -n nitro-sandbox logs sandboxed
+  - kubectl -n nitro-sandbox logs sandboxed-no-network
+  tutorial: nitro-sandbox/
+  same_as: [agent-sandbox]
+
+- id: chaos-mesh
+  name: Break it on purpose with Chaos Mesh
+  category: Security and resilience
+  shows: A Pod killed every 30 seconds while a probe counts what the users see. With one replica requests fail, with three none does
+  cluster: any
+  steps:
+  - install: chaos-mesh
+  - install: example-chaos
+  then:
+  - kubectl -n chaos get pods -l app=web -w
+  - kubectl -n chaos logs deploy/probe --tail=1
+  - kubectl -n chaos scale deploy/web --replicas 3
+  - kubectl -n chaos delete pod -l app=probe
+  - kubectl -n chaos-mesh port-forward service/chaos-dashboard 2333:2333
+  tutorial: chaos-mesh/
+
+# Storage and data
+- id: backup-restore
+  name: Backup and restore
+  category: Storage and data
+  shows: A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it
+  cluster: any
+  steps:
+  - install: velero
+  - install: example-podinfo
+  then:
+  - kubectl -n velero get backupstoragelocation
+  - kubectl -n podinfo create configmap demo-note --from-literal=note="written before the backup"
+  - the Backup and the Restore are two objects applied with kubectl, written out in the tutorial
+  tutorial: backup-restore/
+
+- id: longhorn
+  name: A volume that survives its node
+  category: Storage and data
+  shows: A Longhorn volume with a copy on three nodes. The node of the Pod is terminated, the Pod starts on another node and reads what it had written
+  cluster: node-groups
+  cluster_note: Longhorn attaches volumes with iSCSI, which its install puts on Amazon Linux 2023 nodes. The nodes of EKS Auto Mode do not take packages, so the install stops there.
+  steps:
+  - install: longhorn
+  - install: example-longhorn
+  then:
+  - kubectl -n longhorn-demo exec deploy/writer -- tail -3 /data/lines.txt
+  - kubectl -n longhorn-system get volumes.longhorn.io,replicas.longhorn.io
+  - kubectl -n longhorn-system port-forward service/longhorn-frontend 8080:80
+  tutorial: longhorn/
+
+# AI on the cluster
+- id: mcp
+  name: An AI agent drives eksdemo
+  category: AI on the cluster
+  shows: An agent lists the catalog and the demos, reads the cluster and shows what an install would do. Changes only when you allow them
+  cluster: any
+  then:
+  - eksdemo mcp config
+  tutorial: mcp/
+
+- id: kagent
+  name: AI agents that operate the cluster
+  category: AI on the cluster
+  shows: An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock
+  cluster: node-groups
+  cluster_note: kagent runs each agent in a sandbox that does not start on the nodes of EKS Auto Mode, so its install stops there.
+  steps:
+  - install: storage ebs-csi
+    note: The default StorageClass that the database of kagent keeps its volume on
+  - install: kagent
+  then:
+  - kubectl create deployment broken --image=public.ecr.aws/docker/library/busybox:no-such-tag
+  - kubectl -n kagent port-forward service/kagent-ui 8080:8080
+  - open http://localhost:8080 and ask the platform-agent why the Deployment broken is not available
+  tutorial: kagent/
+
+- id: llm
+  name: An open LLM on a GPU node
+  category: AI on the cluster
+  shows: An open model from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it
+  cluster: any
+  cluster_note: The GPU node is added by EKS Auto Mode, or by Karpenter on a cluster with node groups, where this demo installs it first.
+  steps:
+  - install: karpenter
+    note: Adds the GPU node on a cluster with node groups. Skipped on EKS Auto Mode
+  - install: example-llm
+    args: [--model, glm]
+  then:
+  - kubectl -n llm port-forward service/vllm 8000
+  - curl -s http://localhost:8000/v1/models
+  tutorial: llm-inference/
+
+- id: agent-sandbox
+  name: Sandboxes for AI agents in a second
+  category: AI on the cluster
+  shows: A warm pool of sandboxes, so that an agent gets an isolated place to run code in about a second
+  cluster: auto-mode
+  cluster_args: [--auto-mode]
+  steps:
+  - install: agent-sandbox
+  - install: example-nitro-sandbox
+    args: [--warm-pool, "5"]
+  then:
+  - kubectl -n nitro-sandbox get sandboxwarmpool
+  tutorial: nitro-sandbox/#a-warm-pool-a-sandbox-in-about-a-second

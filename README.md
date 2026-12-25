@@ -75,7 +75,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Windows containers | `--os` has no Windows option | Windows Server 2022 and 2025 node groups with a taint that keeps Linux Pods off them, plus the `example-windows-iis` app ([tutorial](docs/windows-containers.md)) |
 | EKS Auto Mode | no flag for it | `create cluster --auto-mode`: no node group, and the IngressClass and StorageClass the catalog expects. Karpenter, the AWS Load Balancer Controller and the EBS CSI driver stop at install, because Auto Mode does their job ([tutorial](docs/auto-mode.md)) |
 | Pod rightsizing and Nitro Sandboxes | not in the catalog | `install autoscaling rightsizing` (resource optimization of Auto Mode, preview), `example-nitro-sandbox` (a regular Pod next to sandboxed ones, with an optional warm pool), `agent-sandbox` and `example-game-2048 --runtime-class isolated-sandbox` ([tutorial](docs/nitro-sandbox.md)) |
-| AI agents | no integration | `eksdemo mcp`: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with `--dry-run` and, when allowed, creates and installs ([tutorial](docs/mcp.md)) |
+| AI agents | no integration | `eksdemo mcp`: a Model Context Protocol server in the CLI. An agent reads the catalog and the cluster, plans an install with `--dry-run` and, when allowed, creates and installs. It also knows the demos of this page: it lists them, brings one or several up with your options, and brings them down ([tutorial](docs/mcp.md#demos-one-or-several-as-they-are-or-changed)) |
 | Real applications for a demo | the 2048 game and other single-container examples | `example-retail-store` (the Retail Store Sample App, 10 Pods), `example-dotnet` (ASP.NET Core on Linux x86, Graviton and Windows) and `example-nopcommerce` (a complete .NET store that installs itself) ([tutorial](docs/example-apps.md)) |
 | Rancher | not in the catalog | `install rancher`, on the DNS name of a load balancer, with no domain name of your own ([tutorial](docs/install-rancher.md)) |
 | `delete cluster` leftovers | the log group of the control plane stays in the account, and the Karpenter cleanup uses the current `kubectl` context | deletes the log group after the control plane is gone, and the log groups that Fluent Bit and Container Insights wrote for the cluster (`--keep-logs` keeps them), and cleans up in the cluster it deletes |
@@ -89,6 +89,7 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Crossplane | 1.16.0 with AWS providers 1.9.0 | **2.5.0** with AWS providers 2.10.0, which have the namespaced resources of Crossplane 2 |
 | Scaling and delivery demos | not in the catalog | `example-keda-sqs` (workers from zero on an SQS queue, [tutorial](docs/autoscaling-keda.md)), `argo-rollouts` and `example-rollout` (a canary in steps, [tutorial](docs/argo-rollouts.md)), `example-pod-identity` (an IAM role for one Pod, [tutorial](docs/pod-identity.md)) |
 | Security and service mesh demos | `falco`, `policy opa-gatekeeper`, `istio base` and `istio istiod` in the catalog, with no demo | `falco --ui` (alerts in a web UI, [tutorial](docs/falco.md)), `istio ambient` and `example-ambient` (a mesh with no sidecar, [tutorial](docs/istio-ambient.md)), guardrails with OPA Gatekeeper ([tutorial](docs/opa-gatekeeper.md)), `example-rollout --analysis` (a canary that Prometheus promotes or rolls back, [tutorial](docs/argo-rollouts.md#let-the-metric-decide)) |
+| Tracing, chaos, posture, serverless and storage demos | `adot-operator` in the catalog, with no demo. The others are not in the catalog | `example-otel` (traces of two services with no change to their code, [tutorial](docs/opentelemetry.md)), `chaos-mesh` and `example-chaos` (a Pod killed on a schedule while a probe counts what the users see, [tutorial](docs/chaos-mesh.md)), `kubescape` (a workload scanned before and after it is hardened, [tutorial](docs/kubescape.md)), `knative-serving` and `example-knative` (a service that scales to zero, [tutorial](docs/knative.md)), `longhorn` and `example-longhorn` (a volume that survives the node of its Pod, [tutorial](docs/longhorn.md)) |
 | AI on the cluster | `k8sgpt-operator` | `kagent` (agents that operate the cluster with a model of Amazon Bedrock, [tutorial](docs/kagent.md)), `example-llm` (DeepSeek, GLM or Kimi served by vLLM on a GPU node that scales from zero, [tutorial](docs/llm-inference.md)), and the MCP server describes the architecture of an install so that an agent can draw it ([tutorial](docs/mcp.md#draw-the-architecture-of-an-application)) |
 | Cost | Kubecost 1.103.3 | `opencost` (the CNCF project, with no Prometheus by default, [tutorial](docs/opencost.md)) next to Kubecost 3.3.2 |
 | Bitnami images | `docker.io/bitnami` images, which Bitnami removed in 2025 | `example-wordpress` and `example-ghost` on Docker Official Images, `ingress-contour` on the chart of the Contour project. `keycloak-amg` stays on the frozen `bitnamilegacy` images |
@@ -141,6 +142,7 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | EKS Hybrid Nodes | A cluster ready for on-premises nodes: the remote node and pod networks and the IAM role for the nodes. A machine joins with `nodeadm init` as it is | `eksdemo create cluster hybrid-demo --hybrid-node-cidrs 10.80.0.0/16 --hybrid-pod-cidrs 10.85.0.0/16 --hybrid-gateway tgw-...` ([tutorial](docs/hybrid-nodes.md)) | Yes, a machine joined |
 | In-place Pod resize and rightsizing | The CPU request of a running Pod changes with the same Pod, no restart. Resource optimization of Auto Mode (preview) does it from observed usage | `eksdemo install example-inflate -c demo --replicas 1`, `kubectl patch --subresource resize`, then `eksdemo install autoscaling rightsizing -c demo` ([tutorial](docs/auto-mode.md#resize-a-running-pod-in-place)) | Yes, on Kubernetes 1.36 and 1.37. The recommendation comes after about 12 hours of usage |
 | Scale to zero on a queue | No worker runs while an SQS queue is empty. 60 messages bring up the first worker in about 20 seconds and 10 at most, and they go back to zero when the work is done | `eksdemo install autoscaling-keda -c demo`, `eksdemo install example-keda-sqs -c demo`, then send messages to the queue ([tutorial](docs/autoscaling-keda.md)) | Yes |
+| Functions that scale to zero | A Knative service with no Pod until a request comes: the first request starts one in one to four seconds, a burst brings six, and half a minute after the last request there is none | `eksdemo install knative-serving -c demo`, `eksdemo install example-knative -c demo`, then call it from the `client` Pod ([tutorial](docs/knative.md)) | Yes |
 
 ### Applications
 
@@ -180,6 +182,7 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Observability with Prometheus and Grafana | Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them. Both stay inside the cluster and you open Grafana through `kubectl port-forward`, as `admin` with the password you chose. With Karpenter installed, one more command adds its two dashboards | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>` then `kubectl -n monitoring port-forward service/grafana 3000:80`. For Karpenter: `eksdemo install kube-prometheus-karpenter-dashboards -c demo` ([tutorial](docs/install-kube-prometheus.md)) | Yes |
 | Cost by namespace with OpenCost | What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent | `eksdemo install opencost -c demo` then `kubectl -n opencost port-forward service/opencost 9090` ([tutorial](docs/opencost.md)) | Yes |
 | Cost with Kubecost | Kubecost 3 in its own UI: cost by namespace about 17 minutes after the install, kept on volumes of its own. `kubecost-eks-amp` is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above | `eksdemo install kubecost-eks -c demo` then `kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090` ([tutorial](docs/install-kubecost.md)) | Yes |
+| Traces with no code change | Two services with no tracing code in them: one annotation on their Pods and every request is a trace across both, with the time spent in each, in Jaeger | `eksdemo install adot-operator -c demo`, `eksdemo install example-otel -c demo`, then `kubectl -n otel-demo port-forward service/jaeger 16686:16686` ([tutorial](docs/opentelemetry.md)) | Yes |
 
 ### Security and resilience
 
@@ -188,16 +191,24 @@ Short, repeatable demos. Each one starts and ends with an empty account. Add `--
 | Policy guardrails | A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs | `eksdemo install policy kyverno -c demo`, then `kubectl apply` of one policy file ([tutorial](docs/policy-guardrails.md)) | Yes |
 | Policy guardrails with OPA Gatekeeper | The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and with the admission policy that Kubernetes has built in | `eksdemo install policy opa-gatekeeper -c demo`, then `kubectl apply` of two templates and one file of constraints ([tutorial](docs/opa-gatekeeper.md)) | Yes |
 | Runtime security with Falco | A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI | `eksdemo install falco -c demo --ui`, then `kubectl exec` into any Pod ([tutorial](docs/falco.md)) | Yes |
+| Security posture with Kubescape | Every workload scanned against the hardening frameworks: a first draft of a Deployment fails 27 controls, the same Deployment hardened fails 11, and the difference is a list of what to change | `eksdemo install kubescape -c demo`, then `kubectl apply` of a risky workload and of its hardened version ([tutorial](docs/kubescape.md)) | Yes |
 | An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
 | Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
+| Break it on purpose with Chaos Mesh | A Pod killed every 30 seconds while a probe counts what the users see: with one replica requests fail, with three none does | `eksdemo install chaos-mesh -c demo`, `eksdemo install example-chaos -c demo`, then `kubectl -n chaos scale deploy/web --replicas 3` ([tutorial](docs/chaos-mesh.md)) | Yes |
+
+### Storage and data
+
+| Demo | What it shows | Commands | Run on a real cluster |
+|---|---|---|---|
 | Backup and restore | A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it | `eksdemo install velero -c demo`, `eksdemo install example-podinfo -c demo`, then a `Backup` and a `Restore` ([tutorial](docs/backup-restore.md)) | Yes |
+| A volume that survives its node | A Longhorn volume with a copy on three nodes: the node of the Pod is terminated, the Pod starts on another node and reads what it had written | `eksdemo install longhorn -c demo`, `eksdemo install example-longhorn -c demo`, then terminate the instance of the Pod ([tutorial](docs/longhorn.md)) | Yes (node groups) |
 
 ### AI on the cluster
 
 | Demo | What it shows | Commands | Run on a real cluster |
 |---|---|---|---|
 | An AI agent drives eksdemo | An agent lists the catalog, reads the cluster and shows what an install would do. Changes only when you allow them | `eksdemo mcp config`, pasted into the agent ([tutorial](docs/mcp.md)) | Yes |
-| AI agents that operate the cluster | An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock | `eksdemo install kagent -c demo`, then ask the `platform-agent` ([tutorial](docs/kagent.md)) | Yes |
+| AI agents that operate the cluster | An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock | `eksdemo install storage-ebs-csi -c demo`, `eksdemo install kagent -c demo`, then ask the `platform-agent` ([tutorial](docs/kagent.md)) | Yes |
 | An open LLM on a GPU node | DeepSeek, GLM or Kimi from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it | `eksdemo install example-llm -c demo --model glm` then `kubectl -n llm port-forward service/vllm 8000` ([tutorial](docs/llm-inference.md)) | Yes |
 | Sandboxes for AI agents in a second | A pool of sandboxes without network, booted ahead of time. A claim gets one in about 1.4 seconds and runs code in it | `eksdemo install agent-sandbox -c demo` then `eksdemo install example-nitro-sandbox -c demo --warm-pool 5` ([tutorial](docs/nitro-sandbox.md#a-warm-pool-a-sandbox-in-about-a-second)) | Yes |
 
@@ -423,6 +434,7 @@ The application catalog includes:
 * `aws-fluent-bit` - AWS Fluent Bit
 * `aws-lb-controller` - AWS Load Balancer Controller
 * `cert-manager` - Cloud Native Certificate Management
+* `chaos-mesh` - Chaos engineering for Kubernetes: break things on purpose, as objects
 * `cilium` - eBPF-based Networking, Observability, Security
 * `consul` - HashiCorp Consul Service-Mesh
 * `container-insights` - CloudWatch Container Insights
@@ -438,6 +450,7 @@ The application catalog includes:
 * `example` - Example Applications
     * `ambient` - Three small services to put in a service mesh: a client, a frontend and a backend
     * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
+    * `chaos` - A web application whose Pod is killed on a schedule, and a probe that counts what the users see
     * `crossplane-webapp` - WebApp API built with Crossplane: Deployment, Service and an optional S3 bucket
     * `dotnet` - ASP.NET Core sample app on Linux (x86 or Graviton) or Windows nodes
     * `eks-workshop` - EKS Workshop Example Microservices
@@ -445,12 +458,15 @@ The application catalog includes:
     * `ghost` - Turn your audience into a business
     * `inflate` - Example Deployment for Karpenter autoscaling
     * `keda-sqs` - Workers that KEDA scales from zero on the length of an SQS queue
+    * `knative` - A Knative Service that has no Pod until a request comes, and a client to call it
     * `kro-webapp` - WebApp API built with kro: Deployment, Service and an optional S3 bucket through ACK
     * `kube-ops-view` - Kubernetes Operational View
     * `llm` - An open LLM from Hugging Face (DeepSeek, GLM, Kimi) served by vLLM on a GPU node that scales from zero
+    * `longhorn` - A Pod that writes a line a second to a Longhorn volume, to lose its node and keep its data
     * `nitro-sandbox` - Three Pods side by side: regular, in a Nitro Sandbox, and in a Nitro Sandbox without network
     * `nopcommerce` - nopCommerce online store (.NET) with a PostgreSQL database and sample products
     * `opentofu` - Serverless app (API Gateway, Lambda, DynamoDB) that OpenTofu creates from a module in Git
+    * `otel` - Traces with no code change: two services with no OpenTelemetry in them, a collector and Jaeger
     * `pod-identity` - Two Pods side by side: one with an IAM role of its own through EKS Pod Identity, one without
     * `podinfo` - Go app w/microservices best practices
     * `retail-store` - Retail Store Sample App (online store with 5 microservices)
@@ -481,6 +497,8 @@ The application catalog includes:
 * `karpenter` - Karpenter Node Autoscaling
 * `keycloak-amg` - Keycloak SAML iDP for Amazon Managed Grafana
 * `kro` - Kube Resource Orchestrator (kro)
+* `knative-serving` - Serverless containers that scale to zero (Knative Serving with the Kourier ingress)
+* `kubescape` - Security posture of the cluster: every workload scanned against the hardening frameworks
 * `kube-prometheus` - End-to-end Cluster Monitoring with Prometheus
     * `karpenter-dashboards` - Karpenter Dashboards and ServiceMonitor
     * `stack` - Kube Prometheus Stack
@@ -493,6 +511,7 @@ The application catalog includes:
 * `linkerd` - Linkerd Service Mesh
     * `control-plane` - Linkerd Service Mesh Control Plane
     * `crds` - Linkerd Service Mesh Custom Resource Definitions
+* `longhorn` - Distributed block storage on the disks of the nodes: volumes with replicas on several nodes
 * `metrics-server` - Kubernetes Metric Server
 * `neuron` - AWS Neuron for Inferentia and Trainium Support
     * `device-plugin` - Neuron SDK Device Plugin
@@ -633,6 +652,11 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [A service mesh with no sidecar: Istio ambient mode](/docs/istio-ambient.md)
 * [Policy guardrails with OPA Gatekeeper](/docs/opa-gatekeeper.md)
 * [Runtime security with Falco](/docs/falco.md)
+* [Traces with no code change with OpenTelemetry](/docs/opentelemetry.md)
+* [A volume that survives its node with Longhorn](/docs/longhorn.md)
+* [Security posture with Kubescape](/docs/kubescape.md)
+* [Functions that scale to zero with Knative](/docs/knative.md)
+* [Chaos engineering with Chaos Mesh](/docs/chaos-mesh.md)
 * [EKS Pod Identity: an IAM role for one Pod](/docs/pod-identity.md)
 * [Cost by namespace with OpenCost](/docs/opencost.md)
 * [AI agents that operate the cluster, with kagent and Amazon Bedrock](/docs/kagent.md)

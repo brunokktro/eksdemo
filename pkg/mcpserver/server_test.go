@@ -145,17 +145,17 @@ func toolNames(t *testing.T, session *mcp.ClientSession) map[string]bool {
 }
 
 func TestChangeToolsNeedTheFlag(t *testing.T) {
-	changeTools := []string{"install_application", "uninstall_application", "create_cluster", "delete_cluster", "job_status", "list_jobs"}
+	changeTools := []string{"install_application", "uninstall_application", "create_cluster", "delete_cluster", "job_status", "list_jobs", "run_demo", "cleanup_demo"}
 
 	readOnly, _ := connect(t, false)
 	names := toolNames(t, readOnly)
-	for _, want := range []string{"list_applications", "describe_application", "list_resources", "get", "plan_install", "plan_create_cluster", "describe_architecture"} {
+	for _, want := range []string{"list_applications", "describe_application", "list_resources", "get", "plan_install", "plan_create_cluster", "describe_architecture", "list_demos", "describe_demo", "plan_demo"} {
 		if !names[want] {
 			t.Errorf("read-only server lacks %s: %v", want, names)
 		}
 	}
-	if len(names) != 7 {
-		t.Errorf("read-only server offers %d tools, want 7: %v", len(names), names)
+	if len(names) != 10 {
+		t.Errorf("read-only server offers %d tools, want 10: %v", len(names), names)
 	}
 	for _, tool := range changeTools {
 		if names[tool] {
