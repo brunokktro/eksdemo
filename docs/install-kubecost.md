@@ -44,7 +44,9 @@ store had a cost from then on. On EKS Auto Mode it was 20 minutes and 5 seconds.
 application for it to price, before the meeting. For cost in a few minutes, with nothing to store, see
 [OpenCost](opencost.md).
 
-`eksdemo uninstall kubecost-eks -c <cluster-name>` removes it, with its volumes.
+`eksdemo uninstall kubecost-eks -c <cluster-name>` removes it, with its volumes. The EBS CSI driver is what deletes
+the EBS volumes, a few seconds later. If you uninstall the driver too, `eksdemo uninstall storage-ebs-csi` waits
+for it to finish: before v0.28.0 a driver uninstalled right after Kubecost left two of the volumes in the account.
 
 The rest of this page is the longer way: `kubecost-eks-amp`, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.
