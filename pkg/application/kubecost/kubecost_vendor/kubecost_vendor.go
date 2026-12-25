@@ -22,7 +22,7 @@ func NewApp() *application.Application {
 			Description: "Vendor distribution of Kubecost",
 		},
 
-		Options: &application.ApplicationOptions{
+		Options: &options{ApplicationOptions: application.ApplicationOptions{
 			ExposeIngressAndLoadBalancer: true,
 			Namespace:                    "kubecost",
 			ServiceAccount:               "kubecost",
@@ -32,7 +32,7 @@ func NewApp() *application.Application {
 				PreviousChart: "3.3.1",
 				Previous:      "3.3.1",
 			},
-		},
+		}},
 
 		Installer: &installer.WithCleanup{
 			Installer: &installer.HelmInstaller{
@@ -93,3 +93,12 @@ ingress:
   {{- end }}
 {{- end }}
 `
+
+type options struct {
+	application.ApplicationOptions
+}
+
+// PreInstall stops on a cluster with no default StorageClass, where the volumes of Kubecost would stay Pending.
+func (o *options) PreInstall() error {
+	return kubecost.RequireDefaultStorageClass(&o.ApplicationOptions)
+}

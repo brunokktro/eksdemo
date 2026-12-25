@@ -29,7 +29,8 @@ The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernete
 
 The short way is `kubecost-eks`, Kubecost 3.3.2 with its own storage, with no domain and no Amazon Managed
 Service for Prometheus. The cluster needs a default StorageClass: on node groups,
-`eksdemo install storage-ebs-csi -c <cluster-name>` creates one.
+`eksdemo install storage-ebs-csi -c <cluster-name>` creates one. Without one the install stops and says so. Before
+v0.28.0 it installed, and its four volumes stayed `Pending`.
 
 ```
 eksdemo install kubecost-eks -c <cluster-name>
@@ -37,7 +38,10 @@ kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
 ```
 
 Open `http://localhost:9090`. The cost by namespace takes a while to appear: in the run of 2026-12-16, 14
-namespaces had a cost 17 minutes after the install. For cost in a few minutes, with nothing to store, see
+namespaces had a cost 17 minutes after the install. In the run of 2026-12-25, with the Retail Store sample in the
+cluster, Kubecost completed its first pass over the data 17 minutes and 27 seconds after the install, and the
+store had a cost from then on. On EKS Auto Mode it was 20 minutes and 5 seconds. Until then its API answered with no namespace at all. So install it, and an
+application for it to price, before the meeting. For cost in a few minutes, with nothing to store, see
 [OpenCost](opencost.md).
 
 `eksdemo uninstall kubecost-eks -c <cluster-name>` removes it, with its volumes.

@@ -2,6 +2,7 @@ package kubecost_eks
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/application/kubecost"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 )
 
@@ -25,4 +26,9 @@ func newOptions() (options *KubecostEksOptions, flags cmd.Flags) {
 	}
 
 	return
+}
+
+// PreInstall stops on a cluster with no default StorageClass, where the volumes of Kubecost would stay Pending.
+func (o *KubecostEksOptions) PreInstall() error {
+	return kubecost.RequireDefaultStorageClass(&o.ApplicationOptions)
 }
