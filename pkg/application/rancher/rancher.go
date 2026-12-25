@@ -136,9 +136,21 @@ Read https://github.com/rancher/rancher-cleanup first: the job deletes everythin
 For a demo cluster, "eksdemo delete cluster" removes it all.
 `
 
+// The job that the chart of Rancher runs after its release is deleted fails with Rancher 2.16.0, also with a
+// plain "helm uninstall". By then the release is gone, so the uninstall did what it is for: it ends without an
+// error, and says what happened. An uninstall that ends with an error stops whoever runs it in a sequence, such
+// as the cleanup of a demo, with the ingress controller and cert-manager still to remove.
+const postDeleteJobFailed = "job rancher-post-delete failed"
+
 func (i *rancherInstaller) Uninstall(options application.Options) error {
 	err := i.HelmInstaller.Uninstall(options)
 	fmt.Print(leftAfterUninstall)
+
+	if err != nil && strings.Contains(err.Error(), postDeleteJobFailed) {
+		fmt.Printf("The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known "+
+			"for this version: %v\n", err)
+		return nil
+	}
 
 	return err
 }

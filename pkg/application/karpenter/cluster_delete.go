@@ -26,8 +26,10 @@ var (
 // The label that the Karpenter chart puts on the Deployment of its controller.
 const controllerSelector = "app.kubernetes.io/name=karpenter"
 
-// How long to wait for Karpenter to terminate its nodes before the cluster is deleted.
-const nodeClaimsDeleteTimeout = 5 * time.Minute
+// How long to wait for Karpenter to terminate its nodes before the cluster is deleted, or before Karpenter is
+// uninstalled. It was 5 minutes, which a GPU node does not fit in: in the run of 2026-12-24 the node of the LLM demo
+// was gone 6 minutes and 15 seconds after its NodePool was deleted, and the uninstall had given up 67 seconds before.
+const nodeClaimsDeleteTimeout = 10 * time.Minute
 
 // deleteInstanceProfile deletes the instance profile that Karpenter created for an EC2NodeClass. A variable so
 // that the tests do not call IAM.

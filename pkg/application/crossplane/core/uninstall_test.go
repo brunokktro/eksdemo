@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	api_errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -151,5 +152,22 @@ func TestRemoveProvidersStopsWhenADeletionDoesNotEnd(t *testing.T) {
 	}
 	if n := count(t, client, providersGVR); n != 1 {
 		t.Errorf("%d provider(s) left, want the one that was there", n)
+	}
+}
+
+// The defect, seen when the uninstall of crossplane-core ran right after the one of a provider: a definition of
+// the provider was in the list of definitions and gone a moment later, and the uninstall stopped with "failed to
+// list bucketrequestpaymentconfigurations: the server could not find the requested resource".
+func TestRemoveProvidersGoesOnWhenADefinitionGoesAwayMeanwhile(t *testing.T) {
+	client := fakeCluster()
+	client.PrependReactor("list", "buckets", func(k8stesting.Action) (bool, runtime.Object, error) {
+		return true, nil, api_errors.NewNotFound(schema.GroupResource{Group: bucketsGVR.Group, Resource: bucketsGVR.Resource}, "")
+	})
+
+	if err := removeProviders(client, 2*time.Second, 10*time.Millisecond); err != nil {
+		t.Fatalf("a kind that is gone has no object left, the uninstall goes on: %v", err)
+	}
+	if n := count(t, client, providersGVR); n != 0 {
+		t.Errorf("%d provider(s) left, want none", n)
 	}
 }

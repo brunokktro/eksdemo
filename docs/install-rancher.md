@@ -111,18 +111,26 @@ eksdemo uninstall rancher -c demo
 Rancher installs more than its own Helm release: other releases (Fleet, the webhook, Turtles), about a hundred
 custom resource definitions and a dozen namespaces. The uninstall removes Rancher and prints what it leaves.
 
-In the three runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404)
-and ended with an error after about 70 seconds:
+In the runs of this tutorial the command removed Rancher (no Rancher pod, and the address answered 404) after
+about 70 seconds, and the job that the chart runs afterwards failed:
 
 ```
-Error: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
+The release of Rancher is deleted. The job that its chart runs afterwards failed, which is known for this
+version: failed uninstalling chart: uninstallation completed with 1 error(s): 1 error occurred:
 	* job rancher-post-delete failed: BackoffLimitExceeded
 ```
+
+Since v0.27.0 the command says so and ends without an error, because the release is gone: before, it ended with
+that error, which stopped a script or an agent that was removing the ingress controller and cert-manager next.
 
 The job of the chart that removes the other components fails on the Turtles one. Left in the cluster: 16
 namespaces, 97 custom resource definitions and the Helm releases `fleet-crd` and `rancher-turtles`. The same
 happened with `helm uninstall` on a Rancher installed with `helm install`, so it comes from the chart of
 Rancher 2.16.0, not from `eksdemo`.
+
+Do not install Rancher again over what is left. In the run of 2026-12-24 a second install on the same cluster
+returned in 30 seconds and, 15 minutes later, still had `helm-operation` Pods in `Error` in the namespace
+`cattle-system`. Run the cleanup job below first, or use a new cluster.
 
 To remove everything, Rancher publishes a [cleanup job](https://github.com/rancher/rancher-cleanup). Read its
 page first: it deletes everything Rancher manages in the cluster.

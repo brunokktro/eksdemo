@@ -63,6 +63,11 @@ func removeProviders(client dynamic.Interface, timeout, interval time.Duration) 
 				continue
 			}
 			list, err := client.Resource(gvr).List(ctx, metav1.ListOptions{})
+			// A definition can go away between the list of definitions and this call: a provider that was
+			// uninstalled a moment ago is still removing its own. A kind that is gone has no object left.
+			if api_errors.IsNotFound(err) {
+				continue
+			}
 			if err != nil {
 				return fmt.Errorf("failed to list %s: %w", gvr.Resource, err)
 			}
@@ -95,6 +100,9 @@ func removeProviders(client dynamic.Interface, timeout, interval time.Duration) 
 	// The configurations go first: their finalizer is removed by the provider, which must still be running.
 	for _, gvr := range configs {
 		list, err := client.Resource(gvr).List(ctx, metav1.ListOptions{})
+		if api_errors.IsNotFound(err) {
+			continue
+		}
 		if err != nil {
 			return fmt.Errorf("failed to list %s: %w", gvr.Resource, err)
 		}
