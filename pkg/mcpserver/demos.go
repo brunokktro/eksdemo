@@ -21,12 +21,13 @@ const Site = "https://brunokktro.github.io/eksdemo/"
 
 // DemoSummary is one demo in a list.
 type DemoSummary struct {
-	ID           string   `json:"id" jsonschema:"the name to pass to describe_demo, plan_demo, run_demo and cleanup_demo"`
-	Name         string   `json:"name"`
-	Category     string   `json:"category"`
-	Shows        string   `json:"shows" jsonschema:"what a person sees in the demo"`
-	Cluster      string   `json:"cluster" jsonschema:"the kind of cluster it runs on: any, node-groups or auto-mode"`
-	Applications []string `json:"applications,omitempty" jsonschema:"the applications of the catalog that the demo installs"`
+	ID           string      `json:"id" jsonschema:"the name to pass to describe_demo, plan_demo, run_demo and cleanup_demo"`
+	Name         string      `json:"name"`
+	Category     string      `json:"category"`
+	Shows        string      `json:"shows" jsonschema:"what a person sees in the demo"`
+	Cluster      string      `json:"cluster" jsonschema:"the kind of cluster it runs on: any, node-groups or auto-mode"`
+	Applications []string    `json:"applications,omitempty" jsonschema:"the applications of the catalog that the demo installs"`
+	Ready        *demo.Ready `json:"ready,omitempty" jsonschema:"set when the demo has nothing to show the moment its Pods are ready: how long it takes, as measured, and what it needs in the cluster. Start such a demo ahead of time"`
 }
 
 // DemoStep is one eksdemo command of a demo, with what can be changed in it.
@@ -86,8 +87,9 @@ type planDemosOut struct {
 }
 
 type runDemosOut struct {
-	Job  Job      `json:"job"`
-	Then []string `json:"then,omitempty" jsonschema:"commands to see the demos once the job has succeeded"`
+	Job   Job      `json:"job"`
+	Then  []string `json:"then,omitempty" jsonschema:"commands to see the demos once the job has succeeded"`
+	Ready []string `json:"ready,omitempty" jsonschema:"for the demos that are not ready to show when the job ends: how long each one takes and what it needs. Tell the person"`
 }
 
 func (s *server) addDemoTools(srv *mcp.Server) {
@@ -139,15 +141,21 @@ func (s *server) presentDemoPrompt(_ context.Context, req *mcp.GetPromptRequest)
 	}
 
 	text := fmt.Sprintf("Present the eksdemo demo %q (%s) on the EKS cluster %q. It shows: %s.\n\n"+
-		"1. Call describe_demo for %q. Read its steps, the flags it needs from the person and its cluster note.\n"+
+		"1. Call describe_demo for %q. Read its steps, the flags it needs from the person, its cluster note and, if "+
+		"it has one, its 'ready' note: how long the demo takes to have something to show and what it needs in the "+
+		"cluster.\n"+
 		"2. Call the get tool for the cluster. If the demo needs another kind of cluster, say so and stop.\n"+
 		"3. Ask the person for every required flag, such as a password, and whether they want to change any other "+
-		"flag of the steps. Do not invent a value.\n"+
+		"flag of the steps. Do not invent a value. If the ready note says that the demo reads what runs in the "+
+		"cluster, and the cluster has nothing but its system namespaces, offer the optional step that brings an "+
+		"application for it to read (the 'include' of plan_demo and run_demo).\n"+
 		"4. Call plan_demo with those options and show the commands it would run.\n"+
 		"5. With the agreement of the person, call run_demo and poll job_status until the job ends. If run_demo is "+
 		"not offered, the server is read-only: give the person the commands of the plan to run, and stop here.\n"+
 		"6. When the job has succeeded, give the person the commands of 'then', in order, and say what each one "+
-		"shows. If you have a shell, offer to run the ones that only read.\n"+
+		"shows. If the answer of run_demo has a 'ready' note, say first how long the demo takes to have something "+
+		"to show, so that the person does not open an empty page. If you have a shell, offer to run the commands "+
+		"that only read.\n"+
 		"7. Give the link of the tutorial, which has what was measured and what to point out.\n"+
 		"8. When the person is done, offer cleanup_demo, and say that it removes every application of the demo.\n",
 		d.ID, d.Name, cluster, d.Shows, d.ID)
@@ -176,7 +184,7 @@ func (s *server) addDemoChangeTools(srv *mcp.Server, change, remove *mcp.ToolAnn
 }
 
 func summary(d demo.Demo) DemoSummary {
-	out := DemoSummary{ID: d.ID, Name: d.Name, Category: d.Category, Shows: d.Shows, Cluster: d.Cluster}
+	out := DemoSummary{ID: d.ID, Name: d.Name, Category: d.Category, Shows: d.Shows, Cluster: d.Cluster, Ready: d.Ready}
 	for _, step := range d.Steps {
 		if step.Install != "" && !step.Optional {
 			out.Applications = append(out.Applications, step.Install)
@@ -481,7 +489,26 @@ func (s *server) runDemos(_ context.Context, _ *mcp.CallToolRequest, in demosIn)
 
 	job, err := s.jobs.startSequence(commands, skippable)
 
-	return nil, runDemosOut{Job: job, Then: then}, err
+	return nil, runDemosOut{Job: job, Then: then, Ready: s.readyHints(in.Demos)}, err
+}
+
+// readyHints says, for each demo that has nothing to show the moment its Pods are ready, how long it takes and what
+// it needs in the cluster, so that the agent tells the person instead of opening an empty page.
+func (s *server) readyHints(names []string) []string {
+	var hints []string
+	for _, name := range names {
+		d, ok := demo.Find(s.demos, name)
+		if !ok || d.Ready == nil {
+			continue
+		}
+		hint := fmt.Sprintf("%s: has something to show %s", d.ID, d.Ready.After)
+		if d.Ready.Needs != "" {
+			hint += ". " + d.Ready.Needs
+		}
+		hints = append(hints, hint)
+	}
+
+	return hints
 }
 
 func (s *server) cleanupDemos(_ context.Context, _ *mcp.CallToolRequest, in cleanupDemosIn) (*mcp.CallToolResult, Job, error) {

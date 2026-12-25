@@ -45,6 +45,18 @@ kubectl -n opencost port-forward service/opencost 9090 9003
 Open <http://localhost:9090>. The first numbers take a few minutes: the collector has to see the cluster for a
 while before it has something to add up. In the run, three namespaces had a cost 455 seconds after the install.
 
+OpenCost prices what runs in the cluster. On a cluster with nothing but its system namespaces there is little to
+look at, so give it an application first, such as the Retail Store sample:
+
+```
+eksdemo install example-retail-store -c demo
+```
+
+In the runs of 2026-12-25 the namespace `retail-store` had a cost 47 to 82 seconds after the install of OpenCost
+on a cluster with node groups, and 203 seconds after it on EKS Auto Mode, which adds nodes for the store first.
+Through the [MCP server](mcp.md#demos-one-or-several-as-they-are-or-changed) the store is an optional step of this
+demo: ask for it with `include`.
+
 The same numbers come from the API, which is what a script or a dashboard would call:
 
 ```

@@ -62,7 +62,7 @@
       <div>
         <p class="ek-kicker ek-mcp__kicker"><img src="{{ 'assets/logos/mcp.svg' | url }}" alt="Model Context Protocol" width="28" height="28"> MCP server built in</p>
         <h2>Ask your AI agent for the demo</h2>
-        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. {{ m.agents[:-1] | join(", ") }} or {{ m.agents[-1] }}, like any agent that speaks MCP, finds an application in the catalog, reads a cluster and shows what an install would create. It creates and deletes only when you allow it.</p>
+        <p><code>eksdemo mcp</code> makes the CLI a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. {{ m.agents[:-1] | join(", ") }} or {{ m.agents[-1] }}, like any agent that speaks MCP, finds an application or a ready-made demo in the catalog, reads a cluster and shows what an install would create. When you allow it, it brings a demo up, or several at once, and takes them down.</p>
         <div class="ek-install ek-install--light">
           <code>{{ m.command | e }}</code>
           <button type="button" class="ek-copy" data-ek-copy="{{ m.command | e }}" aria-label="Copy the command">Copy</button>
@@ -184,7 +184,7 @@
         <article>
           <span class="ek-icon">{% include ".icons/material/robot-outline.svg" %}</span>
           <h3>Driven by an AI agent</h3>
-          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog and the cluster and plans with <code>--dry-run</code>. It changes things only when you allow it.</p>
+          <p><code>eksdemo mcp</code>: an MCP server in the CLI. The agent reads the catalog, the demos and the cluster and plans with <code>--dry-run</code>. When you allow it, it brings a demo up and takes it down.</p>
         </article>
       </div>
     </div>

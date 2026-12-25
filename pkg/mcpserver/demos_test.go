@@ -97,7 +97,8 @@ var testDemos = []demo.Demo{
 		Steps: []demo.Step{{Install: "sample"}}},
 	{ID: "dashboards", Name: "Dashboards", Category: "Observability", Shows: "graphs", Cluster: demo.AnyCluster,
 		Steps: []demo.Step{{Install: "karpenter"}, {Install: "grafana"}, {Install: "autoscaling keda", Optional: true}},
-		Then:  []string{"kubectl port-forward service/grafana 3000:80"}},
+		Then:  []string{"kubectl port-forward service/grafana 3000:80"},
+		Ready: &demo.Ready{After: "a minute after the commands", Needs: "Something to graph: include autoscaling keda"}},
 	{ID: "arm", Name: "Arm nodes", Category: "Compute", Shows: "arm64 nodes", Cluster: demo.NodeGroups,
 		Steps: []demo.Step{{Run: []string{"create", "nodegroup", "arm", "--cluster", demo.Cluster},
 			Undo: []string{"delete", "nodegroup", "arm", "--cluster", demo.Cluster}}}},
@@ -251,6 +252,20 @@ func TestRunSeveralDemosAsOneJob(t *testing.T) {
 	if len(out.Job.Steps) != 4 || len(out.Then) != 2 {
 		t.Fatalf("job: %+v then: %v", out.Job, out.Then)
 	}
+	// Only the demo that is not ready when its Pods are says when it is, and what it needs.
+	wantReady := []string{"dashboards: has something to show a minute after the commands. Something to graph: include autoscaling keda"}
+	if !reflect.DeepEqual(out.Ready, wantReady) {
+		t.Errorf("ready:\n got %v\nwant %v", out.Ready, wantReady)
+	}
+	var listed listDemosOut
+	if errText := call(t, session, "list_demos", map[string]any{}, &listed); errText != "" {
+		t.Fatal(errText)
+	}
+	for _, d := range listed.Demos {
+		if (d.Ready != nil) != (d.ID == "dashboards") {
+			t.Errorf("list_demos: ready of %s is %v", d.ID, d.Ready)
+		}
+	}
 
 	status := waitFor(t, session, out.Job.ID)
 	if status.State != StateSucceeded {
@@ -377,7 +392,10 @@ func TestPresentDemoPrompt(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := res.Messages[0].Content.(*mcp.TextContent).Text
-	for _, want := range []string{`"scaling"`, `"demo"`, "nodes come and go", "describe_demo", "plan_demo", "run_demo", "cleanup_demo", "Do not invent a value"} {
+	for _, want := range []string{`"scaling"`, `"demo"`, "nodes come and go", "describe_demo", "plan_demo", "run_demo", "cleanup_demo", "Do not invent a value",
+		// A demo that reads the cluster: the agent offers the application for it to read, and says how long it
+		// takes to have something to show.
+		"'ready' note", "'include' of plan_demo and run_demo", "does not open an empty page"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the prompt does not have %s", want)
 		}

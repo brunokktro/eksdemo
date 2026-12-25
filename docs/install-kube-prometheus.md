@@ -39,6 +39,10 @@ eksdemo install kube-prometheus-stack -c <cluster-name> -P <your-password>
 kubectl -n monitoring port-forward service/grafana 3000:80
 ```
 
+The dashboards show what runs in the cluster. For the Pods of an application in them, install one, such as
+`eksdemo install example-retail-store -c <cluster-name>`: in the run of 2026-12-25 Prometheus had the CPU of the
+store 88 to 90 seconds after its own install.
+
 Open `http://localhost:3000` and sign in as `admin` with the password of `-P`. The dashboards are under
 **Dashboards**: the cluster, the nodes, the namespaces and the Pods, more than a dozen, already connected to the
 Prometheus of the cluster. With Karpenter installed, `eksdemo install kube-prometheus-karpenter-dashboards -c

@@ -140,6 +140,10 @@ nav:
           - Istio ambient mode: istio-ambient.md
           - Policy guardrails with OPA Gatekeeper: opa-gatekeeper.md
           - Runtime security with Falco: falco.md
+          - Distributed training on GPU nodes with Kubeflow Trainer: kubeflow-trainer.md
+          - Promotion from stage to stage with Kargo: kargo.md
+          - A virtual machine next to the Pods with KubeVirt: kubevirt.md
+          - Write your own operator with the Operator SDK: operators.md
           - Chaos engineering with Chaos Mesh: chaos-mesh.md
           - Functions that scale to zero with Knative: knative.md
           - Security posture with Kubescape: kubescape.md

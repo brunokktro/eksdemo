@@ -65,12 +65,17 @@ The server starts read-only. It offers ten tools, and none of them changes anyth
 Things to ask the agent, with the server connected:
 
 * "Which demos do you have about security? What does each one show?"
+* "Bring up the demo of cost by namespace on the cluster demo, with a sample application for it to price."
+* "Take down the demos you brought up, and tell me what is left on the cluster."
 * "What would the demo of the canary with analysis install on the cluster demo?"
 * "Which applications does eksdemo have for autoscaling?"
 * "What is running on the cluster demo? How many nodes, of which instance types?"
 * "Show me what installing Karpenter on the cluster demo would create."
 * "What would an EKS Auto Mode cluster on Kubernetes 1.37 look like?"
 * "Draw the architecture of Karpenter on the cluster demo."
+
+The two that bring a demo up and down need the server started with `--allow-changes`, as
+[Demos: one or several, as they are or changed](#demos-one-or-several-as-they-are-or-changed) shows.
 
 ## Draw the architecture of an application
 
@@ -169,7 +174,8 @@ install any application alone with `eksdemo install`, as before. The demo tools 
 
 What an agent does with them, and what the run of 2026-12-24 measured:
 
-1. **`list_demos`** to find one. Forty demos in ten categories, each with the kind of cluster it runs on.
+1. **`list_demos`** to find one. Forty-four demos in ten categories, each with the kind of cluster it runs on
+   and, where it matters, how long it takes to have something to show.
 2. **`describe_demo`** for the steps and the options. For the canary with analysis: three commands, the flag
    `--grafana-pass` that it needs from you, every other flag of the three applications, three commands to see it,
    and the uninstalls.
@@ -207,8 +213,36 @@ call. Both are in `skipped` of the job.
 **What stops a job.** The first command that really fails. The job says which one, and the commands after it
 do not run.
 
-**The demos that are not commands.** A cluster for hybrid nodes, the clean up, and this server itself are demos
-with nothing to run on a cluster: `describe_demo` says what they are, and `run_demo` refuses them.
+**The demos that are not commands.** A cluster for hybrid nodes, the clean up, the two operators to build from
+their source, and this server itself are demos with nothing for the server to run on a cluster: `describe_demo`
+says what they are and gives their commands, and `run_demo` refuses them.
+
+**The demos that read the cluster.** OpenCost, Kubecost and the dashboards of Grafana show what runs in the
+cluster. On a cluster with nothing but its system namespaces they come up and have nothing to show, and Kubecost
+shows nothing at all for its first 17 to 20 minutes. So a demo can carry a `ready` note, which `list_demos`,
+`describe_demo` and `run_demo` return: how long it takes to have something to show, and what it needs. For
+OpenCost:
+
+```json
+{"after": "one to four minutes after the commands, when OpenCost has priced its first window. The longer time is of EKS Auto Mode, which adds nodes for the application first",
+ "needs": "It prices what runs in the cluster. On a cluster with nothing but the system, include example-retail-store to have an application to look at"}
+```
+
+Those three demos have the Retail Store sample as an optional step. Ask for it with `include`:
+
+```json
+{"demos": ["opencost"], "cluster": "demo", "include": ["example-retail-store"]}
+```
+
+In the runs of 2026-12-25 that was two commands in 30 seconds on a cluster with node groups, and the store had a
+cost in OpenCost 82 seconds after the install. On EKS Auto Mode, which first adds the nodes for the store, it was
+203 seconds. With the demo of Prometheus and Grafana, Prometheus had the CPU of the store 90 seconds after the
+install. Kubecost had the cost of the store after its first complete window, 17 minutes and 27 seconds after the
+install on node groups and 20 minutes and 5 seconds on Auto Mode: start that one before the meeting.
+
+Not every demo that looks at the cluster needs an application. The ones that bring their own example to look
+at, such as Kubescape with its risky Deployment or Falco with its event generator, do not. The note is only on the
+demos that are empty without one.
 
 For a guided walk through one demo, the server has a prompt, `present_demo`, with the demo and the cluster as
 arguments: the agent reads the demo, asks you for what it needs, shows the plan, runs it with your agreement,

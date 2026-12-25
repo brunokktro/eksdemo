@@ -46,6 +46,8 @@
     note: An EC2 instance with code-server, reached through AWS Systems Manager
   then:
   - eksdemo connect vscode demo-ide
+  ready:
+    after: "about 15 minutes after the command: the instance, then the tools it installs"
   tutorial: vscode-ide/
 
 - id: clean-up
@@ -114,6 +116,8 @@
   then:
   - kubectl get nodes -L kubernetes.io/os,node.kubernetes.io/windows-build
   - kubectl -n windows-iis port-forward svc/windows-iis 8080:80
+  ready:
+    after: "about 15 minutes after the commands: the Windows node group, then the image of IIS"
   tutorial: windows-containers/
 
 - id: hybrid-nodes
@@ -143,6 +147,9 @@
   - POD=$(kubectl -n inflate get pods -o jsonpath='{.items[0].metadata.name}')
   - kubectl -n inflate patch pod $POD --subresource resize --patch '{"spec":{"containers":[{"name":"inflate","resources":{"requests":{"cpu":"500m"}}}]}}'
   - kubectl -n inflate get pod $POD -o jsonpath='{.spec.containers[0].resources.requests.cpu} {.status.containerStatuses[0].restartCount}'
+  ready:
+    after: "the resize of a Pod is seen at once. The recommendation of resource optimization comes after about 12 hours of usage"
+    needs: For the recommendation, bring the demo up the day before
   tutorial: auto-mode/#resize-a-running-pod-in-place
 
 - id: keda-sqs
@@ -172,6 +179,27 @@
   - kubectl -n knative-demo exec deploy/client -- curl -s -o /dev/null -w '%{http_code} %{time_total}\n' http://hello.knative-demo.svc.cluster.local/
   - kubectl -n knative-demo get pods -l serving.knative.dev/service=hello -w
   tutorial: knative/
+
+- id: kubevirt
+  name: A virtual machine next to the Pods
+  category: Compute and scaling
+  shows: A virtual machine created with kubectl, on a node that can run one. It gets an address of the Pod network, answers behind a Service, and stops and starts in seconds
+  cluster: node-groups
+  cluster_note: The agent that KubeVirt runs on every node does not start on the nodes of EKS Auto Mode, so the install stops there.
+  steps:
+  - run: [create, nodegroup, kvm, --cluster, "{cluster}", -i, c8i.xlarge, --nested-virtualization]
+    undo: [delete, nodegroup, kvm, --cluster, "{cluster}"]
+    note: A node that can run virtual machines, an 8th generation Intel instance with nested virtualization
+  - install: kubevirt
+  - install: example-kubevirt
+  then:
+  - kubectl -n vms get vm,vmi,pods -o wide
+  - kubectl -n vms exec deploy/client -- wget -q -O- http://vm-web:8080
+  - kubectl -n vms patch vm cirros --type merge -p '{"spec":{"runStrategy":"Halted"}}'
+  - kubectl -n vms patch vm cirros --type merge -p '{"spec":{"runStrategy":"Always"}}'
+  ready:
+    after: "about 6 minutes after the commands: the node group, then KubeVirt"
+  tutorial: kubevirt/
 
 # Applications
 - id: retail-store
@@ -265,6 +293,23 @@
   - kubectl -n flux-system get gitrepository,terraform
   tutorial: opentofu/
 
+- id: kargo
+  name: Promotion from stage to stage with Kargo
+  category: Delivery and GitOps
+  shows: The same version of an application moves through dev, staging and production. dev takes it by itself, the other two wait for a person, and a version that was not in staging is refused in production
+  cluster: any
+  steps:
+  - install: cert-manager
+    note: The certificates of the webhooks of Kargo
+  - install: argo-cd
+  - install: kargo
+  - install: example-kargo
+  then:
+  - kubectl -n kargo-demo get warehouse,freight,stages,promotions
+  - kubectl -n kargo port-forward service/kargo-api 8443:80
+  - open http://localhost:8443 and log in as admin
+  tutorial: kargo/
+
 # Platform engineering
 - id: kro-ack
   name: Your own API with kro and ACK
@@ -304,7 +349,24 @@
   - install: rancher
   then:
   - kubectl -n ingress-nginx get service ingress-nginx-controller
+  ready:
+    after: "8 to 13 minutes after the commands, when Rancher has started its own components"
   tutorial: install-rancher/
+
+- id: operators
+  name: Write your own operator
+  category: Platform engineering
+  shows: Two small operators built with the Operator SDK. One breaks an application on purpose and knows when you fixed it, the other gives a team a namespace for a few hours and takes it back
+  cluster: any
+  then:
+  - git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo/examples/operators
+  - make install
+  - make run
+  - kubectl create namespace labs
+  - kubectl -n labs apply -f config/samples/labs_v1alpha1_challengescenario.yaml
+  - kubectl -n labs get scenario web-is-down -o jsonpath='{.status.task}'
+  - kubectl apply -f config/samples/labs_v1alpha1_ephemeralworkspace.yaml
+  tutorial: operators/
 
 # Networking and service mesh
 - id: istio-ambient
@@ -333,6 +395,12 @@
   - install: kube-prometheus-karpenter-dashboards
     optional: true
     note: Two dashboards of Karpenter. Only for a cluster where Karpenter is installed
+  - install: example-retail-store
+    optional: true
+    note: An application for the demo to read. Without it the cluster has only its own namespaces
+  ready:
+    after: about a minute and a half after the commands, when Prometheus has scraped twice
+    needs: The dashboards show what runs in the cluster. Include example-retail-store to have the Pods of an application in them
   then:
   - kubectl -n monitoring port-forward service/grafana 3000:80
   - open http://localhost:3000 and log in as admin
@@ -345,6 +413,12 @@
   cluster: any
   steps:
   - install: opencost
+  - install: example-retail-store
+    optional: true
+    note: An application for the demo to read. Without it the cluster has only its own namespaces
+  ready:
+    after: one to four minutes after the commands, when OpenCost has priced its first window. The longer time is of EKS Auto Mode, which adds nodes for the application first
+    needs: It prices what runs in the cluster. On a cluster with nothing but the system, include example-retail-store to have an application to look at
   then:
   - kubectl -n opencost port-forward service/opencost 9090
   - open http://localhost:9090
@@ -353,10 +427,18 @@
 - id: kubecost
   name: Cost with Kubecost
   category: Observability and cost
-  shows: Kubecost 3 in its own UI, with cost by namespace about 17 minutes after the install, kept on volumes of its own
+  shows: Kubecost 3 in its own UI, with cost by namespace 17 to 20 minutes after the install, kept on volumes of its own
   cluster: any
   steps:
+  - install: storage ebs-csi
+    note: The default StorageClass that Kubecost keeps its volumes on. Skipped on EKS Auto Mode, which has one
   - install: kubecost eks
+  - install: example-retail-store
+    optional: true
+    note: An application for the demo to read. Without it the cluster has only its own namespaces
+  ready:
+    after: 17 to 20 minutes after the commands. Kubecost shows nothing before its first window is complete
+    needs: It prices what runs in the cluster. Start it before the meeting, and include example-retail-store on a cluster with nothing but the system
   then:
   - kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
   tutorial: install-kubecost/
@@ -515,7 +597,7 @@
 - id: mcp
   name: An AI agent drives eksdemo
   category: AI on the cluster
-  shows: An agent lists the catalog and the demos, reads the cluster and shows what an install would do. Changes only when you allow them
+  shows: An agent lists the catalog and the demos, reads the cluster and shows what an install would do. When you allow it, it brings a demo up, or several, and takes them down
   cluster: any
   then:
   - eksdemo mcp config
@@ -551,7 +633,29 @@
   then:
   - kubectl -n llm port-forward service/vllm 8000
   - curl -s http://localhost:8000/v1/models
+  ready:
+    after: "12 to 16 minutes after the commands: the GPU node, then the image of vLLM and the model"
   tutorial: llm-inference/
+
+- id: kubeflow-trainer
+  name: Distributed training on GPU nodes
+  category: AI on the cluster
+  shows: A PyTorch model trained by two Pods on two GPU nodes, which appear for the job and go away after it, with Kubeflow Trainer
+  cluster: any
+  cluster_note: The GPU nodes are added by EKS Auto Mode, or by Karpenter on a cluster with node groups, where this demo installs it first.
+  steps:
+  - install: karpenter
+    note: Adds the GPU nodes on a cluster with node groups. Skipped on EKS Auto Mode
+  - install: kubeflow-trainer
+  - install: example-trainjob
+  then:
+  - kubectl get nodes -l eksdemo.io/training-gpu=true -w
+  - kubectl -n training logs -f -l app=fashion-mnist --prefix
+  - kubectl -n training get trainjob fashion-mnist
+  ready:
+    after: "about 9 minutes after the commands on a cluster with node groups, where the demo installs Karpenter first, and about 4 on EKS Auto Mode. Most of it is the GPU nodes and the image of PyTorch: the training itself takes seconds"
+    needs: Follow the log while the job runs. It goes away with the GPU nodes, which start to leave a minute after the job ends
+  tutorial: kubeflow-trainer/
 
 - id: agent-sandbox
   name: Sandboxes for AI agents in a second

@@ -60,9 +60,21 @@ type Demo struct {
 	Tutorial string `json:"tutorial,omitempty"`
 	// SameAs lists demos that install the same sample with other options, so they cannot be up at the same time.
 	SameAs []string `json:"same_as,omitempty"`
+	// Ready is set for a demo that has nothing to show the moment its Pods are ready.
+	Ready *Ready `json:"ready,omitempty"`
 }
 
 // All returns the demos, in the order of the README.
+// Ready is for the demos that have nothing to show the moment their Pods are ready: the ones that read what runs in
+// the cluster, and the ones that need time. It lets a person, or an agent, start the demo ahead of the meeting and
+// put something in the cluster for it to read.
+type Ready struct {
+	// After is how long after the commands the demo has something to show, as measured in the runs of the tutorial.
+	After string `json:"after"`
+	// Needs is what has to be in the cluster for the demo to be worth showing, and the optional step that brings it.
+	Needs string `json:"needs,omitempty"`
+}
+
 func All() ([]Demo, error) {
 	var demos []Demo
 	if err := yaml.UnmarshalStrict(source, &demos); err != nil {
@@ -98,6 +110,10 @@ func (d Demo) validate() error {
 		return fmt.Errorf("name, category and shows are required")
 	case d.Cluster != AnyCluster && d.Cluster != NodeGroups && d.Cluster != AutoMode:
 		return fmt.Errorf("cluster is %s, %s or %s, not %q", AnyCluster, NodeGroups, AutoMode, d.Cluster)
+	}
+
+	if d.Ready != nil && d.Ready.After == "" {
+		return fmt.Errorf("ready needs after: how long until the demo has something to show")
 	}
 
 	for n, s := range d.Steps {
