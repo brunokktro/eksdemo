@@ -160,4 +160,9 @@ eksdemo delete cluster demo
 * The object that tofu-controller reconciles is of kind `Terraform`, a name it keeps from before OpenTofu
   existed.
 * A request whose plan failed, or that still waits for an approval, is removed by the uninstall without a
-  destroy, since nothing was applied.
+  destroy, since nothing was applied: 14 and 27 seconds in the run.
+* An uninstall that comes while the controller is still applying waits for the apply to end, and then for the
+  destroy: 45 seconds in the run, with nothing left in the account. Before v0.27.0 it read the request as never
+  applied and removed it without a destroy, and what the apply had already created stayed in the account: the
+  function, the API, the table, the role and the log group. It was found by an agent that brought the demo up and
+  down with no pause in between.

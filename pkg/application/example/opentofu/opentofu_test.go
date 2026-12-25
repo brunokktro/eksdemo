@@ -75,7 +75,7 @@ func TestDestroyFirstWaitsForTheController(t *testing.T) {
 	client := fakeClient(true, terraform(true), state())
 
 	start := time.Now()
-	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
+	if err := destroyFirst(client, namespace, time.Second, 2*time.Second, 10*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if waited := time.Since(start); waited < 40*time.Millisecond {
@@ -94,7 +94,7 @@ func TestDestroyFirstWaitsForTheController(t *testing.T) {
 func TestDestroyFirstStopsWhenTheDestroyDoesNotEnd(t *testing.T) {
 	client := fakeClient(false, terraform(true), state())
 
-	err := destroyFirst(client, namespace, 50*time.Millisecond, 10*time.Millisecond)
+	err := destroyFirst(client, namespace, time.Second, 50*time.Millisecond, 10*time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "still exists") {
 		t.Fatalf("error = %v, want one that says the object still exists", err)
 	}
@@ -109,7 +109,7 @@ func TestDestroyFirstStopsWhenTheDestroyDoesNotEnd(t *testing.T) {
 func TestDestroyFirstSkipsTheDestroyWhenNeverApplied(t *testing.T) {
 	client := fakeClient(true, terraform(false), state())
 
-	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
+	if err := destroyFirst(client, namespace, time.Second, 2*time.Second, 10*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -128,7 +128,7 @@ func TestDestroyFirstSkipsTheDestroyWhenNeverApplied(t *testing.T) {
 func TestDestroyFirstKeepsTheDestroyWhenApplied(t *testing.T) {
 	client := fakeClient(true, terraform(true), state())
 
-	if err := destroyFirst(client, namespace, 2*time.Second, 10*time.Millisecond); err != nil {
+	if err := destroyFirst(client, namespace, time.Second, 2*time.Second, 10*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	for _, action := range client.Actions() {
@@ -138,8 +138,78 @@ func TestDestroyFirstKeepsTheDestroyWhenApplied(t *testing.T) {
 	}
 }
 
+// auto is a module that the controller plans and applies with no approval, as the install creates it by default.
+func auto(planned bool, ready string) *unstructured.Unstructured {
+	u := terraform(false)
+	_ = unstructured.SetNestedField(u.Object, "auto", "spec", "approvePlan")
+	if planned {
+		_ = unstructured.SetNestedField(u.Object, "main@sha1:abc", "status", "lastPlannedRevision")
+	}
+	if ready != "" {
+		_ = unstructured.SetNestedSlice(u.Object, []interface{}{map[string]interface{}{"type": "Ready", "status": ready}}, "status", "conditions")
+	}
+	return u
+}
+
+func destroyWasTurnedOff(client *dynamicfake.FakeDynamicClient) bool {
+	for _, action := range client.Actions() {
+		if patch, ok := action.(k8stesting.PatchAction); ok && strings.Contains(string(patch.GetPatch()), `"destroyResourcesOnDeletion":false`) {
+			return true
+		}
+	}
+	return false
+}
+
+// The defect of 2026-12-24: an uninstall that comes while the apply is in flight read "never applied" and turned
+// the destroy off, and what the apply created stayed in the account. The uninstall waits for the apply to end.
+func TestDestroyFirstWaitsForAnApplyInFlight(t *testing.T) {
+	client := fakeClient(true, auto(true, "Unknown"), state())
+
+	go func() {
+		time.Sleep(60 * time.Millisecond)
+		applied := auto(true, "True")
+		_ = unstructured.SetNestedField(applied.Object, "main@sha1:abc", "status", "lastAppliedRevision")
+		_ = client.Tracker().Update(terraformsGVR, applied, namespace)
+	}()
+
+	start := time.Now()
+	if err := destroyFirst(client, namespace, 2*time.Second, 2*time.Second, 10*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if waited := time.Since(start); waited < 60*time.Millisecond {
+		t.Errorf("returned after %s, before the apply had ended", waited)
+	}
+	if destroyWasTurnedOff(client) {
+		t.Error("the destroy was turned off for a module whose apply was in flight")
+	}
+}
+
+// What settles the wait, and what each end means for the destroy.
+func TestDestroyFirstAfterTheControllerSettled(t *testing.T) {
+	cases := map[string]struct {
+		object  *unstructured.Unstructured
+		destroy bool
+	}{
+		"the plan failed: nothing was created":             {auto(false, "False"), false},
+		"the apply failed: a part may have been created":   {auto(true, "False"), true},
+		"it never settles: the destroy stays on":           {auto(true, "Unknown"), true},
+		"no status yet and it never settles: stays on":     {auto(false, ""), true},
+		"a plan that waits for an approval: nothing to do": {terraform(false), false},
+	}
+	for name, c := range cases {
+		client := fakeClient(true, c.object, state())
+
+		if err := destroyFirst(client, namespace, 80*time.Millisecond, 2*time.Second, 10*time.Millisecond); err != nil {
+			t.Fatalf("%s: unexpected error: %v", name, err)
+		}
+		if got := !destroyWasTurnedOff(client); got != c.destroy {
+			t.Errorf("%s: destroy on = %v, want %v", name, got, c.destroy)
+		}
+	}
+}
+
 func TestDestroyFirstWithNothingToDestroy(t *testing.T) {
-	if err := destroyFirst(fakeClient(true), namespace, time.Second, 10*time.Millisecond); err != nil {
+	if err := destroyFirst(fakeClient(true), namespace, time.Second, time.Second, 10*time.Millisecond); err != nil {
 		t.Fatalf("unexpected error with no Terraform object: %v", err)
 	}
 }

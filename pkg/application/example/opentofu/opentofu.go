@@ -57,7 +57,7 @@ func (o *Options) PreDependencies(action application.Action) error {
 		return fmt.Errorf("failed creating kubernetes dynamic client: %w", err)
 	}
 
-	return destroyFirst(client, o.Namespace, 10*time.Minute, 3*time.Second)
+	return destroyFirst(client, o.Namespace, 5*time.Minute, 10*time.Minute, 3*time.Second)
 }
 
 // IgnoreRules keep in the artifact of the GitRepository only the directory of the module, with its archives.
@@ -75,12 +75,12 @@ func (o *Options) IgnoreRules() []string {
 	return append(rules, "!*.zip")
 }
 
-func destroyFirst(client dynamic.Interface, namespace string, timeout, interval time.Duration) error {
+func destroyFirst(client dynamic.Interface, namespace string, settle, timeout, interval time.Duration) error {
 	terraforms := client.Resource(terraformsGVR).Namespace(namespace)
 
-	// Without an applied revision, the module never created anything: a plan that failed, or one that still waits
-	// for an approval. The controller would then try a destroy that cannot work, and the object would never go away.
-	// The state Secret is no signal here: the controller writes it even when the plan fails.
+	// A module that never created anything is deleted with its destroy turned off: the controller would try a
+	// destroy that cannot work, and the object would never go away. The state Secret is no signal here: the
+	// controller writes it even when the plan fails.
 	obj, err := terraforms.Get(context.Background(), objectName, metav1.GetOptions{})
 	if api_errors.IsNotFound(err) {
 		return deleteState(client, namespace)
@@ -88,8 +88,11 @@ func destroyFirst(client dynamic.Interface, namespace string, timeout, interval 
 	if err != nil {
 		return fmt.Errorf("failed to read Terraform object %q: %w", objectName, err)
 	}
-	applied, _, _ := unstructured.NestedString(obj.Object, "status", "lastAppliedRevision")
-	if applied == "" {
+	destroy, err := somethingToDestroy(terraforms, obj, settle, interval)
+	if err != nil {
+		return err
+	}
+	if !destroy {
 		patch := []byte(`{"spec":{"destroyResourcesOnDeletion":false}}`)
 		_, err = terraforms.Patch(context.Background(), objectName, types.MergePatchType, patch, metav1.PatchOptions{})
 		if err != nil && !api_errors.IsNotFound(err) {
@@ -125,6 +128,65 @@ func destroyFirst(client dynamic.Interface, namespace string, timeout, interval 
 
 		time.Sleep(interval)
 	}
+}
+
+// somethingToDestroy says whether the module may have created something in the account, which decides whether the
+// object is deleted with its destroy on.
+//
+// An applied revision is a yes. A plan that waits for an approval is a no: nothing was applied and nothing will be.
+// In between is a module that the controller is still planning or applying, which is what an uninstall right after
+// the install finds, as a script or an agent does. Seen on 2026-12-24: the uninstall came seconds after the
+// apply had started, read "never applied", turned the destroy off, and the function, the API, the table, the role
+// and the log group stayed in the account. So this waits until the controller has settled: an applied revision, or
+// a failure. A plan that failed created nothing. An apply that failed may have created a part, so it is destroyed.
+// When the wait ends with neither, the destroy stays on: an object that is slow to go is better than resources
+// that nobody knows about.
+func somethingToDestroy(terraforms dynamic.ResourceInterface, obj *unstructured.Unstructured, settle, interval time.Duration) (bool, error) {
+	deadline := time.Now().Add(settle)
+	waiting := false
+
+	for {
+		if applied, _, _ := unstructured.NestedString(obj.Object, "status", "lastAppliedRevision"); applied != "" {
+			return true, nil
+		}
+		// An empty approvePlan is a plan that waits for a person. "auto", or the name of an approved plan, is not.
+		if approve, _, _ := unstructured.NestedString(obj.Object, "spec", "approvePlan"); approve == "" {
+			return false, nil
+		}
+		if readyIs(obj.Object, "False") {
+			planned, _, _ := unstructured.NestedString(obj.Object, "status", "lastPlannedRevision")
+			return planned != "", nil
+		}
+		if time.Now().After(deadline) {
+			return true, nil
+		}
+		if !waiting {
+			fmt.Printf("tofu-controller is still working on the module. Waiting up to %s for it to settle...\n", settle)
+			waiting = true
+		}
+		time.Sleep(interval)
+
+		var err error
+		obj, err = terraforms.Get(context.Background(), objectName, metav1.GetOptions{})
+		if api_errors.IsNotFound(err) {
+			return false, nil
+		}
+		if err != nil {
+			return false, fmt.Errorf("failed to read Terraform object %q: %w", objectName, err)
+		}
+	}
+}
+
+// readyIs says whether the Ready condition of the object has the given status.
+func readyIs(object map[string]interface{}, status string) bool {
+	conditions, _, _ := unstructured.NestedSlice(object, "status", "conditions")
+	for _, c := range conditions {
+		condition, ok := c.(map[string]interface{})
+		if ok && condition["type"] == "Ready" && condition["status"] == status {
+			return true
+		}
+	}
+	return false
 }
 
 // deleteState removes the state that tofu-controller leaves behind. It runs only when the Terraform object is gone,
