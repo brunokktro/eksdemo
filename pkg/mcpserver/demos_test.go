@@ -395,7 +395,8 @@ func TestPresentDemoPrompt(t *testing.T) {
 	for _, want := range []string{`"scaling"`, `"demo"`, "nodes come and go", "describe_demo", "plan_demo", "run_demo", "cleanup_demo", "Do not invent a value",
 		// A demo that reads the cluster: the agent offers the application for it to read, and says how long it
 		// takes to have something to show.
-		"'ready' note", "'include' of plan_demo and run_demo", "does not open an empty page"} {
+		"'ready' note", "marked 'sample'", "'exclude' of plan_demo and run_demo", "(the 'include')", "does not open an empty page",
+		"Name in 'keep'"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the prompt does not have %s", want)
 		}

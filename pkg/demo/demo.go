@@ -38,6 +38,10 @@ type Step struct {
 	Undo []string `json:"undo,omitempty"`
 	// Optional steps are not run unless the caller asks for them by name.
 	Optional bool `json:"optional,omitempty"`
+	// Sample is the application that gives the demo something to read, for a demo that shows what runs in the
+	// cluster. It runs with the demo, since a demo of an empty cluster shows nothing, unless the caller leaves it
+	// out because the cluster already has an application.
+	Sample bool `json:"sample,omitempty"`
 	// Note says what the step is for, when the name of the application does not.
 	Note string `json:"note,omitempty"`
 }
@@ -53,7 +57,11 @@ type Demo struct {
 	// ClusterArgs are the flags `eksdemo create cluster` needs for this demo, when a plain cluster is not enough.
 	ClusterArgs []string `json:"cluster_args,omitempty"`
 	ClusterNote string   `json:"cluster_note,omitempty"`
-	Steps       []Step   `json:"steps,omitempty"`
+	// Checked are the kinds of cluster, node-groups and auto-mode, where the demo was run on a real cluster and
+	// passed. The compatibility table says "run" for those, and "not run yet" for a kind it is meant for and has
+	// no run on.
+	Checked []string `json:"checked,omitempty"`
+	Steps   []Step   `json:"steps,omitempty"`
 	// Then are the commands that show the demo once the steps are done: a port-forward, a kubectl apply, a curl.
 	Then []string `json:"then,omitempty"`
 	// Tutorial is the page of the website with the whole walk-through, relative to the site root.
@@ -112,6 +120,23 @@ func (d Demo) validate() error {
 		return fmt.Errorf("cluster is %s, %s or %s, not %q", AnyCluster, NodeGroups, AutoMode, d.Cluster)
 	}
 
+	// A demo that does not run on every kind of cluster says why: the note is what the table shows next to "No".
+	if d.Cluster != AnyCluster && d.ClusterNote == "" {
+		return fmt.Errorf("cluster is %s, so cluster_note says why the demo does not run on the other kind", d.Cluster)
+	}
+	seen := map[string]bool{}
+	for _, kind := range d.Checked {
+		switch {
+		case kind != NodeGroups && kind != AutoMode:
+			return fmt.Errorf("checked has %s or %s, not %q", NodeGroups, AutoMode, kind)
+		case !d.RunsOn(kind):
+			return fmt.Errorf("checked has %s, and the demo is for %s clusters", kind, d.Cluster)
+		case seen[kind]:
+			return fmt.Errorf("checked has %s twice", kind)
+		}
+		seen[kind] = true
+	}
+
 	if d.Ready != nil && d.Ready.After == "" {
 		return fmt.Errorf("ready needs after: how long until the demo has something to show")
 	}
@@ -125,6 +150,10 @@ func (d Demo) validate() error {
 			return fmt.Errorf("step %d: undo is for a run step, an install is removed with uninstall", n+1)
 		case run && len(s.Args) > 0:
 			return fmt.Errorf("step %d: args are for an install step, a run step has its flags in run", n+1)
+		case s.Sample && (run || s.Optional):
+			return fmt.Errorf("step %d: a sample is an install step, and it is not optional: it runs unless left out", n+1)
+		case s.Sample && (d.Ready == nil || d.Ready.Needs == ""):
+			return fmt.Errorf("step %d: a demo with a sample says in ready.needs what it reads in the cluster", n+1)
 		}
 	}
 

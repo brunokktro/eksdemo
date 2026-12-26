@@ -124,3 +124,47 @@ func TestEveryStepOfEveryDemoIsARealCommand(t *testing.T) {
 		}
 	}
 }
+
+// The page that says which demo runs on which kind of cluster is written from the registry. A demo that changes
+// there and not on the page would tell a person one thing and an agent another. To write the table again:
+// EKSDEMO_UPDATE_DOCS=1 go test ./cmd -run TestTheCompatibilityPage
+func TestTheCompatibilityPage(t *testing.T) {
+	const path, start, end = "../docs/compatibility.md", "<!-- compatibility:start -->\n", "<!-- compatibility:end -->"
+
+	demos, err := demo.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(data)
+	from, to := strings.Index(page, start), strings.Index(page, end)
+	if from < 0 || to < from {
+		t.Fatalf("%s has no table between its two markers", path)
+	}
+
+	want := demo.Compatibility(demos, "")
+	if got := page[from+len(start) : to]; got != want {
+		if os.Getenv("EKSDEMO_UPDATE_DOCS") == "" {
+			t.Fatalf("the table of %s is not the one of pkg/demo/demos.yaml. Write it again with: "+
+				"EKSDEMO_UPDATE_DOCS=1 go test ./cmd -run TestTheCompatibilityPage", path)
+		}
+		if err := os.WriteFile(path, []byte(page[:from+len(start)]+want+page[to:]), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("wrote the table of %s again: %d demos", path, len(demos))
+	}
+
+	// Every tutorial that the table links to is a page of docs/.
+	for _, d := range demos {
+		if d.Tutorial == "" {
+			continue
+		}
+		page, _, _ := strings.Cut(d.Tutorial, "#")
+		if _, err := os.Stat("../docs/" + strings.TrimSuffix(page, "/") + ".md"); err != nil {
+			t.Errorf("the demo %q links to a tutorial that is not in docs/: %v", d.ID, err)
+		}
+	}
+}

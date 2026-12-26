@@ -54,8 +54,8 @@ eksdemo install example-retail-store -c demo
 
 In the runs of 2026-12-25 the namespace `retail-store` had a cost 47 to 82 seconds after the install of OpenCost
 on a cluster with node groups, and 203 seconds after it on EKS Auto Mode, which adds nodes for the store first.
-Through the [MCP server](mcp.md#demos-one-or-several-as-they-are-or-changed) the store is an optional step of this
-demo: ask for it with `include`.
+Through the [MCP server](mcp.md#demos-one-or-several-as-they-are-or-changed) the store comes with this demo, and
+`exclude` leaves it out on a cluster that already has an application.
 
 The same numbers come from the API, which is what a script or a dashboard would call:
 
@@ -107,9 +107,10 @@ comes with them.
 | Savings recommendations, budgets, alerts | no | yes |
 | API and MCP server | yes | API |
 
-For a demo of cost by namespace, OpenCost is the short path. Kubecost is the one to show when the conversation
-is about recommendations, budgets or the bill of several clusters. The Kubecost tutorial is
-[here](install-kubecost.md).
+Which one to show is your call, and the one of the person in front of you. OpenCost has its first numbers sooner
+because it does less: it prices what runs and keeps nothing. Kubecost takes longer because it builds and keeps
+more: savings recommendations, budgets, alerts and your own rates. Both fit in one meeting when Kubecost is
+started ahead of it. The Kubecost tutorial is [here](install-kubecost.md).
 
 ## Clean up
 

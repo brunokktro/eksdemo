@@ -5,6 +5,9 @@
 # that another demo also has (Prometheus, Karpenter) is not run twice, and an application that EKS Auto Mode
 # already does the job of is skipped there. `same_as` names the demos that use the same sample with other
 # options: bring one down before the other goes up.
+#
+# A demo that reads what runs in the cluster (cost, dashboards) has a `sample` step: an application for it to read.
+# It runs with the demo, since on an empty cluster such a demo shows nothing, and the caller can leave it out.
 
 # Start here
 - id: game-2048
@@ -12,6 +15,7 @@
   category: Start here
   shows: The 2048 game in your browser through kubectl port-forward, with nothing exposed to the internet
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: example-game-2048
   then:
@@ -26,6 +30,7 @@
   shows: The AWS Load Balancer Controller creates a Network Load Balancer for the game
   cluster: node-groups
   cluster_note: On EKS Auto Mode the load balancer is built in. Use the demo auto-mode, which installs the game with --public.
+  checked: [node-groups]
   steps:
   - install: aws-lb-controller
   - install: example-game-2048
@@ -40,6 +45,7 @@
   category: Start here
   shows: VS Code in the browser with kubectl and the Kubernetes tools, with no inbound access to the instance
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - run: [create, vscode, demo-ide, --cluster, "{cluster}"]
     undo: [delete, vscode, demo-ide]
@@ -55,6 +61,7 @@
   category: Start here
   shows: Nothing of the demo is left in the account
   cluster: any
+  checked: [node-groups, auto-mode]
   then:
   - eksdemo delete vscode demo-ide
   - eksdemo delete cluster demo
@@ -64,8 +71,9 @@
   name: Karpenter scaling
   category: Compute and scaling
   shows: 12 Pods do not fit on the nodes, Karpenter adds a node in about a minute and removes it when the Pods are gone
-  cluster: node-groups
-  cluster_note: EKS Auto Mode has Karpenter built in. There the install of karpenter is skipped and the Pods bring the node.
+  cluster: any
+  cluster_note: On EKS Auto Mode the install of Karpenter is skipped, since the cluster does its job, and the Pods bring the node.
+  checked: [node-groups, auto-mode]
   steps:
   - install: karpenter
   - install: example-inflate
@@ -80,6 +88,8 @@
   category: Compute and scaling
   shows: A cluster with no node group. A node appears when Pods need it, and a load balancer and a volume are created with nothing installed for them
   cluster: auto-mode
+  cluster_note: The demo is EKS Auto Mode itself, a cluster created with --auto-mode.
+  checked: [auto-mode]
   cluster_args: [--auto-mode]
   steps:
   - install: example-inflate
@@ -97,7 +107,8 @@
   category: Compute and scaling
   shows: arm64 nodes next to the x86 ones
   cluster: node-groups
-  cluster_note: Or a whole cluster on Graviton, with create cluster -i m7g.large.
+  cluster_note: The demo adds a managed node group. On a cluster created with --auto-mode, create nodegroup stops, since the nodes of a node group join and do not get ready there. Auto Mode adds an arm64 node when a Pod asks for one. For a whole cluster on Graviton, create cluster -i m7g.large.
+  checked: [node-groups]
   steps:
   - run: [create, nodegroup, graviton, --cluster, "{cluster}", -i, m7g.large]
     undo: [delete, nodegroup, graviton, --cluster, "{cluster}"]
@@ -109,6 +120,8 @@
   category: Compute and scaling
   shows: A Windows Server node group and IIS answering inside a Pod. Linux Pods stay off the Windows nodes
   cluster: node-groups
+  cluster_note: The demo adds a managed node group with Windows Server nodes. On a cluster created with --auto-mode, create nodegroup stops, since the nodes of a node group join and do not get ready there.
+  checked: [node-groups]
   steps:
   - run: [create, nodegroup, windows, --cluster, "{cluster}", --os, WindowsServer2022FullContainer, -i, m5.large]
     undo: [delete, nodegroup, windows, --cluster, "{cluster}"]
@@ -127,6 +140,7 @@
   cluster: node-groups
   cluster_args: [--hybrid-node-cidrs, 10.80.0.0/16, --hybrid-pod-cidrs, 10.85.0.0/16, --hybrid-gateway, tgw-...]
   cluster_note: The demo is the cluster itself. Replace the networks and the gateway with yours. A machine joins with nodeadm init.
+  checked: [node-groups]
   then:
   - eksdemo get cluster
   tutorial: hybrid-nodes/
@@ -138,6 +152,7 @@
   cluster: auto-mode
   cluster_args: [--auto-mode]
   cluster_note: The resize by hand works on any cluster on Kubernetes 1.33 or later. The rightsizing step is for EKS Auto Mode, and its recommendation comes after about 12 hours of usage.
+  checked: [auto-mode]
   steps:
   - install: example-inflate
     args: [--replicas, "1"]
@@ -157,6 +172,7 @@
   category: Compute and scaling
   shows: No worker runs while an SQS queue is empty. Messages bring up the workers, and they go back to zero when the work is done
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: autoscaling keda
   - install: example-keda-sqs
@@ -171,6 +187,7 @@
   category: Compute and scaling
   shows: A Knative service with no Pod until a request comes. The first request starts one in a few seconds, a burst brings more, and half a minute after the last request there is none
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: knative-serving
   - install: example-knative
@@ -186,6 +203,7 @@
   shows: A virtual machine created with kubectl, on a node that can run one. It gets an address of the Pod network, answers behind a Service, and stops and starts in seconds
   cluster: node-groups
   cluster_note: The agent that KubeVirt runs on every node does not start on the nodes of EKS Auto Mode, so the install stops there.
+  checked: [node-groups]
   steps:
   - run: [create, nodegroup, kvm, --cluster, "{cluster}", -i, c8i.xlarge, --nested-virtualization]
     undo: [delete, nodegroup, kvm, --cluster, "{cluster}"]
@@ -200,6 +218,37 @@
   ready:
     after: "about 6 minutes after the commands: the node group, then KubeVirt"
   tutorial: kubevirt/
+  same_as: [kubevirt-windows]
+
+- id: kubevirt-windows
+  name: Linux and Windows virtual machines next to the Pods
+  category: Compute and scaling
+  shows: Windows Server from the evaluation image of Microsoft, as a virtual machine created with kubectl next to a Linux one. It sets itself up with no hand on its console, answers with IIS behind a Service, and takes Remote Desktop through kubectl port-forward
+  cluster: node-groups
+  cluster_note: The agent that KubeVirt runs on every node does not start on the nodes of EKS Auto Mode, so the install stops there.
+  checked: [node-groups]
+  steps:
+  - run: [create, nodegroup, kvm, --cluster, "{cluster}", -i, c8i.2xlarge, --nested-virtualization]
+    undo: [delete, nodegroup, kvm, --cluster, "{cluster}"]
+    note: A node that can run virtual machines, with 16 GiB for the two of the demo
+  - install: storage ebs-csi
+    note: The default StorageClass for the disk of the Windows machine
+  - install: kubevirt
+  - install: kubevirt-cdi
+    note: The importer that downloads the image of Windows into a volume
+  - install: example-kubevirt
+    note: The Linux machine, and the Pod that calls both
+  - install: example-kubevirt-windows
+  then:
+  - kubectl -n vms get vm,vmi,datavolumes
+  - kubectl -n vms exec deploy/client -- wget -q -O- http://vm-windows
+  - kubectl -n vms exec deploy/client -- wget -q -O- http://vm-web:8080
+  - kubectl -n vms port-forward service/vm-windows 3389:3389
+  - open a Remote Desktop client on localhost as Administrator
+  ready:
+    after: "about 20 minutes after the commands: the node group, KubeVirt, the download of the image and the first boot of Windows"
+  tutorial: kubevirt/#a-windows-virtual-machine
+  same_as: [kubevirt]
 
 # Applications
 - id: retail-store
@@ -207,6 +256,7 @@
   category: Applications
   shows: The Retail Store Sample App, a storefront, five services in Java, Go and Node.js, and their databases. Browse, fill the cart and place an order
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: example-retail-store
   then:
@@ -220,6 +270,7 @@
   shows: The same ASP.NET Core application on three kinds of node. Its page shows the operating system, the architecture and the memory limit that .NET reads from the Pod
   cluster: any
   cluster_note: Add --arch arm64 for Graviton nodes or --os windows for Windows nodes, which the demos graviton and windows create.
+  checked: [node-groups, auto-mode]
   steps:
   - install: example-dotnet
   then:
@@ -231,6 +282,7 @@
   category: Applications
   shows: nopCommerce with a PostgreSQL database and sample products. It fills its own installation form, so the store is ready when the Pod is
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: example-nopcommerce
   then:
@@ -243,6 +295,7 @@
   category: Delivery and GitOps
   shows: Argo CD running, with the admin login you chose
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: argo-cd
   then:
@@ -254,6 +307,7 @@
   category: Delivery and GitOps
   shows: A new version takes over 25%, then 50%, then all of the Pods, with a pause at each step and both versions answering in between
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: argo-rollouts
   - install: example-rollout
@@ -268,6 +322,7 @@
   category: Delivery and GitOps
   shows: The same canary, and Prometheus decides. A good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back with nobody watching
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: kube-prometheus-stack
   - install: argo-rollouts
@@ -285,6 +340,7 @@
   category: Delivery and GitOps
   shows: An OpenTofu module in Git becomes a serverless application. The cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: flux controllers
   - install: flux tofu-controller
@@ -298,6 +354,7 @@
   category: Delivery and GitOps
   shows: The same version of an application moves through dev, staging and production. dev takes it by itself, the other two wait for a person, and a version that was not in staging is refused in production
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: cert-manager
     note: The certificates of the webhooks of Kargo
@@ -316,6 +373,7 @@
   category: Platform engineering
   shows: A WebApp kind of your own. One manifest becomes a Deployment, a Service and, when asked for, an S3 bucket
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: kro
   - install: ack s3-controller
@@ -330,6 +388,7 @@
   category: Platform engineering
   shows: The same WebApp kind built with Crossplane 2, with no claim, a Deployment, a Service and, when asked for, an S3 bucket
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: crossplane core
   - install: crossplane s3-provider
@@ -343,6 +402,7 @@
   category: Platform engineering
   shows: Rancher managing the cluster it runs on, with no domain name of your own
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: ingress nginx
   - install: cert-manager
@@ -358,14 +418,18 @@
   category: Platform engineering
   shows: Two small operators built with the Operator SDK. One breaks an application on purpose and knows when you fixed it, the other gives a team a namespace for a few hours and takes it back
   cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - install: example-operators
+    note: The two operators from their public image, with one object of each kind. To run them from the source instead, see the tutorial
   then:
-  - git clone https://github.com/brunokktro/eksdemo.git && cd eksdemo/examples/operators
-  - make install
-  - make run
-  - kubectl create namespace labs
-  - kubectl -n labs apply -f config/samples/labs_v1alpha1_challengescenario.yaml
-  - kubectl -n labs get scenario web-is-down -o jsonpath='{.status.task}'
-  - kubectl apply -f config/samples/labs_v1alpha1_ephemeralworkspace.yaml
+  - kubectl -n labs get challengescenarios
+  - kubectl -n labs get challengescenarios web-is-down -o jsonpath='{.status.task}'
+  - kubectl -n labs get pods,endpointslices -l app=web-is-down-web
+  - kubectl -n labs patch service web-is-down-web --type merge -p '{"spec":{"selector":{"app":"web-is-down-web"}}}'
+  - kubectl -n labs get challengescenarios -w
+  - kubectl get ephemeralworkspaces
+  - kubectl -n ws-pr-123 get resourcequota,limitrange,secret,deployment,service
   tutorial: operators/
 
 # Networking and service mesh
@@ -374,6 +438,7 @@
   category: Networking and service mesh
   shows: A namespace joins Istio ambient mode with its Pods running, with no sidecar and no restart, mutual TLS between them, and a policy that lets only the frontend call the backend
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: istio ambient
   - install: example-ambient
@@ -384,23 +449,46 @@
   - kubectl -n istio-system logs daemonset/ztunnel --all-pods=true --since=1m | grep ns/ambient
   tutorial: istio-ambient/
 
+- id: cilium
+  name: Network policy and flows with Cilium and Hubble
+  category: Networking and service mesh
+  shows: Cilium next to the Amazon VPC CNI. A policy says who may call a service by its labels, which HTTP requests it may make and which DNS name it may reach, and Hubble shows every flow that was let through or dropped, with the reason
+  cluster: node-groups
+  cluster_note: Cilium installs on EKS Auto Mode, and the rules by identity and by HTTP request held there. The rule by DNS name did not, since Auto Mode answers DNS from the node and not from Pods that a policy can name, so the example stops there.
+  checked: [node-groups]
+  steps:
+  - install: cilium
+    args: [--hubble]
+  - install: example-cilium
+  then:
+  - kubectl -n cilium-demo get pods,ciliumnetworkpolicies
+  - kubectl -n cilium-demo exec deploy/client -- curl -s -X POST -d hello http://frontend:9898/echo
+  - kubectl -n cilium-demo exec deploy/client -- curl -s -m 5 http://backend:9898/version
+  - kubectl -n cilium-demo exec deploy/frontend -- curl -s -o /dev/null -w '%{http_code}\n' http://backend:9898/env
+  - kubectl -n cilium-demo exec deploy/frontend -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' https://example.com
+  - kubectl -n kube-system exec ds/cilium -c cilium-agent -- hubble observe --server $(kubectl -n kube-system get service hubble-relay -o jsonpath='{.spec.clusterIP}'):80 --namespace cilium-demo --verdict DROPPED --last 20
+  - kubectl -n kube-system port-forward service/hubble-ui 12000:80
+  - open http://localhost:12000/?namespace=cilium-demo
+  tutorial: cilium/
+
 # Observability and cost
 - id: prometheus-grafana
   name: Observability with Prometheus and Grafana
   category: Observability and cost
   shows: Grafana with the dashboards of the cluster, the nodes, the namespaces and the Pods, and the Prometheus that feeds them
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: kube-prometheus-stack
   - install: kube-prometheus-karpenter-dashboards
     optional: true
     note: Two dashboards of Karpenter. Only for a cluster where Karpenter is installed
   - install: example-retail-store
-    optional: true
-    note: An application for the demo to read. Without it the cluster has only its own namespaces
+    sample: true
+    note: An application for the demo to read, the retail store with its five services. Leave it out on a cluster that already has an application
   ready:
     after: about a minute and a half after the commands, when Prometheus has scraped twice
-    needs: The dashboards show what runs in the cluster. Include example-retail-store to have the Pods of an application in them
+    needs: The dashboards show what runs in the cluster, so the demo brings the retail store with it. Leave it out on a cluster that already has an application
   then:
   - kubectl -n monitoring port-forward service/grafana 3000:80
   - open http://localhost:3000 and log in as admin
@@ -411,14 +499,15 @@
   category: Observability and cost
   shows: What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: opencost
   - install: example-retail-store
-    optional: true
-    note: An application for the demo to read. Without it the cluster has only its own namespaces
+    sample: true
+    note: An application for the demo to read, the retail store with its five services. Leave it out on a cluster that already has an application
   ready:
     after: one to four minutes after the commands, when OpenCost has priced its first window. The longer time is of EKS Auto Mode, which adds nodes for the application first
-    needs: It prices what runs in the cluster. On a cluster with nothing but the system, include example-retail-store to have an application to look at
+    needs: It prices what runs in the cluster, so the demo brings the retail store with it. Leave it out on a cluster that already has an application
   then:
   - kubectl -n opencost port-forward service/opencost 9090
   - open http://localhost:9090
@@ -429,16 +518,17 @@
   category: Observability and cost
   shows: Kubecost 3 in its own UI, with cost by namespace 17 to 20 minutes after the install, kept on volumes of its own
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: storage ebs-csi
     note: The default StorageClass that Kubecost keeps its volumes on. Skipped on EKS Auto Mode, which has one
   - install: kubecost eks
   - install: example-retail-store
-    optional: true
-    note: An application for the demo to read. Without it the cluster has only its own namespaces
+    sample: true
+    note: An application for the demo to read, the retail store with its five services. Leave it out on a cluster that already has an application
   ready:
     after: 17 to 20 minutes after the commands. Kubecost shows nothing before its first window is complete
-    needs: It prices what runs in the cluster. Start it before the meeting, and include example-retail-store on a cluster with nothing but the system
+    needs: It prices what runs in the cluster, so the demo brings the retail store with it. Start it before the meeting, and leave the store out on a cluster that already has an application
   then:
   - kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
   tutorial: install-kubecost/
@@ -448,6 +538,7 @@
   category: Observability and cost
   shows: Two services with no tracing code in them. One annotation on their Pods and every request is a trace across both, with the time spent in each, in Jaeger
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: adot-operator
   - install: example-otel
@@ -463,6 +554,7 @@
   category: Security and resilience
   shows: A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: policy kyverno
   then:
@@ -476,6 +568,7 @@
   category: Security and resilience
   shows: The same guardrail with constraint templates of the Gatekeeper Library, a rule in dry run that lists the namespaces that already break it, and a comparison with Kyverno and the built-in admission policy
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: policy opa-gatekeeper
   then:
@@ -491,6 +584,7 @@
   category: Security and resilience
   shows: A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: falco
     args: [--ui]
@@ -509,6 +603,7 @@
   category: Security and resilience
   shows: Every workload scanned against the hardening frameworks. A first draft of a Deployment fails 27 controls, the same Deployment hardened fails 11, and the difference is a list of what to change
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: kubescape
   then:
@@ -525,6 +620,7 @@
   category: Security and resilience
   shows: Two Pods with the same image on the same node. The one with an EKS Pod Identity association can call AWS, the other one cannot
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: example-pod-identity
   then:
@@ -537,6 +633,8 @@
   category: Security and resilience
   shows: Three Pods with the same command. The regular one sees the node, the sandboxed ones see a small machine of their own, and one of them has no network
   cluster: auto-mode
+  cluster_note: Nitro Sandboxes run on the nodes of EKS Auto Mode. A node group has no runtime for them.
+  checked: [auto-mode]
   cluster_args: [--auto-mode]
   steps:
   - install: example-nitro-sandbox
@@ -552,6 +650,7 @@
   category: Security and resilience
   shows: A Pod killed every 30 seconds while a probe counts what the users see. With one replica requests fail, with three none does
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: chaos-mesh
   - install: example-chaos
@@ -569,6 +668,7 @@
   category: Storage and data
   shows: A namespace is backed up to Amazon S3, deleted, and restored 15 seconds later with what was in it
   cluster: any
+  checked: [node-groups, auto-mode]
   steps:
   - install: velero
   - install: example-podinfo
@@ -584,6 +684,7 @@
   shows: A Longhorn volume with a copy on three nodes. The node of the Pod is terminated, the Pod starts on another node and reads what it had written
   cluster: node-groups
   cluster_note: Longhorn attaches volumes with iSCSI, which its install puts on Amazon Linux 2023 nodes. The nodes of EKS Auto Mode do not take packages, so the install stops there.
+  checked: [node-groups]
   steps:
   - install: longhorn
   - install: example-longhorn
@@ -599,6 +700,7 @@
   category: AI on the cluster
   shows: An agent lists the catalog and the demos, reads the cluster and shows what an install would do. When you allow it, it brings a demo up, or several, and takes them down
   cluster: any
+  checked: [node-groups, auto-mode]
   then:
   - eksdemo mcp config
   tutorial: mcp/
@@ -609,6 +711,7 @@
   shows: An agent that runs in the cluster reads it with its tools and explains why a Deployment is broken, with a model of Amazon Bedrock
   cluster: node-groups
   cluster_note: kagent runs each agent in a sandbox that does not start on the nodes of EKS Auto Mode, so its install stops there.
+  checked: [node-groups]
   steps:
   - install: storage ebs-csi
     note: The default StorageClass that the database of kagent keeps its volume on
@@ -625,6 +728,7 @@
   shows: An open model from Hugging Face answering inside the cluster with the API of OpenAI. The GPU node appears for the model and goes away with it
   cluster: any
   cluster_note: The GPU node is added by EKS Auto Mode, or by Karpenter on a cluster with node groups, where this demo installs it first.
+  checked: [node-groups, auto-mode]
   steps:
   - install: karpenter
     note: Adds the GPU node on a cluster with node groups. Skipped on EKS Auto Mode
@@ -643,6 +747,7 @@
   shows: A PyTorch model trained by two Pods on two GPU nodes, which appear for the job and go away after it, with Kubeflow Trainer
   cluster: any
   cluster_note: The GPU nodes are added by EKS Auto Mode, or by Karpenter on a cluster with node groups, where this demo installs it first.
+  checked: [node-groups, auto-mode]
   steps:
   - install: karpenter
     note: Adds the GPU nodes on a cluster with node groups. Skipped on EKS Auto Mode
@@ -662,6 +767,8 @@
   category: AI on the cluster
   shows: A warm pool of sandboxes, so that an agent gets an isolated place to run code in about a second
   cluster: auto-mode
+  cluster_note: Its sandboxes are Nitro Sandboxes, which run on the nodes of EKS Auto Mode.
+  checked: [auto-mode]
   cluster_args: [--auto-mode]
   steps:
   - install: agent-sandbox

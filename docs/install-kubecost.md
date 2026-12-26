@@ -41,8 +41,8 @@ Open `http://localhost:9090`. The cost by namespace takes a while to appear: in 
 namespaces had a cost 17 minutes after the install. In the run of 2026-12-25, with the Retail Store sample in the
 cluster, Kubecost completed its first pass over the data 17 minutes and 27 seconds after the install, and the
 store had a cost from then on. On EKS Auto Mode it was 20 minutes and 5 seconds. Until then its API answered with no namespace at all. So install it, and an
-application for it to price, before the meeting. For cost in a few minutes, with nothing to store, see
-[OpenCost](opencost.md).
+application for it to price, before the meeting. It takes longer than [OpenCost](opencost.md) because it does more:
+[what each one brings](opencost.md#opencost-or-kubecost) is in one table, for you to choose.
 
 `eksdemo uninstall kubecost-eks -c <cluster-name>` removes it, with its volumes. The EBS CSI driver is what deletes
 the EBS volumes, a few seconds later. If you uninstall the driver too, `eksdemo uninstall storage-ebs-csi` waits

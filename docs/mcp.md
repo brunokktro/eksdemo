@@ -199,7 +199,8 @@ command 3 of 3: eksdemo install example rollout --cluster demo --analysis
  "options": {"kube-prometheus-stack": ["-P", "<password>"], "example-rollout": ["--replicas", "6"]}}
 ```
 
-`include` runs the optional steps of a demo, such as the event generator of the Falco demo.
+`include` runs the optional steps of a demo, such as the event generator of the Falco demo. `exclude` leaves out
+a sample step, the application that a demo brings for itself to read (see below).
 
 **Several demos at once.** `demos` takes a list. Their commands run in order, and an application that two demos
 share is installed once. Observability, the canary with analysis and OpenCost together were four commands in
@@ -213,9 +214,9 @@ call. Both are in `skipped` of the job.
 **What stops a job.** The first command that really fails. The job says which one, and the commands after it
 do not run.
 
-**The demos that are not commands.** A cluster for hybrid nodes, the clean up, the two operators to build from
-their source, and this server itself are demos with nothing for the server to run on a cluster: `describe_demo`
-says what they are and gives their commands, and `run_demo` refuses them.
+**The demos that are not commands.** A cluster for hybrid nodes, the clean up and this server itself are demos
+with nothing for the server to run on a cluster: `describe_demo` says what they are and gives their commands, and
+`run_demo` refuses them.
 
 **The demos that read the cluster.** OpenCost, Kubecost and the dashboards of Grafana show what runs in the
 cluster. On a cluster with nothing but its system namespaces they come up and have nothing to show, and Kubecost
@@ -225,13 +226,26 @@ OpenCost:
 
 ```json
 {"after": "one to four minutes after the commands, when OpenCost has priced its first window. The longer time is of EKS Auto Mode, which adds nodes for the application first",
- "needs": "It prices what runs in the cluster. On a cluster with nothing but the system, include example-retail-store to have an application to look at"}
+ "needs": "It prices what runs in the cluster, so the demo brings the retail store with it. Leave it out on a cluster that already has an application"}
 ```
 
-Those three demos have the Retail Store sample as an optional step. Ask for it with `include`:
+A demo of cost on a cluster with nothing to price is not a demo, so those three bring the Retail Store sample with
+them: five services, a database, a cache and a queue, closer to what a customer runs than one Pod. It is a step
+marked `sample` in `describe_demo`, and it runs with the demo. On a cluster that already has an application to
+show, leave it out:
 
 ```json
-{"demos": ["opencost"], "cluster": "demo", "include": ["example-retail-store"]}
+{"demos": ["opencost"], "cluster": "demo", "exclude": ["example-retail-store"]}
+```
+
+Only a sample can be left out: without one of its other steps a demo is not that demo, and the call is refused.
+When the store is already installed, its step is skipped like any other that is there.
+
+`cleanup_demo` removes every application of the demo, the sample included. `keep` names the ones to leave: the
+ones that were in the cluster before the demo, or that a demo still up uses.
+
+```json
+{"demos": ["opencost"], "cluster": "demo", "keep": ["example-retail-store"]}
 ```
 
 In the runs of 2026-12-25 that was two commands in 30 seconds on a cluster with node groups, and the store had a

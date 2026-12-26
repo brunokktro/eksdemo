@@ -28,6 +28,8 @@ type DemoSummary struct {
 	Cluster      string      `json:"cluster" jsonschema:"the kind of cluster it runs on: any, node-groups or auto-mode"`
 	Applications []string    `json:"applications,omitempty" jsonschema:"the applications of the catalog that the demo installs"`
 	Ready        *demo.Ready `json:"ready,omitempty" jsonschema:"set when the demo has nothing to show the moment its Pods are ready: how long it takes, as measured, and what it needs in the cluster. Start such a demo ahead of time"`
+	Checked      []string    `json:"checked,omitempty" jsonschema:"the kinds of cluster, node-groups and auto-mode, where the demo was run on a real cluster and passed"`
+	ClusterNote  string      `json:"cluster_note,omitempty" jsonschema:"why the demo is not for the other kind of cluster, or what differs there"`
 }
 
 // DemoStep is one eksdemo command of a demo, with what can be changed in it.
@@ -35,6 +37,7 @@ type DemoStep struct {
 	Command     string `json:"command" jsonschema:"the eksdemo command of the step, as the demo runs it"`
 	Application string `json:"application,omitempty" jsonschema:"the application the step installs: the key to use in options"`
 	Optional    bool   `json:"optional,omitempty" jsonschema:"true when the step runs only if its application is named in include"`
+	Sample      bool   `json:"sample,omitempty" jsonschema:"true when the step is the application that the demo reads. It runs with the demo, unless its application is named in exclude because the cluster already has an application"`
 	Note        string `json:"note,omitempty"`
 	Required    []Flag `json:"required,omitempty" jsonschema:"flags with no default that the caller has to give in options, such as a password"`
 	Flags       []Flag `json:"flags,omitempty" jsonschema:"the other flags of the application, to change the demo"`
@@ -71,6 +74,7 @@ type demosIn struct {
 	Region  string              `json:"region,omitempty" jsonschema:"the AWS Region, when it is not the default one"`
 	Options map[string][]string `json:"options,omitempty" jsonschema:"flags to add to a step, by application name as in describe_demo, one item per word, for example {'example-rollout': ['--replicas', '6']}"`
 	Include []string            `json:"include,omitempty" jsonschema:"applications of optional steps to run too"`
+	Exclude []string            `json:"exclude,omitempty" jsonschema:"applications of sample steps to leave out, when the cluster already has an application for the demo to read"`
 }
 
 type cleanupDemosIn struct {
@@ -78,6 +82,7 @@ type cleanupDemosIn struct {
 	Cluster            string   `json:"cluster" jsonschema:"the EKS cluster"`
 	Region             string   `json:"region,omitempty" jsonschema:"the AWS Region, when it is not the default one"`
 	DeleteDependencies bool     `json:"delete_dependencies,omitempty" jsonschema:"also delete the IAM roles, queues and buckets that the installs created"`
+	Keep               []string `json:"keep,omitempty" jsonschema:"applications of these demos to leave installed: the ones that were in the cluster before the demo, or that a demo still up uses"`
 }
 
 type planDemosOut struct {
@@ -146,9 +151,10 @@ func (s *server) presentDemoPrompt(_ context.Context, req *mcp.GetPromptRequest)
 		"cluster.\n"+
 		"2. Call the get tool for the cluster. If the demo needs another kind of cluster, say so and stop.\n"+
 		"3. Ask the person for every required flag, such as a password, and whether they want to change any other "+
-		"flag of the steps. Do not invent a value. If the ready note says that the demo reads what runs in the "+
-		"cluster, and the cluster has nothing but its system namespaces, offer the optional step that brings an "+
-		"application for it to read (the 'include' of plan_demo and run_demo).\n"+
+		"flag of the steps. Do not invent a value. A step marked 'sample' is an application for the demo to read: "+
+		"it runs with the demo, because a demo that reads what runs in the cluster shows nothing on an empty one. "+
+		"If the cluster already has an application that the person wants to show, leave the sample out (the "+
+		"'exclude' of plan_demo and run_demo). A step marked 'optional' runs only when asked for (the 'include').\n"+
 		"4. Call plan_demo with those options and show the commands it would run.\n"+
 		"5. With the agreement of the person, call run_demo and poll job_status until the job ends. If run_demo is "+
 		"not offered, the server is read-only: give the person the commands of the plan to run, and stop here.\n"+
@@ -157,7 +163,8 @@ func (s *server) presentDemoPrompt(_ context.Context, req *mcp.GetPromptRequest)
 		"to show, so that the person does not open an empty page. If you have a shell, offer to run the commands "+
 		"that only read.\n"+
 		"7. Give the link of the tutorial, which has what was measured and what to point out.\n"+
-		"8. When the person is done, offer cleanup_demo, and say that it removes every application of the demo.\n",
+		"8. When the person is done, offer cleanup_demo, and say that it removes every application of the demo. "+
+		"Name in 'keep' the ones that were in the cluster before the demo, or that a demo still up uses.\n",
 		d.ID, d.Name, cluster, d.Shows, d.ID)
 
 	return &mcp.GetPromptResult{
@@ -171,20 +178,23 @@ func (s *server) addDemoChangeTools(srv *mcp.Server, change, remove *mcp.ToolAnn
 		Name: "run_demo",
 		Description: "Bring up one or more demos on a cluster: runs their commands in order as one background job and " +
 			"returns its id, with the commands to see the result. A step that is already installed, or that the " +
-			"cluster already does the job of, is skipped. Poll job_status. Call plan_demo first.",
+			"cluster already does the job of, is skipped. A demo that reads what runs in the cluster brings a sample " +
+			"application with it: leave it out with exclude when the cluster has one. Poll job_status. Call plan_demo first.",
 		Annotations: change,
 	}, s.runDemos)
 
 	mcp.AddTool(srv, &mcp.Tool{
 		Name: "cleanup_demo",
 		Description: "Bring down one or more demos: uninstalls what run_demo installed, in the reverse order, as one " +
-			"background job. An application that another demo still needs is removed too, so name only the demos to end.",
+			"background job. An application that another demo still needs is removed too: name it in keep, with the " +
+			"ones that were in the cluster before the demo.",
 		Annotations: remove,
 	}, s.cleanupDemos)
 }
 
 func summary(d demo.Demo) DemoSummary {
-	out := DemoSummary{ID: d.ID, Name: d.Name, Category: d.Category, Shows: d.Shows, Cluster: d.Cluster, Ready: d.Ready}
+	out := DemoSummary{ID: d.ID, Name: d.Name, Category: d.Category, Shows: d.Shows, Cluster: d.Cluster, Ready: d.Ready,
+		Checked: d.Checked, ClusterNote: d.ClusterNote}
 	for _, step := range d.Steps {
 		if step.Install != "" && !step.Optional {
 			out.Applications = append(out.Applications, step.Install)
@@ -238,7 +248,7 @@ func (s *server) describeDemo(_ context.Context, _ *mcp.CallToolRequest, in desc
 	}
 
 	for _, step := range d.Steps {
-		ds := DemoStep{Optional: step.Optional, Note: step.Note}
+		ds := DemoStep{Optional: step.Optional, Sample: step.Sample, Note: step.Note}
 		if step.Install == "" {
 			ds.Command = "eksdemo " + strings.Join(demo.Words(step.Run, "<cluster>"), " ")
 			out.Steps = append(out.Steps, ds)
@@ -261,7 +271,7 @@ func (s *server) describeDemo(_ context.Context, _ *mcp.CallToolRequest, in desc
 		out.Steps = append(out.Steps, ds)
 	}
 
-	commands, err := s.cleanupCommands([]demo.Demo{d}, "<cluster>", "", false)
+	commands, err := s.cleanupCommands([]demo.Demo{d}, "<cluster>", "", false, nil)
 	if err != nil {
 		return nil, describeDemoOut{}, err
 	}
@@ -312,6 +322,11 @@ func (s *server) runCommands(in demosIn) (commands [][]string, then []string, er
 	for _, name := range in.Include {
 		include[name] = true
 	}
+	exclude := map[string]bool{}
+	for _, name := range in.Exclude {
+		exclude[name] = true
+	}
+	samples := map[string]bool{}
 	used := map[string]bool{}
 	installed := map[string]string{} // application -> the flags of the demo that asked for it first
 	owner := map[string]string{}     // application -> that demo
@@ -332,6 +347,12 @@ func (s *server) runCommands(in demosIn) (commands [][]string, then []string, er
 			}
 			if step.Optional && !include[step.Install] {
 				continue
+			}
+			if step.Sample {
+				samples[step.Install] = true
+				if exclude[step.Install] {
+					continue
+				}
 			}
 
 			cmd, err := s.application(step.Install)
@@ -372,6 +393,19 @@ func (s *server) runCommands(in demosIn) (commands [][]string, then []string, er
 		then = append(then, d.Then...)
 	}
 
+	// Only a sample can be left out: without one of its other steps a demo is not that demo.
+	var notSamples []string
+	for name := range exclude {
+		if !samples[name] {
+			notSamples = append(notSamples, name)
+		}
+	}
+	if len(notSamples) > 0 {
+		sort.Strings(notSamples)
+		return nil, nil, fmt.Errorf("exclude names applications that are not a sample of these demos: %s. describe_demo marks the sample steps",
+			strings.Join(notSamples, ", "))
+	}
+
 	var unknown []string
 	for name := range in.Options {
 		if !used[name] {
@@ -388,9 +422,13 @@ func (s *server) runCommands(in demosIn) (commands [][]string, then []string, er
 }
 
 // cleanupCommands returns the eksdemo commands that bring the demos down: the last step first.
-func (s *server) cleanupCommands(demos []demo.Demo, cluster, region string, deleteDependencies bool) ([][]string, error) {
+func (s *server) cleanupCommands(demos []demo.Demo, cluster, region string, deleteDependencies bool, keep []string) ([][]string, error) {
 	var commands [][]string
 	seen := map[string]bool{}
+	kept := map[string]bool{}
+	for _, name := range keep {
+		kept[name] = false
+	}
 
 	for n := len(demos) - 1; n >= 0; n-- {
 		d := demos[n]
@@ -406,6 +444,10 @@ func (s *server) cleanupCommands(demos []demo.Demo, cluster, region string, dele
 				continue
 			}
 			seen[step.Install] = true
+			if _, ok := kept[step.Install]; ok {
+				kept[step.Install] = true
+				continue
+			}
 
 			words, err := commandWords(s.install, step.Install, "application", "list_applications")
 			if err != nil {
@@ -419,6 +461,18 @@ func (s *server) cleanupCommands(demos []demo.Demo, cluster, region string, dele
 			}
 			commands = append(commands, args)
 		}
+	}
+
+	var unknown []string
+	for name, found := range kept {
+		if !found {
+			unknown = append(unknown, name)
+		}
+	}
+	if len(unknown) > 0 {
+		sort.Strings(unknown)
+		return nil, fmt.Errorf("keep names applications that these demos do not install: %s. describe_demo lists the applications of a demo",
+			strings.Join(unknown, ", "))
 	}
 
 	return commands, nil
@@ -528,7 +582,7 @@ func (s *server) cleanupDemos(_ context.Context, _ *mcp.CallToolRequest, in clea
 		demos = append(demos, d)
 	}
 
-	commands, err := s.cleanupCommands(demos, in.Cluster, in.Region, in.DeleteDependencies)
+	commands, err := s.cleanupCommands(demos, in.Cluster, in.Region, in.DeleteDependencies, in.Keep)
 	if err != nil {
 		return nil, Job{}, err
 	}
