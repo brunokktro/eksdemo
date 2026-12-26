@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import re
+from html.parser import HTMLParser
 
 import markdown
 from mkdocs.structure.files import File
@@ -612,3 +613,37 @@ def on_page_content(html_text, page, config, files):
         if re.search(r"(^|\n)\s*([*+-]|\d+\.) +\S", plain):
             log.warning("%s: a list is rendered as text: %r", page.file.src_uri, plain.strip()[:80])
     return html_text
+
+
+class LinkInLink(HTMLParser):
+    """Finds every link that is opened inside another link."""
+
+    def __init__(self):
+        super().__init__()
+        self.open, self.found = [], []  # the links that are open, and (inner, outer) of each one found
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href") or ""
+            if self.open:
+                self.found.append((href, self.open[-1]))
+            self.open.append(href)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.open:
+            self.open.pop()
+
+
+def on_post_page(output, page, config):
+    """Stops a strict build when a page has a link inside a link. HTML has none: a browser ends the outer link
+    where the inner one starts, so a card that is a link, as a demo card of the home page is, is drawn as two
+    cards with its text between them. Seen on 2026-12-26, with a link in the "What it shows" column of a demo."""
+    finder = LinkInLink()
+    finder.feed(output)
+    for inner, outer in finder.found:
+        log.warning('%s: the link to "%s" is inside the link to "%s", and a browser breaks the outer one in two '
+                    "there. Take the inner link out of the text that the page wraps in a link. For a demo card of the "
+                    'home page: move it from the "What it shows" column of the demo table of README.md to the '
+                    "column of the commands, next to the link of the tutorial",
+                    page.file.src_uri, inner, outer)
+    return output

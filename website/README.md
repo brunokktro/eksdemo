@@ -20,6 +20,13 @@ The site has no content of its own. To change a page, change its source:
 [`hooks.py`](hooks.py) turns the README sections into pages and rewrites the links written for GitHub.
 It stops the build when a section or a marker it needs is gone from the README.
 
+Two things a link check cannot see also stop a strict build, on any page:
+
+- a list that is rendered as text
+- a link inside a link. A demo card of the home page is one link, so a link in the "What it shows" column of the
+  demo table of the README would open inside it, and a browser draws that card as two. Links of a demo go in the
+  column of the commands, next to the link of the tutorial
+
 ## Build and preview
 
 ```bash
