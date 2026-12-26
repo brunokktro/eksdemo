@@ -1,5 +1,5 @@
 {
- "release": "v0.28.0",
+ "release": "v0.29.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -607,6 +607,13 @@
    "version": "v1.20.6",
    "options": [
     {
+     "name": "hubble",
+     "short": "",
+     "type": "bool",
+     "desc": "also run Hubble Relay and the Hubble UI, to see the flows of the whole cluster",
+     "default": ""
+    },
+    {
      "name": "overlay",
      "short": "",
      "type": "bool",
@@ -621,7 +628,7 @@
      "default": ""
     }
    ],
-   "tutorial": "",
+   "tutorial": "cilium.md",
    "validated": {
     "date": "2026-12-13",
     "checked": "Chained to the VPC CNI, with the values the Cilium guide gives for this version (`routingMode: native`, `cni.exclusive: false`). A new Pod resolved a Service name and the agent reported `OK`"
@@ -886,6 +893,35 @@
     "date": "2026-12-24",
     "checked": "One Pod killed every 30 seconds for 150 seconds: with one replica the probe counted `answered=845 failed=5` and `answered=846 failed=4`, with three replicas no request failed on either cluster (`answered=900 failed=0` on the node group one)"
    }
+  },
+  {
+   "id": "example-cilium",
+   "command": "eksdemo install example-cilium -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "cilium",
+   "desc": "Three small services under Cilium network policies: by identity, by HTTP request and by DNS name",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [
+    {
+     "name": "allow-name",
+     "short": "",
+     "type": "string",
+     "desc": "the one DNS name on the internet that the frontend may call, on port 443 (default \"aws.amazon.com\")",
+     "default": "aws.amazon.com"
+    },
+    {
+     "name": "no-policy",
+     "short": "",
+     "type": "bool",
+     "desc": "install the services with no policy, to apply the policies by hand and see each one change the flows",
+     "default": ""
+    }
+   ],
+   "tutorial": "cilium.md",
+   "validated": null
   },
   {
    "id": "example-crossplane-webapp",
@@ -1436,6 +1472,56 @@
    }
   },
   {
+   "id": "example-kubevirt-windows",
+   "command": "eksdemo install example-kubevirt-windows -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kubevirt-windows",
+   "desc": "A Windows Server virtual machine with IIS behind a Service, from the evaluation image of Microsoft",
+   "category": "Examples",
+   "chart": "",
+   "version": "2025",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "password of the Administrator of the virtual machine (required)",
+     "default": ""
+    },
+    {
+     "name": "disk-size",
+     "short": "",
+     "type": "string",
+     "desc": "size of the volume, when the disk inside the image of --image-url is larger",
+     "default": ""
+    },
+    {
+     "name": "drivers-image",
+     "short": "",
+     "type": "string",
+     "desc": "container image with the virtio drivers for Windows, for the release of KubeVirt in the cluster (default \"quay.io/kubevirt/virtio-container-disk:v1.10.0\")",
+     "default": "quay.io/kubevirt/virtio-container-disk:v1.10.0"
+    },
+    {
+     "name": "image-url",
+     "short": "",
+     "type": "string",
+     "desc": "address of another VHD or VHDX of that release of Windows Server, such as one in another language",
+     "default": ""
+    },
+    {
+     "name": "memory",
+     "short": "",
+     "type": "string",
+     "desc": "memory of the virtual machine (default \"4Gi\")",
+     "default": "4Gi"
+    }
+   ],
+   "tutorial": "kubevirt.md",
+   "validated": null
+  },
+  {
    "id": "example-llm",
    "command": "eksdemo install example-llm -c <cluster>",
    "group": "example",
@@ -1664,6 +1750,42 @@
     "date": "2026-12-13",
     "checked": "The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With `--manual-approval` no bucket was created until the plan was approved, then it existed after 27 seconds. `uninstall` waited for the destroy (34 seconds) and left no bucket, no object and no state"
    }
+  },
+  {
+   "id": "example-operators",
+   "command": "eksdemo install example-operators -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "operators",
+   "desc": "Two small operators: one breaks an application for you to fix, the other lends a namespace for a few hours",
+   "category": "Examples",
+   "chart": "",
+   "version": "0.1.0",
+   "options": [
+    {
+     "name": "end-of-day",
+     "short": "",
+     "type": "string",
+     "desc": "time of day, as HH:MM, when the sample workspace ends if that comes before its TTL",
+     "default": ""
+    },
+    {
+     "name": "time-zone",
+     "short": "",
+     "type": "string",
+     "desc": "time zone of --end-of-day, as America/Sao_Paulo (default \"UTC\")",
+     "default": "UTC"
+    },
+    {
+     "name": "ttl",
+     "short": "",
+     "type": "string",
+     "desc": "how long the sample workspace lives, as 30m or 2h (default \"2h\")",
+     "default": "2h"
+    }
+   ],
+   "tutorial": "operators.md",
+   "validated": null
   },
   {
    "id": "example-otel",
@@ -3079,6 +3201,20 @@
     "date": "2026-12-25",
     "checked": "Returned in 130 seconds with `1 of 4 nodes can run virtual machines with hardware virtualization`. The machine was `Running` 16 seconds after the install of the example, on the c8i node, and answered a Pod through its Service after 26 seconds, from a 5.3 kernel on a node with a 6.18 one. The domain type was `kvm`. Stopped in 9 seconds, answered again 13 seconds after the start"
    }
+  },
+  {
+   "id": "kubevirt-cdi",
+   "command": "eksdemo install kubevirt-cdi -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "kubevirt-cdi",
+   "desc": "Containerized Data Importer: fills a volume with the disk image of a virtual machine, from a URL",
+   "category": "Platform",
+   "chart": "",
+   "version": "v1.67.0",
+   "options": [],
+   "tutorial": "kubevirt.md",
+   "validated": null
   },
   {
    "id": "linkerd-control-plane",
