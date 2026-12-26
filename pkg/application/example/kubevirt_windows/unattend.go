@@ -117,8 +117,11 @@ func (o *Options) Unattend() string {
 //     Secret and not a ConfigMap.
 //   - A DataVolume: the importer downloads the image of Microsoft, about 10 GB, and writes it as a file in an EBS
 //     volume. A file, because the importer does not run as root and cannot open a raw EBS device on the nodes of
-//     EKS ("blockdev: cannot open /dev/cdi-block-volume: Permission denied", seen on 2026-12-26). And the volume is
-//     asked for at once, because the StorageClass of EKS waits for a Pod and the importer waits for the volume.
+//     EKS ("blockdev: cannot open /dev/cdi-block-volume: Permission denied", seen on 2026-12-26). The volume is
+//     created when KubeVirt has chosen the node of the machine, in the Availability Zone of that node: the
+//     StorageClass of EKS waits for the first consumer, and KubeVirt is that consumer for the DataVolume of a
+//     machine. Asked for at once, the volume was created in any zone, and on 2026-12-26 that was not the zone
+//     of the only node that can run a machine: the machine stayed ErrorUnschedulable with its disk ready.
 //   - A VirtualMachine that boots from that volume, with a SATA disk, which Windows knows with no driver.
 //   - A Service that selects the machine by a label, for its web server and for Remote Desktop.
 //
@@ -138,8 +141,6 @@ kind: DataVolume
 metadata:
   name: ` + name + `
   namespace: {{ .Namespace }}
-  annotations:
-    cdi.kubevirt.io/storage.bind.immediate.requested: "true"
 spec:
   source:
     http:

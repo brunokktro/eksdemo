@@ -84,10 +84,19 @@ func TestTheManifestOfEachRelease(t *testing.T) {
 		if url := at(t, volume, "spec", "source", "http", "url").(string); !strings.HasSuffix(url, c.urlEnd) || !strings.Contains(url, "microsoft.com/") {
 			t.Errorf("%s: the image is %s", c.version, url)
 		}
-		// Without these two the import never starts, or starts and cannot write (see the comment of the template).
-		if at(t, volume, "spec", "storage", "volumeMode") != "Filesystem" ||
-			at(t, volume, "metadata", "annotations", "cdi.kubevirt.io/storage.bind.immediate.requested") != "true" {
-			t.Errorf("%s: the DataVolume is a file on a volume that is asked for at once", c.version)
+		// A file, or the importer cannot write (see the comment of the template).
+		if at(t, volume, "spec", "storage", "volumeMode") != "Filesystem" {
+			t.Errorf("%s: the DataVolume is a file on a file system", c.version)
+		}
+		// Not asked for at once: the volume has to be created in the zone of the node that KubeVirt picks for the
+		// machine, and an immediate binding picks a zone before any node is known.
+		if annotations, found, _ := unstructured.NestedMap(volume, "metadata", "annotations"); found && len(annotations) > 0 {
+			t.Errorf("%s: the DataVolume has annotations, and one of them may ask for the volume at once: %v", c.version, annotations)
+		}
+		// The machine names the DataVolume, which is what makes KubeVirt its first consumer.
+		volumes0 := at(t, docs["VirtualMachine"], "spec", "template", "spec", "volumes").([]any)[0].(map[string]any)
+		if name, _, _ := unstructured.NestedString(volumes0, "dataVolume", "name"); name != "windows" {
+			t.Errorf("%s: the system disk of the machine is not the DataVolume: %v", c.version, volumes0)
 		}
 
 		domain := at(t, docs["VirtualMachine"], "spec", "template", "spec", "domain").(map[string]any)
