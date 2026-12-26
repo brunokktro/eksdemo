@@ -388,9 +388,9 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.28.0</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.29.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 44 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 46 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,9 +432,9 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="44">44</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="44">44</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="114">114</strong><span>building blocks behind the demos</span></a>
+      <a href="demos/"><strong data-ek-count-to="46">46</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="45">45</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="118">118</strong><span>building blocks behind the demos</span></a>
       <a href="get-commands/"><strong data-ek-count-to="63">63</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
@@ -490,7 +490,7 @@
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
       <nav class="ek-cats" aria-label="Demo categories"><ul>
-        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">9</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">1</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">7</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li>
+        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">2</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">7</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li>
       </ul></nav>
       
       <h3 class="ek-cat" id="demos-start-here">Start here</h3>
@@ -641,6 +641,17 @@
           
           <h3>A virtual machine next to the Pods</h3>
           <p>A virtual machine created with <code>kubectl</code>, on a node that can run one: it gets an address of the Pod network, answers behind a Service, and stops and starts in seconds</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#linux-and-windows-virtual-machines-next-to-the-pods">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kubevirt.svg" alt="KubeVirt" title="KubeVirt" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Linux and Windows virtual machines next to the Pods</h3>
+          <p>Windows Server from the evaluation image of Microsoft, as a virtual machine created with <code>kubectl</code> next to a Linux one: it sets itself up with no hand on its console, answers with IIS behind a Service, and takes Remote Desktop through <code>kubectl port-forward</code></p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</p>
         </a>
         
@@ -807,6 +818,17 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#network-policy-and-flows-with-cilium-and-hubble">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/cilium.svg" alt="Cilium" title="Cilium" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Network policy and flows with Cilium and Hubble</h3>
+          <p>Cilium next to the Amazon VPC CNI: a policy says who may call a service by its labels, which HTTP requests it may make and which DNS name it may reach, and Hubble shows every flow that was let through or dropped, with the reason</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</p>
+        </a>
+        
       </div>
       
       <h3 class="ek-cat" id="demos-observability-and-cost">Observability and cost</h3>
@@ -837,7 +859,7 @@
         <a class="ek-recipe" href="demos/#cost-with-kubecost">
           
           <h3>Cost with Kubecost</h3>
-          <p>Kubecost 3 in its own UI: cost by namespace 17 to 20 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. For cost in a few minutes and nothing to store, use OpenCost, the demo above</p>
+          <p>Kubecost 3 in its own UI: cost by namespace 17 to 20 minutes after the install, kept on volumes of its own. <code>kubecost-eks-amp</code> is the variant that keeps the metrics in Amazon Managed Service for Prometheus. It takes longer than OpenCost, the demo above, because it does more: savings recommendations, budgets, alerts and your own rates (<a href="opencost/#opencost-or-kubecost">what each one brings</a>)</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         

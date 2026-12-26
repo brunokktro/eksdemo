@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1748,6 +1776,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -1867,7 +1923,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -2800,7 +2856,7 @@
 <tr>
 <td><code>delete cluster</code> leftovers</td>
 <td>the log group of the control plane stays in the account, and the Karpenter cleanup uses the current <code>kubectl</code> context</td>
-<td>deletes the log group after the control plane is gone, and the log groups that Fluent Bit and Container Insights wrote for the cluster (<code>--keep-logs</code> keeps them), and cleans up in the cluster it deletes</td>
+<td>deletes the log group after the control plane is gone, and the log groups that Fluent Bit and Container Insights wrote for the cluster (<code>--keep-logs</code> keeps them), deletes the EBS volumes of the claims that were alive, which nothing else would delete (<code>--keep-volumes</code> keeps them), and cleans up in the cluster it deletes</td>
 </tr>
 <tr>
 <td>EKS Hybrid Nodes</td>
@@ -2861,6 +2917,11 @@
 <td>Promotion, virtual machines, training and operators</td>
 <td>not in the catalog</td>
 <td><code>kargo</code> and <code>example-kargo</code> (a version promoted from dev to staging to production, <a href="../kargo/">tutorial</a>), <code>kubevirt</code>, <code>example-kubevirt</code> and <code>create nodegroup --nested-virtualization</code> (a virtual machine next to the Pods, <a href="../kubevirt/">tutorial</a>), <code>kubeflow-trainer</code> and <code>example-trainjob</code> (a model trained on two GPU nodes that come and go with the job, <a href="../kubeflow-trainer/">tutorial</a>), and <a href="https://github.com/brunokktro/eksdemo/blob/main/examples/operators"><code>examples/operators</code></a>, two operators to build with the Operator SDK (<a href="../operators/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Network policy, Windows virtual machines, and where each demo runs</td>
+<td><code>cilium</code> in the catalog, with no demo</td>
+<td><code>cilium --hubble</code> and <code>example-cilium</code> (policies by identity, by HTTP request and by DNS name, and the flows in Hubble, <a href="../cilium/">tutorial</a>), <code>kubevirt-cdi</code> and <code>example-kubevirt-windows</code> (Windows Server 2025 or 2022 as a virtual machine, <a href="../kubevirt/#a-windows-virtual-machine">tutorial</a>), <code>example-operators</code> (the two operators from a public image), and <a href="../compatibility/">one table</a> of which demo runs on EKS with node groups and on EKS Auto Mode</td>
 </tr>
 <tr>
 <td>AI on the cluster</td>

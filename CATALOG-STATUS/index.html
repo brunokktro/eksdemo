@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1748,6 +1776,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -1867,7 +1923,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -2664,12 +2720,13 @@
 
 
 <h1 id="catalog-status">Catalog status<a class="headerlink" href="#catalog-status" title="Permanent link">&para;</a></h1>
-<p>Generated 2026-12-23 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
+<p>Generated 2026-12-26 by <code>python3 scripts/check-chart-pins.py --json</code>. Regenerate it before every release of the fork.</p>
 <ul>
-<li><strong>66</strong> chart pins in <code>pkg/application</code></li>
-<li><strong>2</strong> of the 51 resolvable pins are behind upstream</li>
-<li><strong>49</strong> are at the upstream version: <code>argo/cd</code>, <code>argo/rollouts</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>falco</code>, <code>falco</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>harbor</code>, <code>headlamp</code>, <code>ingress/contour</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>k8sgpt</code>, <code>kube_prometheus/kube_prometheus_stack</code>, <code>kube_prometheus/kube_prometheus_stack_amp</code>, <code>kube_state_metrics</code>, <code>kubecost/kubecost_vendor</code>, <code>linkerd/controlplane</code>, <code>linkerd/crds</code>, <code>metrics_server</code>, <code>opencost</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
-<li><strong>15</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
+<li><strong>73</strong> chart pins in <code>pkg/application</code></li>
+<li><strong>7</strong> of the 55 resolvable pins are behind upstream</li>
+<li><strong>48</strong> are at the upstream version: <code>argo/rollouts</code>, <code>argo/workflows</code>, <code>autoscaling/cluster_autoscaler</code>, <code>autoscaling/keda</code>, <code>autoscaling/vpa</code>, <code>aws/lbc</code>, <code>aws_fluent_bit</code>, <code>certmanager</code>, <code>chaos_mesh</code>, <code>cilium</code>, <code>consul</code>, <code>container_insights/adot_collector</code>, <code>crossplane/core</code>, <code>csi/secretsstore</code>, <code>csi/secretsstore/provideraws</code>, <code>example/podinfo</code>, <code>externaldns</code>, <code>falco</code>, <code>falco</code>, <code>flux/flux_controllers</code>, <code>flux/flux_sync</code>, <code>goldilocks</code>, <code>harbor</code>, <code>headlamp</code>, <code>ingress/contour</code>, <code>ingress/emissary</code>, <code>ingress/nginx</code>, <code>istio/istio_base</code>, <code>istio/istiod</code>, <code>k8sgpt</code>, <code>knative</code>, <code>kube_state_metrics</code>, <code>kubecost/kubecost_vendor</code>, <code>kubescape</code>, <code>longhorn</code>, <code>metrics_server</code>, <code>opencost</code>, <code>policy/kyverno</code>, <code>policy/opa_gatekeeper</code>, <code>prometheus_node_exporter</code>, <code>rancher</code>, <code>spark</code>, <code>storage/ebs_csi</code>, <code>storage/efs_csi</code>, <code>storage/fsx_lustre_csi</code>, <code>storage/openebs</code>, <code>vault</code>, <code>velero</code></li>
+<li><strong>17</strong> use OCI registries (Karpenter, kro, ACK controllers) and are not checked by the script; verify them with <code>helm show chart oci://...</code></li>
+<li><strong>1</strong> could not be resolved in this run: <code>istio/ambient</code></li>
 </ul>
 <p>A chart behind upstream is not necessarily broken. <a href="../VALIDATED-DEMOS/"><code>VALIDATED-DEMOS.md</code></a> lists the applications that
 were run on a Kubernetes 1.35 cluster and the chart version each one was run with.</p>
@@ -2698,6 +2755,41 @@ were run on a Kubernetes 1.35 cluster and the chart version each one was run wit
 <td>0.122.1</td>
 <td>0.132.0</td>
 <td>minor</td>
+</tr>
+<tr>
+<td><code>kube_prometheus/kube_prometheus_stack</code></td>
+<td>kube-prometheus-stack</td>
+<td>96.9.4</td>
+<td>96.10.0</td>
+<td>minor</td>
+</tr>
+<tr>
+<td><code>kube_prometheus/kube_prometheus_stack_amp</code></td>
+<td>kube-prometheus-stack</td>
+<td>96.9.4</td>
+<td>96.10.0</td>
+<td>minor</td>
+</tr>
+<tr>
+<td><code>argo/cd</code></td>
+<td>argo-cd</td>
+<td>10.20.13</td>
+<td>10.20.14</td>
+<td>patch</td>
+</tr>
+<tr>
+<td><code>linkerd/controlplane</code></td>
+<td>linkerd-control-plane</td>
+<td>2026.12.4</td>
+<td>2026.12.5</td>
+<td>patch</td>
+</tr>
+<tr>
+<td><code>linkerd/crds</code></td>
+<td>linkerd-crds</td>
+<td>2026.12.4</td>
+<td>2026.12.5</td>
+<td>patch</td>
 </tr>
 </tbody>
 </table>

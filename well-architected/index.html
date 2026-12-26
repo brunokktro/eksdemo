@@ -543,6 +543,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1855,6 +1883,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -1974,7 +2030,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -3147,6 +3203,12 @@ with what to do for a workload that stays.</p>
 <td>The mesh for every namespace with workloads, and a certificate authority of your own in place of the one <code>istiod</code> creates</td>
 </tr>
 <tr>
+<td>Network policy and flows with Cilium and Hubble</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp02.html">SEC05-BP02</a>: who may call a service is a rule about the identity of the caller, not about an address. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp03.html">SEC05-BP03</a>: the traffic that is allowed is inspected, by HTTP request and by DNS name</td>
+<td>One namespace. Hubble keeps the last flows in the memory of each node and exports nothing. Cilium runs next to the VPC CNI, so its gateway and its mesh are not there</td>
+<td>Policies for every namespace with workloads, a default that denies, and the flows of Hubble exported to where the logs of the cluster go</td>
+</tr>
+<tr>
 <td>Policy guardrails with OPA Gatekeeper</td>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01-bp05.html">SEC01-BP05</a>, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05-bp01.html">FND05-BP01</a>: the control is code, and a rule in dry run lists what already breaks it before it refuses anything</td>
 <td>Two constraints, as an example</td>
@@ -3175,6 +3237,12 @@ with what to do for a workload that stays.</p>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp01.html">PERF02-BP01</a>: a workload that cannot be a container yet runs as a virtual machine, on the same cluster and behind the same Services</td>
 <td>The machine has no persistent disk and no live migration. The node with nested virtualization runs for as long as its node group exists</td>
 <td>Amazon EC2 for a virtual machine that does not need to be next to the Pods</td>
+</tr>
+<tr>
+<td>Linux and Windows virtual machines next to the Pods</td>
+<td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02-bp01.html">PERF02-BP01</a>: a Windows workload that cannot be a container yet runs as a virtual machine, on the same cluster and behind the same Services</td>
+<td>An evaluation image of Windows Server, good for 180 days. The password of the Administrator is in a Secret of the cluster. One disk on one EBS volume, in one Availability Zone, and no live migration</td>
+<td>Amazon EC2 for Windows, with a license and with patches by AWS Systems Manager, unless the machine has to be next to the Pods</td>
 </tr>
 <tr>
 <td>Security posture with Kubescape</td>

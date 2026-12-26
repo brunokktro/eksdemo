@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1899,6 +1927,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -2018,7 +2074,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -3152,7 +3208,8 @@ install any application alone with <code>eksdemo install</code>, as before. The 
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"demos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"canary-analysis"</span><span class="p">],</span><span class="w"> </span><span class="nt">"cluster"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo"</span><span class="p">,</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w"> </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"kube-prometheus-stack"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-P"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&lt;password&gt;"</span><span class="p">],</span><span class="w"> </span><span class="nt">"example-rollout"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"--replicas"</span><span class="p">,</span><span class="w"> </span><span class="s2">"6"</span><span class="p">]}}</span>
 </code></pre></div>
-<p><code>include</code> runs the optional steps of a demo, such as the event generator of the Falco demo.</p>
+<p><code>include</code> runs the optional steps of a demo, such as the event generator of the Falco demo. <code>exclude</code> leaves out
+a sample step, the application that a demo brings for itself to read (see below).</p>
 <p><strong>Several demos at once.</strong> <code>demos</code> takes a list. Their commands run in order, and an application that two demos
 share is installed once. Observability, the canary with analysis and OpenCost together were four commands in
 100 seconds, with Prometheus installed once for the first two, and 15 Pods ready 202 seconds after the call.</p>
@@ -3162,19 +3219,28 @@ with "the cluster already does the job of this application", and its 12 Pods had
 call. Both are in <code>skipped</code> of the job.</p>
 <p><strong>What stops a job.</strong> The first command that really fails. The job says which one, and the commands after it
 do not run.</p>
-<p><strong>The demos that are not commands.</strong> A cluster for hybrid nodes, the clean up, the two operators to build from
-their source, and this server itself are demos with nothing for the server to run on a cluster: <code>describe_demo</code>
-says what they are and gives their commands, and <code>run_demo</code> refuses them.</p>
+<p><strong>The demos that are not commands.</strong> A cluster for hybrid nodes, the clean up and this server itself are demos
+with nothing for the server to run on a cluster: <code>describe_demo</code> says what they are and gives their commands, and
+<code>run_demo</code> refuses them.</p>
 <p><strong>The demos that read the cluster.</strong> OpenCost, Kubecost and the dashboards of Grafana show what runs in the
 cluster. On a cluster with nothing but its system namespaces they come up and have nothing to show, and Kubecost
 shows nothing at all for its first 17 to 20 minutes. So a demo can carry a <code>ready</code> note, which <code>list_demos</code>,
 <code>describe_demo</code> and <code>run_demo</code> return: how long it takes to have something to show, and what it needs. For
 OpenCost:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span><span class="nt">"after"</span><span class="p">:</span><span class="w"> </span><span class="s2">"one to four minutes after the commands, when OpenCost has priced its first window. The longer time is of EKS Auto Mode, which adds nodes for the application first"</span><span class="p">,</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w"> </span><span class="nt">"needs"</span><span class="p">:</span><span class="w"> </span><span class="s2">"It prices what runs in the cluster. On a cluster with nothing but the system, include example-retail-store to have an application to look at"</span><span class="p">}</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w"> </span><span class="nt">"needs"</span><span class="p">:</span><span class="w"> </span><span class="s2">"It prices what runs in the cluster, so the demo brings the retail store with it. Leave it out on a cluster that already has an application"</span><span class="p">}</span>
 </code></pre></div>
-<p>Those three demos have the Retail Store sample as an optional step. Ask for it with <code>include</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="nt">"demos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"opencost"</span><span class="p">],</span><span class="w"> </span><span class="nt">"cluster"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"include"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"example-retail-store"</span><span class="p">]}</span>
+<p>A demo of cost on a cluster with nothing to price is not a demo, so those three bring the Retail Store sample with
+them: five services, a database, a cache and a queue, closer to what a customer runs than one Pod. It is a step
+marked <code>sample</code> in <code>describe_demo</code>, and it runs with the demo. On a cluster that already has an application to
+show, leave it out:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="nt">"demos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"opencost"</span><span class="p">],</span><span class="w"> </span><span class="nt">"cluster"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"exclude"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"example-retail-store"</span><span class="p">]}</span>
+</code></pre></div>
+<p>Only a sample can be left out: without one of its other steps a demo is not that demo, and the call is refused.
+When the store is already installed, its step is skipped like any other that is there.</p>
+<p><code>cleanup_demo</code> removes every application of the demo, the sample included. <code>keep</code> names the ones to leave: the
+ones that were in the cluster before the demo, or that a demo still up uses.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span><span class="nt">"demos"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"opencost"</span><span class="p">],</span><span class="w"> </span><span class="nt">"cluster"</span><span class="p">:</span><span class="w"> </span><span class="s2">"demo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"keep"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"example-retail-store"</span><span class="p">]}</span>
 </code></pre></div>
 <p>In the runs of 2026-12-25 that was two commands in 30 seconds on a cluster with node groups, and the store had a
 cost in OpenCost 82 seconds after the install. On EKS Auto Mode, which first adds the nodes for the store, it was
@@ -3220,36 +3286,36 @@ context of the agent.</p>
 <h2 id="a-session-with-a-real-agent">A session with a real agent<a class="headerlink" href="#a-session-with-a-real-agent" title="Permanent link">&para;</a></h2>
 <p>The server was connected to Kiro CLI, read-only, and the agent was asked four things: find the applications
 with "sandbox" in the name, read the cluster, plan an install, and then try to install. Its answer, shortened:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[tool] Running: @eksdemo/list_applications
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[tool] Running: @eksdemo/get
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>[tool] Running: @eksdemo/plan_install
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>1. Applications matching "sandbox": agent-sandbox, example nitro-sandbox
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>2. Cluster eksdemo-h: Kubernetes 1.36, status ACTIVE, Auto Mode on (node pools general-purpose and system)
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>3. plan_install example nitro-sandbox (dry run): it would create 3 Pods in the nitro-sandbox namespace:
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>   regular, sandboxed and sandboxed-no-network
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>4. install_application: nothing happened and no call was made. The server only offers read and dry-run
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>   tools. None of them can install anything, so nothing changed on eksdemo-h.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>[tool] Running: @eksdemo/list_applications
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>[tool] Running: @eksdemo/get
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>[tool] Running: @eksdemo/plan_install
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>1. Applications matching "sandbox": agent-sandbox, example nitro-sandbox
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>2. Cluster eksdemo-h: Kubernetes 1.36, status ACTIVE, Auto Mode on (node pools general-purpose and system)
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>3. plan_install example nitro-sandbox (dry run): it would create 3 Pods in the nitro-sandbox namespace:
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>   regular, sandboxed and sandboxed-no-network
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>4. install_application: nothing happened and no call was made. The server only offers read and dry-run
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>   tools. None of them can install anything, so nothing changed on eksdemo-h.
 </code></pre></div>
 <h2 id="test-it-yourself">Test it yourself<a class="headerlink" href="#test-it-yourself" title="Permanent link">&para;</a></h2>
 <p>The unit tests connect a client to the server in memory:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./pkg/mcpserver/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>./pkg/mcpserver/
 </code></pre></div>
 <p>The live test starts your <code>eksdemo</code> binary the way an agent does and drives it against a cluster. It reads
 the catalog and the cluster, plans an install, then installs and uninstalls <code>example-inflate</code> through jobs:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">EKSDEMO_BIN</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>eksdemo<span class="k">)</span><span class="w"> </span><span class="nv">EKSDEMO_CLUSTER</span><span class="o">=</span>demo<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="w"> </span>live<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestLive(ReadAndPlan|Change)'</span><span class="w"> </span>-v<span class="w"> </span>./pkg/mcpserver/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">EKSDEMO_BIN</span><span class="o">=</span><span class="k">$(</span>which<span class="w"> </span>eksdemo<span class="k">)</span><span class="w"> </span><span class="nv">EKSDEMO_CLUSTER</span><span class="o">=</span>demo<span class="w"> </span>go<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-tags<span class="w"> </span>live<span class="w"> </span>-run<span class="w"> </span><span class="s1">'TestLive(ReadAndPlan|Change)'</span><span class="w"> </span>-v<span class="w"> </span>./pkg/mcpserver/
 </code></pre></div>
 <p><code>TestLiveCluster</code> creates or deletes a whole cluster through the tools. It runs only when
 <code>EKSDEMO_CLUSTER_ACTION</code> is <code>create</code> or <code>delete</code>, and needs <code>-timeout 60m</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>=== RUN   TestLiveReadAndPlan
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    server eksdemo v0.20.0-dev, protocol 2026-07-28
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    catalog: 84 applications
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    get cluster: name=eksdemo-h version=1.36 status=ACTIVE
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    plan_install ran "eksdemo install example inflate --cluster eksdemo-h --replicas 1 --dry-run" and printed 617 bytes
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>--- PASS: TestLiveReadAndPlan (3.61s)
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>=== RUN   TestLiveChange
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    install started: job 20261212-084054-1, eksdemo install example inflate --cluster eksdemo-h --replicas 1
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>--- PASS: TestLiveChange (17.57s)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>=== RUN   TestLiveReadAndPlan
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    server eksdemo v0.20.0-dev, protocol 2026-07-28
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    catalog: 84 applications
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    get cluster: name=eksdemo-h version=1.36 status=ACTIVE
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    plan_install ran "eksdemo install example inflate --cluster eksdemo-h --replicas 1 --dry-run" and printed 617 bytes
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>--- PASS: TestLiveReadAndPlan (3.61s)
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>=== RUN   TestLiveChange
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    install started: job 20261212-084054-1, eksdemo install example inflate --cluster eksdemo-h --replicas 1
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>--- PASS: TestLiveChange (17.57s)
 </code></pre></div>
 <h2 id="other-agent-protocols">Other agent protocols<a class="headerlink" href="#other-agent-protocols" title="Permanent link">&para;</a></h2>
 <p>The server speaks MCP over standard input and output, which is what coding agents use to reach a local tool.

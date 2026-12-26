@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1918,6 +1946,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -2037,7 +2093,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -3177,6 +3233,11 @@ application in a sandbox.</p>
 </code></pre></div>
 <p>Auto Mode terminates its nodes with the cluster. <code>delete cluster</code> also deletes the CloudWatch log group of the
 control plane, <code>/aws/eks/demo/cluster</code>. Use <code>--keep-logs</code> to keep it.</p>
+<p>It deletes the EBS volumes of the claims that were alive, too. Nothing deletes a claim when a cluster is deleted,
+on Auto Mode or with node groups, so a volume would stay in the account as <code>available</code> and go on costing. In the
+run of 2026-12-26 a Pod with a 2 GiB claim was left running, and the delete ended with
+<code>Deleted EBS volume vol-... (2 GiB) of the claim keep-data/data</code>. A volume with the reclaim policy <code>Retain</code> stays,
+and <code>--keep-volumes</code> keeps them all.</p>
 
 
 

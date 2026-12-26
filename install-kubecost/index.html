@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1885,6 +1913,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -2004,7 +2060,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -2912,8 +2968,8 @@ v0.28.0 it installed, and its four volumes stayed <code>Pending</code>.</p>
 namespaces had a cost 17 minutes after the install. In the run of 2026-12-25, with the Retail Store sample in the
 cluster, Kubecost completed its first pass over the data 17 minutes and 27 seconds after the install, and the
 store had a cost from then on. On EKS Auto Mode it was 20 minutes and 5 seconds. Until then its API answered with no namespace at all. So install it, and an
-application for it to price, before the meeting. For cost in a few minutes, with nothing to store, see
-<a href="../opencost/">OpenCost</a>.</p>
+application for it to price, before the meeting. It takes longer than <a href="../opencost/">OpenCost</a> because it does more:
+<a href="../opencost/#opencost-or-kubecost">what each one brings</a> is in one table, for you to choose.</p>
 <p><code>eksdemo uninstall kubecost-eks -c &lt;cluster-name&gt;</code> removes it, with its volumes. The EBS CSI driver is what deletes
 the EBS volumes, a few seconds later. If you uninstall the driver too, <code>eksdemo uninstall storage-ebs-csi</code> waits
 for it to finish: before v0.28.0 a driver uninstalled right after Kubecost left two of the volumes in the account.</p>

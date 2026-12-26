@@ -538,6 +538,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which cluster for which demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../VALIDATED-DEMOS/" class="md-nav__link">
         
   
@@ -1761,6 +1789,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cilium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network policy and flows with Cilium and Hubble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../opa-gatekeeper/" class="md-nav__link">
         
   
@@ -1880,7 +1936,7 @@
   <span class="md-ellipsis">
     
   
-    A virtual machine next to the Pods with KubeVirt
+    Linux and Windows virtual machines with KubeVirt
   
 
     
@@ -2912,8 +2968,8 @@ look at, so give it an application first, such as the Retail Store sample:</p>
 </code></pre></div>
 <p>In the runs of 2026-12-25 the namespace <code>retail-store</code> had a cost 47 to 82 seconds after the install of OpenCost
 on a cluster with node groups, and 203 seconds after it on EKS Auto Mode, which adds nodes for the store first.
-Through the <a href="../mcp/#demos-one-or-several-as-they-are-or-changed">MCP server</a> the store is an optional step of this
-demo: ask for it with <code>include</code>.</p>
+Through the <a href="../mcp/#demos-one-or-several-as-they-are-or-changed">MCP server</a> the store comes with this demo, and
+<code>exclude</code> leaves it out on a cluster that already has an application.</p>
 <p>The same numbers come from the API, which is what a script or a dashboard would call:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl -s 'http://localhost:9003/allocation?window=1d&amp;aggregate=namespace&amp;accumulate=true'
 </code></pre></div>
@@ -2984,9 +3040,10 @@ comes with them.</p>
 </tr>
 </tbody>
 </table>
-<p>For a demo of cost by namespace, OpenCost is the short path. Kubecost is the one to show when the conversation
-is about recommendations, budgets or the bill of several clusters. The Kubecost tutorial is
-<a href="../install-kubecost/">here</a>.</p>
+<p>Which one to show is your call, and the one of the person in front of you. OpenCost has its first numbers sooner
+because it does less: it prices what runs and keeps nothing. Kubecost takes longer because it builds and keeps
+more: savings recommendations, budgets, alerts and your own rates. Both fit in one meeting when Kubecost is
+started ahead of it. The Kubecost tutorial is <a href="../install-kubecost/">here</a>.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo uninstall opencost -c demo
 </code></pre></div>
