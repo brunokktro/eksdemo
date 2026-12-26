@@ -1,7 +1,8 @@
-# A virtual machine next to the Pods with KubeVirt
+# Linux and Windows virtual machines next to the Pods with KubeVirt
 
 Show a virtual machine as an object of the cluster: created with `kubectl`, with an address of the Pod network,
-behind a Service, called by a Pod, stopped and started.
+behind a Service, called by a Pod, stopped and started. First a small Linux, in seconds. Then
+[Windows Server](#a-windows-virtual-machine), from the image of Microsoft, with a disk that stays.
 
 [KubeVirt](https://kubevirt.io/) is for the workloads that cannot become containers yet: an appliance, an old
 operating system, a kernel of its own. The machine runs inside a Pod, so the scheduler, the network, the Services
@@ -78,6 +79,137 @@ kubectl -n vms exec deploy/client -- wget -q -O- http://vm-web:8080
 In the run the instance and its Pod were gone 9 seconds after the first command, and the machine answered again
 13 seconds after the second one. The Service did not change: it follows the new Pod.
 
+## A Windows virtual machine
+
+The Linux machine above boots from a container image and keeps nothing. A Windows Server needs more of what a real
+virtual machine needs: a disk that stays, an image of the vendor, a first boot that sets it up, and drivers.
+
+* `eksdemo install kubevirt-cdi` installs the
+  [Containerized Data Importer](https://kubevirt.io/user-guide/storage/containerized_data_importer/), the part of
+  KubeVirt that fills a volume with a disk image from a URL.
+* `eksdemo install example-kubevirt-windows` creates, in the namespace `vms`, the DataVolume `windows` that
+  downloads the [evaluation image of Windows Server](https://www.microsoft.com/evalcenter/evaluate-windows-server-2025)
+  from Microsoft into an EBS volume, the VirtualMachine `windows` that boots from it, a Secret with the answers to
+  the questions of its first boot, and the Service `vm-windows` in front of it.
+
+The image is the one Microsoft publishes for evaluation: Windows Server 2025 Datacenter, about 10 GB to download,
+free for 180 days. `eksdemo` does not ship it or change it. For a machine that stays, bring your own image and
+license with `--image-url`.
+
+Everything below was run on 2026-12-26 on a real cluster (us-east-2, Kubernetes 1.37, KubeVirt v1.10.0, the
+importer v1.67.0, a `c8i.2xlarge` node with nested virtualization, Amazon Linux 2023).
+
+```
+eksdemo create nodegroup kvm -c demo -i c8i.2xlarge --nested-virtualization
+eksdemo install storage-ebs-csi -c demo
+eksdemo install kubevirt -c demo
+eksdemo install kubevirt-cdi -c demo
+eksdemo install example-kubevirt -c demo
+eksdemo install example-kubevirt-windows -c demo -P <password>
+```
+
+The node is larger than the one of the Linux machine: the Windows one asks for 4 GiB of memory and two cores. The
+password is the one of the `Administrator`. Windows refuses a simple one, so the command asks for 8 characters of
+three kinds before it creates anything. The install of the importer took 75 seconds, 24 of them for the importer
+itself: it returns when KubeVirt has taken the importer into account, since KubeVirt restarts its API when the
+importer comes or goes.
+
+Watch the three stages:
+
+```
+kubectl -n vms get datavolume,vm,vmi
+```
+
+| Stage | What happens | In the runs |
+|---|---|---|
+| The download | The importer writes the image of Microsoft into a 75 GiB EBS volume, created in the zone of the node that will run the machine | 4 to 19 minutes for the same 11.7 GB: 252, 285, 287, 448, 504 and 1,117 seconds in six runs |
+| The first boot | Windows sets itself up from the answer file: the language, the license, the password, a logon. No hand on the console | The machine was running 21 and 37 seconds after the download ended, in two runs |
+| The first logon | Three commands: the driver of the network card, IIS with a page of its own, and Remote Desktop | The page answered 7 minutes and 44 seconds after the install command in the run with the 252 seconds of download, and within 12 minutes and 48 seconds in the run with the 504 |
+
+Call it from a Pod, as any Service:
+
+```
+kubectl -n vms exec deploy/client -- wget -q -O- http://vm-windows
+```
+
+```
+<h1>Hello from a Windows virtual machine on Amazon EKS</h1><p>Microsoft Windows Server 2025 Datacenter Evaluation, host VM-WINDOWS</p>
+```
+
+The page is written by the machine at its first logon, with the name of the Windows that answers. Open its
+desktop with any Remote Desktop client, as `Administrator` with the password you chose:
+
+```
+kubectl -n vms port-forward service/vm-windows 3389:3389
+```
+
+and connect to `localhost`. Nothing is exposed to the internet. Without a client, the API of KubeVirt gives a
+picture of the console, which is how this one was taken:
+
+```
+kubectl get --raw /apis/subresources.kubevirt.io/v1/namespaces/vms/virtualmachineinstances/windows/vnc/screenshot > windows.png
+```
+
+![The desktop of Windows Server 2025 in the virtual machine: Server Manager, with the role IIS next to File and Storage Services.](images/eksdemo-kubevirt-windows.png)
+
+*The console of the machine in the run, a few minutes after its first boot. Server Manager lists IIS, which the
+first logon installed.*
+
+Stop it and start it, as the Linux one. The disk stays, so the second boot has nothing to set up:
+
+```
+kubectl -n vms patch vm windows --type merge -p '{"spec":{"runStrategy":"Halted"}}'
+kubectl -n vms patch vm windows --type merge -p '{"spec":{"runStrategy":"Always"}}'
+```
+
+In the run the machine was gone 13 seconds after the first command, and the page answered again 23 seconds
+after the second.
+
+### Windows Server 2022
+
+`--use-previous` installs Windows Server 2022. The two releases need different machines, which is why the example
+knows them and takes no image by name:
+
+| | Windows Server 2025 | Windows Server 2022 |
+|---|---|---|
+| The image of Microsoft | VHDX, a disk of 64 GiB | VHD, a disk of 40 GiB |
+| Firmware of the machine | UEFI | BIOS |
+| Network card | virtio, with its driver installed from a CD at the first logon | e1000e, which Windows has a driver for |
+| The page answered | 464 seconds after the install | 413 seconds after the install |
+
+Windows Server 2025 has no driver for the network card that KubeVirt emulates for Windows. In the first run the
+machine reached its desktop with no network at all. So the machine of 2025 gets the paravirtual card, a CD with the
+[virtio drivers](https://kubevirt.io/user-guide/user_workloads/windows_virtio_drivers/), and a first command that
+installs the driver from it. The disk stays on SATA in both, which Windows boots from with no driver.
+
+### What the cluster taught this example
+
+1. The importer would pick a raw block volume for EBS, and it does not run as root: on the nodes of EKS it could
+   not open the device (`blockdev: cannot open /dev/cdi-block-volume: Permission denied`) and restarted for ever.
+   The example asks for a file on a file system.
+2. The StorageClass of EKS creates a volume when a Pod asks for it, in the Availability Zone of the node of that
+   Pod. A DataVolume alone, with no machine that names it, stayed in `PendingPopulation`. Asked for at once, the
+   volume was created in any zone, and in one run that was not the zone of the only node that can run a machine:
+   the machine stayed `ErrorUnschedulable` with its disk ready. In the example the machine names the DataVolume,
+   so KubeVirt picks the node first and the volume is created in its zone.
+3. KubeVirt restarts its API when the importer is installed. A machine created half a minute later was refused
+   (`no endpoints available for service "virt-api"`), and the release was left half installed. The install of the
+   importer and the two examples wait until KubeVirt accepts a machine.
+4. An uninstall of the importer returned while its namespace was still going away, and an install right after it
+   lost its operator with the old namespace. The uninstall waits for the namespace.
+
+### Clean up the Windows machine
+
+```
+eksdemo uninstall example-kubevirt-windows -c demo
+eksdemo uninstall kubevirt-cdi -c demo
+```
+
+The first one returns when the machine has stopped and its volume is gone: 13 seconds in the run. After the two, in the
+runs, nothing was left in the namespace `vms`, no namespace, definition or cluster role of the importer, and the
+EBS volume was not in the account. Then the three commands of [Clean up](#clean-up) below, and
+`eksdemo uninstall storage-ebs-csi -c demo`.
+
 ## Without nodes that can run a hypervisor
 
 `--emulation` makes KubeVirt run the machines with QEMU emulating the processor, which works on any node:
@@ -122,8 +254,9 @@ operator and for the components it installs. An EKS cluster has no such node, an
 
 ## What it leaves out
 
-* No live migration and no persistent disk: the machine boots from a container disk and loses what it wrote when
-  it stops.
+* No live migration. The Linux machine has no persistent disk: it boots from a container disk and loses what it
+  wrote when it stops. The Windows one keeps its disk on one EBS volume, in one Availability Zone.
+* The Windows image is for evaluation, for 180 days, and its password is in a Secret of the cluster.
 * One small machine. A real workload needs CPU and memory set for it, and nodes sized for the machines.
 * The cost of the nested node. A c8i.xlarge runs for as long as the node group exists.
 

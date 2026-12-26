@@ -313,3 +313,9 @@ eksdemo delete cluster demo
 
 Auto Mode terminates its nodes with the cluster. `delete cluster` also deletes the CloudWatch log group of the
 control plane, `/aws/eks/demo/cluster`. Use `--keep-logs` to keep it.
+
+It deletes the EBS volumes of the claims that were alive, too. Nothing deletes a claim when a cluster is deleted,
+on Auto Mode or with node groups, so a volume would stay in the account as `available` and go on costing. In the
+run of 2026-12-26 a Pod with a 2 GiB claim was left running, and the delete ended with
+`Deleted EBS volume vol-... (2 GiB) of the claim keep-data/data`. A volume with the reclaim policy `Retain` stays,
+and `--keep-volumes` keeps them all.

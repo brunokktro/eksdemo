@@ -99,6 +99,7 @@ nav:
   - Home: index.md
   - Demos:
       - Demos: demos.md
+      - Which cluster for which demo: compatibility.md
       - What was run and checked: VALIDATED-DEMOS.md
       - Well-Architected review: well-architected.md
       - Screenshots: screenshots.md
@@ -138,11 +139,12 @@ nav:
           - Scale to zero with KEDA: autoscaling-keda.md
           - Canary release with Argo Rollouts: argo-rollouts.md
           - Istio ambient mode: istio-ambient.md
+          - Network policy and flows with Cilium and Hubble: cilium.md
           - Policy guardrails with OPA Gatekeeper: opa-gatekeeper.md
           - Runtime security with Falco: falco.md
           - Distributed training on GPU nodes with Kubeflow Trainer: kubeflow-trainer.md
           - Promotion from stage to stage with Kargo: kargo.md
-          - A virtual machine next to the Pods with KubeVirt: kubevirt.md
+          - Linux and Windows virtual machines with KubeVirt: kubevirt.md
           - Write your own operator with the Operator SDK: operators.md
           - Chaos engineering with Chaos Mesh: chaos-mesh.md
           - Functions that scale to zero with Knative: knative.md

@@ -12,8 +12,9 @@ written in Go with the [Operator SDK](https://sdk.operatorframework.io/), a few 
 | `ChallengeScenario` | The steps of a troubleshooting lab: a fault, and the task to give the player | Starts a web application, injects the fault of the step, watches until the application works again, marks the step `Solved` and releases the next one |
 | `EphemeralWorkspace` | A TTL, and optionally the end of the working day, a quota, a database, an Ingress | Creates the namespace with what was asked, and deletes it when the time is over |
 
-These are not `eksdemo install` applications: the point is the code. You run the manager from the source, on your
-computer or in the cluster.
+There are two ways to run them. `eksdemo install example-operators` runs the manager in the cluster from a public
+image, with one object of each kind, which is the way for a demo and for an agent. Or you run the manager from the
+source on your computer, which is the way to read the code and change it. The point is the code either way.
 
 Everything below was run on 2026-12-25 on a real cluster (us-east-2, Kubernetes 1.37, managed node groups), with
 the manager on a laptop, twice, and with the manager in the cluster, under the service account and the roles of
@@ -21,7 +22,26 @@ the project. The results are in [VALIDATED-DEMOS.md](VALIDATED-DEMOS.md).
 
 ## Run it
 
-You need Go 1.24 and `kubectl`:
+From the image, with one command:
+
+```
+eksdemo create cluster demo
+eksdemo install example-operators -c demo
+kubectl -n labs-operator-system get pods
+kubectl -n labs get challengescenarios
+kubectl get ephemeralworkspaces
+```
+
+It creates the two CRDs, the service account, the roles and the Deployment of the manager in the namespace
+`labs-operator-system`, waits until the manager is available, and then creates the two samples of this page: the
+scenario `web-is-down` in the namespace `labs` and the workspace `pr-123`. In the run of 2026-12-26 the command
+returned after 28 seconds. The image is
+[`ghcr.io/brunokktro/eksdemo-labs-operator`](https://github.com/brunokktro/eksdemo/pkgs/container/eksdemo-labs-operator),
+built for x86_64 and Arm nodes by a workflow of this repository from `examples/operators`, with no credential
+needed to pull it. `--ttl`, `--end-of-day` and `--time-zone` change the sample workspace. With this way, skip the
+`kubectl apply` of the samples below: they are there.
+
+From the source, with Go 1.24 and `kubectl`:
 
 ```
 eksdemo create cluster demo
@@ -187,6 +207,17 @@ now:
    and `workspace`.
 
 ## Clean up
+
+With the image:
+
+```
+eksdemo uninstall example-operators -c demo
+```
+
+It deletes the samples first and the operator after them. In the run nothing was left 27 seconds later: no CRD, no
+namespace of the operator or of a workspace, no cluster role, and nothing in the namespace `labs`.
+
+From the source:
 
 ```
 kubectl delete workspace --all
