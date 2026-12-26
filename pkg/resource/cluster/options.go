@@ -41,6 +41,7 @@ type ClusterOptions struct {
 	Fargate              bool
 	HostnameType         string
 	KeepLogs             bool
+	KeepVolumes          bool
 	HybridGatewayID      string
 	HybridNodeCIDRs      []string
 	PublicAccessCIDRs    []string
@@ -59,6 +60,9 @@ type ClusterOptions struct {
 	IrsaTemplate *template.TextTemplate
 	IrsaRoles    []*resource.Resource
 	Timeout      time.Duration
+
+	// The EBS volumes of the claims of the cluster, read before the delete and deleted after it.
+	volumes []clusterVolume
 }
 
 func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resource.Resource {
@@ -300,6 +304,13 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 			},
 			Option: &options.KeepLogs,
 		},
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "keep-volumes",
+				Description: "keep the EBS volumes of the claims of the cluster, which nothing deletes once the cluster is gone",
+			},
+			Option: &options.KeepVolumes,
+		},
 	}
 
 	return res
@@ -363,6 +374,10 @@ func (o *ClusterOptions) PreDelete() error {
 		cluster = nil
 	}
 
+	if !o.KeepVolumes {
+		o.volumes = readVolumes(o.ClusterName, cluster)
+	}
+
 	kubeContext, skip := karpenterCleanupContext(o.ClusterName, cluster, kubernetes.KubeContextForCluster)
 	if skip != "" {
 		fmt.Println(skip)
@@ -406,12 +421,49 @@ func (o *ClusterOptions) PostDelete() error {
 			"run `eksdemo delete network-interface <id>` and delete the stack %q again", err, "eksctl-"+o.ClusterName+"-cluster")
 	}
 
-	// Last, because it waits for the control plane to be gone.
+	// It waits for the control plane to be gone, and by then EKS Auto Mode has terminated its nodes.
 	if !o.KeepLogs {
 		o.deleteControlPlaneLogs()
 	}
 
-	return nil
+	// Last: a volume can be deleted only when the node it was attached to is gone.
+	volumes, err := deleteVolumes(aws.NewEC2Client(), o.volumes, volumeDetachTimeout, 10*time.Second)
+	for _, line := range volumes {
+		fmt.Printf("Deleted EBS volume %s, which nothing would delete with the cluster gone\n", line)
+	}
+
+	return err
+}
+
+// readVolumes lists the EBS volumes of the claims of the cluster before it is deleted. A cluster that cannot be
+// read does not stop the delete: it says what is not looked at, and how to look.
+func readVolumes(name string, cluster *ekstypes.Cluster) []clusterVolume {
+	if cluster == nil {
+		return nil
+	}
+	byHand := "list them after the delete with `eksdemo get volume` and look for the ones that are available"
+
+	kubeContext, err := kubernetes.KubeContextForCluster(cluster)
+	if err != nil || kubeContext == "" {
+		fmt.Printf("Warning: no kubeconfig context points to cluster %q, so the EBS volumes of its claims, if any, are "+
+			"not deleted with it: %s\n", name, byHand)
+		return nil
+	}
+	client, err := kubernetes.Client(kubeContext)
+	if err != nil {
+		fmt.Printf("Warning: failed to create a Kubernetes client, so the EBS volumes of the claims are not deleted: %s\n", byHand)
+		return nil
+	}
+	volumes, err := volumesOfClaims(client)
+	if err != nil {
+		fmt.Printf("Warning: %s, so the EBS volumes of the claims are not deleted: %s\n", err, byHand)
+		return nil
+	}
+	if len(volumes) > 0 {
+		fmt.Printf("The claims of the cluster have %d EBS volume(s), deleted after the cluster (keep them with --keep-volumes)\n", len(volumes))
+	}
+
+	return volumes
 }
 
 // controlPlaneLogGroup is the CloudWatch log group that EKS creates for the control plane logs of a cluster.
