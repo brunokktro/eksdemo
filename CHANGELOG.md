@@ -3,6 +3,76 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.29.0
+
+Released on 2026-12-26. Two demos more, and three things that a demo should not need a person for. Cilium shows
+network policy by identity, by HTTP request and by DNS name, with the flows in Hubble. KubeVirt runs Windows Server
+next to a Linux machine, from the evaluation image of Microsoft. The two example operators run from a public image,
+so an agent can bring them up. A demo that reads the cluster brings an application with it. And one table says
+which demo runs on EKS with node groups, on EKS Auto Mode or on both, from a run on a real cluster of each kind.
+The site has 46 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- Network policy and flows: `eksdemo install cilium --hubble` adds Hubble Relay and the Hubble UI, and
+  `eksdemo install example-cilium` creates three services under two `CiliumNetworkPolicy` objects. Only the
+  frontend calls the backend, and only with two HTTP requests, and the frontend reaches one DNS name on the
+  internet. `--allow-name` changes the name and `--no-policy` installs the services alone. Cilium runs next to the
+  Amazon VPC CNI, so nothing that runs in the cluster changes ([tutorial](docs/cilium.md)).
+- The install of Cilium says which Pods started before it, by namespace, since no policy applies to them until
+  they restart.
+- A Windows virtual machine: `eksdemo install kubevirt-cdi` (the Containerized Data Importer, v1.67.0) and
+  `eksdemo install example-kubevirt-windows`, Windows Server 2025 from the evaluation image of Microsoft, or 2022
+  with `--use-previous`. The machine sets itself up from an answer file, answers with IIS behind a Service and
+  takes Remote Desktop through `kubectl port-forward`. The password of the Administrator is a required flag
+  ([tutorial](docs/kubevirt.md#a-windows-virtual-machine)).
+- `eksdemo install example-operators`: the two example operators from the image
+  `ghcr.io/brunokktro/eksdemo-labs-operator`, for x86_64 and Arm nodes, with one object of each kind. A workflow
+  builds the image from `examples/operators` and tags it with the content of its `VERSION` file. The demo has a
+  step now, so `run_demo` brings it up ([tutorial](docs/operators.md)).
+- Which cluster for which demo: [docs/compatibility.md](docs/compatibility.md), a table of every demo on EKS with
+  node groups and on EKS Auto Mode. It is written from the registry of the demos, where each demo has `checked`,
+  the kinds of cluster it was run on. A test fails when a demo is meant for a kind of cluster and has no run on it.
+- `eksdemo mcp`: `list_demos` returns where each demo was run and its note about the other kind of cluster.
+  `run_demo` and `plan_demo` take `exclude`, and `cleanup_demo` takes `keep`.
+- `eksdemo delete cluster --keep-volumes`.
+
+### Changed
+
+- The demos of OpenCost, Kubecost and of Prometheus and Grafana bring the Retail Store sample with them. It was an
+  optional step that the caller had to ask for. It is a `sample` step now: it runs with the demo, and `exclude`
+  leaves it out on a cluster that already has an application.
+- The demo of Karpenter is for both kinds of cluster. On EKS Auto Mode its install is skipped and the Pods bring
+  the node, as the runs since v0.27.0 showed.
+- The pages of OpenCost and of Kubecost say what each one brings and how long each one takes, and leave the choice
+  to the reader.
+
+### Fixed
+
+- `delete cluster` left the EBS volumes of the claims that were alive. Nothing deletes a claim when a cluster is
+  deleted, so the volumes were detached and stayed in the account as `available`, with no tag of the cluster to
+  find them by. Reproduced with v0.28.0: a 2 GiB volume stayed, and the check of the account did not see it. The
+  delete now reads the volumes of the claims before the cluster goes and deletes them after it, and says which.
+  A volume with the reclaim policy `Retain` stays.
+- `create nodegroup` on a cluster created with `--auto-mode` created the node group, whose node joined and never
+  got ready, and waited until the stack timed out. It stops in a few seconds now, with what to do there.
+- `uninstall cilium` left the 13 CRDs of Cilium and returned while its Pods were still stopping. A
+  `CiliumNetworkPolicy` that stays is accepted by the API server and enforced by nothing. The uninstall deletes
+  the CRDs and waits for the Pods.
+- A virtual machine created right after the install of the importer was refused, because KubeVirt restarts its API
+  when the importer comes or goes. The install of the importer and the two examples wait until KubeVirt accepts a
+  machine.
+
+### Found by the runs, and not changed
+
+- The Gateway API of Cilium does not work next to the VPC CNI: a `Gateway` answered only when the backend was on
+  the node of the caller. So `eksdemo` does not turn it on. The gateway, the mesh and Cluster Mesh of Cilium need
+  Cilium as the only CNI of the cluster.
+- Cilium installs on EKS Auto Mode, and the rules by identity and by HTTP request hold there. The rule by DNS name
+  does not, since Auto Mode answers DNS from the node. The example stops there.
+- The time of the download of the Windows image went from 4 to 19 minutes in nine runs, six of Windows Server
+  2025 and three of 2022.
+
 ## v0.28.0
 
 Released on 2026-12-25. Four demos more, and an uninstall of Rancher that leaves nothing. Kargo promotes a version

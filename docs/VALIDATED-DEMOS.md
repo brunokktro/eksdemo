@@ -189,6 +189,113 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-26, v0.29.0: Cilium, a Windows virtual machine, the operators from an image, and every demo on both kinds of cluster
+
+Three clusters in us-east-2 on Kubernetes 1.37.3: two with a managed node group (three `m5.xlarge`, Amazon Linux
+2023, Amazon VPC CNI v1.23.4, created in 908 and 912 seconds) and one with EKS Auto Mode (823 seconds). The installs,
+uninstalls and deletes were done with binaries built from the source of v0.29.0 as it was written, the last ones
+with the code that was released (the registry of the demos got its `checked` values after them, from these runs). Where two numbers are given, the first is of a node group cluster and the second
+of EKS Auto Mode.
+
+**Every demo on the kind of cluster it had no run on.** The compatibility table has a cell for each demo and each
+kind of cluster. The runs of v0.27.0 and v0.28.0 had covered each demo on one kind, some on both. This run did the
+other kind, through the MCP server: `plan_demo`, `run_demo`, a wait until every Pod was ready, `cleanup_demo`, and a
+check that nothing was left in the namespaces of the demo.
+
+| Demos | Cluster | What the run measured |
+|---|---|---|
+| The 2048 game, canary, canary with analysis, Istio ambient mode | Auto Mode | Commands in 10, 30, 140 and 70 seconds. Pods ready 41, 39, 176 and 113 seconds after the call. Cleanup in 14, 27, 35 and 37 seconds |
+| Prometheus and Grafana, OpenCost, each with the store it brings | Auto Mode | Two commands each, in 130 and 20 seconds. 17 and 11 Pods ready 338 and 130 seconds after the call, the nodes for the store included |
+| OPA Gatekeeper, Falco with its event generator, the browser IDE, an open LLM on a GPU node | Auto Mode | Pods ready 90, 83 and 441 seconds after the call. The IDE took 840 seconds, as on node groups. The LLM demo skipped the install of Karpenter |
+| The 2048 game behind a load balancer | Auto Mode | The install of the AWS Load Balancer Controller was skipped with "the cluster already does the job of this application", and the game was ready 48 seconds after the call. The demo stays one for node groups: on Auto Mode the demo `auto-mode` is the one that shows it |
+| Retail store, .NET, Argo CD, OpenTofu, kro and ACK, Crossplane | node groups | Commands in 30, 10, 70, 170, 70 and 90 seconds. Cleanup in 49, 12, 39, 104, 47 and 72 seconds, nothing left |
+| Kyverno, Pod Identity, backup and restore, KEDA on a queue, OpenCost with the store | node groups | Commands in 80, 50, 140, 320 and 40 seconds. Cleanup in 90, 19, 32, 68 and 40 seconds, nothing left |
+| Write your own operator | both | One command in 30 and 50 seconds, cleanup in 18 and 19 |
+| Network policy with Cilium | node groups | Two commands in 40 and 50 seconds in two runs, Pods ready 50 and 59 seconds after the call, cleanup in 25 and 32 |
+| Longhorn | Auto Mode | The install stopped in 10 seconds, as its note says |
+| Graviton nodes | Auto Mode | The node group was created and its node stayed `NotReady`. See the defects below |
+
+**Cilium, by hand.**
+
+| What | Result |
+|---|---|
+| `install cilium --hubble` | Returned in 17 and 18 seconds. One agent on each node, Hubble Relay and the Hubble UI ready |
+| The Pods that started before | The install named them: 2 in a namespace made before it and 2 in `kube-system`. They had no endpoint of Cilium, and the 4 Pods of the example had one each |
+| `install example-cilium` | Pods ready 12 and 14 seconds after the command |
+| By identity | The client to the frontend to the backend: `200`. The client to the backend: a timeout |
+| By HTTP request | The frontend, `GET /version`: `200`. `GET /env`: `403` |
+| By DNS name | The frontend to `aws.amazon.com`: `200`. To `example.com`: a timeout. The client, which has no policy, to `example.com`: `200` |
+| Hubble | 34 and 37 dropped flows of the namespace through the relay: denied by policy, an HTTP request dropped with its path, and an egress denied to an address of the internet. The UI answered `200` through `kubectl port-forward` |
+| `--no-policy` | The client reached the backend and the frontend read `/env`, both `200` |
+| Uninstall of both | 35 and 40 seconds. Before the fix 13 CRDs stayed, and a Pod was still stopping when the command returned. After it: no Pod, CRD, release, ConfigMap, Secret or cluster role |
+| The cluster after the uninstall | Three new Pods ready, 12 of 12 requests to a new Service by name, the internet reached. Three Pods that had started under Cilium: the same Pods, no restart, 12 of 12 |
+| Negative control | Each check above has a request that must fail next to one that must pass, from the same Pod |
+
+**Cilium, what was tried and is not in the release.**
+
+| What | Result |
+|---|---|
+| Kube-proxy replacement and the Gateway API, next to the VPC CNI | The GatewayClass was accepted and a `Gateway` with an `HTTPRoute` was programmed, with a `NodePort` Service and no load balancer. With one backend on another node than the caller: 0 of 12 requests through the gateway, 12 of 12 straight to the Service. With a backend on each of the three nodes: 2 and 3 of 12. The identity of the traffic of the gateway is `ingress`, which the policy of the backend has to name |
+| The policies after that upgrade, and the cluster after its uninstall | The three rules held. After the uninstall, new Pods started and answered, 12 of 12 |
+| Cilium on EKS Auto Mode | The chart installed in 149 seconds by hand and 22 with `eksdemo`. The agents ran on the three nodes, and the rules by identity and by HTTP request held. With the policy of the frontend, the frontend resolved no name: the cluster has no `kube-dns` Service or Pods for the rule to name. The uninstall removed its file from the 3 nodes, and the cluster worked after it |
+
+**A Windows virtual machine.**
+
+| What | Result |
+|---|---|
+| `install kubevirt-cdi` | 24 seconds for the importer, 75 with the wait for KubeVirt. Four Pods |
+| The download of the image | Windows Server 2025, 11.7 GB: 252, 285, 287, 448 and 1,117 seconds in five runs, and 504 in the run through the MCP server. Windows Server 2022, 10.2 GB: 240, 219 and 267 seconds |
+| Windows Server 2025 | The machine was running 21 seconds after the download ended (37 in the run that checked the zone), and its page answered 464 seconds after the install command: `Microsoft Windows Server 2025 Datacenter Evaluation, host VM-WINDOWS`. Remote Desktop port open |
+| Windows Server 2022, `--use-previous` | The download ended after 219 seconds, the machine was running 2 seconds later, and its page answered 413 seconds after the install command: `Microsoft Windows Server 2022 Datacenter Evaluation, host VM-WINDOWS`. The stop took 13 seconds, the page answered again 24 seconds after the start, and the uninstall left nothing |
+| The volume and the node | The rows above this one were measured with the volume asked for at once. After the change, three runs, and in each one the claim was created for the node that runs machines and the volume in the zone of that node: us-east-2c by hand (Windows Server 2025, image imported after 287 seconds, machine running after 324), us-east-2b through the MCP server (Windows Server 2025), and us-east-2a by hand with `--use-previous` (Windows Server 2022, image imported after 267 seconds, machine running after 269, page after 451, Remote Desktop port open). The node group was created again before each run, so the node was in a different zone each time |
+| Stop and start | The machine was gone 13 seconds after the stop, and the page answered again 23 seconds after the start |
+| Uninstall | The example in 13 seconds, the importer in 75. Nothing left in the namespace, no namespace, CRD or cluster role of the importer, and the EBS volume not in the account |
+| What is refused | The example with no importer, and a password of one kind of character, each before anything is created |
+| The demo from nothing, through the MCP server | `run_demo` ran its 6 commands in 470 seconds: the node group, the storage driver, KubeVirt, the importer and the two machines. The download ended 504 seconds after the example was installed, and the Windows machine started on the node that runs machines. Both machines answered, with the Remote Desktop port open, at a check made 768 seconds after the example was installed. `cleanup_demo` ran its 6 commands in 484 seconds and left nothing in the namespaces of the demo. The first run of this demo failed, with the defect of the zone of the volume (below) |
+
+**The operators from the image.** The image `ghcr.io/brunokktro/eksdemo-labs-operator:0.1.0` was pulled by a node
+with no credential: an anonymous request for its manifest answered `200`, with `linux/amd64` and `linux/arm64`, and
+the same request for an image that does not exist answered `403`. `install example-operators` returned in 28
+seconds. The scenario went through its three faults and was `Solved` after the three fixes, the last one 3 seconds after
+its fix. The workspace with a TTL of 4
+minutes was `Expired` with its namespace gone, and the manager logged no error. `uninstall` took 8 seconds and left
+no CRD, namespace or cluster role.
+
+**`delete cluster` with a claim alive.** A Pod with a 2 GiB claim was left running, and the cluster deleted.
+
+| Binary | Cluster | The EBS volume after the delete |
+|---|---|---|
+| v0.28.0 | node groups | `available`, in the account, with no tag of the cluster. The check of the account, which looked for volumes by that tag, passed. Deleted by hand |
+| v0.29.0 | Auto Mode | The delete said `Deleted EBS volume vol-... (2 GiB) of the claim keep-data/data`, and the volume was not in the account. The delete took 1,467 seconds, most of them for the node group of the Graviton run, which EKS was still deleting |
+| v0.29.0 | node groups | The cluster was deleted with the Windows Server 2022 machine running and a Pod with a 2 GiB claim. The delete said `Deleted EBS volume vol-... (48 GiB) of the claim vms/windows` and `Deleted EBS volume vol-... (2 GiB) of the claim keep-data/data`. The delete took 691 seconds, and neither volume was in the account after it |
+
+**Defects found by the runs, fixed before the release.**
+
+- `delete cluster` left the EBS volumes of the claims that were alive (the table above).
+- `uninstall cilium` left 13 CRDs, and returned with a Pod still stopping.
+- The install of Cilium, on a cluster with no CRD of Cilium, could not say which Pods had started before: the kind
+  of its endpoints is created by its operator a few seconds later. It waits for it. And it counted the Pods of
+  Hubble, created by the install itself, as started before.
+- The example of Cilium, run by the MCP server right after the install of Cilium, was refused because the agents
+  were not ready yet. It waits for them.
+- The samples of the operators were in a second Helm release that tried to own the namespace of the first:
+  `exists and cannot be imported into the current release`. They do not create it.
+- The importer picked a raw block volume and could not open it, and its import waited for a volume that waited
+  for a Pod. Its uninstall returned with its namespace still going away, and the next install lost its operator.
+  KubeVirt restarted its API after the install of the importer, and a machine created then was refused.
+- The first fix for the volume that waited was to ask for it at once. The volume was then created before KubeVirt
+  had chosen a node, in any zone. Six runs passed, and none of them recorded the zone of the volume. The
+  run of the demo from nothing did not pass: the volume was created in us-east-2a, the only node that runs machines was in
+  us-east-2c, and the Windows machine stayed `ErrorUnschedulable` with its image imported. The example no longer
+  asks for the volume at once. The machine names the DataVolume, so KubeVirt picks the node first and the volume
+  is created in its zone (the row "The volume and the node" above).
+- Windows Server 2025 booted with no network on the card that KubeVirt emulates for Windows.
+- `create nodegroup` on a cluster created with `--auto-mode` kept waiting for a node that never got ready, and was
+  stopped by hand after 10 minutes. It stops in 5 seconds now, with no stack created.
+
+**Still open.** The Gateway API of Cilium, its mesh and Cluster Mesh are not in the fork: they need Cilium as the
+only CNI of the cluster, and Cluster Mesh needs two clusters.
+
 ## Validated on 2026-12-25, v0.28.0: Kargo, KubeVirt, Kubeflow Trainer, two operators, Rancher from nothing
 
 Three clusters in us-east-2 on Kubernetes 1.37: two with a managed node group (three `m5.xlarge`, Amazon Linux
