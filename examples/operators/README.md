@@ -12,7 +12,15 @@ The tutorial, with what was measured on a real cluster, is in [docs/operators.md
 
 ## Run it
 
-You need Go 1.24, `kubectl` and a cluster in the current context. From this directory:
+To see them work with no build, `eksdemo install example-operators -c <cluster>` runs the manager in the cluster
+from the image that a workflow of this repository builds from this directory,
+`ghcr.io/brunokktro/eksdemo-labs-operator`, and creates one object of each kind. Its tag is the content of
+[`VERSION`](VERSION): change that file with the code. After a change of `api/` or of `config/`, run
+`make eksdemo-manifest`, which writes the manifest that `eksdemo` applies. A test of `eksdemo` fails when it is
+behind.
+
+To read the code and change it, run it from the source. You need Go 1.24, `kubectl` and a cluster in the current
+context. From this directory:
 
 ```
 make install     # the two CRDs

@@ -56,6 +56,10 @@ docker-push: ## Push the image.
 deploy: ## Create the CRDs, the service account, the roles and the Deployment of the manager, with the image IMG.
 	kubectl kustomize config/default | sed 's#image: controller:latest#image: $(IMG)#' | kubectl apply -f -
 
+.PHONY: eksdemo-manifest
+eksdemo-manifest: ## Write the manifest that "eksdemo install example-operators" applies, after a change of config/.
+	kubectl kustomize config/default > ../../pkg/application/example/operators/manifest.yaml
+
 .PHONY: undeploy
 undeploy: ## Delete what "make deploy" created, the CRDs and their objects included.
 	kubectl kustomize config/default | kubectl delete --ignore-not-found -f -

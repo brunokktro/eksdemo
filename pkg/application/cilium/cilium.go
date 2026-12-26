@@ -56,4 +56,11 @@ routingMode: native
 {{- if .Wireguard }}
 l7Proxy: false
 {{- end }}
+{{- if .Hubble }}
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+{{- end }}
 `

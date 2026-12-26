@@ -8,6 +8,7 @@ import (
 type CiliumOptions struct {
 	application.ApplicationOptions
 
+	Hubble    bool
 	Overlay   bool
 	Wireguard bool
 }
@@ -29,6 +30,13 @@ func newOptions() (options *CiliumOptions, flags cmd.Flags) {
 	}
 
 	flags = cmd.Flags{
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "hubble",
+				Description: "also run Hubble Relay and the Hubble UI, to see the flows of the whole cluster",
+			},
+			Option: &options.Hubble,
+		},
 		&cmd.BoolFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "overlay",

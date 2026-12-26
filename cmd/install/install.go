@@ -81,6 +81,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(trainer.NewApp().NewInstallCmd())
 	cmd.AddCommand(kubescape.NewApp().NewInstallCmd())
 	cmd.AddCommand(kubevirt.NewApp().NewInstallCmd())
+	cmd.AddCommand(kubevirt.NewCDIApp().NewInstallCmd())
 	cmd.AddCommand(longhorn.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewEventGeneratorApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallFluxCmd())

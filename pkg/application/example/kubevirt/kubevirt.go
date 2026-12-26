@@ -7,6 +7,7 @@ import (
 
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/crossplane/core"
+	"github.com/brunokktro/eksdemo/pkg/application/kubevirt"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
@@ -87,6 +88,21 @@ func NewApp() *application.Application {
 
 		Options: options,
 	}
+}
+
+// PreInstall waits until KubeVirt accepts a virtual machine. Right after an install or an uninstall of the
+// importer KubeVirt restarts its API, and a machine created then is refused: see kubevirt.WaitUntilAccepted.
+func (o *Options) PreInstall() error {
+	if o.DryRun {
+		return nil
+	}
+
+	client, err := kubernetes.DynamicClient(o.KubeContext())
+	if err != nil {
+		return fmt.Errorf("failed creating kubernetes dynamic client: %w", err)
+	}
+
+	return kubevirt.WaitUntilAccepted(client, 3, 3*time.Minute, 3*time.Second)
 }
 
 // waitForInstances returns when KubeVirt has stopped the virtual machine. The uninstall deletes the VirtualMachine,

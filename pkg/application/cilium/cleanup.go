@@ -79,6 +79,12 @@ func (i *installerWithCleanup) Uninstall(options application.Options) error {
 		return fmt.Errorf("failed creating kubernetes client: %w", err)
 	}
 
+	// The Pods of the chart take a few seconds to stop. An install right after this uninstall, or a check of what
+	// is left, would find an agent still going away: seen on 2026-12-26, one Pod 39 seconds after the command.
+	if err := waitForPods(client, 2*time.Minute, 2*time.Second); err != nil {
+		return err
+	}
+
 	fmt.Println("Removing the CNI configuration that Cilium left on the nodes")
 	if err := kubernetes.CreateResources(kubeContext, cleanupManifest); err != nil {
 		return fmt.Errorf("failed to create the DaemonSet that removes the CNI configuration of Cilium: %w", err)
@@ -90,8 +96,16 @@ func (i *installerWithCleanup) Uninstall(options application.Options) error {
 	if err != nil && !api_errors.IsNotFound(err) {
 		return fmt.Errorf("failed to delete DaemonSet %q in namespace %q: %w", cleanupName, cleanupNamespace, err)
 	}
+	if waitErr != nil {
+		return waitErr
+	}
 
-	return waitErr
+	dynamicClient, err := kubernetes.DynamicClient(kubeContext)
+	if err != nil {
+		return fmt.Errorf("failed creating kubernetes dynamic client: %w", err)
+	}
+
+	return removeDefinitions(dynamicClient, 2*time.Minute, 2*time.Second)
 }
 
 // waitForCleanup waits until the DaemonSet has a ready Pod on every node it is meant for. A Pod is ready when
@@ -115,6 +129,31 @@ func waitForCleanup(client k8s.Interface, timeout, interval time.Duration) error
 				"start on the others: remove /etc/cni/net.d/05-cilium.conflist from them, or replace them", ready, desired, timeout)
 		}
 
+		time.Sleep(interval)
+	}
+}
+
+// The label that the chart of Cilium puts on every Pod it creates: the agents, their proxies, the operator, and
+// the relay and the UI of Hubble.
+const partOfCilium = "app.kubernetes.io/part-of=cilium"
+
+// waitForPods waits until the Pods of the chart are gone.
+func waitForPods(client k8s.Interface, timeout, interval time.Duration) error {
+	deadline := time.Now().Add(timeout)
+
+	for {
+		pods, err := client.CoreV1().Pods(cleanupNamespace).List(context.Background(), metav1.ListOptions{LabelSelector: partOfCilium})
+		if err != nil {
+			return fmt.Errorf("failed to list the Pods of Cilium: %w", err)
+		}
+		if len(pods.Items) == 0 {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("after %s %d Pod(s) of Cilium are still in the namespace %q, the first one %q. Look at "+
+				"them with `kubectl -n %s get pods -l %s`", timeout, len(pods.Items), cleanupNamespace, pods.Items[0].Name,
+				cleanupNamespace, partOfCilium)
+		}
 		time.Sleep(interval)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/ambient"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/chaos"
+	example_cilium "github.com/brunokktro/eksdemo/pkg/application/example/cilium"
 	"github.com/brunokktro/eksdemo/pkg/application/example/crossplane_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/dotnet"
 	"github.com/brunokktro/eksdemo/pkg/application/example/eks_workshop"
@@ -17,11 +18,13 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
 	example_kubevirt "github.com/brunokktro/eksdemo/pkg/application/example/kubevirt"
+	"github.com/brunokktro/eksdemo/pkg/application/example/kubevirt_windows"
 	"github.com/brunokktro/eksdemo/pkg/application/example/llm"
 	example_longhorn "github.com/brunokktro/eksdemo/pkg/application/example/longhorn"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/opentofu"
+	"github.com/brunokktro/eksdemo/pkg/application/example/operators"
 	"github.com/brunokktro/eksdemo/pkg/application/example/otel"
 	"github.com/brunokktro/eksdemo/pkg/application/example/pod_identity"
 	"github.com/brunokktro/eksdemo/pkg/application/example/podinfo"
@@ -77,6 +80,9 @@ func init() {
 		example_kargo.NewApp,
 		example_knative.NewApp,
 		example_kubevirt.NewApp,
+		example_cilium.NewApp,
+		kubevirt_windows.NewApp,
+		operators.NewApp,
 		trainjob.NewApp,
 		example_longhorn.NewApp,
 		ascp.NewApp,

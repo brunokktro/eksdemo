@@ -279,6 +279,9 @@ func NewOptions() (options *NodegroupOptions, createFlags, updateFlags cmd.Flags
 // PreCreate checks the node group and looks up what eksctl needs. The launch template of a node group with
 // nested virtualization is created last, after every check: nothing is created for a command that is refused.
 func (o *NodegroupOptions) PreCreate() error {
+	if err := checkAutoMode(o.Cluster, o.ClusterName, aws.NewEKSClient().ListAddons); err != nil {
+		return err
+	}
 	if err := o.checkAndLookUp(); err != nil {
 		return err
 	}

@@ -81,6 +81,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(trainer.NewApp().NewUninstallCmd())
 	cmd.AddCommand(kubescape.NewApp().NewUninstallCmd())
 	cmd.AddCommand(kubevirt.NewApp().NewUninstallCmd())
+	cmd.AddCommand(kubevirt.NewCDIApp().NewUninstallCmd())
 	cmd.AddCommand(longhorn.NewApp().NewUninstallCmd())
 	cmd.AddCommand(falco.NewEventGeneratorApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallFluxCmd())
