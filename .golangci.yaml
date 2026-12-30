@@ -1,18 +1,17 @@
-# https://github.com/golangci/golangci-lint/blob/master/.golangci.reference.yml
+# https://github.com/golangci/golangci-lint/blob/main/.golangci.reference.yml
+# For golangci-lint 2. Written by `golangci-lint migrate` from the configuration of version 1, with the same
+# linters. `exportloopref` is gone: golangci-lint 2 does not have it, and Go 1.22 removed what it looked for.
+version: "2"
+
 run:
   tests: true
-
-  timeout: 15m
 
 linters:
   enable:
     - asciicheck
     - bidichk
     - errorlint
-    - exportloopref
-    - gofmt
     - gosec
-    - goimports
     - misspell
     - nilerr
     - revive
@@ -20,15 +19,40 @@ linters:
     - unparam
     # TODO: linters to consider for the future
     # - gocyclo
+  settings:
+    misspell:
+      locale: US
+      ignore-rules:
+        - lustre
+  exclusions:
+    generated: lax
+    # What golangci-lint 1 left out by default.
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - dist
+      - doc
+      - third_party$
+      - builtin$
+      - examples$
 
-linters-settings:
-  misspell:
-    locale: US
-    ignore-words: [lustre]
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - dist
+      - doc
+      - third_party$
+      - builtin$
+      - examples$
 
 issues:
+  # Only the lines changed by the last commit. Pass --new-from-rev=<commit> for the lines changed after it.
   # TODO: remove when linting errors in existing code have been cleared
   new-from-rev: HEAD~1
-  exclude-dirs:
-    - dist
-    - doc
