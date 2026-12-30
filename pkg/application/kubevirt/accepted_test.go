@@ -19,7 +19,7 @@ func answers(errs ...error) (*dynamicfake.FakeDynamicClient, *int) {
 	kinds := map[schema.GroupVersionResource]string{machinesGVR: "VirtualMachineList"}
 	client := dynamicfake.NewSimpleDynamicClientWithCustomListKinds(runtime.NewScheme(), kinds)
 	calls := 0
-	client.PrependReactor("create", "virtualmachines", func(action k8stesting.Action) (bool, runtime.Object, error) {
+	client.PrependReactor("create", "virtualmachines", func(_ k8stesting.Action) (bool, runtime.Object, error) {
 		err := errs[len(errs)-1]
 		if calls < len(errs) {
 			err = errs[calls]

@@ -129,7 +129,7 @@ func requireAgent(client k8s.Interface, cluster string) error {
 
 	agent, err := client.AppsV1().DaemonSets(agentNamespace).Get(context.Background(), agentName, metav1.GetOptions{})
 	if api_errors.IsNotFound(err) {
-		return fmt.Errorf("Cilium is not installed in cluster %q, so nothing would enforce the policies of the example: %s", cluster, install)
+		return fmt.Errorf("cluster %q has no Cilium, so nothing would enforce the policies of the example: %s", cluster, install)
 	}
 	if err != nil {
 		return fmt.Errorf("failed to get the DaemonSet of the agent of Cilium: %w", err)

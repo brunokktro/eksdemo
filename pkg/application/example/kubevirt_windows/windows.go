@@ -26,8 +26,9 @@ import (
 // Drivers: https://quay.io/repository/kubevirt/virtio-container-disk
 // Version: Latest is Windows Server 2025, Previous is Windows Server 2022 (as of 12/26/26)
 
-// release is what differs between the two Windows Server releases, as measured on 2026-12-26.
-type release struct {
+// Release is what differs between the two Windows Server releases, as measured on 2026-12-26. The template of the
+// machine reads it through the Release method of the options, so the type is exported with its fields.
+type Release struct {
 	// The evaluation image of Microsoft: a disk with Windows installed and not set up yet, free for 180 days.
 	URL string
 	// The size of the volume: the size of the disk inside the image (64 and 40 GiB), and room for the file system.
@@ -39,7 +40,7 @@ type release struct {
 	Virtio bool
 }
 
-var releases = map[string]release{
+var releases = map[string]Release{
 	"2025": {
 		URL:    "https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.amd64fre.ge_release_svc_refresh.240906-0331_server_serverdatacentereval_en-us.vhdx",
 		Disk:   "70Gi",
@@ -139,7 +140,7 @@ func NewApp() *application.Application {
 }
 
 // Release is what the template needs to know about the release of Windows Server of --version.
-func (o *Options) Release() release {
+func (o *Options) Release() Release {
 	return releases[o.Version]
 }
 

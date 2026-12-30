@@ -90,9 +90,7 @@ func (i *cdiInstaller) Install(options application.Options) error {
 	}
 
 	fmt.Println("Waiting for the operator to have the importer deployed...")
-	if err := waitUntil(5*time.Minute, 3*time.Second, func() (bool, error) {
-		return cdiDeployed(client)
-	}); err != nil {
+	if err := waitForImporter(client, 5*time.Minute, 3*time.Second); err != nil {
 		return fmt.Errorf("the importer is not deployed. The install is kept: look at 'kubectl get cdi' and "+
 			"'kubectl -n %s get pods': %w", cdiNamespace, err)
 	}
@@ -109,11 +107,34 @@ func settle(client dynamic.Interface) error {
 	return WaitUntilAccepted(client, 10, 5*time.Minute, 3*time.Second)
 }
 
-// cdiDeployed reports whether the operator says that the importer is deployed.
+// waitForImporter waits until the operator says that the importer is deployed. An error of the API server does not
+// end the wait, since its API can be away for a moment while the operator starts. The last one is kept: when the
+// wait ends with no importer, it is the reason.
+func waitForImporter(client dynamic.Interface, timeout, interval time.Duration) error {
+	var last error
+	err := waitUntil(timeout, interval, func() (bool, error) {
+		var deployed bool
+		deployed, last = cdiDeployed(client)
+
+		return deployed, nil
+	})
+	if err != nil && last != nil {
+		return fmt.Errorf("%w, and the last answer of the API server was: %w", err, last)
+	}
+
+	return err
+}
+
+// cdiDeployed reports whether the operator says that the importer is deployed. An object that is not there yet is
+// not deployed, with no error. Any other answer of the API server is returned as an error, which the caller keeps
+// as the reason of a wait that ends with no importer.
 func cdiDeployed(client dynamic.Interface) (bool, error) {
 	object, err := client.Resource(cdisGVR).Get(context.Background(), "cdi", metav1.GetOptions{})
+	if api_errors.IsNotFound(err) {
+		return false, nil
+	}
 	if err != nil {
-		return false, nil // not created yet, or the API server is not there for a moment
+		return false, fmt.Errorf("failed to get the CDI object: %w", err)
 	}
 	phase, _, _ := unstructured.NestedString(object.Object, "status", "phase")
 
@@ -152,7 +173,7 @@ func (i *cdiInstaller) Uninstall(options application.Options) error {
 	// deleted with the old namespace and the install waited for an importer that nothing would deploy.
 	fmt.Println("Waiting for the namespace of the importer to be gone...")
 	err = waitUntil(3*time.Minute, 2*time.Second, func() (bool, error) {
-		return namespaceGone(client, cdiNamespace)
+		return namespaceGone(client)
 	})
 	if err != nil {
 		return fmt.Errorf("the namespace %q is not gone. Look at what holds it with 'kubectl get namespace %s -o yaml': %w",
@@ -164,13 +185,14 @@ func (i *cdiInstaller) Uninstall(options application.Options) error {
 
 var namespacesGVR = schema.GroupVersionResource{Version: "v1", Resource: "namespaces"}
 
-func namespaceGone(client dynamic.Interface, name string) (bool, error) {
-	_, err := client.Resource(namespacesGVR).Get(context.Background(), name, metav1.GetOptions{})
+// namespaceGone reports whether the namespace of the importer is gone.
+func namespaceGone(client dynamic.Interface) (bool, error) {
+	_, err := client.Resource(namespacesGVR).Get(context.Background(), cdiNamespace, metav1.GetOptions{})
 	if api_errors.IsNotFound(err) {
 		return true, nil
 	}
 	if err != nil {
-		return false, fmt.Errorf("failed to get the namespace %q: %w", name, err)
+		return false, fmt.Errorf("failed to get the namespace %q: %w", cdiNamespace, err)
 	}
 
 	return false, nil

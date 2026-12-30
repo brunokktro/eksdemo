@@ -151,7 +151,8 @@ func TestTheCompatibilityPage(t *testing.T) {
 			t.Fatalf("the table of %s is not the one of pkg/demo/demos.yaml. Write it again with: "+
 				"EKSDEMO_UPDATE_DOCS=1 go test ./cmd -run TestTheCompatibilityPage", path)
 		}
-		if err := os.WriteFile(path, []byte(page[:from+len(start)]+want+page[to:]), 0o644); err != nil {
+		// A page of the documentation, in the repository: it is read by anyone, as the other pages are.
+		if err := os.WriteFile(path, []byte(page[:from+len(start)]+want+page[to:]), 0o644); err != nil { //nolint:gosec
 			t.Fatal(err)
 		}
 		t.Logf("wrote the table of %s again: %d demos", path, len(demos))

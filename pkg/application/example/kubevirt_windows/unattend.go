@@ -31,7 +31,7 @@ const (
 )
 
 // firstLogon returns the commands for that release.
-func firstLogon(r release) []string {
+func firstLogon(r Release) []string {
 	commands := []string{webServer, remoteDesktop}
 	if r.Virtio {
 		commands = append([]string{installDriver}, commands...)
