@@ -60,6 +60,17 @@ is used here only to identify the project or service. It does not mean that the 
 |---|---|---|---|
 | `cleanup.svg` | The broom of the Clean up card | `broom.svg` of [Material Design Icons](https://pictogrammers.com/library/mdi/icon/broom/), Apache License 2.0, as shipped with Material for MkDocs | `44e85ebd43b2fcd0` |
 
+## Kubecost
+
+| File | Product | Copied from | SHA-256 (first 16) |
+|---|---|---|---|
+| `kubecost.png` | Kubecost | [`kubecost/.github`](https://github.com/kubecost/.github/blob/4d2abec7f327f12e79c5f6e04a3dcad7124c33ab/kubecost_logo.png), `kubecost_logo.png` at `4d2abec` | `8554892aa3508d9d` |
+
+Kubecost is a product, not a foundation project, and its mark is a trademark of its owner. The file is the mark
+alone, from the public repository of the Kubecost organization on GitHub. The CNCF Landscape has the full logo,
+with the name "IBM Kubecost" next to the mark (`hosted_logos/kubecost.svg`): it is more than seven times as wide
+as it is high, too wide for the square tile of a card.
+
 ## kro
 
 | File | Project | Copied from | SHA-256 (first 16) |

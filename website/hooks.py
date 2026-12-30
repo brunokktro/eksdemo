@@ -59,6 +59,7 @@ LOGOS = {
     "flux": ("flux.svg", "Flux"),
     "kubeflow": ("kubeflow.svg", "Kubeflow"),
     "kargo": ("kargo.png", "Kargo"),
+    "kubecost": ("kubecost.png", "Kubecost"),
     "kubevirt": ("kubevirt.svg", "KubeVirt"),
     "operator-framework": ("operator-framework.svg", "Operator Framework"),
     "chaos-mesh": ("chaos-mesh.svg", "Chaos Mesh"),
@@ -96,8 +97,7 @@ DEMO_LOGOS = {
     "A complete .NET store": ["dotnet"],
     "Observability with Prometheus and Grafana": ["prometheus", "grafana"],
     "Cost by namespace with OpenCost": ["opencost"],
-    # No unchanged copy of the Kubecost logo was found in a public repository of the project, so the card has none.
-    "Cost with Kubecost": [],
+    "Cost with Kubecost": ["kubecost"],
     "GitOps": ["argo"],
     "Graviton nodes": ["ec2"],
     "Windows containers": ["eks"],
