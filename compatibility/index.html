@@ -2085,6 +2085,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../zone-outage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A zone goes down with AWS Fault Injection Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -3136,6 +3164,13 @@ does not.</p>
 <td>Yes, run</td>
 <td>Yes, run</td>
 <td></td>
+</tr>
+<tr>
+<td><a href="../zone-outage/">A zone goes down</a></td>
+<td>Security and resilience</td>
+<td>Yes, run</td>
+<td>Yes, run</td>
+<td>On EKS Auto Mode the experiment half-the-nodes is not created, since Auto Mode hides its instances from the search by tag that AWS Fault Injection Service does. The zone outage and the Chaos Mesh fault are the same on both.</td>
 </tr>
 <tr>
 <td><a href="../backup-restore/">Backup and restore</a></td>

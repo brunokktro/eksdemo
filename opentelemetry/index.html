@@ -2013,6 +2013,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../zone-outage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A zone goes down with AWS Fault Injection Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -2883,8 +2911,9 @@
 
 
 <h1 id="traces-with-no-code-change-opentelemetry">Traces with no code change: OpenTelemetry<a class="headerlink" href="#traces-with-no-code-change-opentelemetry" title="Permanent link">&para;</a></h1>
-<p>Show the path of a request through two services that have no tracing code in them: one annotation on their
-Pods, and each request is a trace with the time spent in each service.</p>
+<p>Show the path of a request through four services, written in Node.js, Java, Python and .NET, that have no
+tracing code in them: one annotation on their Pods, and each request is one trace with the time spent in each
+service.</p>
 <p><a href="https://opentelemetry.io/">OpenTelemetry</a> is the CNCF standard for traces, metrics and logs. Its operator for
 Kubernetes can put the OpenTelemetry agent of a language into a Pod when the Pod is created, so the application
 image and its source stay as they are.</p>
@@ -2892,35 +2921,47 @@ image and its source stay as they are.</p>
 <li><code>eksdemo install adot-operator</code> installs the operator, in the build of the
   <a href="https://aws-otel.github.io/">AWS Distro for OpenTelemetry</a>.</li>
 <li><code>eksdemo install example-otel</code> creates, in the namespace <code>otel-demo</code>:<ul>
-<li>a <code>frontend</code> and a <code>backend</code>, a few lines of Node.js each, written with the <code>http</code> module of the language
-  and nothing else. The frontend calls the backend. A <code>load</code> Pod calls the frontend once a second;</li>
+<li>four services in a chain, one language each. A <code>frontend</code> in Node.js calls a <code>catalog</code> in Java, which
+  calls a <code>pricing</code> service in Python, which calls a <code>stock</code> service in .NET. The first three are a few
+  lines each, written with what the language has for HTTP, and Flask for Python. The fourth is the
+  <a href="https://mcr.microsoft.com/artifact/mar/dotnet/samples/about">ASP.NET Core sample image</a> of Microsoft, as
+  it is published. A <code>load</code> Pod calls the frontend once a second;</li>
 <li>an <code>Instrumentation</code> object, which says where the agent sends the traces;</li>
 <li>a collector, declared as an <code>OpenTelemetryCollector</code> object, which receives them and sends them on;</li>
 <li><a href="https://www.jaegertracing.io/">Jaeger</a>, where they are kept, in memory, and seen.</li>
 </ul>
 </li>
 </ul>
-<p>Everything below was run on 2026-12-24 on real clusters (us-east-2, Kubernetes 1.37, OpenTelemetry Operator
-0.158.0, the Node.js agent 0.78.0, Jaeger 2.23.0), one with managed node groups and one with EKS Auto Mode. The
-results are in <a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
+<p>Everything below was run on 2026-12-31 on real clusters (us-east-2, Kubernetes 1.37, OpenTelemetry Operator
+0.158.0, Jaeger 2.23.0), one with managed node groups and one with EKS Auto Mode. The results are in
+<a href="../VALIDATED-DEMOS/">VALIDATED-DEMOS.md</a>.</p>
 <h2 id="run-it">Run it<a class="headerlink" href="#run-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>eksdemo create cluster demo
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>eksdemo install adot-operator -c demo
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>eksdemo install example-otel -c demo
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>kubectl -n otel-demo get pods
 </code></pre></div>
-<p>In the run the operator was ready in about a minute, and Jaeger had traces of both services 27 seconds after
-the install of the example. Open Jaeger and search for the service <code>frontend</code>:</p>
+<p>In the run the install of the operator took 73 seconds on the node group cluster and 39 on EKS Auto Mode, and
+the install of the example 13 and 12. The four services were ready 40 and 43 seconds after it, and Jaeger had
+a trace across the four of them 67 and 74 seconds after it. Open Jaeger and search for the service <code>frontend</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>kubectl -n otel-demo port-forward service/jaeger 16686:16686
 </code></pre></div>
-<p>and <a href="http://localhost:16686">http://localhost:16686</a>. Every trace has three spans, across the two services:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>   +  0.0 ms  frontend  server  GET     101.9 ms
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>   +  0.0 ms  frontend  client  GET     101.2 ms
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>   +  1.0 ms  backend   server  GET      99.4 ms
+<p>and <a href="http://localhost:16686">http://localhost:16686</a>. Every trace has seven spans, across the four services, each made by the agent
+of its language:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>frontend [nodejs]  server  GET                79.5 ms
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>frontend [nodejs]  client  GET                78.9 ms
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  catalog [java]   server  GET /item          76.1 ms
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  catalog [java]   client  GET                75.3 ms
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    pricing [python]  server  GET /price      70.4 ms
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    pricing [python]  client  GET              2.1 ms
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>      stock [dotnet]  server  GET /Environment  0.6 ms
 </code></pre></div>
-<p>The request took 101.9 ms in the frontend, and 99.4 of them were the backend. Nobody wrote that measurement.</p>
-<p>Now look at why it works. The source of the two services has no mention of tracing:</p>
+<p>The request took 79.5 ms in the frontend. 70.4 of them were the pricing service, and 2.1 of those were its call
+to the stock service. Nobody wrote that measurement, and it crosses four languages.</p>
+<p>Now look at why it works. The source of the services has no mention of tracing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubectl -n otel-demo get configmap app -o jsonpath='{.data.frontend\.js}'
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>kubectl -n otel-demo get configmap app -o jsonpath='{.data.Catalog\.java}'
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>kubectl -n otel-demo get configmap app -o jsonpath='{.data.pricing\.py}'
 </code></pre></div>
 <p>and the Pod has what the operator added: an init container that brings the agent, and the settings that load it.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>kubectl -n otel-demo get pod -l app=frontend -o jsonpath='{range .items[0].spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}'
@@ -2929,16 +2970,56 @@ the install of the example. Open Jaeger and search for the service <code>fronten
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>OTEL_SERVICE_NAME=frontend
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.otel-demo.svc:4318
 </code></pre></div>
-<p>All of it came from one line in the Pod template of the Deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>annotations:
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  instrumentation.opentelemetry.io/inject-nodejs: "true"
+<p>All of it came from one line in the Pod template of the Deployment, with the name of the language:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Language</th>
+<th>Annotation</th>
+<th>What the agent does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend</code></td>
+<td>Node.js</td>
+<td><code>instrumentation.opentelemetry.io/inject-nodejs: "true"</code></td>
+<td>Loaded with <code>NODE_OPTIONS --require</code>, before the first line of the application</td>
+</tr>
+<tr>
+<td><code>catalog</code></td>
+<td>Java</td>
+<td><code>instrumentation.opentelemetry.io/inject-java: "true"</code></td>
+<td>A Java agent in <code>JAVA_TOOL_OPTIONS</code>, which rewrites the classes of the JDK as they load</td>
+</tr>
+<tr>
+<td><code>pricing</code></td>
+<td>Python</td>
+<td><code>instrumentation.opentelemetry.io/inject-python: "true"</code></td>
+<td>A directory added to <code>PYTHONPATH</code>, which wraps Flask and <code>urllib</code></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>.NET</td>
+<td><code>instrumentation.opentelemetry.io/inject-dotnet: "true"</code></td>
+<td>A profiler of the .NET runtime, named in <code>CORECLR_PROFILER</code></td>
+</tr>
+</tbody>
+</table>
+<p>The same question to each Pod shows what its language got:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>kubectl -n otel-demo get pod -l app=catalog -o jsonpath='{range .items[0].spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}'
 </code></pre></div>
 <h2 id="what-to-point-out-during-the-demo">What to point out during the demo<a class="headerlink" href="#what-to-point-out-during-the-demo" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>No change to the application.</strong> Not to its source and not to its image. The same annotation exists for
-  Java, Python and .NET.</li>
-<li><strong>The trace crosses services.</strong> The frontend passes the identity of the trace to the backend in a header,
-  which the agent adds and reads. That is why the two services end up in one trace.</li>
+<li><strong>No change to the application.</strong> Not to its source and not to its image. The .NET service is an image of
+  somebody else, run as it is published.</li>
+<li><strong>The trace crosses languages.</strong> Each service passes the identity of the trace to the next one in an HTTP
+  header, which the agent of one language adds and the agent of the next one reads. The header is a
+  <a href="https://www.w3.org/TR/trace-context/">W3C standard</a>, which is why four agents written by different people
+  end up in one trace.</li>
+<li><strong>A team is not asked to adopt a library.</strong> The platform team installs the operator once. Each team adds one
+  annotation, whatever it writes its services in.</li>
 <li><strong>The agent knows where it ran.</strong> Each span carries the Pod, the Deployment, the node, the Region and the
   Availability Zone, which the agent read from Kubernetes and from the instance.</li>
 <li><strong>The collector is the switch.</strong> The applications send to the collector, and the collector decides where the
@@ -2956,16 +3037,35 @@ annotation of its language, for example the Java services of the
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>eksdemo uninstall example-otel -c demo
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>eksdemo uninstall adot-operator -c demo --delete-dependencies
 </code></pre></div>
-<p>In the run nothing was left in the two namespaces 46 seconds later, and no custom resource definition of
-OpenTelemetry.</p>
+<p>In the run nothing was left in the two namespaces 56 and 57 seconds later, and no custom resource definition
+or webhook of OpenTelemetry.</p>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The example is two releases, installed in order: first the <code>Instrumentation</code>, the collector and Jaeger, then
   the services. The agent is added when a Pod is created, from the <code>Instrumentation</code> that exists at that
   moment, so a Pod that starts before it sends nothing.</li>
-<li>The agent of Node.js sends its traces over HTTP, to port 4318 of the collector. With port 4317, which is the
-  one for gRPC, the first run of this demo had the services running and no trace in Jaeger, with no error
-  anywhere.</li>
+<li>The agents send their traces over HTTP, to port 4318 of the collector. With port 4317, which is the one for
+  gRPC, the first run of this demo had the services running and no trace in Jaeger, with no error anywhere.</li>
+<li>An agent that does not load says nothing, so the check that tells is the trace, not the Pod. Two of the four
+  did not load on the first run, with the images that the operator had before v0.30.0. The services answered
+  as if nothing was wrong, and <code>kubectl get pods</code> showed four of them running:<ul>
+<li>Java, with the agent 1.33.0 of the AWS Distro for OpenTelemetry: it sent with gRPC to the HTTP port, and
+  made no span for a server written with the HTTP server of the JDK. <code>eksdemo install adot-operator</code> now
+  installs the agent 2.33.0.</li>
+<li>.NET, with the agent image 1.16.0 of the AWS Distro: the operator points the runtime at a directory that
+  the image does not have, and the only sign was one line in the log of the application,
+  <code>CLR profiler (64bit) is not found</code>. <code>eksdemo install adot-operator</code> now installs the agent image 1.20.0
+  of the OpenTelemetry project.</li>
+</ul>
+</li>
+<li>The .NET sample image is built on Alpine, so its Deployment has one more annotation,
+  <code>instrumentation.opentelemetry.io/otel-dotnet-auto-runtime: linux-musl-x64</code>. An image built on Debian or
+  Ubuntu does not need it.</li>
+<li>The Python service installs Flask when it starts, with <code>pip</code>, so its first start needs the internet and is
+  the slowest of the four. The agent makes a span for a request that a web framework serves, and the standard
+  library of Python has no server that it knows.</li>
+<li>Go is not one of the four. Its agent works in another way, with eBPF from a privileged container next to the
+  application, and the operator has it behind a feature gate.</li>
 <li>Jaeger keeps the traces in memory and has no login. It is a <code>ClusterIP</code> Service reached with
   <code>kubectl port-forward</code>. A Pod that restarts starts empty.</li>
 <li><code>eksdemo install adot-operator</code> creates an IAM role for collectors that send to AWS X-Ray, Amazon CloudWatch

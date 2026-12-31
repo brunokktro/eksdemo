@@ -2017,6 +2017,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../zone-outage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A zone goes down with AWS Fault Injection Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -2723,7 +2751,7 @@
 <p>Some demos need nodes that you run, and a few need the ones that AWS runs. <a href="../compatibility/">One table</a> says, for every demo, whether it runs on EKS with node groups, on EKS Auto Mode or on both, from a run on a real cluster of each kind.</p>
 <p><img alt="Demo lifecycle: create the cluster, install the apps, present with get commands, then delete the cluster; compared with a long-lived lab account that bills every hour and drifts out of date." src="../images/eksdemo-demo-lifecycle.png" /></p>
 <p><em>Ephemeral demos instead of long-lived lab accounts. Source: <a href="../architecture/eksdemo-demo-lifecycle.drawio"><code>docs/architecture/eksdemo-demo-lifecycle.drawio</code></a>.</em></p>
-<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#networking-and-service-mesh">Networking and service mesh <span class="ek-count">2</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">7</span></a></li><li><a href="#storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li></ul></nav>
+<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#networking-and-service-mesh">Networking and service mesh <span class="ek-count">2</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">8</span></a></li><li><a href="#storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li></ul></nav>
 <h2 class="ek-cat" id="start-here">Start here <span class="ek-count">4 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="sample-app-without-a-public-url"><span class="ek-logos"><img src="../assets/logos/kubernetes.svg" alt="Kubernetes" title="Kubernetes" width="46" height="46" loading="lazy"></span><header><h3>Sample app without a public URL</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The 2048 game in your browser through <code>kubectl port-forward</code>, with nothing exposed to the internet</p><p class="ek-cmds"><code>eksdemo install example-game-2048 -c demo</code> then <code>kubectl -n game-2048 port-forward service/service-2048 8080:80</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-game-2048 -c demo
@@ -2820,11 +2848,11 @@ eksdemo install example-retail-store -c demo" aria-label="Copy the commands of t
 eksdemo install kubecost-eks -c demo
 kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090
 eksdemo install example-retail-store -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#storage-ebs-csi">storage-ebs-csi</a></li><li><a href="../catalog/#kubecost-eks">kubecost-eks</a></li><li><a href="../catalog/#example-retail-store">example-retail-store</a></li></ul></div></article>
-<article class="ek-demo" id="traces-with-no-code-change"><span class="ek-logos"><img src="../assets/logos/opentelemetry.svg" alt="OpenTelemetry" title="OpenTelemetry" width="46" height="46" loading="lazy"></span><header><h3>Traces with no code change</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Two services with no tracing code in them: one annotation on their Pods and every request is a trace across both, with the time spent in each, in Jaeger</p><p class="ek-cmds"><code>eksdemo install adot-operator -c demo</code>, <code>eksdemo install example-otel -c demo</code>, then <code>kubectl -n otel-demo port-forward service/jaeger 16686:16686</code> (<a href="../opentelemetry/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install adot-operator -c demo
+<article class="ek-demo" id="traces-with-no-code-change"><span class="ek-logos"><img src="../assets/logos/opentelemetry.svg" alt="OpenTelemetry" title="OpenTelemetry" width="46" height="46" loading="lazy"></span><header><h3>Traces with no code change</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">Four services in Node.js, Java, Python and .NET with no tracing code in them: one annotation on their Pods and every request is one trace across the four, with the time spent in each, in Jaeger</p><p class="ek-cmds"><code>eksdemo install adot-operator -c demo</code>, <code>eksdemo install example-otel -c demo</code>, then <code>kubectl -n otel-demo port-forward service/jaeger 16686:16686</code> (<a href="../opentelemetry/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install adot-operator -c demo
 eksdemo install example-otel -c demo
 kubectl -n otel-demo port-forward service/jaeger 16686:16686" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#adot-operator">adot-operator</a></li><li><a href="../catalog/#example-otel">example-otel</a></li></ul></div></article>
 </div>
-<h2 class="ek-cat" id="security-and-resilience">Security and resilience <span class="ek-count">7 demos</span></h2>
+<h2 class="ek-cat" id="security-and-resilience">Security and resilience <span class="ek-count">8 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="policy-guardrails"><span class="ek-logos"><img src="../assets/logos/kyverno.svg" alt="Kyverno" title="Kyverno" width="46" height="46" loading="lazy"></span><header><h3>Policy guardrails</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Pod that asks for privileged mode is refused with a message that says what to change, also when it comes from a Deployment. The Pod without it runs</p><p class="ek-cmds"><code>eksdemo install policy kyverno -c demo</code>, then <code>kubectl apply</code> of one policy file (<a href="../policy-guardrails/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install policy kyverno -c demo
 kubectl apply" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#policy-kyverno">policy-kyverno</a></li></ul></div></article>
@@ -2840,6 +2868,9 @@ kubectl -n nitro-sandbox logs sandboxed" aria-label="Copy the commands of this d
 <article class="ek-demo" id="break-it-on-purpose-with-chaos-mesh"><span class="ek-logos"><img src="../assets/logos/chaos-mesh.svg" alt="Chaos Mesh" title="Chaos Mesh" width="46" height="46" loading="lazy"></span><header><h3>Break it on purpose with Chaos Mesh</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A Pod killed every 30 seconds while a probe counts what the users see: with one replica requests fail, with three none does</p><p class="ek-cmds"><code>eksdemo install chaos-mesh -c demo</code>, <code>eksdemo install example-chaos -c demo</code>, then <code>kubectl -n chaos scale deploy/web --replicas 3</code> (<a href="../chaos-mesh/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install chaos-mesh -c demo
 eksdemo install example-chaos -c demo
 kubectl -n chaos scale deploy/web --replicas 3" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#chaos-mesh">chaos-mesh</a></li><li><a href="../catalog/#example-chaos">example-chaos</a></li></ul></div></article>
+<article class="ek-demo" id="a-zone-goes-down"><span class="ek-logos"><img src="../assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy"><img src="../assets/logos/chaos-mesh.svg" alt="Chaos Mesh" title="Chaos Mesh" width="46" height="46" loading="lazy"></span><header><h3>A zone goes down</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">AWS Fault Injection Service takes one zone of the cluster off the network for ten minutes while probes in every zone count what the users see: the application spread over the zones loses under 1% of its calls, the one with every Pod in that zone answers nothing for six minutes. A second experiment terminates half of the nodes, and Chaos Mesh runs the same zone fault on the Pods</p><p class="ek-cmds"><code>eksdemo install example-zone-outage -c demo</code>, then <code>eksdemo create fis-experiment zone-outage -c demo</code> and <code>kubectl -n zone-outage logs -l app=probe --tail=1</code> (<a href="../zone-outage/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-zone-outage -c demo
+eksdemo create fis-experiment zone-outage -c demo
+kubectl -n zone-outage logs -l app=probe --tail=1" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-zone-outage">example-zone-outage</a></li></ul></div></article>
 </div>
 <h2 class="ek-cat" id="storage-and-data">Storage and data <span class="ek-count">2 demos</span></h2>
 <div class="ek-demos">
