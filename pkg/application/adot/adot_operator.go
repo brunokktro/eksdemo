@@ -102,8 +102,10 @@ manager:
   autoInstrumentationImage:
     java:
       # Images:   gallery.ecr.aws/aws-observability/adot-autoinstrumentation-java
+      # The 1.x agent sent its traces with gRPC to the HTTP port that an Instrumentation names, so nothing arrived,
+      # and it made no span for a server written with the HTTP server of the JDK (seen on 2026-12-31).
       repository: public.ecr.aws/aws-observability/adot-autoinstrumentation-java
-      tag: v1.33.0
+      tag: v2.33.0
     nodejs:
       # Images:   gallery.ecr.aws/aws-observability/adot-operator-autoinstrumentation-nodejs
       repository: public.ecr.aws/aws-observability/adot-operator-autoinstrumentation-nodejs
@@ -113,9 +115,14 @@ manager:
       repository: public.ecr.aws/aws-observability/adot-operator-autoinstrumentation-python
       tag: 0.64b0
     dotnet:
-      # Images:   gallery.ecr.aws/aws-observability/adot-operator-autoinstrumentation-dotnet
-      repository: public.ecr.aws/aws-observability/adot-operator-autoinstrumentation-dotnet
-      tag: 1.16.0
+      # Images:   github.com/open-telemetry/opentelemetry-operator/pkgs/container/opentelemetry-operator%2Fautoinstrumentation-dotnet
+      # The image of the OpenTelemetry project, not the one of ADOT. Since July 2026 the operator points the .NET
+      # runtime at the profiler in the directory "linux" or "linux-musl" of the agent. The newest ADOT image,
+      # adot-operator-autoinstrumentation-dotnet 1.16.0, only has "linux-x64" and "linux-musl-x64": the agent did
+      # not load, on glibc and on musl, and the application ran with no trace and nothing in its log (seen on
+      # 2026-12-31).
+      repository: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-dotnet
+      tag: 1.20.0
     apacheHttpd:
       # Images:   gallery.ecr.aws/aws-observability/adot-operator-autoinstrumentation-apache-httpd
       repository: public.ecr.aws/aws-observability/adot-operator-autoinstrumentation-apache-httpd

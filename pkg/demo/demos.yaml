@@ -536,7 +536,7 @@
 - id: opentelemetry
   name: Traces with no code change
   category: Observability and cost
-  shows: Two services with no tracing code in them. One annotation on their Pods and every request is a trace across both, with the time spent in each, in Jaeger
+  shows: Four services in Node.js, Java, Python and .NET with no tracing code in them. One annotation on their Pods and every request is one trace across the four, with the time spent in each, in Jaeger
   cluster: any
   checked: [node-groups, auto-mode]
   steps:
