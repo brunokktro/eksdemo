@@ -1,47 +1,73 @@
 # Contributing Guidelines
 
-Thank you for your interest in contributing to our project. Whether it's a bug report, new feature, correction, or additional
-documentation, we greatly value feedback and contributions from our community.
+A contribution to `eksdemo` is a pull request. There is no board to follow and no meeting to attend: fork the
+repository, make the change, and send it. What a pull request needs is that the next person can understand it and
+run it, so it brings its test and its documentation with the code.
 
-Please read through this document before submitting any issues or pull requests to ensure we have all the necessary
-information to effectively respond to your bug report or contribution.
+
+## What a pull request has
+
+| The change | Code | Test | Documentation |
+|---|---|---|---|
+| A fix | The fix, and nothing next to it | A test that fails without the fix | A line under "Fixed" in [CHANGELOG.md](CHANGELOG.md) when a person can see the difference |
+| A new application, `eksdemo install <name>` | A package in `pkg/application/<name>/`, added to `cmd/install/install.go` and `cmd/install/uninstall.go`. The version is pinned, with the date in a comment | A test of what it renders: the values of the chart or the manifest | A row in the Application Catalog of [README.md](README.md), and a page in `docs/` when it takes more than one command to see it work |
+| A new demo | An entry in `pkg/demo/demos.yaml`: what it shows, the kind of cluster, the steps, the commands to look at it | The tests of `cmd/` and `pkg/demo/` already check the entry against the commands and the README | A row in the Demo recipes of [README.md](README.md) with the same name, a tutorial in `docs/`, and an entry in `DEMO_LOGOS` of `website/hooks.py` (an empty list when there is no logo) |
+| Documentation | | | The page. The site is built from the README and `docs/`, so a link written for GitHub works there too |
+
+One change per pull request. A fix and a new application are two pull requests.
+
+
+## Run it on a real cluster
+
+A change to an install, an uninstall, a create or a delete is run on a real EKS cluster before it is sent. Here
+"validated" means that the commands were run and a result was seen, such as an HTTP answer or a node that became
+Ready. An install that ends with no error does not count. The uninstall is part of the run: it leaves nothing.
+
+Say in the pull request what you ran: the Region, the Kubernetes version, the kind of cluster (managed node groups
+or EKS Auto Mode), and what you saw. [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md) shows the level of detail.
+
+A demo says where it runs. In `pkg/demo/demos.yaml`, `checked` lists the kinds of cluster where it was run and
+passed, and a test fails for a demo that is meant for a kind and has no run on it. Write only the kinds you ran. If
+you could run one of the two, say so in the pull request: the other run is made before the merge.
+
+
+## Checks before you send
+
+```bash
+make check
+```
+
+It runs `gofmt`, `go vet`, the tests and `golangci-lint` on the lines you changed. It needs Go at the version of
+`go.mod` and [golangci-lint](https://golangci-lint.run/) 2. No workflow runs these on a pull request: the same
+checks are run by hand before the merge, so a pull request that passes them here is not sent back for them.
+
+For a change to the README or to `docs/`, build the site, which stops on a broken link:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r website/requirements.txt
+.venv/bin/mkdocs build --strict
+```
+
+
+## Commits and the pull request
+
+* The first line of a commit says the kind of change, where, and what: `fix(delete cluster): ...`,
+  `feat(install): ...`, `docs: ...`. The body says why, and what was measured.
+* The pull request fills the template: what it does and why, the issue it closes, and how it was tested.
+* Work against the latest `main`. For a large change, open an issue first, so that your time is not wasted.
 
 
 ## Reporting Bugs/Feature Requests
 
-We welcome you to use the GitHub issue tracker to report bugs or suggest features.
+Use the issue forms of the repository. Check the open issues, and the ones closed recently, first.
 
-When filing an issue, please check existing open, or recently closed, issues to make sure somebody else hasn't already
-reported the issue. Please try to include as much information as you can. Details like these are incredibly useful:
-
-* A reproducible test case or series of steps
-* The version of our code being used
-* Any modifications you've made relevant to the bug
-* Anything unusual about your environment or deployment
-
-
-## Contributing via Pull Requests
-Contributions via pull requests are much appreciated. Before sending us a pull request, please ensure that:
-
-1. You are working against the latest source on the *main* branch.
-2. You check existing open, and recently merged, pull requests to make sure someone else hasn't addressed the problem already.
-3. You open an issue to discuss any significant work - we would hate for your time to be wasted.
-
-To send us a pull request, please:
-
-1. Fork the repository.
-2. Modify the source; please focus on the specific change you are contributing. If you also reformat all the code, it will be hard for us to focus on your change.
-3. Ensure local tests pass.
-4. Commit to your fork using clear commit messages.
-5. Send us a pull request, answering any default questions in the pull request interface.
-6. Pay attention to any automated CI failures reported in the pull request, and stay involved in the conversation.
-
-GitHub provides additional document on [forking a repository](https://help.github.com/articles/fork-a-repo/) and
-[creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
+A bug report says the version (`eksdemo version`), the command, what you expected and what happened, and the kind of
+cluster. A request for an application or a demo says what a person would see with it, and where the project
+publishes its chart or its manifests.
 
 
 ## Finding contributions to work on
-Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
+The open issues are the list. The ones labeled "good first issue" are a good place to start.
 
 
 ## Code of Conduct

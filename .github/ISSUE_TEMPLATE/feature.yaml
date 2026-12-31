@@ -1,0 +1,27 @@
+name: Application, demo or feature
+description: Something to add to the catalog, a demo to show, or a change to a command
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What a person would see
+      description: The demo in one or two sentences. What happens on the screen, and what it proves
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where it comes from
+      description: For an application, the project and where it publishes its chart or its manifests, and its latest release
+  - type: textarea
+    id: needs
+    attributes:
+      label: What it needs
+      description: AWS resources, IAM permissions, a kind of node, a second cluster, an account on another service. Say what you know
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Pull request
+      options:
+        - label: I can send the pull request

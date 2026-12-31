@@ -1,0 +1,41 @@
+name: Bug report
+description: A command that does not do what its help or its tutorial says
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `eksdemo version`
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command and its output
+      description: The command as you ran it, and the lines it printed. Remove account ids and names that are yours
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: dropdown
+    id: cluster
+    attributes:
+      label: Kind of cluster
+      options:
+        - Managed node groups
+        - EKS Auto Mode
+        - No cluster yet
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: kubernetes
+    attributes:
+      label: Kubernetes version and Region
+      placeholder: 1.37, us-east-2
