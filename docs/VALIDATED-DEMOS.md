@@ -189,6 +189,66 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2026-12-31, v0.30.0: a zone that goes down, traces in four languages, the network costs of Kubecost
+
+Two clusters in us-east-2 on Kubernetes 1.37: one with a managed node group (three `m5.xlarge`, one in each zone,
+created in 1217 seconds) and one with EKS Auto Mode (823 seconds). Both have the VPC that `eksdemo create cluster`
+makes, with one NAT gateway, and the API server on its public endpoint. The installs and uninstalls were done with
+binaries built from the source of v0.30.0 as it was written, the last ones with the code that was released. Where
+two numbers are given, the first is of the node group cluster and the second of EKS Auto Mode.
+
+**A zone goes down.** `eksdemo install example-zone-outage`, then the experiments of AWS Fault Injection Service
+through `eksdemo create fis-experiment`. The probes are the ones of the example, in the zones that stayed up.
+
+| What | Result |
+|---|---|
+| `install example-zone-outage` | The command in 42 and 74 seconds, every Pod ready 51 and 93 seconds after it. The zone it chose was not the one of the NAT gateway, and it said which one that is. `web-spread` had 2 Pods in each zone, `web-onezone` its 3 Pods in the zone that goes down, and each zone a probe. Auto Mode had no node in two of the zones before the install, and one in each after it |
+| `create fis-experiment zone-outage`, to the end | The experiment ran for 613 seconds and ended `completed`. The node of the zone was `NotReady` at 57 and 58 seconds, its Pods were given up at 363 and 364, and everything was ready at 633 and 638. `web-spread` lost 4 of 1330 and 10 of 1324 calls, all in the first 67 seconds. `web-onezone` lost 293 of 1330 and 314 of 1324, every call until 365 and 368 seconds. The network ACLs of the VPC were the same after it as before |
+| Auto Mode during the outage | It asked for a new node in the zone that was down, which joined when the zone came back |
+| `delete fis-experiment`, 166 seconds in | The experiment was `stopped`, the network ACLs as before and every node `Ready` 19 seconds later. Node groups |
+| A second experiment while one runs, and a name with a typo | Both refused: the first with the experiment that runs and how to stop it, the second with the names that the cluster has |
+| `create fis-experiment half-the-nodes` | Node groups: one node of three terminated, the experiment `completed` in 24 seconds, a new node in the cluster at 73 seconds and three `Ready` at 89. 1 call of 823 failed for `web-spread`, none for `web-onezone` |
+| `half-the-nodes` on Auto Mode | With the first build the experiment was created, started, and ended `failed` in 22 seconds with `Target resolution returned empty set`: the instances of Auto Mode are hidden from a search of the instances of the account. The install now leaves the experiment out on Auto Mode and says so, and the stack had one template there |
+| `--chaos-mesh` | The fault was created paused: 45 seconds later no Pod was cut and no call had failed. With the pause taken away, `web-spread` had 4 of 6 Pods ready and `web-onezone` none at 11 and 12 seconds, no node was `NotReady` and no Pod was moved. It was held for 180 seconds: `web-spread` lost 2 of 413 and 2 of 405 calls, `web-onezone` 179 of 413 and 174 of 405, every call while it lasted. Every Pod was ready 11 and 7 seconds after the pause was put back |
+| `--chaos-mesh` on a cluster with no Chaos Mesh | Refused before anything is created, with the install that is missing. Auto Mode |
+| `uninstall example-zone-outage --delete-dependencies` | 8 and 9 seconds, the stack gone 24 and 25 seconds after the command. Nothing left: no Pod, stack, experiment template or role |
+| The same, 75 seconds into a zone outage | The uninstall stopped the experiment and waited: the network ACLs were as before when it returned, 12 seconds later, and the stack was gone at 27 seconds. Node groups |
+| Through the MCP server | `run_demo zone-outage`: one command in 50 seconds on node groups, Pods ready 68 seconds after the call, and `cleanup_demo` left nothing in 11 seconds. On Auto Mode: 70, 83 and 11 seconds |
+
+**Three things that the first build got wrong, found on the clusters.** The stack was refused by CloudFormation,
+`all resources and parameters must have unique names`, after a parameter got the name of a resource. On Auto Mode
+with no node in the zone that goes down, the scheduler put no Pod of the two applications there, so the outage
+showed nothing: the probes are now a release of their own, one for each zone, installed first and waited for.
+And `half-the-nodes` on Auto Mode, in the table above.
+
+**The zone of the NAT gateway.** A run of four minutes on the node group cluster with the zone of the only NAT
+gateway: all three nodes were `NotReady` at 132 seconds, `web-spread` lost 49 of 641 calls, and `web-onezone`, which
+was in that zone, 131 of 641. That run started the experiment with the AWS CLI, before the command existed.
+
+**Traces in four languages.**
+
+| What | Result |
+|---|---|
+| `install adot-operator` | 73 and 39 seconds. The operator has the Java agent 2.33.0 and the .NET agent image 1.20.0 |
+| `install example-otel` | 13 and 12 seconds, the four services ready 40 and 43 seconds after the command, each with the init container of the agent of its language and no restart |
+| One trace across the four | In Jaeger 67 and 74 seconds after the command: seven spans, one root, the four services, made by the agents of Node.js 2.9.0, Java 1.67.0, Python 1.43.0 and .NET 1.21.0 |
+| No tracing code | The three source files of the ConfigMap have no mention of OpenTelemetry. The .NET service is the sample image of Microsoft with its own command |
+| With the agents that the operator had before | Java: `Failed to export spans. Server responded with gRPC status`, and with HTTP set, no span for the server. .NET: `CLR profiler (64bit) is not found`, with the directory that the image does not have. The services ran and answered in both cases. Auto Mode |
+| `uninstall example-otel`, `uninstall adot-operator` | 7 and 8 seconds, 11 and 11. Nothing left in the two namespaces 56 and 57 seconds after the first command, no definition and no webhook |
+| Through the MCP server | `run_demo opentelemetry`: two commands in 50 seconds on node groups, 18 Pods ready 124 seconds after the call, cleanup of two commands in 32 seconds with nothing left. On Auto Mode: 60 seconds, 11 Pods at 107 seconds, cleanup in 31 |
+
+**Kubecost.**
+
+| What | Result |
+|---|---|
+| `install kubecost eks`, what runs | Node groups, with the EBS CSI driver and the retail store. The nine workloads of Kubecost 3.3.2 were running about three minutes after the install: frontend, agent, local store, aggregator, network costs on 3 of 3 nodes, forecasting, cluster controller, cloud cost and the MCP server |
+| What each part shows | The allocation by namespace had the store, `kube-system`, Kubecost and what is idle. Every namespace had its bytes sent and received, and `kube-system` and `kubecost` a network cost, for traffic to the internet. Forecasting answered `healthy`. The cloud cost part answered an empty list, with no report configured |
+| `uninstall kubecost eks` | 9 seconds, nothing left in the namespace, and no EBS volume of its claims in the account |
+| `install kubecost eks-amp --network-costs` | The command in 98 and 97 seconds, everything ready 135 and 146 seconds after it. The agent was on every node, 3 of 3 and 2 of 2, privileged and on the network of the host. The Prometheus of the chart had 38 and 6 series of `kubecost_pod_network_egress_bytes_total` at 150 and 160 seconds, with the labels `internet`, `same_region` and `same_zone`. Eight minutes after the install, on node groups, the allocation had a network cost for `kube-system` and `kubecost`, for traffic to the internet |
+| The same with no flag, as a control | Node groups, read 487 seconds after the install: no DaemonSet, no series of the agent in Prometheus, and the allocation had the bytes of each namespace and no network cost |
+| `uninstall kubecost eks-amp --delete-dependencies` | Nothing left in the namespace, no EBS volume of its claims, no workspace of Amazon Managed Service for Prometheus and no role, on both clusters |
+| `--network-costs --no-prometheus` | Refused, with what to leave out |
+
 ## Validated on 2026-12-26, v0.29.0: Cilium, a Windows virtual machine, the operators from an image, and every demo on both kinds of cluster
 
 Three clusters in us-east-2 on Kubernetes 1.37.3: two with a managed node group (three `m5.xlarge`, Amazon Linux

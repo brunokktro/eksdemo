@@ -1793,7 +1793,7 @@
    "group": "example",
    "group_desc": "Example Applications",
    "name": "otel",
-   "desc": "Traces with no code change: two services with no OpenTelemetry in them, a collector and Jaeger",
+   "desc": "Traces with no code change: four services in four languages with no OpenTelemetry in them, a collector and Jaeger",
    "category": "Examples",
    "chart": "",
    "version": "22-alpine",
@@ -2153,6 +2153,49 @@
     "date": "2026-12-13",
     "checked": "The home page and the login form were served through the Service"
    }
+  },
+  {
+   "id": "example-zone-outage",
+   "command": "eksdemo install example-zone-outage -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "zone-outage",
+   "desc": "A zone that goes off the network, or half of the nodes gone at once, and what the users of two applications see",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [
+    {
+     "name": "chaos-mesh",
+     "short": "",
+     "type": "bool",
+     "desc": "also create the same zone fault for Chaos Mesh, paused (needs \"chaos-mesh\" installed)",
+     "default": ""
+    },
+    {
+     "name": "duration",
+     "short": "",
+     "type": "duration",
+     "desc": "how long the zone stays off the network, in whole minutes (default 10m0s)",
+     "default": "10m0s"
+    },
+    {
+     "name": "percent",
+     "short": "",
+     "type": "int",
+     "desc": "share of the nodes that the experiment half-the-nodes terminates (default 50)",
+     "default": "50"
+    },
+    {
+     "name": "zone",
+     "short": "",
+     "type": "string",
+     "desc": "zone that goes down (default: one with nodes that the other zones do not go out through)",
+     "default": ""
+    }
+   ],
+   "tutorial": "zone-outage.md",
+   "validated": null
   },
   {
    "id": "external-dns",
@@ -3035,6 +3078,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "network-costs",
+     "short": "",
+     "type": "bool",
+     "desc": "price the network traffic of each workload: a privileged Pod on every node reads its connections",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -3817,6 +3867,10 @@
   {
    "name": "fargate-profile",
    "desc": "EKS Fargate Profile"
+  },
+  {
+   "name": "fis-experiment",
+   "desc": "AWS Fault Injection Service Experiment"
   },
   {
    "name": "hosted-zone",

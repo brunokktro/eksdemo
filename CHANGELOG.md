@@ -3,6 +3,61 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.30.0
+
+Released on 2026-12-31. Three demos go further. Chaos is an outage now: AWS Fault Injection Service takes a zone of
+the cluster off the network, or terminates half of its nodes, while probes in every zone count what the users of
+two applications see. Traces with no code change cross four languages. And the Kubecost that writes to Amazon
+Managed Service for Prometheus can price network traffic. The site has 47 demos in ten categories. See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- A zone goes down: `eksdemo install example-zone-outage` creates an application spread over the zones, one with
+  every Pod in one zone, a probe in each zone that counts the calls that were answered and the ones that were not,
+  and two experiment templates of AWS Fault Injection Service with the role that the service acts with.
+  `zone-outage` takes the subnets of one zone off the network for ten minutes. `half-the-nodes` terminates half of
+  the instances that are nodes of the cluster. In the runs the application that is spread lost under 1% of its
+  calls, all in the first 67 seconds, and the other one answered nothing for about six minutes
+  ([tutorial](docs/zone-outage.md)).
+- `eksdemo create fis-experiment <name>` starts an experiment that an application created for the cluster,
+  `eksdemo get fis-experiment` lists the experiments of the cluster with their state, and
+  `eksdemo delete fis-experiment <id>` stops one, which puts back what it changed. One experiment runs at a time
+  on a cluster, and a stop only reaches an experiment of that cluster.
+- `eksdemo install example-zone-outage --chaos-mesh` adds the same zone fault for Chaos Mesh, on the Pods and
+  not on the subnets, created paused. The nodes stay `Ready` through it, so Kubernetes moves nothing.
+- The install picks the zone: one with nodes, and not the one with the NAT gateway that the other zones go out
+  through, which it names. `--zone`, `--duration` and `--percent` change the experiments.
+- The uninstall of `example-zone-outage` stops an experiment that is running and waits until the network of the
+  zone is back, before it deletes the role that the experiment acts with.
+- `eksdemo install kubecost eks-amp --network-costs` runs the network cost agent of Kubecost on every node, with
+  the address ranges of the AWS services, so that the traffic of each workload has a cost. It is off by default,
+  since the agent is a privileged Pod on the network of the host, and it is refused together with
+  `--no-prometheus`, which leaves nobody to read what the agent counts.
+
+### Changed
+
+- `eksdemo install example-otel` has four services in four languages, in a chain: a frontend in Node.js, a
+  catalog in Java, a pricing service in Python and a stock service in .NET, which is the ASP.NET Core sample image
+  of Microsoft as it is published. One request is one trace of seven spans across the four. It had two services,
+  both in Node.js ([tutorial](docs/opentelemetry.md)).
+- `eksdemo install adot-operator` installs the Java agent 2.33.0 of the AWS Distro for OpenTelemetry, and the .NET
+  agent image 1.20.0 of the OpenTelemetry project. See "Fixed".
+- A pull request has a description of what it needs, by kind of change, in [CONTRIBUTING.md](CONTRIBUTING.md), with
+  a template for it, two forms for issues, and `make check`, the checks that run before every publication.
+- The checks before a publication include golangci-lint on the lines that changed.
+- The wait for the Containerized Data Importer says the last answer of the API server when it gives up.
+- The error of `example-cilium` on a cluster with no Cilium starts with the cluster: `cluster "x" has no Cilium, ...`.
+- The AWS SDK for Go is at v1.51.5, for the client of AWS Fault Injection Service.
+
+### Fixed
+
+- Java and .NET services got no traces from the agents that `adot-operator` installed. The Java agent 1.33.0 sent
+  with gRPC to the HTTP port that an `Instrumentation` names, and made no span for the HTTP server of the JDK. The
+  .NET agent image 1.16.0 does not have the directory that the operator 0.158.0 points the runtime at. In both
+  cases the application ran and answered, with no trace. Found by the first run of the four services.
+- The site showed a link inside a link on the card of Kubecost, and the build now stops on one.
+
 ## v0.29.0
 
 Released on 2026-12-26. Two demos more, and three things that a demo should not need a person for. Cilium shows
