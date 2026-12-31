@@ -11,6 +11,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/dns_record"
 	"github.com/brunokktro/eksdemo/pkg/resource/ec2/instance"
 	"github.com/brunokktro/eksdemo/pkg/resource/fargate_profile"
+	"github.com/brunokktro/eksdemo/pkg/resource/fis_experiment"
 	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 	"github.com/brunokktro/eksdemo/pkg/resource/load_balancer"
 	"github.com/brunokktro/eksdemo/pkg/resource/log_group"
@@ -44,6 +45,7 @@ func NewDeleteCmd() *cobra.Command {
 	cmd.AddCommand(dns_record.NewResource().NewDeleteCmd())
 	cmd.AddCommand(instance.NewResource().NewDeleteCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewDeleteCmd())
+	cmd.AddCommand(fis_experiment.NewResource().NewDeleteCmd())
 	cmd.AddCommand(irsa.NewResource().NewDeleteCmd())
 	cmd.AddCommand(load_balancer.NewResource().NewDeleteCmd())
 	cmd.AddCommand(log_group.NewResource().NewDeleteCmd())

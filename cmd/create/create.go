@@ -10,6 +10,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/dns_record"
 	"github.com/brunokktro/eksdemo/pkg/resource/ec2/instance"
 	"github.com/brunokktro/eksdemo/pkg/resource/fargate_profile"
+	"github.com/brunokktro/eksdemo/pkg/resource/fis_experiment"
 	kmskey "github.com/brunokktro/eksdemo/pkg/resource/kms/key"
 	"github.com/brunokktro/eksdemo/pkg/resource/log_group"
 	"github.com/brunokktro/eksdemo/pkg/resource/nodegroup"
@@ -45,6 +46,7 @@ func NewCreateCmd() *cobra.Command {
 	cmd.AddCommand(NewCreateAliasCmds(crossplane, "cp-")...)
 	cmd.AddCommand(dns_record.NewResource().NewCreateCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewCreateCmd())
+	cmd.AddCommand(fis_experiment.NewResource().NewCreateCmd())
 	cmd.AddCommand(instance.NewResource().NewCreateCmd())
 	cmd.AddCommand(NewK8sGPTCmd())
 	cmd.AddCommand(NewCreateAliasCmds(k8sgpt, "k8sgpt-")...)

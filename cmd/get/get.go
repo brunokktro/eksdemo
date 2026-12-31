@@ -24,6 +24,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/elastic_ip"
 	"github.com/brunokktro/eksdemo/pkg/resource/event_rule"
 	"github.com/brunokktro/eksdemo/pkg/resource/fargate_profile"
+	"github.com/brunokktro/eksdemo/pkg/resource/fis_experiment"
 	"github.com/brunokktro/eksdemo/pkg/resource/hosted_zone"
 	"github.com/brunokktro/eksdemo/pkg/resource/iam_oidc"
 	"github.com/brunokktro/eksdemo/pkg/resource/iam_policy"
@@ -97,6 +98,7 @@ func NewGetCmd() *cobra.Command {
 	cmd.AddCommand(elastic_ip.NewResource().NewGetCmd())
 	cmd.AddCommand(event_rule.NewResource().NewGetCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewGetCmd())
+	cmd.AddCommand(fis_experiment.NewResource().NewGetCmd())
 	cmd.AddCommand(hosted_zone.NewResource().NewGetCmd())
 	cmd.AddCommand(iam_oidc.NewResource().NewGetCmd())
 	cmd.AddCommand(iam_policy.NewResource().NewGetCmd())

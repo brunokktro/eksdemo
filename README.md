@@ -588,6 +588,7 @@ Almost all of the command have shorthand alaises to make it easier to type. For 
 * `elastic-ip` - Elastic IP Address
 * `event-rule` - EventBridge Rule
 * `fargate-profile` - EKS Fargate Profile
+* `fis-experiment` - AWS Fault Injection Service Experiment
 * `hosted-zone` - Route53 Hosted Zone
 * `iam-oidc` - IAM OIDC Identity Provider
 * `iam-policy` - IAM Policy
