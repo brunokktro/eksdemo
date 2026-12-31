@@ -16,6 +16,10 @@ type ManifestInstaller struct {
 	DryRun            bool
 	KustomizeTemplate template.Template
 	ResourceTemplate  template.Template
+
+	// Wait makes the install return only when the Deployments of the manifest are ready, or fail after five
+	// minutes. It is for the first part of a sequence that the next part depends on.
+	Wait bool
 }
 
 func (i *ManifestInstaller) Install(options application.Options) error {
@@ -71,6 +75,7 @@ func (i *ManifestInstaller) Install(options application.Options) error {
 		Namespace:   o.Namespace,
 		ReleaseName: i.AppName,
 		ValuesFile:  "",
+		Wait:        i.Wait,
 	}
 
 	return h.Install(chart, o.KubeContext())

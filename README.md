@@ -206,6 +206,7 @@ Some demos need nodes that you run, and a few need the ones that AWS runs. [One 
 | An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
 | Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
 | Break it on purpose with Chaos Mesh | A Pod killed every 30 seconds while a probe counts what the users see: with one replica requests fail, with three none does | `eksdemo install chaos-mesh -c demo`, `eksdemo install example-chaos -c demo`, then `kubectl -n chaos scale deploy/web --replicas 3` ([tutorial](docs/chaos-mesh.md)) | Yes |
+| A zone goes down | AWS Fault Injection Service takes one zone of the cluster off the network for ten minutes while probes in every zone count what the users see: the application spread over the zones loses under 1% of its calls, the one with every Pod in that zone answers nothing for six minutes. A second experiment terminates half of the nodes, and Chaos Mesh runs the same zone fault on the Pods | `eksdemo install example-zone-outage -c demo`, then `eksdemo create fis-experiment zone-outage -c demo` and `kubectl -n zone-outage logs -l app=probe --tail=1` ([tutorial](docs/zone-outage.md)) | Yes |
 
 ### Storage and data
 
@@ -492,6 +493,7 @@ The application catalog includes:
     * `trainjob` - A PyTorch model trained on two GPU nodes that appear for the job and go away after it
     * `windows-iis` - Example IIS web server on Windows nodes
     * `wordpress` - WordPress Blog
+    * `zone-outage` - A zone that goes off the network, or half of the nodes gone at once, and what the users of two applications see
 * `external-dns` - ExternalDNS
 * `falco` - Cloud Native Runtime Security
 * `falco-event-generator` - Suspicious actions on purpose, in a loop, for Falco to detect
@@ -685,6 +687,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Security posture with Kubescape](/docs/kubescape.md)
 * [Functions that scale to zero with Knative](/docs/knative.md)
 * [Chaos engineering with Chaos Mesh](/docs/chaos-mesh.md)
+* [A zone goes down with AWS Fault Injection Service](/docs/zone-outage.md)
 * [EKS Pod Identity: an IAM role for one Pod](/docs/pod-identity.md)
 * [Cost by namespace with OpenCost](/docs/opencost.md)
 * [AI agents that operate the cluster, with kagent and Amazon Bedrock](/docs/kagent.md)

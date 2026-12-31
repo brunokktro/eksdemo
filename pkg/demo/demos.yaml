@@ -662,6 +662,23 @@
   - kubectl -n chaos-mesh port-forward service/chaos-dashboard 2333:2333
   tutorial: chaos-mesh/
 
+- id: zone-outage
+  name: A zone goes down
+  category: Security and resilience
+  shows: AWS Fault Injection Service takes one zone of the cluster off the network for ten minutes while probes in every zone count what the users see. The application spread over the zones loses under 1% of its calls, the one with every Pod in that zone answers nothing for six minutes. A second experiment terminates half of the nodes, and Chaos Mesh runs the same zone fault on the Pods
+  cluster: any
+  checked: [node-groups, auto-mode]
+  cluster_note: On EKS Auto Mode the experiment half-the-nodes is not created, since Auto Mode hides its instances from the search by tag that AWS Fault Injection Service does. The zone outage and the Chaos Mesh fault are the same on both.
+  steps:
+  - install: example-zone-outage
+  then:
+  - kubectl -n zone-outage logs -l app=probe --tail=1
+  - eksdemo create fis-experiment zone-outage -c demo
+  - eksdemo get fis-experiment -c demo
+  - kubectl get nodes -L topology.kubernetes.io/zone
+  - eksdemo create fis-experiment half-the-nodes -c demo
+  tutorial: zone-outage/
+
 # Storage and data
 - id: backup-restore
   name: Backup and restore

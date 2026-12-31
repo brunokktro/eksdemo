@@ -34,6 +34,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/trainjob"
 	"github.com/brunokktro/eksdemo/pkg/application/example/windows_iis"
 	"github.com/brunokktro/eksdemo/pkg/application/example/wordpress"
+	"github.com/brunokktro/eksdemo/pkg/application/example/zone_outage"
 	"github.com/spf13/cobra"
 )
 
@@ -107,5 +108,6 @@ func init() {
 		sparkpi.NewApp,
 		windows_iis.NewApp,
 		wordpress.NewApp,
+		zone_outage.NewApp,
 	}
 }

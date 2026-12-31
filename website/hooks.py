@@ -129,6 +129,8 @@ DEMO_LOGOS = {
     "Linux and Windows virtual machines next to the Pods": ["kubevirt"],
     "Write your own operator": ["operator-framework"],
     "Break it on purpose with Chaos Mesh": ["chaos-mesh"],
+    # docs/assets/logos has no icon of AWS Fault Injection Service yet. The one of EKS says where the demo runs.
+    "A zone goes down": ["eks", "chaos-mesh"],
     "Functions that scale to zero": ["knative"],
     "Security posture with Kubescape": ["kubescape"],
     "A volume that survives its node": ["longhorn"],

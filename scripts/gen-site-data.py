@@ -82,6 +82,7 @@ TUTORIALS = {
     "example-operators": "operators.md",
     "chaos-mesh": "chaos-mesh.md",
     "example-chaos": "chaos-mesh.md",
+    "example-zone-outage": "zone-outage.md",
     "knative-serving": "knative.md",
     "example-knative": "knative.md",
     "kubescape": "kubescape.md",
