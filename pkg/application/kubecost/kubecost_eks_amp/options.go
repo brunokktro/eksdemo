@@ -21,6 +21,7 @@ type KubecostEksAmpOptions struct {
 	AmpId              string
 	DisablePrometheus  bool
 	EnableNodeExporter bool
+	NetworkCosts       bool
 }
 
 func newOptions() (options *KubecostEksAmpOptions, flags cmd.Flags) {
@@ -58,12 +59,36 @@ func newOptions() (options *KubecostEksAmpOptions, flags cmd.Flags) {
 			},
 			Option: &options.EnableNodeExporter,
 		},
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name:        "network-costs",
+				Description: "price the network traffic of each workload: a privileged Pod on every node reads its connections",
+			},
+			Option: &options.NetworkCosts,
+		},
 	}
 	return
 }
 
-func (o *KubecostEksAmpOptions) PreDependencies(application.Action) error {
+func (o *KubecostEksAmpOptions) PreDependencies(action application.Action) error {
 	o.AmpWorkspaceOptions.Alias = fmt.Sprintf("%s-%s", o.ClusterName, AmpAliasSuffix)
+
+	if action == application.Install {
+		return networkCostsNeedPrometheus(o.NetworkCosts, o.DisablePrometheus)
+	}
+
+	return nil
+}
+
+// networkCostsNeedPrometheus refuses the two flags together. The agent of the network costs only counts bytes:
+// it is the Prometheus of the chart that reads the counters and sends them on, and with no Prometheus the agent
+// would run on every node, privileged, for numbers that nobody reads.
+func networkCostsNeedPrometheus(networkCosts, noPrometheus bool) error {
+	if networkCosts && noPrometheus {
+		return fmt.Errorf("--network-costs needs the Prometheus of the chart to read what its agent counts: " +
+			"leave out --no-prometheus, or --network-costs")
+	}
+
 	return nil
 }
 

@@ -48,6 +48,37 @@ application for it to price, before the meeting. It takes longer than [OpenCost]
 the EBS volumes, a few seconds later. If you uninstall the driver too, `eksdemo uninstall storage-ebs-csi` waits
 for it to finish: before v0.28.0 a driver uninstalled right after Kubecost left two of the volumes in the account.
 
+### What runs, and what each part shows
+
+Kubecost 3.3.2 installs nine workloads, and `eksdemo install kubecost-eks` leaves all of them on. In the run of
+2026-12-31, on a cluster with three nodes, all nine were running about three minutes after the install:
+
+| Workload | What it is for | What the run saw |
+|---|---|---|
+| `kubecost-eks-frontend` | The UI, and one address for every API of the other parts | The APIs below, through it |
+| `kubecost-eks-finopsagent` | Collects the usage of the cluster, every 60 seconds | Running |
+| `kubecost-eks-local-store` | The storage between the agent and the aggregator, on a volume of 32 GiB | Running, volume bound |
+| `kubecost-eks-aggregator` | Computes the costs and answers the queries, from a database on a volume of 32 GiB | `/model/allocation` by namespace: the retail store, `kube-system`, Kubecost itself and what is idle |
+| `kubecost-eks-network-costs` | One Pod on every node, which counts the bytes that each Pod sends, and where to | 3 of 3 nodes. Each namespace has its bytes sent and received, and `kube-system` and `kubecost` a cost for traffic to the internet |
+| `kubecost-eks-forecasting` | Forecasts of the spend, from what Kubecost has seen | Answered `healthy` |
+| `kubecost-eks-cluster-controller` | The actions that change the cluster: automated right-sizing and turndown | Running |
+| `kubecost-eks-cloud-cost` | Reads the bill of the cloud account, once it is given a Cost and Usage Report | Running, with no report: `/model/cloudCost/status` answered an empty list |
+| `kubecost-eks-mcp` | An MCP server, for an AI agent to ask Kubecost | Started, behind `/mcp` of the frontend |
+
+The network part is the one to open in a demo: `kubectl get --raw` on the allocation API shows it with no UI.
+
+```
+kubectl get --raw "/api/v1/namespaces/kubecost/services/kubecost-eks-frontend:9090/proxy/model/allocation?window=1d&aggregate=namespace&accumulate=true"
+```
+
+Each namespace has `networkTransferBytes` and `networkReceiveBytes`, and the fields `networkCost`,
+`networkInternetCost`, `networkCrossZoneCost`, `networkCrossRegionCost` and the two of the NAT gateway. Ask with
+`window=1d`: in the run, five minutes after the hour had turned, `window=1h` answered with no namespace while
+`window=1d` had all of them.
+
+The bill of the account, in the cloud cost part, is not configured by this install. It needs a Cost and Usage
+Report that Amazon Athena can query, and a role that can read it.
+
 The rest of this page is the longer way: `kubecost-eks-amp`, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.
 
@@ -87,6 +118,7 @@ Flags:
       --ingress-class string     name of IngressClass (default "alb")
   -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
   -n, --namespace string         namespace to install (default "kubecost")
+      --network-costs            price the network traffic of each workload: a privileged Pod on every node reads its connections
   -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
       --nlb                      expose with an internet-facing NLB (when not using Ingress)
       --no-prometheus            don't install prometheus
@@ -104,6 +136,7 @@ Global Flags:
 ```
 
 The Kubecost specific flags are:
+* `--network-costs`: Kubecost 2.8 has the network cost agent off by default, and this flag turns it on: one privileged Pod on every node, on the network of the host, which counts the bytes that each Pod sends and where to. The Prometheus of the chart reads the counters, so the flag is refused together with `--no-prometheus`. The agent is told the address ranges of the AWS services, so that traffic to them is named. It does not run on AWS Fargate, where a DaemonSet has no node to run on. In the run of 2026-12-31 the agent was on every node of a cluster with node groups and of one with EKS Auto Mode, and the Prometheus of the chart had its counters two and a half minutes after the install. Eight minutes after it the allocation by namespace had a network cost, for traffic to the internet. The same install with no flag, read at the same age, had no agent, none of its counters, and the bytes of each namespace with no cost.
 * `--no-prometheus` — This flag will configure Kubecost to install without the local Prometheus server. Kubecost is still configured to use Amazon Managed Prometheus. You will need your own local Prometheus or ADOT setup with the required scrape configs.
 * `--node-exporter` — The EKS optmized bundle of Kubecost is configured with Prometheus Node Exporter disabled. This is to prevent a conflict if Node Exporter is already deployed in the cluster. Use this flag if Node Exporter is not installed in your cluster to include Prometheus Node Exporter as part of the Kubecost install.
 
@@ -222,8 +255,14 @@ forecasting:
   image:
     repository: public.ecr.aws/kubecost/kubecost-modeling
 networkCosts:
+  enabled: false
   image:
     repository: public.ecr.aws/kubecost/kubecost-network-costs
+  config:
+    services:
+      amazon-web-services: true
+      google-cloud-services: false
+      azure-cloud-services: false
 clusterController:
   image:
     repository: public.ecr.aws/kubecost/cluster-controller

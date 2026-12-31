@@ -75,6 +75,10 @@ func NewApp() *application.Application {
 	return app
 }
 
+// networkCosts is off unless --network-costs asks for it: it is a DaemonSet of privileged Pods on the network of
+// the host, which is more than a cost dashboard needs by default. Its settings name the address ranges of the
+// AWS services, and not the ones of the two other clouds that the chart turns on, so that traffic to Amazon S3
+// or to another AWS service is shown as that and not as "internet".
 const valuesTemplate = `---
 fullnameOverride: kubecost-cost-analyzer
 global:
@@ -103,8 +107,14 @@ forecasting:
   image:
     repository: public.ecr.aws/kubecost/kubecost-modeling
 networkCosts:
+  enabled: {{ .NetworkCosts }}
   image:
     repository: public.ecr.aws/kubecost/kubecost-network-costs
+  config:
+    services:
+      amazon-web-services: true
+      google-cloud-services: false
+      azure-cloud-services: false
 clusterController:
   image:
     repository: public.ecr.aws/kubecost/cluster-controller
