@@ -65,7 +65,7 @@ The cells are words, so that the table reads the same in any color:
 | [An IAM role for one Pod](pod-identity.md) | Security and resilience | Yes, run | Yes, run |  |
 | [Nitro Sandbox for a Pod](nitro-sandbox.md) | Security and resilience | No | Yes, run | Nitro Sandboxes run on the nodes of EKS Auto Mode. A node group has no runtime for them. |
 | [Break it on purpose with Chaos Mesh](chaos-mesh.md) | Security and resilience | Yes, run | Yes, run |  |
-| [A zone goes down](zone-outage.md) | Security and resilience | Yes, run | Yes, run | On EKS Auto Mode the experiment half-the-nodes is not created, since Auto Mode hides its instances from the search by tag that AWS Fault Injection Service does. The zone outage and the Chaos Mesh fault are the same on both. |
+| [A zone goes down](zone-outage.md) | Security and resilience | Yes, run | Yes, run | On EKS Auto Mode the experiment half-the-nodes is not created, since Amazon EC2 lets no one but EKS terminate the instances of Auto Mode. The tutorial deletes half of the NodeClaims in its place. The zone outage and the Chaos Mesh fault are the same on both. |
 | [Backup and restore](backup-restore.md) | Storage and data | Yes, run | Yes, run |  |
 | [A volume that survives its node](longhorn.md) | Storage and data | Yes, run | No | Longhorn attaches volumes with iSCSI, which its install puts on Amazon Linux 2023 nodes. The nodes of EKS Auto Mode do not take packages, so the install stops there. |
 | [An AI agent drives eksdemo](mcp.md) | AI on the cluster | Yes, run | Yes, run |  |

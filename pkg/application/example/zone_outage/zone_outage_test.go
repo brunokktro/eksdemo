@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/brunokktro/eksdemo/pkg/installer"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/brunokktro/eksdemo/pkg/resource/fis_experiment"
@@ -405,5 +407,81 @@ func TestHalfTheNodesIsNotCreatedOnAutoMode(t *testing.T) {
 		if _, ok := resources[name]; ok {
 			t.Errorf("%s is the name of a parameter and of a resource", name)
 		}
+	}
+}
+
+// The zone that takes the others down is the one of a NAT gateway that the VPC goes out through. One that no
+// route points to, one that is not available, and a regional one, which is in no subnet, are not that.
+func TestTheNATGatewaysThatTheVPCGoesOutThrough(t *testing.T) {
+	zoneOf := map[string]string{"subnet-a": "us-east-2a", "subnet-b": "us-east-2b"}
+	gateway := func(id, subnet string, state ec2types.NatGatewayState) ec2types.NatGateway {
+		g := ec2types.NatGateway{NatGatewayId: awssdk.String(id), State: state}
+		if subnet != "" {
+			g.SubnetId = awssdk.String(subnet)
+		}
+
+		return g
+	}
+	routes := func(state ec2types.RouteState, gateways ...string) []ec2types.RouteTable {
+		table := ec2types.RouteTable{Routes: []ec2types.Route{{GatewayId: awssdk.String("local")}}}
+		for _, id := range gateways {
+			table.Routes = append(table.Routes, ec2types.Route{NatGatewayId: awssdk.String(id), State: state})
+		}
+
+		return []ec2types.RouteTable{{}, table}
+	}
+	zonal := gateway("nat-zonal", "subnet-a", ec2types.NatGatewayStateAvailable)
+	regional := gateway("nat-regional", "", ec2types.NatGatewayStateAvailable)
+
+	cases := map[string]struct {
+		gateways []ec2types.NatGateway
+		tables   []ec2types.RouteTable
+		want     map[string]int
+	}{
+		"what eksctl creates: one gateway, and every private subnet goes out through it": {
+			gateways: []ec2types.NatGateway{zonal}, tables: routes(ec2types.RouteStateActive, "nat-zonal"),
+			want: map[string]int{"us-east-2a": 1},
+		},
+		"a gateway in each zone": {
+			gateways: []ec2types.NatGateway{zonal, gateway("nat-b", "subnet-b", ec2types.NatGatewayStateAvailable)},
+			tables:   routes(ec2types.RouteStateActive, "nat-zonal", "nat-b"), want: map[string]int{"us-east-2a": 1, "us-east-2b": 1},
+		},
+		"the routes moved to a regional gateway, and the zonal one is still there": {
+			gateways: []ec2types.NatGateway{zonal, regional}, tables: routes(ec2types.RouteStateActive, "nat-regional"),
+			want: map[string]int{},
+		},
+		"a regional gateway alone": {
+			gateways: []ec2types.NatGateway{regional}, tables: routes(ec2types.RouteStateActive, "nat-regional"), want: map[string]int{},
+		},
+		"a gateway that is being deleted": {
+			gateways: []ec2types.NatGateway{gateway("nat-zonal", "subnet-a", ec2types.NatGatewayStateDeleting)},
+			tables:   routes(ec2types.RouteStateActive, "nat-zonal"), want: map[string]int{},
+		},
+		"a route that goes nowhere": {
+			gateways: []ec2types.NatGateway{zonal}, tables: routes(ec2types.RouteStateBlackhole, "nat-zonal"), want: map[string]int{},
+		},
+		"no route to a gateway at all": {
+			gateways: []ec2types.NatGateway{zonal}, tables: routes(ec2types.RouteStateActive), want: map[string]int{},
+		},
+	}
+	for name, c := range cases {
+		got := natZones(c.gateways, c.tables, zoneOf)
+		if len(got) != len(c.want) {
+			t.Errorf("%s: %v, want %v", name, got, c.want)
+		}
+		for zone, n := range c.want {
+			if got[zone] != n {
+				t.Errorf("%s: %v, want %v", name, got, c.want)
+			}
+		}
+	}
+
+	// With a regional gateway no zone is the one that the others go out through, so the install gives no note
+	// about one and takes the first zone with nodes.
+	network := layout{subnets: map[string][]string{"us-east-2a": {"a"}, "us-east-2b": {"b"}}, nodes: map[string]int{"us-east-2a": 1, "us-east-2b": 1},
+		nat: natZones([]ec2types.NatGateway{zonal, regional}, routes(ec2types.RouteStateActive, "nat-regional"), zoneOf), cluster: map[string]bool{}}
+	zone, err := chooseZone(network, "", "", "demo")
+	if err != nil || zone != "us-east-2a" || natNote(network, zone, false) != "" {
+		t.Errorf("zone %q, error %v, note %q", zone, err, natNote(network, zone, false))
 	}
 }

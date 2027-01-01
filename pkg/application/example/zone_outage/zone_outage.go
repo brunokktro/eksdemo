@@ -209,8 +209,9 @@ func (o *Options) PreDependencies(action application.Action) error {
 
 	autoMode := network.autoMode
 	if autoMode {
-		fmt.Printf("Cluster %q runs EKS Auto Mode, so the experiment %s is not created: Auto Mode hides its instances "+
-			"from the search by tag that AWS Fault Injection Service does, and the experiment would find no node\n",
+		fmt.Printf("Cluster %q runs EKS Auto Mode, so the experiment %s is not created: the instances of Auto Mode "+
+			"are managed by EKS, and Amazon EC2 lets no one else terminate them, AWS Fault Injection Service included. "+
+			"To lose half of the nodes there, delete half of the NodeClaims: kubectl delete nodeclaim <names> --wait=false\n",
 			o.ClusterName, HalfTheNodes)
 	}
 
@@ -233,8 +234,8 @@ func parameters(zone string, subnets []string, duration string, percent int, aut
 	}
 }
 
-// readLayout reads what the choice of a zone needs: the subnets of the VPC of the cluster and its NAT gateways,
-// by zone, and how many nodes each zone has. The nodes come from Kubernetes and not from EC2: the instances of
+// readLayout reads what the choice of a zone needs: the subnets of the VPC of the cluster, the NAT gateways that
+// its route tables send traffic to, by zone, and how many nodes each zone has. The nodes come from Kubernetes and not from EC2: the instances of
 // EKS Auto Mode are hidden from a list of instances, and a node is a node whatever created it.
 func (o *Options) readLayout() (layout, error) {
 	network := layout{subnets: map[string][]string{}, nodes: map[string]int{}, nat: map[string]int{},
@@ -264,11 +265,11 @@ func (o *Options) readLayout() (layout, error) {
 	if err != nil {
 		return network, fmt.Errorf("failed to list the NAT gateways of cluster %q: %w", o.ClusterName, err)
 	}
-	for _, g := range gateways {
-		if g.State == ec2types.NatGatewayStateAvailable {
-			network.nat[zoneOf[awssdk.ToString(g.SubnetId)]]++
-		}
+	tables, err := ec2.DescribeRouteTables(vpc)
+	if err != nil {
+		return network, fmt.Errorf("failed to list the route tables of cluster %q: %w", o.ClusterName, err)
 	}
+	network.nat = natZones(gateways, tables, zoneOf)
 
 	client, err := kubernetes.Client(o.KubeContext())
 	if err != nil {
@@ -318,10 +319,14 @@ func (o *Options) createdFor() (string, error) {
 // that is gone looks like from the other zones. The nodes of the zone keep running and see nothing but themselves.
 //
 // half-the-nodes terminates a share of the EC2 instances that are nodes of the cluster, all at the same moment.
-// FIS finds them by the tag that every node of a cluster carries. It is not created on EKS Auto Mode: the
-// instances of Auto Mode carry the tag too, but they are hidden from a search of the instances of the account,
-// and the experiment ended with "Target resolution returned empty set" (seen on 2026-12-31). The permission
-// to terminate goes with the experiment, so the role of an Auto Mode cluster does not have it.
+// FIS finds them by the tag that every node of a cluster carries. It is not created on EKS Auto Mode, whose
+// instances are managed by EKS, and there is no way around it from the account. Three things seen:
+// the instances carry the tag but are hidden from a search of the instances of the account, so the experiment
+// ended with "Target resolution returned empty set" (2026-12-31). With the ARN of an instance as the target,
+// the experiment failed with "Not enough privileges to perform the required action". And a call to terminate
+// one, with the administrator role of the account, is refused "with an explicit deny in a resource-based
+// policy" (both 2027-01-01). What an account can do there is delete NodeClaims, which the tutorial shows.
+// The permission to terminate goes with the experiment, so the role of an Auto Mode cluster does not have it.
 //
 // The role may change network ACLs, which is the managed policy that AWS keeps for this action, and may
 // terminate instances with the tag of this cluster and no other. Only FIS can take the role, and only for an

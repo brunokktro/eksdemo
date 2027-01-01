@@ -130,9 +130,36 @@ node in the cluster 73 seconds after it, and all three were `Ready` at 89 second
 of 823 that failed for `web-spread`, and none for `web-onezone`, whose node was not the one that went. With
 more nodes, or a larger `--percent`, more of them go.
 
-This experiment is for clusters with node groups. On EKS Auto Mode the install does not create it, and says so:
-Auto Mode hides its instances from the search by tag that FIS does, and in the run the experiment ended in 22
-seconds with `Target resolution returned empty set` and no node touched.
+This experiment is for clusters with node groups. On EKS Auto Mode the install does not create it, and says so.
+The instances of Auto Mode are managed by EKS, and Amazon EC2 lets nobody else terminate them. Three runs showed
+it. The experiment as it is, which finds the nodes by their tag, ended in 22 seconds with `Target resolution
+returned empty set` and no node touched: the instances carry the tag and are hidden from a search. The same
+experiment with the ARN of an instance as its target failed with `Not enough privileges to perform the required
+action`. And `aws ec2 terminate-instances` with the administrator role of the account was refused `with an
+explicit deny in a resource-based policy`.
+
+### Half of the nodes on EKS Auto Mode
+
+What an account can do on Auto Mode is delete the NodeClaim of a node, which is how Auto Mode itself takes a
+node away. To lose half of the nodes of the `general-purpose` pool at the same moment:
+
+```
+kubectl get nodeclaims -l karpenter.sh/nodepool=general-purpose
+kubectl delete nodeclaim <name> <name> --wait=false
+kubectl get nodes,nodeclaims -w
+```
+
+In the run the pool had three nodes, one in each zone, and two NodeClaims were deleted together. Two seconds
+later `web-spread` had 2 of its 6 Pods ready. Auto Mode asked for new nodes at once: 24 seconds after the delete
+there were six nodes, three new ones next to the three of before, and `web-spread` had 6 of 6 ready again. At 58
+seconds the two nodes that were deleted were gone and the cluster had four: the three of the `general-purpose`
+pool and one that Auto Mode added to its `system` pool. The probes counted 2 calls of 865 that failed, for each
+of the two applications, both between second 36 and second 37.
+
+It is not the same fault as the experiment. A terminated instance is gone without a word. A NodeClaim that is
+deleted has its node cordoned and drained first, so its Pods get their termination signal. What the two have in
+common is what the demo is about: the application loses most of its Pods at once and has to be served by the
+ones that are left.
 
 ## The same zone, with Chaos Mesh
 
@@ -171,6 +198,80 @@ from 9 to 186 seconds, and every Pod was ready 7 seconds after the pause was put
 This is the difference between the two tools. With FIS the node of the zone is gone for Kubernetes, which
 moves its Pods after five minutes. With Chaos Mesh the node is fine and the Pods are running, only not ready,
 so Kubernetes has nothing to move, and `web-onezone` is down for as long as the fault lasts.
+
+## The same outage with a regional NAT gateway
+
+A [regional NAT gateway](https://repost.aws/articles/ARTxK2GTAdQZm5zpghxfwE9A/aws-regional-vs-zonal-nat-gateways-when-to-use-each)
+is one gateway for the VPC, with an address in every zone that uses it. No zone is the one that the others go out
+through. `eksctl`, which creates the VPC of the cluster, has no option for it (0.234.0 has `HighlyAvailable`,
+`Single` and `Disable`), so this part is four commands of the AWS CLI on a cluster that exists. The run used
+AWS CLI 2.36.11.
+
+```
+VPC=$(aws eks describe-cluster --name demo --query cluster.resourcesVpcConfig.vpcId --output text)
+ZONAL=$(aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=$VPC Name=state,Values=available \
+  --query "NatGateways[0].NatGatewayId" --output text)
+REGIONAL=$(aws ec2 create-nat-gateway --vpc-id $VPC --availability-mode regional \
+  --query NatGateway.NatGatewayId --output text)
+aws ec2 describe-nat-gateways --nat-gateway-ids $REGIONAL \
+  --query "NatGateways[0].[State,NatGatewayAddresses[].[AvailabilityZone,PublicIp,Status]]"
+```
+
+Repeat the last command until the state is `available`, then point the private route tables at it:
+
+```
+for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+    Name=route.nat-gateway-id,Values=$ZONAL --query "RouteTables[].RouteTableId" --output text); do
+  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $REGIONAL
+done
+```
+
+In the run, on the EKS Auto Mode cluster with a node in each of three zones, the gateway was `available` 137
+seconds after the command, with an address in two of the zones. The third zone went out through the address of
+another zone until it had its own, 969 seconds after the command: the article above says a new zone can take
+up to an hour.
+One request from that third zone failed 20 seconds after the routes changed, and none after that. The three
+addresses are managed by the service and did not count for the quota of Elastic IP addresses: the Region had
+six with a quota of five.
+
+Install the example with the zone of the old gateway, so that the two outages are the same one:
+
+```
+eksdemo install example-zone-outage -c demo --zone <zone of the zonal gateway> --duration 4m
+eksdemo create fis-experiment zone-outage -c demo
+```
+
+The install reads the routes, so with the routes on the regional gateway it has no note about a zone that the
+others go out through. Four minutes of the same zone, on the same cluster, with each gateway:
+
+| | One NAT gateway, in the zone that goes down | Regional NAT gateway |
+|---|---|---|
+| Nodes `NotReady` a minute in | 3 of 3 | 1 of 3, the one of the zone |
+| Pods of `web-spread` ready a minute in | 0 of 6 | 4 of 6 |
+| Calls to `web-spread` that failed, from the two zones that stayed up, in each of the four minutes | 10 of 68, 13 of 30, 8 of 33, 12 of 31 | 6 of 62, 1 of 52, 0 of 60, 0 of 55 |
+| The last call that failed | 262 seconds in, when the zone was back | 63 seconds in |
+
+With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
+losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
+what the applications are built for: `web-spread` lost 7 of 622 calls, all in the first 63 seconds.
+
+To go back, before the cluster is deleted: the regional gateway is not of the stack that `eksctl` made, and a
+VPC with a gateway in it cannot be deleted.
+
+```
+for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+    Name=route.nat-gateway-id,Values=$REGIONAL --query "RouteTables[].RouteTableId" --output text); do
+  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $ZONAL
+done
+aws ec2 delete-nat-gateway --nat-gateway-id $REGIONAL
+```
+
+In the run the gateway was deleted 59 seconds after the command, its three addresses went with it, and every
+zone went out through the address of the first gateway again.
+
+A regional gateway is billed for each zone it is active in, at the hourly price of a NAT gateway, as the same
+article has it, so three zones are three times the one gateway of the demo cluster. While both exist the zonal
+one is billed too. See [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/).
 
 ## What to point out during the demo
 
@@ -212,7 +313,7 @@ than a minute. The templates and the role cost nothing while no experiment runs.
   With `--zone` set to it, the outage is of another kind. In a run of four minutes on the node group cluster,
   whose API server has a public endpoint only, all three nodes were `NotReady` 132 seconds in, and `web-spread`
   kept losing calls until the zone was back: 49 of 641, 7.6%. A VPC made for more than a demo has a NAT gateway
-  in each zone.
+  in each zone, or a regional one: see [the same outage with a regional NAT gateway](#the-same-outage-with-a-regional-nat-gateway).
 * The install is two steps. The probes come first, each one tied to its zone, and the install waits until
   they run. On EKS Auto Mode that is what brings a node to every zone. The two applications come after: the
   scheduler only spreads over the zones that have a node at that moment, so on a cluster with no node in the

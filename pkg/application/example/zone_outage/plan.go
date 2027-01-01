@@ -5,13 +5,16 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
 )
 
 // layout is what the choice of a zone needs to know of a cluster, by zone.
 type layout struct {
 	subnets map[string][]string // the ARNs of the subnets of the VPC
 	nodes   map[string]int      // the nodes of the cluster
-	nat     map[string]int      // the NAT gateways of the VPC
+	nat     map[string]int      // the zonal NAT gateways that the VPC goes out through
 	cluster map[string]bool     // the zones of the subnets that the cluster was created with
 	// EKS Auto Mode brings a node to a Pod that asks for a zone, so a zone with no node yet is as good as any.
 	autoMode bool
@@ -40,8 +43,34 @@ func (l layout) zones() []string {
 	return zones
 }
 
-// sharedNAT reports whether the zone has a NAT gateway that other zones go out through: the VPC has a NAT
-// gateway there and not in every zone. `eksdemo create cluster` makes a VPC with one NAT gateway, as eksctl does.
+// natZones returns how many NAT gateways each zone has that the VPC goes out through: the ones that are
+// available, that a route of the VPC sends traffic to, and that live in a subnet. A gateway that no route points
+// to carries nothing, so a zone that has only that one is a zone like the others. And a regional NAT gateway
+// lives in no subnet: it has an address in every zone that uses it, and no zone takes the others down with it.
+func natZones(gateways []ec2types.NatGateway, tables []ec2types.RouteTable, zoneOf map[string]string) map[string]int {
+	used := map[string]bool{}
+	for _, t := range tables {
+		for _, r := range t.Routes {
+			if r.State == ec2types.RouteStateActive {
+				used[awssdk.ToString(r.NatGatewayId)] = true
+			}
+		}
+	}
+
+	nat := map[string]int{}
+	for _, g := range gateways {
+		subnet := awssdk.ToString(g.SubnetId)
+		if g.State == ec2types.NatGatewayStateAvailable && used[awssdk.ToString(g.NatGatewayId)] && subnet != "" {
+			nat[zoneOf[subnet]]++
+		}
+	}
+
+	return nat
+}
+
+// sharedNAT reports whether the zone has a NAT gateway that other zones go out through: the VPC goes out
+// through a NAT gateway there and not through one in every zone. `eksdemo create cluster` makes a VPC with one
+// NAT gateway, as eksctl does.
 func (l layout) sharedNAT(zone string) bool {
 	return l.nat[zone] > 0 && len(l.nat) < len(l.subnets)
 }
