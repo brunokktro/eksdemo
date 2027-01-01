@@ -7,6 +7,7 @@ require (
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/aws/aws-sdk-go-v2 v1.51.5
 	github.com/aws/aws-sdk-go-v2/config v1.27.4
+	github.com/aws/aws-sdk-go-v2/credentials v1.17.4
 	github.com/aws/aws-sdk-go-v2/service/acm v1.25.1
 	github.com/aws/aws-sdk-go-v2/service/amp v1.25.1
 	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.40.2
@@ -30,6 +31,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/route53 v1.40.1
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.51.1
 	github.com/aws/aws-sdk-go-v2/service/sagemaker v1.154.0
+	github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.52.6
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.31.1
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.49.1
 	github.com/aws/aws-sdk-go-v2/service/sts v1.28.1
@@ -69,7 +71,6 @@ require (
 	github.com/asaskevich/govalidator v0.0.0-20230301143203-a9d515a09cc2 // indirect
 	github.com/aws/aws-sdk-go v1.34.9 // indirect
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.6.1 // indirect
-	github.com/aws/aws-sdk-go-v2/credentials v1.17.4 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.15.2 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.23 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.23 // indirect
