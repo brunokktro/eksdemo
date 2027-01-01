@@ -16,12 +16,13 @@ This tutorial walks through the 3rd option, the installation of the EKS optimize
 * Secure the Kubecost dashboard behind a password (HTTP basic authentication)
 
 1. [Kubecost in two commands](#kubecost-in-two-commands)
-2. [Prerequisites](#prerequisites)
-3. [Install EKS optimized Kubecost using Amazon Managed Prometheus](#install-eks-optimized-kubecost-using-amazon-managed-prometheus)
-4. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
-5. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
-6. [Clean up](#clean-up)
-7. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
+2. [The bill of the account in Kubecost](#the-bill-of-the-account-in-kubecost)
+3. [Prerequisites](#prerequisites)
+4. [Install EKS optimized Kubecost using Amazon Managed Prometheus](#install-eks-optimized-kubecost-using-amazon-managed-prometheus)
+5. [(Optional) Inspect Kubecost IAM Roles](#optional-inspect-kubecost-iam-roles)
+6. [(Optional) Inspect Kubecost Amazon Managed Prometheus Workspace](#optional-inspect-kubecost-amazon-managed-prometheus-workspace)
+7. [Clean up](#clean-up)
+8. [(Optional) Alternate Installation Options](#optional-alternate-installation-options)
 
 The outputs on this page are from a run on 2026-12-16 in us-east-2, on Kubernetes 1.37 with `eksdemo` 0.24.0.
 
@@ -77,7 +78,120 @@ Each namespace has `networkTransferBytes` and `networkReceiveBytes`, and the fie
 `window=1d` had all of them.
 
 The bill of the account, in the cloud cost part, is not configured by this install. It needs a Cost and Usage
-Report that Amazon Athena can query, and a role that can read it.
+Report that Amazon Athena can query, and a role that can read it: that is the next section.
+
+## The bill of the account in Kubecost
+
+Out of the box Kubecost prices a cluster with the public prices of AWS. It can read two things of the account to
+put what was paid in their place, and `eksdemo install kubecost-eks` and `kubecost-vendor` have flags for both:
+
+| What Kubecost reads | Which part reads it | What it adds |
+|---|---|---|
+| The Cost and Usage Report, through Amazon Athena | `cloud-cost` | The bill by account, service and resource, also for what is not Kubernetes, and the discounts of the account |
+| The Spot data feed of the account | `finopsagent` | What each Spot node cost, in the place of a public Spot price |
+
+`eksdemo` creates neither of the two. A report takes up to a day to have its first delivery and belongs to the
+payer account of an organization, and an account has one Spot data feed. The flags say where they are, and the
+install creates what is of the cluster: one IAM role for each part that reads, and only when its flags are given.
+
+The run of 2027-01-01 had the report in the payer account of an organization and the cluster in a member
+account, which is the common case and the one with more to set up. It is what this section walks through.
+
+### In the account that has the report
+
+The report has to be in Parquet, which is what it gets with "Amazon Athena" as its data integration. The template
+[examples/kubecost/cur-athena-access.yaml](https://github.com/brunokktro/eksdemo/blob/main/examples/kubecost/cur-athena-access.yaml)
+creates what Kubecost needs next to it: a Glue database with a crawler that makes one table of the files of the
+report, a bucket for the results of the Athena queries, and the role that Kubecost assumes. Only a role of the
+account of the cluster whose name matches `eksdemo.*.kubecost.*` can assume it, which is the name `eksdemo` gives
+to the role of Kubecost on any cluster. Create the stack in the Region of the bucket of the report:
+
+```
+aws cloudformation deploy --stack-name eksdemo-kubecost-cur-access \
+  --template-file examples/kubecost/cur-athena-access.yaml --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides CurBucket=<bucket of the report> \
+    CurDataPrefix=<report prefix>/<report name>/<report name> KubecostAccountId=<account of the cluster>
+aws cloudformation describe-stacks --stack-name eksdemo-kubecost-cur-access --query "Stacks[0].Outputs"
+```
+
+The outputs have three commands: the first run of the crawler, the name of the table it made, and the flags for
+`eksdemo`. In the run the stack was created in 38 seconds, and the crawler made a table with 339 columns,
+partitioned by year and month, 43 seconds after it was started. It runs once a day after that, so a new month
+gets its partition.
+
+### The Spot data feed
+
+An account that has a Spot data feed names its bucket and its prefix. One that has none creates it with
+[`aws ec2 create-spot-datafeed-subscription`](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-data-feeds.html),
+on a bucket with ACLs enabled, which the feed writes with. It is one per account, so look before you create:
+`aws ec2 describe-spot-datafeed-subscription`.
+
+### Install
+
+```
+eksdemo install kubecost-eks -c <cluster-name> \
+  --cur-athena-database kubecost_cur --cur-athena-table <table> \
+  --cur-athena-bucket s3://kubecost-athena-results-<payer account>-<region> --cur-athena-region <region> \
+  --cur-role-arn arn:aws:iam::<payer account>:role/kubecost-cur-access \
+  --spot-data-bucket <bucket of the feed> --spot-data-prefix <prefix>
+```
+
+`--dry-run` shows the two roles before anything is created. The role of the service account `kubecost` may do
+one thing, assume the role of the payer account. The role of `kubecost-eks-finopsagent` may list the bucket of
+the feed and read the files under its prefix. The flags of the report and the ones of the feed are independent:
+give one group, the other, or both.
+
+For a report in the account of the cluster there is no role to assume. Give `--cur-bucket` with the bucket of the
+report in the place of `--cur-role-arn`, and the role of the cluster gets the policy that Kubecost documents for
+that case. This page has no run of it.
+
+### What the run saw
+
+The cloud cost part started its first pass over the report as soon as it was up, in windows of one week, each
+one an Athena query of about 19 seconds, and had 92 days of the bill 3 minutes and 26 seconds later. It reads
+again every six hours. Its status is one call:
+
+```
+kubectl get --raw "/api/v1/namespaces/kubecost/services/kubecost-eks-frontend:9090/proxy/model/cloudCost/status"
+```
+
+It answered `"connectionStatus":"Connection Successful"`, with the database, the table and the role it assumed,
+and `"coverage":"[2026-10-02T00:00:00+0000, 2027-01-02T00:00:00+0000)"`. The same cluster installed with no flag
+answered an empty list, had no role on any service account, and its agent had no Spot data feed.
+
+The bill is at `/model/cloudCost`, which the page Cloud Costs of the UI shows:
+
+```
+kubectl get --raw "/api/v1/namespaces/kubecost/services/kubecost-eks-frontend:9090/proxy/model/cloudCost?window=7d&aggregate=accountID&accumulate=true"
+```
+
+In the run it had the seven accounts of the organization, since the report is the one of the payer. With
+`aggregate=service` and a filter on the account of the cluster it had 28 services, and with
+`aggregate=providerID` each instance and each NAT gateway of that account with what it cost. Each line has a
+`kubernetesPercent`: Amazon EKS of that account was at 1, and the account as a whole at 0.10. That last number is
+what a cost conversation starts from: nine tenths of what the account paid in the week was not a cluster.
+
+For the Spot data feed the run can say less. The agent took the place of the feed from its configuration and
+logged no error. The feed is delivered about once an hour, and the run did not wait for a file to see the cost of
+a node change with it.
+
+One thing the install does for you there. Chart 3.3.2 writes the place of the feed to the ConfigMap of the agent
+as `spotDataBucket`, `spotDataRegion` and `spotDataPrefix`. The agent, 1.0.34, looks for `awsSpotDataBucket`,
+`awsSpotDataRegion` and `awsSpotDataPrefix`: with the keys of the chart it logged `no such field: SpotDataBucket`
+and stayed with public prices. `eksdemo` patches the ConfigMap as the chart is rendered, so it has the names the
+agent reads. `--dry-run` shows the patch, and an install with no Spot data feed has none.
+
+### Remove the cloud integration
+
+`eksdemo uninstall kubecost-eks -c <cluster-name> --delete-dependencies` deletes the two roles with the release.
+In the account of the report, empty the bucket of the query results and delete the stack:
+
+```
+aws s3 rm s3://kubecost-athena-results-<payer account>-<region> --recursive
+aws cloudformation delete-stack --stack-name eksdemo-kubecost-cur-access
+```
+
+The report, its bucket and the Spot data feed are not touched by any of this.
 
 The rest of this page is the longer way: `kubecost-eks-amp`, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.

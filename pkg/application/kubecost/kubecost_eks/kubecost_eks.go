@@ -18,7 +18,11 @@ import (
 // Repo:    https://gallery.ecr.aws/kubecost/agent
 // Version: Latest is Chart/App 3.3.2 (as of 12/16/26)
 
+const releaseName = "kubecost-eks"
+
 func NewApp() *application.Application {
+	options, flags := kubecost.NewOptions(releaseName)
+
 	app := &application.Application{
 		Command: cmd.Command{
 			Parent:      "kubecost",
@@ -26,20 +30,26 @@ func NewApp() *application.Application {
 			Description: "EKS optimized bundle of Kubecost",
 		},
 
+		Dependencies: options.Cloud.Dependencies(),
+
 		Installer: &installer.WithCleanup{
 			Installer: &installer.HelmInstaller{
 				ChartName:     "kubecost",
-				ReleaseName:   "kubecost-eks",
+				ReleaseName:   releaseName,
 				RepositoryURL: "oci://public.ecr.aws/kubecost/kubecost",
 				ValuesTemplate: &template.TextTemplate{
 					Template: valuesTemplate,
 				},
+				PostRenderKustomize: &template.TextTemplate{
+					Template: kubecost.SpotFeedPatch,
+				},
 			},
-			After: kubecost.DeleteVolumes("kubecost-eks"),
+			After: kubecost.DeleteVolumes(releaseName),
 		},
-	}
 
-	app.Options, app.Flags = newOptions()
+		Options: options,
+		Flags:   flags,
+	}
 
 	return app
 }
@@ -48,6 +58,13 @@ func NewApp() *application.Application {
 // no Prometheus and no Grafana in the chart. The name of the cluster is global.clusterId. The database of the
 // aggregator asks for 128 GiB by default, which is 32 GiB here: a demo keeps days of data, not months.
 // The images are the ones of values-eks-cost-monitoring.yaml of the chart, from public.ecr.aws.
+//
+// With the flags of the cloud integration, three things more. The cloud cost part gets its configuration, which
+// the chart keeps in a Secret, and the service account it runs with gets the role that queries the report. The
+// chart puts the annotations of that service account on the one of the cluster controller too, unless it has
+// its own, so it gets one that names no role: the role trusts one service account, and a Pod that is told to
+// use a role it cannot assume has no credentials at all. And the agent gets the place of the Spot data feed,
+// and its service account the role that reads it.
 const valuesTemplate = `---
 global:
   clusterId: {{ .ClusterName }}
@@ -73,8 +90,15 @@ localStore:
 cloudCost:
   image:
     tag: {{ .Version }}
+{{- if .Cloud.Athena }}
+  cloudIntegrationJSON: {{ .CloudIntegrationJSON | squote }}
+{{- end }}
 serviceAccount:
   name: {{ .ServiceAccount }}
+{{- if .Cloud.Athena }}
+  annotations:
+    {{ .IrsaAnnotation }}
+{{- end }}
 forecasting:
   image:
     repository: kubecost/modeling
@@ -84,9 +108,27 @@ networkCosts:
 clusterController:
   image:
     repository: kubecost/cluster-controller
+{{- if .Cloud.Athena }}
+  serviceAccount:
+    annotations:
+      eksdemo.io/iam-role: none
+{{- end }}
 finopsagent:
   image:
     repository: kubecost/agent
+{{- if .Cloud.Spot }}
+  serviceAccount:
+    annotations:
+      {{ .IrsaAnnotationFor .Cloud.AgentServiceAccount }}
+  agent:
+    kubecost:
+      projectID: {{ .Account | quote }}
+      awsSpotDataBucket: {{ .Cloud.SpotBucket }}
+      awsSpotDataRegion: {{ .Cloud.SpotRegion }}
+      {{- if .Cloud.SpotPrefix }}
+      awsSpotDataPrefix: {{ .Cloud.SpotPrefix }}
+      {{- end }}
+{{- end }}
 mcp:
   image:
     repository: kubecost/mcp-kubecost

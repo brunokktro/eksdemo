@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/helm"
@@ -45,8 +46,10 @@ func (i *HelmInstaller) Install(options application.Options) error {
 			if err != nil {
 				return err
 			}
-			fmt.Println("Helm Installer Post Render Kustomize Dry Run:")
-			fmt.Println(kustomization)
+			if strings.TrimSpace(kustomization) != "" {
+				fmt.Println("Helm Installer Post Render Kustomize Dry Run:")
+				fmt.Println(kustomization)
+			}
 		}
 		return nil
 	}
@@ -129,11 +132,15 @@ func (i *HelmInstaller) Uninstall(options application.Options) error {
 	)
 }
 
-// PostRender
+// PostRender. A kustomization that renders to nothing leaves the chart as it is: an application whose patch
+// depends on a flag renders none without the flag.
 func (h *HelmInstaller) Run(renderedManifests *bytes.Buffer) (modifiedManifests *bytes.Buffer, err error) {
 	kustomization, err := h.PostRenderKustomize.Render(h.options)
 	if err != nil {
 		return nil, err
+	}
+	if strings.TrimSpace(kustomization) == "" {
+		return renderedManifests, nil
 	}
 
 	yaml, err := kustomize.Kustomize(renderedManifests.String(), kustomization)

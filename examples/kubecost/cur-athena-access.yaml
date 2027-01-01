@@ -1,0 +1,189 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  eksdemo, Kubecost cloud integration: lets Kubecost read a Cost and Usage Report through Amazon Athena.
+  Create it in the account that has the report, which for an organization is the payer account, in the Region
+  of the bucket of the report. It is the other half of
+  `eksdemo install kubecost eks --cur-athena-database ...`. Everything it creates goes with the stack, once
+  the bucket of the query results is empty.
+
+# What it creates:
+#   - a Glue database, and a crawler that makes one table from the Parquet files of the report, with a
+#     partition for each month. The crawler runs once a day, so a new month gets its partition. Start it by
+#     hand for the first run: the command is in the outputs.
+#   - a bucket for the results of the queries of Athena. Kubecost asks for a bucket that is not the one of the
+#     report. The results are kept for one day.
+#   - an IAM role that Kubecost assumes, with read access to the database, to Athena and to the two buckets.
+#     Only a role of the account that runs Kubecost whose ARN matches KubecostRolePattern can assume it.
+#
+# The report has to be in Parquet, which is what a report gets with the option "Amazon Athena" as its data
+# integration. Its files are under s3://<bucket>/<prefix>/<report name>/<report name>/year=.../month=.../.
+
+Parameters:
+  CurBucket:
+    Type: String
+    Description: The bucket that the Cost and Usage Report is delivered to
+  CurDataPrefix:
+    Type: String
+    Description: >-
+      The prefix of the Parquet files of the report, with no slash at either end:
+      <report prefix>/<report name>/<report name>
+  KubecostAccountId:
+    Type: String
+    AllowedPattern: "[0-9]{12}"
+    Description: The account that runs Kubecost. It can be this account
+  KubecostRolePattern:
+    Type: String
+    Default: "eksdemo.*.kubecost.*"
+    Description: >-
+      The name of the role that Kubecost runs with in that account, with * for any text. The default is the
+      role that eksdemo creates for the Kubecost of any cluster
+  DatabaseName:
+    Type: String
+    Default: kubecost_cur
+    AllowedPattern: "[a-z0-9_]+"
+  RoleName:
+    Type: String
+    Default: kubecost-cur-access
+
+Resources:
+  AthenaResults:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "kubecost-athena-results-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+        - ServerSideEncryptionByDefault:
+            SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+        - Id: results-are-kept-for-a-day
+          Status: Enabled
+          ExpirationInDays: 1
+          AbortIncompleteMultipartUpload:
+            DaysAfterInitiation: 1
+
+  Database:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Ref DatabaseName
+        Description: The Cost and Usage Report, for Kubecost
+
+  CrawlerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: glue.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSGlueServiceRole"
+      Policies:
+      - PolicyName: read-the-report
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${CurBucket}/${CurDataPrefix}/*"
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${CurBucket}"
+
+  Crawler:
+    Type: AWS::Glue::Crawler
+    Properties:
+      Name: !Sub "${DatabaseName}-crawler"
+      Role: !GetAtt CrawlerRole.Arn
+      DatabaseName: !Ref Database
+      Targets:
+        S3Targets:
+        - Path: !Sub "s3://${CurBucket}/${CurDataPrefix}/"
+          Exclusions:
+          - "**.json"
+          - "**.yml"
+          - "**.sql"
+          - "**.csv"
+          - "**.gz"
+          - "**.zip"
+      SchemaChangePolicy:
+        UpdateBehavior: UPDATE_IN_DATABASE
+        DeleteBehavior: DELETE_FROM_DATABASE
+      Schedule:
+        ScheduleExpression: cron(0 6 * * ? *)
+
+  AccessRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+        - Effect: Allow
+          Principal:
+            AWS: !Sub "arn:${AWS::Partition}:iam::${KubecostAccountId}:root"
+          Action: sts:AssumeRole
+          Condition:
+            ArnLike:
+              "aws:PrincipalArn": !Sub "arn:${AWS::Partition}:iam::${KubecostAccountId}:role/${KubecostRolePattern}"
+      Policies:
+      - PolicyName: read-the-report-through-athena
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+          - Sid: QueryTheReport
+            Effect: Allow
+            Action:
+            - glue:GetDatabase*
+            - glue:GetPartition*
+            - glue:GetTable
+            - athena:StartQueryExecution
+            - athena:GetQueryExecution
+            - athena:GetQueryResults
+            Resource:
+            - !Sub "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:catalog"
+            - !Sub "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:database/${DatabaseName}"
+            - !Sub "arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:table/${DatabaseName}/*"
+            - !Sub "arn:${AWS::Partition}:athena:${AWS::Region}:${AWS::AccountId}:workgroup/primary"
+          - Sid: WriteAndReadTheResults
+            Effect: Allow
+            Action:
+            - s3:GetObject
+            - s3:PutObject
+            - s3:ListBucket
+            - s3:GetBucketLocation
+            Resource:
+            - !GetAtt AthenaResults.Arn
+            - !Sub "${AthenaResults.Arn}/*"
+          - Sid: ReadTheReport
+            Effect: Allow
+            Action:
+            - s3:GetObject
+            - s3:ListBucket
+            - s3:GetBucketLocation
+            Resource:
+            - !Sub "arn:${AWS::Partition}:s3:::${CurBucket}"
+            - !Sub "arn:${AWS::Partition}:s3:::${CurBucket}/${CurDataPrefix}/*"
+
+Outputs:
+  FirstRun:
+    Description: Run the crawler once now. The table is there when its state is READY again: 43 seconds, for a report of five years
+    Value: !Sub "aws glue start-crawler --name ${Crawler} --region ${AWS::Region}"
+  Table:
+    Description: The table that the crawler makes. Its name is the last part of CurDataPrefix, with _ for -
+    Value: !Sub "aws glue get-tables --database-name ${DatabaseName} --region ${AWS::Region} --query TableList[].Name"
+  EksdemoFlags:
+    Description: The flags for eksdemo install kubecost eks, with the name of the table in place of TABLE
+    Value: !Sub >-
+      --cur-athena-database ${DatabaseName} --cur-athena-table TABLE
+      --cur-athena-bucket s3://${AthenaResults} --cur-athena-region ${AWS::Region}
+      --cur-account ${AWS::AccountId} --cur-role-arn ${AccessRole.Arn}

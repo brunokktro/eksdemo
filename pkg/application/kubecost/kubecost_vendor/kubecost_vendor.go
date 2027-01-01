@@ -14,7 +14,11 @@ import (
 // Version: Latest is Chart/App 3.3.2 (as of 12/16/26). The chart "cost-analyzer" ends at 2.9, which only prepares
 //          an upgrade to 3.0 and needs an object store.
 
+const releaseName = "kubecost-vendor"
+
 func NewApp() *application.Application {
+	options, flags := kubecost.NewOptions(releaseName)
+
 	app := &application.Application{
 		Command: cmd.Command{
 			Parent:      "kubecost",
@@ -22,28 +26,24 @@ func NewApp() *application.Application {
 			Description: "Vendor distribution of Kubecost",
 		},
 
-		Options: &options{ApplicationOptions: application.ApplicationOptions{
-			ExposeIngressAndLoadBalancer: true,
-			Namespace:                    "kubecost",
-			ServiceAccount:               "kubecost",
-			DefaultVersion: &application.LatestPrevious{
-				LatestChart:   "3.3.2",
-				Latest:        "3.3.2",
-				PreviousChart: "3.3.1",
-				Previous:      "3.3.1",
-			},
-		}},
+		Dependencies: options.Cloud.Dependencies(),
+
+		Options: options,
+		Flags:   flags,
 
 		Installer: &installer.WithCleanup{
 			Installer: &installer.HelmInstaller{
 				ChartName:     "kubecost",
-				ReleaseName:   "kubecost-vendor",
+				ReleaseName:   releaseName,
 				RepositoryURL: "https://kubecost.github.io/kubecost/",
 				ValuesTemplate: &template.TextTemplate{
 					Template: valuesTemplate,
 				},
+				PostRenderKustomize: &template.TextTemplate{
+					Template: kubecost.SpotFeedPatch,
+				},
 			},
-			After: kubecost.DeleteVolumes("kubecost-vendor"),
+			After: kubecost.DeleteVolumes(releaseName),
 		},
 	}
 
@@ -53,6 +53,7 @@ func NewApp() *application.Application {
 // Kubecost 3 has another architecture than Kubecost 1 and 2: an agent collects the data of the cluster, and there is
 // no Prometheus and no Grafana in the chart. The name of the cluster is global.clusterId. The database of the
 // aggregator asks for 128 GiB by default, which is 32 GiB here: a demo keeps days of data, not months.
+// The flags of the cloud integration add what they add to the EKS bundle: see the comment there.
 const valuesTemplate = `---
 global:
   clusterId: {{ .ClusterName }}
@@ -74,8 +75,33 @@ localStore:
 cloudCost:
   image:
     tag: {{ .Version }}
+{{- if .Cloud.Athena }}
+  cloudIntegrationJSON: {{ .CloudIntegrationJSON | squote }}
+{{- end }}
 serviceAccount:
   name: {{ .ServiceAccount }}
+{{- if .Cloud.Athena }}
+  annotations:
+    {{ .IrsaAnnotation }}
+clusterController:
+  serviceAccount:
+    annotations:
+      eksdemo.io/iam-role: none
+{{- end }}
+{{- if .Cloud.Spot }}
+finopsagent:
+  serviceAccount:
+    annotations:
+      {{ .IrsaAnnotationFor .Cloud.AgentServiceAccount }}
+  agent:
+    kubecost:
+      projectID: {{ .Account | quote }}
+      awsSpotDataBucket: {{ .Cloud.SpotBucket }}
+      awsSpotDataRegion: {{ .Cloud.SpotRegion }}
+      {{- if .Cloud.SpotPrefix }}
+      awsSpotDataPrefix: {{ .Cloud.SpotPrefix }}
+      {{- end }}
+{{- end }}
 {{- if .IngressHost }}
 ingress:
   enabled: true
@@ -93,12 +119,3 @@ ingress:
   {{- end }}
 {{- end }}
 `
-
-type options struct {
-	application.ApplicationOptions
-}
-
-// PreInstall stops on a cluster with no default StorageClass, where the volumes of Kubecost would stay Pending.
-func (o *options) PreInstall() error {
-	return kubecost.RequireDefaultStorageClass(&o.ApplicationOptions)
-}
