@@ -635,6 +635,28 @@
    }
   },
   {
+   "id": "cloud-map-mcs-controller",
+   "command": "eksdemo install cloud-map-mcs-controller -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "cloud-map-mcs-controller",
+   "desc": "AWS Cloud Map MCS Controller (a Service of one cluster answers in the others)",
+   "category": "Networking",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "clusterset",
+     "short": "",
+     "type": "string",
+     "desc": "cluster set that the cluster joins: clusters with the same one share the Services they export (default \"eksdemo\")",
+     "default": "eksdemo"
+    }
+   ],
+   "tutorial": "multi-cluster-service.md",
+   "validated": null
+  },
+  {
    "id": "consul",
    "command": "eksdemo install consul -c <cluster>",
    "group": "",
@@ -1591,6 +1613,28 @@
     "date": "2026-12-24",
     "checked": "A volume with three replicas, `healthy`. The instance of the Pod was terminated: a new Pod was on another node about a minute later and running after 399 seconds, and it read the 43 lines written on the node that was gone. The volume was `healthy` again, with a third replica on the node that replaced it, 1,011 seconds after the termination"
    }
+  },
+  {
+   "id": "example-multi-cluster-service",
+   "command": "eksdemo install example-multi-cluster-service -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "multi-cluster-service",
+   "desc": "A Service exported to the other clusters of a cluster set, and a client that shows which cluster answers",
+   "category": "Examples",
+   "chart": "",
+   "version": "7.1.0",
+   "options": [
+    {
+     "name": "replicas",
+     "short": "",
+     "type": "int",
+     "desc": "Pods of the exported Service in this cluster (default 2)",
+     "default": "2"
+    }
+   ],
+   "tutorial": "multi-cluster-service.md",
+   "validated": null
   },
   {
    "id": "example-nitro-sandbox",
@@ -3004,6 +3048,62 @@
    "version": "3.3.2",
    "options": [
     {
+     "name": "cur-account",
+     "short": "",
+     "type": "string",
+     "desc": "account that has the Cost and Usage Report (default is the account of the cluster)",
+     "default": "is the account of the cluster"
+    },
+    {
+     "name": "cur-athena-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket for the results of the Athena queries, which cannot be the bucket of the report",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-database",
+     "short": "",
+     "type": "string",
+     "desc": "Athena database of the Cost and Usage Report: Kubecost then shows what was paid, not public prices",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-region",
+     "short": "",
+     "type": "string",
+     "desc": "region of the Athena database (default is the region of the cluster)",
+     "default": "is the region of the cluster"
+    },
+    {
+     "name": "cur-athena-table",
+     "short": "",
+     "type": "string",
+     "desc": "Athena table of the Cost and Usage Report",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-workgroup",
+     "short": "",
+     "type": "string",
+     "desc": "Athena workgroup (default \"primary\")",
+     "default": "primary"
+    },
+    {
+     "name": "cur-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket of the Cost and Usage Report, when it is in the account of the cluster and there is no role to assume",
+     "default": ""
+    },
+    {
+     "name": "cur-role-arn",
+     "short": "",
+     "type": "string",
+     "desc": "role that Kubecost assumes to query the report, when it is in another account, as the payer account",
+     "default": ""
+    },
+    {
      "name": "ingress-class",
      "short": "",
      "type": "string",
@@ -3037,6 +3137,27 @@
      "type": "bool",
      "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
      "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "spot-data-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket of the Spot data feed of the account: Kubecost then prices Spot nodes at what they cost",
+     "default": ""
+    },
+    {
+     "name": "spot-data-prefix",
+     "short": "",
+     "type": "string",
+     "desc": "prefix of the Spot data feed in its bucket",
+     "default": ""
+    },
+    {
+     "name": "spot-data-region",
+     "short": "",
+     "type": "string",
+     "desc": "region of the bucket of the Spot data feed (default is the region of the cluster)",
+     "default": "is the region of the cluster"
     },
     {
      "name": "target-type",
@@ -3145,6 +3266,62 @@
    "version": "3.3.2",
    "options": [
     {
+     "name": "cur-account",
+     "short": "",
+     "type": "string",
+     "desc": "account that has the Cost and Usage Report (default is the account of the cluster)",
+     "default": "is the account of the cluster"
+    },
+    {
+     "name": "cur-athena-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket for the results of the Athena queries, which cannot be the bucket of the report",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-database",
+     "short": "",
+     "type": "string",
+     "desc": "Athena database of the Cost and Usage Report: Kubecost then shows what was paid, not public prices",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-region",
+     "short": "",
+     "type": "string",
+     "desc": "region of the Athena database (default is the region of the cluster)",
+     "default": "is the region of the cluster"
+    },
+    {
+     "name": "cur-athena-table",
+     "short": "",
+     "type": "string",
+     "desc": "Athena table of the Cost and Usage Report",
+     "default": ""
+    },
+    {
+     "name": "cur-athena-workgroup",
+     "short": "",
+     "type": "string",
+     "desc": "Athena workgroup (default \"primary\")",
+     "default": "primary"
+    },
+    {
+     "name": "cur-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket of the Cost and Usage Report, when it is in the account of the cluster and there is no role to assume",
+     "default": ""
+    },
+    {
+     "name": "cur-role-arn",
+     "short": "",
+     "type": "string",
+     "desc": "role that Kubecost assumes to query the report, when it is in another account, as the payer account",
+     "default": ""
+    },
+    {
      "name": "ingress-class",
      "short": "",
      "type": "string",
@@ -3178,6 +3355,27 @@
      "type": "bool",
      "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
      "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "spot-data-bucket",
+     "short": "",
+     "type": "string",
+     "desc": "bucket of the Spot data feed of the account: Kubecost then prices Spot nodes at what they cost",
+     "default": ""
+    },
+    {
+     "name": "spot-data-prefix",
+     "short": "",
+     "type": "string",
+     "desc": "prefix of the Spot data feed in its bucket",
+     "default": ""
+    },
+    {
+     "name": "spot-data-region",
+     "short": "",
+     "type": "string",
+     "desc": "region of the bucket of the Spot data feed (default is the region of the cluster)",
+     "default": "is the region of the cluster"
     },
     {
      "name": "target-type",
@@ -4023,6 +4221,10 @@
   {
    "name": "vpc-lattice",
    "desc": "VPC Lattice Resources"
+  },
+  {
+   "name": "vpc-peering",
+   "desc": "VPC Peering between two clusters, with routes and security group rules"
   },
   {
    "name": "vpc-summary",

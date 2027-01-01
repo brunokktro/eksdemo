@@ -3,6 +3,64 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.31.0
+
+Released on 2027-01-01. A Service answers across two clusters, Kubecost reads the bill of the account, and the
+zone outage has an answer for the zone of the NAT gateway. The multi-cluster demo is three commands: a VPC peering
+between two clusters, the AWS Cloud Map MCS Controller, and an example whose client shows which cluster answered.
+The site has 48 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- A Service across two clusters: `eksdemo install cloud-map-mcs-controller` installs the AWS Cloud Map MCS
+  Controller v0.4.0, the implementation of the Multi-Cluster Services API of Kubernetes on AWS Cloud Map, with an
+  IAM role for the nine calls it makes, and `eksdemo install example-multi-cluster-service` exports a Service and
+  runs a client that prints which cluster answered. In the runs a client in each of two clusters had answers of
+  both, and when one cluster lost every Pod of the Service, 2 calls failed and the other cluster answered from
+  then on ([tutorial](docs/multi-cluster-service.md)).
+- `eksdemo create vpc-peering <other cluster> -c <cluster>` peers the VPCs of two clusters, with a route in every
+  route table of both and the security group rules for the Pods of one to reach the Pods of the other.
+  `eksdemo get vpc-peering` lists the peerings of a cluster and `eksdemo delete vpc-peering` removes one. Two
+  clusters with the same address range are refused, with the flag that gives the second one another.
+- The CoreDNS of the cluster resolves `clusterset.local` with the `coredns` add-on as EKS manages it: a second
+  CoreDNS with the multicluster plugin answers for that zone, and the add-on gets one server block, through its
+  configuration values, that forwards to it. The uninstall takes the block out and leaves the add-on as it was.
+- `eksdemo install kubecost eks` and `kubecost vendor` read the bill of the account: `--cur-athena-database`,
+  `--cur-athena-table` and `--cur-athena-bucket` say where the Cost and Usage Report is, `--cur-role-arn` which
+  role of the account that has it to assume, and `--spot-data-bucket` where the Spot data feed is. The install
+  creates one IAM role for each part of Kubecost that reads, only when its flags are given. In the run the cloud
+  cost part had 92 days of the bill of an organization 3 minutes and 26 seconds after it started
+  ([tutorial](docs/install-kubecost.md#the-bill-of-the-account-in-kubecost)).
+- [examples/kubecost/cur-athena-access.yaml](examples/kubecost/cur-athena-access.yaml), a CloudFormation template
+  for the account that has the report: the Glue database and crawler, the bucket for the query results, and the
+  role that Kubecost assumes.
+- The tutorial of the zone outage has the same outage with a regional NAT gateway, measured next to the one
+  gateway that `eksctl` creates: with the zone of that gateway down, all three nodes were `NotReady` and the
+  zones that stayed up lost calls for four minutes. With a regional gateway one node was, and the last call
+  failed 63 seconds in ([tutorial](docs/zone-outage.md#the-same-outage-with-a-regional-nat-gateway)).
+- The tutorial of the zone outage has what EKS Auto Mode gets in the place of `half-the-nodes`: half of the
+  NodeClaims deleted at once, with what the probes counted.
+
+### Changed
+
+- `eksdemo install example-zone-outage` chooses the zone from the routes of the VPC and not from the NAT gateways
+  that exist: the zone to leave out is the one of a gateway that other zones go out through. A VPC whose routes go
+  to a regional NAT gateway has no such zone, and the install has no note about one.
+- The message of `example-zone-outage` on EKS Auto Mode says why `half-the-nodes` is not created, which three runs
+  settled: Amazon EC2 lets no one but EKS terminate the instances of Auto Mode, AWS Fault Injection Service and
+  the administrator of the account included.
+- `eksdemo delete cluster` deletes a VPC peering that another cluster has with the cluster, not only the ones
+  created from it.
+- A Helm installer with a post-render kustomization that renders to nothing installs the chart as it is.
+- The AWS SDK for Go has the client of AWS Cloud Map.
+
+### Fixed
+
+- Kubecost 3.3.2 with a Spot data feed stayed with public Spot prices: the chart writes the place of the feed to
+  the ConfigMap of the agent as `spotDataBucket`, and the agent reads `awsSpotDataBucket`, so it logged
+  `no such field: SpotDataBucket`. The install patches the ConfigMap as the chart is rendered. Found by the first
+  run with the flags.
+
 ## v0.30.0
 
 Released on 2026-12-31. Three demos go further. Chaos is an outage now: AWS Fault Injection Service takes a zone of

@@ -189,6 +189,85 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2027-01-01, v0.31.0: a Service across two clusters, the bill in Kubecost, a regional NAT gateway
+
+Three clusters in us-east-2 on Kubernetes 1.37, created with `eksdemo` 0.30.0: two with a managed node group
+(three `m5.xlarge` each), the second one with `--vpc-cidr 10.80.0.0/16`, and one with EKS Auto Mode. The installs
+and uninstalls were done with binaries built from the source of v0.31.0 as it was written, the last ones with the
+code that was released.
+
+**A Service across two clusters.** `eksdemo create vpc-peering`, `install cloud-map-mcs-controller` and
+`install example-multi-cluster-service`, on the two clusters with node groups.
+
+| What | Result |
+|---|---|
+| `create vpc-peering` | One CloudFormation stack, created in 23 seconds, the peering `active`. `get vpc-peering` showed it from both clusters |
+| What it refuses | Two clusters with the same address range, with the flag that gives the second one another. A cluster peered with itself. A peering with a cluster that it is not peered with, on `get` |
+| `install cloud-map-mcs-controller` | 131, 110 and 125 seconds in three runs. The controller and the two Pods of the CoreDNS for the cluster set running, with no restart. The Corefile of the `coredns` add-on had the block for `clusterset.local`, through the configuration values of the add-on, which was active again 12 seconds after the update |
+| The role of the controller | Nine calls of AWS Cloud Map. The controller registered, discovered and deregistered with it, and its log had no call that was denied |
+| `install example-multi-cluster-service`, one cluster | The client was answered by its own cluster, through `hello.mcs-demo.svc.clusterset.local`, 41 seconds after it started. AWS Cloud Map had the namespace `mcs-demo`, the service `hello` and the two Pods as instances |
+| The same on the second cluster | The second cluster was in the answers of the first 19 seconds after the install. In one minute a client had from 19 to 26 answers of one cluster and from 34 to 41 of the other, in four measurements. Each cluster called the Pods of the other by their addresses, over the peering. The client of the first cluster had 10 calls that failed in the 20 seconds after the second one exported, and none after |
+| Without `loadbalance` in the CoreDNS of the cluster set | Every client had answers of one cluster only, 120 of 120: the name has an address for each cluster, always in the same order, and a client takes the first. The install has the plugin |
+| One cluster with no Pod of the Service | 2 calls failed in each client in the first 11 seconds, when AWS Cloud Map had only the endpoints of the other cluster. From second 28 every answer was of the other cluster. With the Pods back, the cluster answered again 11 seconds later in the other client and 27 in its own |
+| Two clusters that export in the same seconds | With the two installs of the example 20 seconds apart, the controller of the second cluster got `DuplicateRequest` on `CreateHttpNamespace` and registered its endpoints 2 minutes and 13 seconds later. Its client was answered by the first cluster meanwhile |
+| `uninstall cloud-map-mcs-controller` with the example installed | Refused, with the `ServiceExport` that the cluster still has |
+| `uninstall example-multi-cluster-service`, first cluster | The endpoints of the cluster were out of AWS Cloud Map, and the service stayed, with the ones of the other cluster, which the uninstall said |
+| The same, last cluster | The service and the namespace of AWS Cloud Map deleted by the uninstall |
+| `uninstall cloud-map-mcs-controller --delete-dependencies` | The block out of the Corefile and the add-on with the configuration it had. Nothing left: no object in the namespace, no definition of the API, no cluster role, no release, no IAM role. A new Pod resolved a name of the cluster |
+| On EKS Auto Mode | Refused before anything is created: CoreDNS has no Corefile to change there |
+| The example with no controller, a name of a cluster set that is not a name | Both refused |
+| The clean up of the tutorial, the two uninstalls with no wait between them | The example in 10 seconds and the controller in 19 and 20, on both clusters, and nothing left in either or in AWS Cloud Map |
+| `delete vpc-peering`, and `create vpc-peering` again | The stack and the peering gone, `get vpc-peering` with nothing to show, and the peering created again in 22 seconds |
+| Through the MCP server | `run_demo multi-cluster-service`: two commands in 120 and 130 seconds, the Pods ready 137 and 136 seconds after the call, and `cleanup_demo` of two commands in 41 seconds with nothing left |
+| The first build, through the MCP server | `cleanup_demo` failed: it runs the two uninstalls back to back, the `ServiceExport` took 11 seconds to go, and the uninstall of the controller found it and refused. And the namespace that the controller had asked AWS Cloud Map for, less than a minute before, was created after the uninstall had looked, so it was left, empty. The uninstall of the example now waits for the `ServiceExport` to be gone, and for a namespace that is on its way |
+
+**The bill in Kubecost.** The Cost and Usage Report of an organization, in its payer account, read from a
+cluster of a member account, and the Spot data feed of that account.
+
+| What | Result |
+|---|---|
+| The stack of `examples/kubecost/cur-athena-access.yaml`, in the payer account | Created in 38 seconds. The crawler made one table of the Parquet files of the report in 43 seconds: 339 columns, partitioned by year and month |
+| `install kubecost eks` with the flags of the report and of the feed | Two roles: the service account `kubecost` may assume the role of the payer account, the one of the agent may read the bucket of the feed. The cluster controller, which the chart gives the annotations of the first one, has no role |
+| The report in Kubecost | `/model/cloudCost/status`: `Connection Successful`, with the role it assumed. The first pass took 3 minutes and 26 seconds, one Athena query of about 19 seconds for each week, and covered 92 days. `/model/cloudCost` had the seven accounts of the organization, 28 services of the account of the cluster, and each instance and NAT gateway of it. Amazon EKS of that account had a Kubernetes share of 1, the account 0.10 |
+| The Spot data feed, with the chart as it is | The agent logged `no such field: SpotDataBucket` and kept public prices: chart 3.3.2 writes `spotDataBucket` and agent 1.0.34 reads `awsSpotDataBucket` |
+| The same with the patch of the install | The ConfigMap of the agent had `awsSpotDataBucket`, `awsSpotDataRegion` and `awsSpotDataPrefix`, the agent logged its configuration as updated, and no key was refused |
+| A Spot node priced from the feed | Not seen. A Spot node of Karpenter was in the cluster, and the feed had delivered no file yet when the run ended: it delivers about once an hour |
+| The same cluster with no flag, as a control | No role on any service account, no key of the feed in the ConfigMap of the agent, `/model/cloudCost/status` an empty list, and no patch in the dry run |
+| Flags that do not go together | Refused: a table with no database, and a report of another account with no role to assume |
+| `uninstall kubecost eks --delete-dependencies` | Both roles deleted, nothing left in the namespace |
+| A report in the account of the cluster, with `--cur-bucket` | Not run. The policy of that case is covered by the unit tests only |
+
+**The zone outage with a regional NAT gateway.** On the EKS Auto Mode cluster, with a node in each of three
+zones: the zone of the one NAT gateway that `eksctl` created, off the network for four minutes, with the routes
+on that gateway and then on a regional one.
+
+| What | One NAT gateway, in the zone that goes down | Regional NAT gateway |
+|---|---|---|
+| Nodes `NotReady` a minute in | 3 of 3 | 1 of 3 |
+| Pods of `web-spread` ready a minute in | 0 of 6 | 4 of 6 |
+| Calls to `web-spread` that failed from the zones that stayed up, in each of the four minutes | 10 of 68, 13 of 30, 8 of 33, 12 of 31 | 6 of 62, 1 of 52, 0 of 60, 0 of 55 |
+| The last call that failed | 262 seconds in | 63 seconds in |
+
+The regional gateway was `available` 137 seconds after `aws ec2 create-nat-gateway --availability-mode regional`,
+in two zones, and in the third 969 seconds after it. One request from the third zone failed 20 seconds after the
+routes changed. Its three addresses did not count for the quota of Elastic IP addresses. With the routes back on
+the first gateway it was deleted in 59 seconds, and the VPC was as `eksctl` made it. The install of the example
+reads the routes: with them on the regional gateway it had no note about the zone of a NAT gateway, and the
+released v0.30.0 still had it. The minute before the outage with one gateway had failed calls of probes that
+had just started, which the numbers above leave out.
+
+**Half of the nodes on EKS Auto Mode.** Three ways to terminate an instance of Auto Mode, all refused. The
+experiment of v0.30.0, which finds the nodes by tag: `Target resolution returned empty set`. The same with the ARN
+of an instance as its target: `Not enough privileges to perform the required action`. `aws ec2 terminate-instances`
+with the administrator role: `explicit deny in a resource-based policy`. Then two of the three NodeClaims of the
+`general-purpose` pool deleted at the same moment: `web-spread` had 2 of 6 Pods ready at 2 seconds and 6 of 6 at
+24, with six nodes in the cluster, and four nodes at 58 seconds. 2 of 865 calls failed for each application,
+between second 36 and second 37.
+
+**The install test without Docker.** `brew install` of the released v0.30.0 and the upgrade from the upstream
+formula, in a clean Homebrew image, as four AWS CodeBuild builds on x86_64 and on Arm: 4 of 4 passed in 74
+seconds.
+
 ## Validated on 2026-12-31, v0.30.0: a zone that goes down, traces in four languages, the network costs of Kubecost
 
 Two clusters in us-east-2 on Kubernetes 1.37: one with a managed node group (three `m5.xlarge`, one in each zone,
