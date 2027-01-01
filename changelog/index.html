@@ -4436,6 +4436,10 @@ The site has 48 demos in ten categories. See <a href="../VALIDATED-DEMOS/">docs/
   the ConfigMap of the agent as <code>spotDataBucket</code>, and the agent reads <code>awsSpotDataBucket</code>, so it logged
   <code>no such field: SpotDataBucket</code>. The install patches the ConfigMap as the chart is rendered. Found by the first
   run with the flags.</li>
+<li>After the release: <code>examples/kubecost/cur-athena-access.yaml</code> as it is in the tag v0.31.0 is not valid YAML,
+  and CloudFormation refuses it. A description got a colon and a space after the stack of the run had been
+  created, and the file was not deployed again before it was published. Fixed on <code>main</code> the same day, where the
+  tutorial links to, deployed again from that file, and a test now reads the template.</li>
 </ul>
 <h2 id="v0300">v0.30.0<a class="headerlink" href="#v0300" title="Permanent link">&para;</a></h2>
 <p>Released on 2026-12-31. Three demos go further. Chaos is an outage now: AWS Fault Injection Service takes a zone of

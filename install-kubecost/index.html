@@ -3372,7 +3372,12 @@ In the account of the report, empty the bucket of the query results and delete t
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>aws s3 rm s3://kubecost-athena-results-&lt;payer account&gt;-&lt;region&gt; --recursive
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>aws cloudformation delete-stack --stack-name eksdemo-kubecost-cur-access
 </code></pre></div>
-<p>The report, its bucket and the Spot data feed are not touched by any of this.</p>
+<p>Two things are not of the stack. AWS Glue writes the log of the crawler to the log group <code>/aws-glue/crawlers</code>,
+which it creates when there is none: in the run it was new, with one stream, and was deleted by hand. And a
+Spot data feed that you created for the demo shows in every Region once it is created in one, and
+<code>aws ec2 delete-spot-datafeed-subscription</code> removes it from the Region of the call only: in the run it took a
+delete in each Region.</p>
+<p>The report, its bucket and a Spot data feed that was there before are not touched by any of this.</p>
 <p>The rest of this page is the longer way: <code>kubecost-eks-amp</code>, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
