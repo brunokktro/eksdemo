@@ -27,7 +27,7 @@ OUT = f"{ROOT}/docs/assets/data/catalog.json"
 # Top-level `eksdemo install` command -> category shown as a filter on the catalog page.
 CATEGORIES = {
     "Autoscaling": ["autoscaling", "karpenter", "goldilocks", "knative-serving"],
-    "Networking": ["aws-lb-controller", "ingress", "external-dns", "vpc-lattice-controller", "cilium"],
+    "Networking": ["aws-lb-controller", "ingress", "external-dns", "vpc-lattice-controller", "cilium", "cloud-map-mcs-controller"],
     "Service mesh": ["istio", "linkerd", "consul"],
     "Observability": ["adot-operator", "aws-fluent-bit", "container-insights", "kube-prometheus", "kube-state-metrics",
                       "prometheus-node-exporter", "metrics-server", "kubecost", "opencost"],
@@ -83,6 +83,8 @@ TUTORIALS = {
     "chaos-mesh": "chaos-mesh.md",
     "example-chaos": "chaos-mesh.md",
     "example-zone-outage": "zone-outage.md",
+    "cloud-map-mcs-controller": "multi-cluster-service.md",
+    "example-multi-cluster-service": "multi-cluster-service.md",
     "knative-serving": "knative.md",
     "example-knative": "knative.md",
     "kubescape": "kubescape.md",

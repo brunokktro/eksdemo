@@ -21,6 +21,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/example/kubevirt_windows"
 	"github.com/brunokktro/eksdemo/pkg/application/example/llm"
 	example_longhorn "github.com/brunokktro/eksdemo/pkg/application/example/longhorn"
+	"github.com/brunokktro/eksdemo/pkg/application/example/multi_cluster_service"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nitro_sandbox"
 	"github.com/brunokktro/eksdemo/pkg/application/example/nopcommerce"
 	"github.com/brunokktro/eksdemo/pkg/application/example/opentofu"
@@ -94,6 +95,7 @@ func init() {
 		ghost.New,
 		inflate.NewApp,
 		llm.NewApp,
+		multi_cluster_service.NewApp,
 		nitro_sandbox.NewApp,
 		nopcommerce.NewApp,
 		opentofu.NewApp,

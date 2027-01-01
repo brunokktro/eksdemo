@@ -11,6 +11,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
 	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
+	"github.com/brunokktro/eksdemo/pkg/application/cloud_map_mcs"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
 	"github.com/brunokktro/eksdemo/pkg/application/falco"
@@ -63,6 +64,7 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(awslbc.NewApp().NewInstallCmd())
 	cmd.AddCommand(certmanager.NewApp().NewInstallCmd())
 	cmd.AddCommand(cilium.NewApp().NewInstallCmd())
+	cmd.AddCommand(cloud_map_mcs.NewApp().NewInstallCmd())
 	cmd.AddCommand(consul.NewApp().NewInstallCmd())
 	cmd.AddCommand(NewInstallContainerInsightsCmd())
 	cmd.AddCommand(NewInstallAliasCmds(containerInsightsApps, "container-insights-")...)

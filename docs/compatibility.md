@@ -54,6 +54,7 @@ The cells are words, so that the table reads the same in any color:
 | [Write your own operator](operators.md) | Platform engineering | Yes, run | Yes, run |  |
 | [A service mesh with no sidecar](istio-ambient.md) | Networking and service mesh | Yes, run | Yes, run |  |
 | [Network policy and flows with Cilium and Hubble](cilium.md) | Networking and service mesh | Yes, run | No | Cilium installs on EKS Auto Mode, and the rules by identity and by HTTP request held there. The rule by DNS name did not, since Auto Mode answers DNS from the node and not from Pods that a policy can name, so the example stops there. |
+| [A Service across two clusters](multi-cluster-service.md) | Networking and service mesh | Yes, run | No | The install adds a zone to the Corefile of the coredns add-on. On EKS Auto Mode CoreDNS is part of the nodes and has no Corefile to change, so the install stops there. The image of the controller is built for amd64 nodes. |
 | [Observability with Prometheus and Grafana](install-kube-prometheus.md) | Observability and cost | Yes, run | Yes, run |  |
 | [Cost by namespace with OpenCost](opencost.md) | Observability and cost | Yes, run | Yes, run |  |
 | [Cost with Kubecost](install-kubecost.md) | Observability and cost | Yes, run | Yes, run |  |

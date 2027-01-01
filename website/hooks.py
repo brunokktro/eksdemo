@@ -121,6 +121,8 @@ DEMO_LOGOS = {
     "A canary that rolls itself back": ["argo", "prometheus"],
     "A service mesh with no sidecar": ["istio"],
     "Network policy and flows with Cilium and Hubble": ["cilium"],
+    # docs/assets/logos has no icon of AWS Cloud Map yet. The one of EKS says where the demo runs.
+    "A Service across two clusters": ["eks"],
     "Policy guardrails with OPA Gatekeeper": ["opa"],
     "Runtime security with Falco": ["falco"],
     "Distributed training on GPU nodes": ["kubeflow"],

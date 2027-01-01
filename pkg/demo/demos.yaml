@@ -471,6 +471,25 @@
   - open http://localhost:12000/?namespace=cilium-demo
   tutorial: cilium/
 
+- id: multi-cluster-service
+  name: A Service across two clusters
+  category: Networking and service mesh
+  shows: A Service of one cluster answers in another one. Two clusters with peered VPCs export the same Service through AWS Cloud Map, and a client in each asks one name and gets answers from both. When one cluster loses every Pod of the Service, 2 calls fail and the other cluster answers all of them from then on
+  cluster: node-groups
+  checked: [node-groups]
+  cluster_note: The install adds a zone to the Corefile of the coredns add-on. On EKS Auto Mode CoreDNS is part of the nodes and has no Corefile to change, so the install stops there. The image of the controller is built for amd64 nodes.
+  steps:
+  - install: cloud-map-mcs-controller
+  - install: example-multi-cluster-service
+  then:
+  - kubectl -n mcs-demo logs deploy/client --tail=5
+  - eksdemo create cluster demo2 --vpc-cidr 10.80.0.0/16
+  - eksdemo create vpc-peering demo2 -c demo
+  - eksdemo install cloud-map-mcs-controller -c demo2
+  - eksdemo install example-multi-cluster-service -c demo2
+  - kubectl -n mcs-demo logs deploy/client -f
+  tutorial: multi-cluster-service/
+
 # Observability and cost
 - id: prometheus-grafana
   name: Observability with Prometheus and Grafana

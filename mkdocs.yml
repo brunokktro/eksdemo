@@ -148,6 +148,7 @@ nav:
           - Write your own operator with the Operator SDK: operators.md
           - Chaos engineering with Chaos Mesh: chaos-mesh.md
           - A zone goes down with AWS Fault Injection Service: zone-outage.md
+          - A Service across two clusters with AWS Cloud Map: multi-cluster-service.md
           - Functions that scale to zero with Knative: knative.md
           - Security posture with Kubescape: kubescape.md
           - A volume that survives its node with Longhorn: longhorn.md

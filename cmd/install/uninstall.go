@@ -11,6 +11,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
 	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
+	"github.com/brunokktro/eksdemo/pkg/application/cloud_map_mcs"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
 	"github.com/brunokktro/eksdemo/pkg/application/falco"
@@ -63,6 +64,7 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(awslbc.NewApp().NewUninstallCmd())
 	cmd.AddCommand(certmanager.NewApp().NewUninstallCmd())
 	cmd.AddCommand(cilium.NewApp().NewUninstallCmd())
+	cmd.AddCommand(cloud_map_mcs.NewApp().NewUninstallCmd())
 	cmd.AddCommand(consul.NewApp().NewUninstallCmd())
 	cmd.AddCommand(NewUninstallContainerInsightsCmd())
 	cmd.AddCommand(NewUninstallAliasCmds(containerInsightsApps, "container-insights-")...)

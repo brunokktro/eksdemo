@@ -92,8 +92,9 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Tracing, chaos, posture, serverless and storage demos | `adot-operator` in the catalog, with no demo. The others are not in the catalog | `example-otel` (traces of two services with no change to their code, [tutorial](docs/opentelemetry.md)), `chaos-mesh` and `example-chaos` (a Pod killed on a schedule while a probe counts what the users see, [tutorial](docs/chaos-mesh.md)), `kubescape` (a workload scanned before and after it is hardened, [tutorial](docs/kubescape.md)), `knative-serving` and `example-knative` (a service that scales to zero, [tutorial](docs/knative.md)), `longhorn` and `example-longhorn` (a volume that survives the node of its Pod, [tutorial](docs/longhorn.md)) |
 | Promotion, virtual machines, training and operators | not in the catalog | `kargo` and `example-kargo` (a version promoted from dev to staging to production, [tutorial](docs/kargo.md)), `kubevirt`, `example-kubevirt` and `create nodegroup --nested-virtualization` (a virtual machine next to the Pods, [tutorial](docs/kubevirt.md)), `kubeflow-trainer` and `example-trainjob` (a model trained on two GPU nodes that come and go with the job, [tutorial](docs/kubeflow-trainer.md)), and [`examples/operators`](examples/operators), two operators to build with the Operator SDK ([tutorial](docs/operators.md)) |
 | Network policy, Windows virtual machines, and where each demo runs | `cilium` in the catalog, with no demo | `cilium --hubble` and `example-cilium` (policies by identity, by HTTP request and by DNS name, and the flows in Hubble, [tutorial](docs/cilium.md)), `kubevirt-cdi` and `example-kubevirt-windows` (Windows Server 2025 or 2022 as a virtual machine, [tutorial](docs/kubevirt.md#a-windows-virtual-machine)), `example-operators` (the two operators from a public image), and [one table](docs/compatibility.md) of which demo runs on EKS with node groups and on EKS Auto Mode |
+| A Service across clusters | not in the catalog | `create vpc-peering` (the VPCs of two clusters, with routes and security group rules), `cloud-map-mcs-controller` and `example-multi-cluster-service` (a Service of one cluster answers in the other through AWS Cloud Map, [tutorial](docs/multi-cluster-service.md)) |
 | AI on the cluster | `k8sgpt-operator` | `kagent` (agents that operate the cluster with a model of Amazon Bedrock, [tutorial](docs/kagent.md)), `example-llm` (DeepSeek, GLM or Kimi served by vLLM on a GPU node that scales from zero, [tutorial](docs/llm-inference.md)), and the MCP server describes the architecture of an install so that an agent can draw it ([tutorial](docs/mcp.md#draw-the-architecture-of-an-application)) |
-| Cost | Kubecost 1.103.3 | `opencost` (the CNCF project, with no Prometheus by default, [tutorial](docs/opencost.md)) next to Kubecost 3.3.2 |
+| Cost | Kubecost 1.103.3 | `opencost` (the CNCF project, with no Prometheus by default, [tutorial](docs/opencost.md)) next to Kubecost 3.3.2, which can read the Cost and Usage Report and the Spot data feed of the account ([tutorial](docs/install-kubecost.md#the-bill-of-the-account-in-kubecost)) |
 | Bitnami images | `docker.io/bitnami` images, which Bitnami removed in 2025 | `example-wordpress` and `example-ghost` on Docker Official Images, `ingress-contour` on the chart of the Contour project. `keycloak-amg` stays on the frozen `bitnamilegacy` images |
 | API endpoint of the cluster | open to the internet | `create cluster --public-access-cidrs` limits it to the addresses you list, and turns on the private endpoint for the nodes |
 | Leftovers after `uninstall` | the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket, the objects of the hook Jobs of Argo CD and ADOT, the volumes of Kubecost 3, the ACL token and the volumes of Consul | removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups), and the rest by a step that runs after the Helm uninstall |
@@ -185,6 +186,7 @@ Some demos need nodes that you run, and a few need the ones that AWS runs. [One 
 |---|---|---|---|
 | A service mesh with no sidecar | A namespace joins Istio ambient mode with its Pods running: no sidecar, no restart, mutual TLS between them, and a policy that lets only the frontend call the backend | `eksdemo install istio ambient -c demo`, `eksdemo install example-ambient -c demo`, then one label on the namespace ([tutorial](docs/istio-ambient.md)) | Yes |
 | Network policy and flows with Cilium and Hubble | Cilium next to the Amazon VPC CNI: a policy says who may call a service by its labels, which HTTP requests it may make and which DNS name it may reach, and Hubble shows every flow that was let through or dropped, with the reason | `eksdemo install cilium -c demo --hubble`, `eksdemo install example-cilium -c demo`, then `kubectl -n kube-system port-forward service/hubble-ui 12000:80` ([tutorial](docs/cilium.md)) | Yes (node groups) |
+| A Service across two clusters | A Service of one cluster answers in another one. Two clusters with peered VPCs export the same Service through AWS Cloud Map, and a client in each asks one name and gets answers from both. When one cluster loses every Pod of the Service, 2 calls fail and the other cluster answers all of them from then on | `eksdemo install cloud-map-mcs-controller -c demo`, `eksdemo install example-multi-cluster-service -c demo`, then a second cluster, `eksdemo create vpc-peering demo2 -c demo` and the same two installs on it ([tutorial](docs/multi-cluster-service.md)) | Yes (node groups) |
 
 ### Observability and cost
 
@@ -449,6 +451,7 @@ The application catalog includes:
 * `cert-manager` - Cloud Native Certificate Management
 * `chaos-mesh` - Chaos engineering for Kubernetes: break things on purpose, as objects
 * `cilium` - eBPF-based Networking, Observability, Security
+* `cloud-map-mcs-controller` - AWS Cloud Map MCS Controller (a Service of one cluster answers in the others)
 * `consul` - HashiCorp Consul Service-Mesh
 * `container-insights` - CloudWatch Container Insights
     * `adot-collector` - Container Insights ADOT Collector Metrics
@@ -480,6 +483,7 @@ The application catalog includes:
     * `kube-ops-view` - Kubernetes Operational View
     * `llm` - An open LLM from Hugging Face (DeepSeek, GLM, Kimi) served by vLLM on a GPU node that scales from zero
     * `longhorn` - A Pod that writes a line a second to a Longhorn volume, to lose its node and keep its data
+    * `multi-cluster-service` - A Service exported to the other clusters of a cluster set, and a client that shows which cluster answers
     * `nitro-sandbox` - Three Pods side by side: regular, in a Nitro Sandbox, and in a Nitro Sandbox without network
     * `nopcommerce` - nopCommerce online store (.NET) with a PostgreSQL database and sample products
     * `operators` - Two small operators: one breaks an application for you to fix, the other lends a namespace for a few hours
@@ -637,6 +641,7 @@ Almost all of the command have shorthand alaises to make it easier to type. For 
     * `service` -  VPC Lattice Service
     * `service-network` -  VPC Lattice Service Network
     * `target-group` -  VPC Lattice Target Group
+* `vpc-peering` - VPC Peering between two clusters, with routes and security group rules
 * `vpc-summary` - VPC Summary
 
 ## Tutorials
@@ -688,6 +693,7 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [Functions that scale to zero with Knative](/docs/knative.md)
 * [Chaos engineering with Chaos Mesh](/docs/chaos-mesh.md)
 * [A zone goes down with AWS Fault Injection Service](/docs/zone-outage.md)
+* [A Service across two clusters with AWS Cloud Map](/docs/multi-cluster-service.md)
 * [EKS Pod Identity: an IAM role for one Pod](/docs/pod-identity.md)
 * [Cost by namespace with OpenCost](/docs/opencost.md)
 * [AI agents that operate the cluster, with kagent and Amazon Bedrock](/docs/kagent.md)
