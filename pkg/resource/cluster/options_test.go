@@ -206,3 +206,28 @@ func TestValidateHybrid(t *testing.T) {
 		}
 	}
 }
+
+// The stacks that go with a cluster are the ones eksdemo named after it, and a VPC peering that another
+// cluster has with it. The stacks of eksctl are for eksctl to delete, and a cluster whose name starts with the
+// name of this one is another cluster.
+func TestStacksOfCluster(t *testing.T) {
+	names := []string{
+		"eksdemo-blue-zone-outage-experiments",
+		"eksdemo-blue-vpc-peering-green",
+		"eksdemo-green-vpc-peering-blue",
+		"eksdemo-green-vpc-peering-red",
+		"eksdemo-blue2-vpc-peering-green",
+		"eksdemo-green-vpc-peering-blue2",
+		"eksctl-blue-cluster",
+		"eksctl-blue-nodegroup-main",
+		"other-vpc-peering-blue",
+		"eksdemo-kubecost-cur-access",
+	}
+	got := strings.Join(stacksOfCluster(names, "blue"), " ")
+	if want := "eksdemo-blue-zone-outage-experiments eksdemo-blue-vpc-peering-green eksdemo-green-vpc-peering-blue"; got != want {
+		t.Errorf("stacks of blue:\n got  %s\n want %s", got, want)
+	}
+	if got := stacksOfCluster(names, "yellow"); len(got) != 0 {
+		t.Errorf("stacks of a cluster that has none: %v", got)
+	}
+}

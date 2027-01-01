@@ -21,6 +21,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/security_group"
 	"github.com/brunokktro/eksdemo/pkg/resource/target_group"
 	"github.com/brunokktro/eksdemo/pkg/resource/volume"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_peering"
 	"github.com/brunokktro/eksdemo/pkg/resource/vscode"
 	"github.com/spf13/cobra"
 )
@@ -46,6 +47,7 @@ func NewDeleteCmd() *cobra.Command {
 	cmd.AddCommand(instance.NewResource().NewDeleteCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewDeleteCmd())
 	cmd.AddCommand(fis_experiment.NewResource().NewDeleteCmd())
+	cmd.AddCommand(vpc_peering.NewResource().NewDeleteCmd())
 	cmd.AddCommand(irsa.NewResource().NewDeleteCmd())
 	cmd.AddCommand(load_balancer.NewResource().NewDeleteCmd())
 	cmd.AddCommand(log_group.NewResource().NewDeleteCmd())

@@ -17,6 +17,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/organization"
 	"github.com/brunokktro/eksdemo/pkg/resource/ssm/session"
 	"github.com/brunokktro/eksdemo/pkg/resource/target_group"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_peering"
 	"github.com/brunokktro/eksdemo/pkg/resource/vscode"
 	"github.com/spf13/cobra"
 )
@@ -47,6 +48,7 @@ func NewCreateCmd() *cobra.Command {
 	cmd.AddCommand(dns_record.NewResource().NewCreateCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewCreateCmd())
 	cmd.AddCommand(fis_experiment.NewResource().NewCreateCmd())
+	cmd.AddCommand(vpc_peering.NewResource().NewCreateCmd())
 	cmd.AddCommand(instance.NewResource().NewCreateCmd())
 	cmd.AddCommand(NewK8sGPTCmd())
 	cmd.AddCommand(NewCreateAliasCmds(k8sgpt, "k8sgpt-")...)

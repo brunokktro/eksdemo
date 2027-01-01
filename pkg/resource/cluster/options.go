@@ -390,23 +390,43 @@ func (o *ClusterOptions) PreDelete() error {
 	}
 
 	cloudformationClient := aws.NewCloudformationClient()
-	stacks, err := cloudformation_stack.NewGetter(cloudformationClient).GetStacksByCluster(o.ClusterName, "")
+	stacks, err := cloudformation_stack.NewGetter(cloudformationClient).GetStacksByCluster("", "")
 	if err != nil {
 		return err
 	}
 
+	names := make([]string, 0, len(stacks))
 	for _, stack := range stacks {
-		stackName := awssdk.ToString(stack.StackName)
-		if strings.HasPrefix(stackName, "eksdemo-") {
-			fmt.Printf("Deleting Cloudformation stack %q\n", stackName)
-			err := cloudformationClient.DeleteStack(stackName)
-			if err != nil {
-				return err
-			}
+		names = append(names, awssdk.ToString(stack.StackName))
+	}
+
+	for _, stackName := range stacksOfCluster(names, o.ClusterName) {
+		fmt.Printf("Deleting Cloudformation stack %q\n", stackName)
+		err := cloudformationClient.DeleteStack(stackName)
+		if err != nil {
+			return err
 		}
 	}
 
 	return nil
+}
+
+// stacksOfCluster returns, of the stacks of the Region, the ones that eksdemo created and that go with the
+// cluster. They are the stacks named after it, eksdemo-<cluster>-..., and a VPC peering that another cluster
+// has with this one: that stack is named after the other cluster, and it has routes and security group rules
+// in the VPC of this one, which is about to be deleted.
+func stacksOfCluster(names []string, cluster string) []string {
+	out := []string{}
+	for _, name := range names {
+		if !strings.HasPrefix(name, "eksdemo-") {
+			continue
+		}
+		if strings.Contains(name, "eksdemo-"+cluster+"-") || strings.HasSuffix(name, "-vpc-peering-"+cluster) {
+			out = append(out, name)
+		}
+	}
+
+	return out
 }
 
 // PostDelete runs after `eksctl delete cluster` returned: the node groups are gone and CloudFormation has

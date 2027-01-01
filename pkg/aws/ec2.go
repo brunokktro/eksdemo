@@ -416,6 +416,30 @@ func (c *EC2Client) DescribeNATGateways(filters []types.Filter) ([]types.NatGate
 	return nats, nil
 }
 
+// DescribeVpcPeeringConnections returns the VPC peering connections that match the filters.
+func (c *EC2Client) DescribeVpcPeeringConnections(filters []types.Filter) ([]types.VpcPeeringConnection, error) {
+	connections := []types.VpcPeeringConnection{}
+	pageNum := 0
+
+	input := ec2.DescribeVpcPeeringConnectionsInput{}
+	if len(filters) > 0 {
+		input.Filters = filters
+	}
+
+	paginator := ec2.NewDescribeVpcPeeringConnectionsPaginator(c.Client, &input)
+
+	for paginator.HasMorePages() && pageNum < maxPages {
+		out, err := paginator.NextPage(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		connections = append(connections, out.VpcPeeringConnections...)
+		pageNum++
+	}
+
+	return connections, nil
+}
+
 // Describes one or more of your network ACLs.
 func (c *EC2Client) DescribeNetworkAcls(filters []types.Filter) ([]types.NetworkAcl, error) {
 	nacls := []types.NetworkAcl{}

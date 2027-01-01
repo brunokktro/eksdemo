@@ -60,6 +60,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/volume"
 	"github.com/brunokktro/eksdemo/pkg/resource/vpc"
 	"github.com/brunokktro/eksdemo/pkg/resource/vpc_endpoint"
+	"github.com/brunokktro/eksdemo/pkg/resource/vpc_peering"
 	"github.com/brunokktro/eksdemo/pkg/resource/vpc_summary"
 	"github.com/spf13/cobra"
 )
@@ -99,6 +100,7 @@ func NewGetCmd() *cobra.Command {
 	cmd.AddCommand(event_rule.NewResource().NewGetCmd())
 	cmd.AddCommand(fargate_profile.NewResource().NewGetCmd())
 	cmd.AddCommand(fis_experiment.NewResource().NewGetCmd())
+	cmd.AddCommand(vpc_peering.NewResource().NewGetCmd())
 	cmd.AddCommand(hosted_zone.NewResource().NewGetCmd())
 	cmd.AddCommand(iam_oidc.NewResource().NewGetCmd())
 	cmd.AddCommand(iam_policy.NewResource().NewGetCmd())
