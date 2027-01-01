@@ -191,7 +191,13 @@ aws s3 rm s3://kubecost-athena-results-<payer account>-<region> --recursive
 aws cloudformation delete-stack --stack-name eksdemo-kubecost-cur-access
 ```
 
-The report, its bucket and the Spot data feed are not touched by any of this.
+Two things are not of the stack. AWS Glue writes the log of the crawler to the log group `/aws-glue/crawlers`,
+which it creates when there is none: in the run it was new, with one stream, and was deleted by hand. And a
+Spot data feed that you created for the demo shows in every Region once it is created in one, and
+`aws ec2 delete-spot-datafeed-subscription` removes it from the Region of the call only: in the run it took a
+delete in each Region.
+
+The report, its bucket and a Spot data feed that was there before are not touched by any of this.
 
 The rest of this page is the longer way: `kubecost-eks-amp`, on a domain of yours, with the metrics in Amazon
 Managed Service for Prometheus.

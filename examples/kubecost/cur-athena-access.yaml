@@ -4,7 +4,8 @@ Description: >-
   Create it in the account that has the report, which for an organization is the payer account, in the Region
   of the bucket of the report. It is the other half of
   `eksdemo install kubecost eks --cur-athena-database ...`. Everything it creates goes with the stack, once
-  the bucket of the query results is empty.
+  the bucket of the query results is empty. The crawler writes its log to the log group /aws-glue/crawlers,
+  which AWS Glue creates and the stack does not delete.
 
 # What it creates:
 #   - a Glue database, and a crawler that makes one table from the Parquet files of the report, with a
