@@ -177,7 +177,7 @@ Resources:
 
 Outputs:
   FirstRun:
-    Description: Run the crawler once now. The table is there when its state is READY again: 43 seconds, for a report of five years
+    Description: Run the crawler once now. The table is there when its state is READY again, 43 seconds later for a report of five years
     Value: !Sub "aws glue start-crawler --name ${Crawler} --region ${AWS::Region}"
   Table:
     Description: The table that the crawler makes. Its name is the last part of CurDataPrefix, with _ for -

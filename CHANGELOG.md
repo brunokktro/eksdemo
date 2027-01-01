@@ -60,6 +60,10 @@ The site has 48 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALI
   the ConfigMap of the agent as `spotDataBucket`, and the agent reads `awsSpotDataBucket`, so it logged
   `no such field: SpotDataBucket`. The install patches the ConfigMap as the chart is rendered. Found by the first
   run with the flags.
+- After the release: `examples/kubecost/cur-athena-access.yaml` as it is in the tag v0.31.0 is not valid YAML,
+  and CloudFormation refuses it. A description got a colon and a space after the stack of the run had been
+  created, and the file was not deployed again before it was published. Fixed on `main` the same day, where the
+  tutorial links to, deployed again from that file, and a test now reads the template.
 
 ## v0.30.0
 
