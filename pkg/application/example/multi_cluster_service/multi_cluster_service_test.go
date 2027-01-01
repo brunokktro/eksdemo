@@ -18,7 +18,6 @@ import (
 type fake struct {
 	namespaces []types.NamespaceSummary
 	late       int                   // ListNamespaces answers with no namespace this many times first
-	waited     int                   // how many times it did
 	services   map[string][]string   // namespace id -> service names; the id of a service is "srv-<name>"
 	endpoints  map[string][][]string // service id -> clusters of its endpoints, call after call
 	failOn     string

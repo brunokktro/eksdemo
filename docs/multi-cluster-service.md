@@ -185,6 +185,9 @@ traffic through it is billed as traffic between zones when it crosses one. The s
 
 ## Good to know
 
+* **The controller is alpha.** Its project says so, and its release v0.4.0 of December 2026 came four years
+  after the one before. It is here to show the Multi-Cluster Services API on EKS, which is what stays when the
+  implementation changes.
 * **Clusters with node groups.** On EKS Auto Mode CoreDNS is part of the nodes and has no Corefile to add a
   zone to, so the install stops there and says so.
 * **amd64 nodes.** The image of the controller is built for amd64 only. The install gives it a node selector
