@@ -2045,6 +2045,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../multi-cluster-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Service across two clusters with AWS Cloud Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -2751,7 +2779,7 @@
 <p>Some demos need nodes that you run, and a few need the ones that AWS runs. <a href="../compatibility/">One table</a> says, for every demo, whether it runs on EKS with node groups, on EKS Auto Mode or on both, from a run on a real cluster of each kind.</p>
 <p><img alt="Demo lifecycle: create the cluster, install the apps, present with get commands, then delete the cluster; compared with a long-lived lab account that bills every hour and drifts out of date." src="../images/eksdemo-demo-lifecycle.png" /></p>
 <p><em>Ephemeral demos instead of long-lived lab accounts. Source: <a href="../architecture/eksdemo-demo-lifecycle.drawio"><code>docs/architecture/eksdemo-demo-lifecycle.drawio</code></a>.</em></p>
-<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#networking-and-service-mesh">Networking and service mesh <span class="ek-count">2</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">8</span></a></li><li><a href="#storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li></ul></nav>
+<nav class="ek-cats" aria-label="Demo categories"><ul><li><a href="#start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#applications">Applications <span class="ek-count">3</span></a></li><li><a href="#delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#networking-and-service-mesh">Networking and service mesh <span class="ek-count">3</span></a></li><li><a href="#observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#security-and-resilience">Security and resilience <span class="ek-count">8</span></a></li><li><a href="#storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li></ul></nav>
 <h2 class="ek-cat" id="start-here">Start here <span class="ek-count">4 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="sample-app-without-a-public-url"><span class="ek-logos"><img src="../assets/logos/kubernetes.svg" alt="Kubernetes" title="Kubernetes" width="46" height="46" loading="lazy"></span><header><h3>Sample app without a public URL</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">The 2048 game in your browser through <code>kubectl port-forward</code>, with nothing exposed to the internet</p><p class="ek-cmds"><code>eksdemo install example-game-2048 -c demo</code> then <code>kubectl -n game-2048 port-forward service/service-2048 8080:80</code></p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install example-game-2048 -c demo
@@ -2828,13 +2856,16 @@ eksdemo install rancher -c demo -P &lt;password&gt;" aria-label="Copy the comman
 kubectl -n labs get challengescenarios
 kubectl get ephemeralworkspaces" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#example-operators">example-operators</a></li></ul></div></article>
 </div>
-<h2 class="ek-cat" id="networking-and-service-mesh">Networking and service mesh <span class="ek-count">2 demos</span></h2>
+<h2 class="ek-cat" id="networking-and-service-mesh">Networking and service mesh <span class="ek-count">3 demos</span></h2>
 <div class="ek-demos">
 <article class="ek-demo" id="a-service-mesh-with-no-sidecar"><span class="ek-logos"><img src="../assets/logos/istio.svg" alt="Istio" title="Istio" width="46" height="46" loading="lazy"></span><header><h3>A service mesh with no sidecar</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</span></header><p class="ek-shows">A namespace joins Istio ambient mode with its Pods running: no sidecar, no restart, mutual TLS between them, and a policy that lets only the frontend call the backend</p><p class="ek-cmds"><code>eksdemo install istio ambient -c demo</code>, <code>eksdemo install example-ambient -c demo</code>, then one label on the namespace (<a href="../istio-ambient/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install istio ambient -c demo
 eksdemo install example-ambient -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#istio-ambient">istio-ambient</a></li><li><a href="../catalog/#example-ambient">example-ambient</a></li></ul></div></article>
 <article class="ek-demo" id="network-policy-and-flows-with-cilium-and-hubble"><span class="ek-logos"><img src="../assets/logos/cilium.svg" alt="Cilium" title="Cilium" width="46" height="46" loading="lazy"></span><header><h3>Network policy and flows with Cilium and Hubble</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</span></header><p class="ek-shows">Cilium next to the Amazon VPC CNI: a policy says who may call a service by its labels, which HTTP requests it may make and which DNS name it may reach, and Hubble shows every flow that was let through or dropped, with the reason</p><p class="ek-cmds"><code>eksdemo install cilium -c demo --hubble</code>, <code>eksdemo install example-cilium -c demo</code>, then <code>kubectl -n kube-system port-forward service/hubble-ui 12000:80</code> (<a href="../cilium/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install cilium -c demo --hubble
 eksdemo install example-cilium -c demo
 kubectl -n kube-system port-forward service/hubble-ui 12000:80" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#cilium">cilium</a></li><li><a href="../catalog/#example-cilium">example-cilium</a></li></ul></div></article>
+<article class="ek-demo" id="a-service-across-two-clusters"><span class="ek-logos"><img src="../assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy"></span><header><h3>A Service across two clusters</h3><span class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes (node groups)</span></header><p class="ek-shows">A Service of one cluster answers in another one. Two clusters with peered VPCs export the same Service through AWS Cloud Map, and a client in each asks one name and gets answers from both. When one cluster loses every Pod of the Service, 2 calls fail and the other cluster answers all of them from then on</p><p class="ek-cmds"><code>eksdemo install cloud-map-mcs-controller -c demo</code>, <code>eksdemo install example-multi-cluster-service -c demo</code>, then a second cluster, <code>eksdemo create vpc-peering demo2 -c demo</code> and the same two installs on it (<a href="../multi-cluster-service/">tutorial</a>)</p><div class="ek-demo__foot"><button type="button" class="ek-copy" data-ek-copy="eksdemo install cloud-map-mcs-controller -c demo
+eksdemo install example-multi-cluster-service -c demo
+eksdemo create vpc-peering demo2 -c demo" aria-label="Copy the commands of this demo">Copy the commands</button><ul class="ek-meta"><li class="ek-label">Building blocks</li><li><a href="../catalog/#cloud-map-mcs-controller">cloud-map-mcs-controller</a></li><li><a href="../catalog/#example-multi-cluster-service">example-multi-cluster-service</a></li></ul></div></article>
 </div>
 <h2 class="ek-cat" id="observability-and-cost">Observability and cost <span class="ek-count">4 demos</span></h2>
 <div class="ek-demos">

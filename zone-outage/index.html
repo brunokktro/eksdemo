@@ -16,7 +16,7 @@
         <link rel="prev" href="../chaos-mesh/">
       
       
-        <link rel="next" href="../knative/">
+        <link rel="next" href="../multi-cluster-service/">
       
       
         
@@ -2114,6 +2114,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Terminate half of the nodes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#half-of-the-nodes-on-eks-auto-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Half of the nodes on EKS Auto Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2121,6 +2138,17 @@
     <span class="md-ellipsis">
       
         The same zone, with Chaos Mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-outage-with-a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The same outage with a regional NAT gateway
       
     </span>
   </a>
@@ -2175,6 +2203,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-cluster-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Service across two clusters with AWS Cloud Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2916,6 +2972,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Terminate half of the nodes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#half-of-the-nodes-on-eks-auto-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Half of the nodes on EKS Auto Mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2923,6 +2996,17 @@
     <span class="md-ellipsis">
       
         The same zone, with Chaos Mesh
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-outage-with-a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The same outage with a regional NAT gateway
       
     </span>
   </a>
@@ -3140,23 +3224,44 @@ instance was gone and the experiment was <code>completed</code> 24 seconds after
 node in the cluster 73 seconds after it, and all three were <code>Ready</code> at 89 seconds. The probes counted 1 call
 of 823 that failed for <code>web-spread</code>, and none for <code>web-onezone</code>, whose node was not the one that went. With
 more nodes, or a larger <code>--percent</code>, more of them go.</p>
-<p>This experiment is for clusters with node groups. On EKS Auto Mode the install does not create it, and says so:
-Auto Mode hides its instances from the search by tag that FIS does, and in the run the experiment ended in 22
-seconds with <code>Target resolution returned empty set</code> and no node touched.</p>
+<p>This experiment is for clusters with node groups. On EKS Auto Mode the install does not create it, and says so.
+The instances of Auto Mode are managed by EKS, and Amazon EC2 lets nobody else terminate them. Three runs showed
+it. The experiment as it is, which finds the nodes by their tag, ended in 22 seconds with <code>Target resolution
+returned empty set</code> and no node touched: the instances carry the tag and are hidden from a search. The same
+experiment with the ARN of an instance as its target failed with <code>Not enough privileges to perform the required
+action</code>. And <code>aws ec2 terminate-instances</code> with the administrator role of the account was refused <code>with an
+explicit deny in a resource-based policy</code>.</p>
+<h3 id="half-of-the-nodes-on-eks-auto-mode">Half of the nodes on EKS Auto Mode<a class="headerlink" href="#half-of-the-nodes-on-eks-auto-mode" title="Permanent link">&para;</a></h3>
+<p>What an account can do on Auto Mode is delete the NodeClaim of a node, which is how Auto Mode itself takes a
+node away. To lose half of the nodes of the <code>general-purpose</code> pool at the same moment:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>kubectl get nodeclaims -l karpenter.sh/nodepool=general-purpose
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>kubectl delete nodeclaim &lt;name&gt; &lt;name&gt; --wait=false
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>kubectl get nodes,nodeclaims -w
+</code></pre></div>
+<p>In the run the pool had three nodes, one in each zone, and two NodeClaims were deleted together. Two seconds
+later <code>web-spread</code> had 2 of its 6 Pods ready. Auto Mode asked for new nodes at once: 24 seconds after the delete
+there were six nodes, three new ones next to the three of before, and <code>web-spread</code> had 6 of 6 ready again. At 58
+seconds the two nodes that were deleted were gone and the cluster had four: the three of the <code>general-purpose</code>
+pool and one that Auto Mode added to its <code>system</code> pool. The probes counted 2 calls of 865 that failed, for each
+of the two applications, both between second 36 and second 37.</p>
+<p>It is not the same fault as the experiment. A terminated instance is gone without a word. A NodeClaim that is
+deleted has its node cordoned and drained first, so its Pods get their termination signal. What the two have in
+common is what the demo is about: the application loses most of its Pods at once and has to be served by the
+ones that are left.</p>
 <h2 id="the-same-zone-with-chaos-mesh">The same zone, with Chaos Mesh<a class="headerlink" href="#the-same-zone-with-chaos-mesh" title="Permanent link">&para;</a></h2>
 <p>Chaos Mesh has no hold on the subnets. It can cut the Pods of a zone from everything else, which is the same
 fault as seen by one application. Install it and add <code>--chaos-mesh</code> to the example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>eksdemo install chaos-mesh -c demo
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>eksdemo uninstall example-zone-outage -c demo
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>eksdemo install example-zone-outage -c demo --chaos-mesh
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>kubectl -n zone-outage get networkchaos
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>eksdemo install chaos-mesh -c demo
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>eksdemo uninstall example-zone-outage -c demo
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>eksdemo install example-zone-outage -c demo --chaos-mesh
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>kubectl -n zone-outage get networkchaos
 </code></pre></div>
 <p>An application is installed once, so the example goes and comes back with the flag. The uninstall keeps the
 experiments, and with them the zone. The install creates the fault paused. It starts when the pause is taken
 away, and ends when it is put back:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>kubectl -n zone-outage annotate networkchaos zone-partition experiment.chaos-mesh.org/pause-
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>kubectl -n zone-outage logs -l app=probe --tail=1
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>kubectl -n zone-outage annotate networkchaos zone-partition experiment.chaos-mesh.org/pause=true
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>kubectl -n zone-outage annotate networkchaos zone-partition experiment.chaos-mesh.org/pause-
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>kubectl -n zone-outage logs -l app=probe --tail=1
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>kubectl -n zone-outage annotate networkchaos zone-partition experiment.chaos-mesh.org/pause=true
 </code></pre></div>
 <p>In the run on the node group cluster the fault was held for 180 seconds. Eleven seconds after the pause was
 taken away, <code>web-spread</code> had 4 of its 6 Pods ready and <code>web-onezone</code> none. No node went <code>NotReady</code>, and no Pod
@@ -3187,6 +3292,86 @@ from 9 to 186 seconds, and every Pod was ready 7 seconds after the pause was put
 <p>This is the difference between the two tools. With FIS the node of the zone is gone for Kubernetes, which
 moves its Pods after five minutes. With Chaos Mesh the node is fine and the Pods are running, only not ready,
 so Kubernetes has nothing to move, and <code>web-onezone</code> is down for as long as the fault lasts.</p>
+<h2 id="the-same-outage-with-a-regional-nat-gateway">The same outage with a regional NAT gateway<a class="headerlink" href="#the-same-outage-with-a-regional-nat-gateway" title="Permanent link">&para;</a></h2>
+<p>A <a href="https://repost.aws/articles/ARTxK2GTAdQZm5zpghxfwE9A/aws-regional-vs-zonal-nat-gateways-when-to-use-each">regional NAT gateway</a>
+is one gateway for the VPC, with an address in every zone that uses it. No zone is the one that the others go out
+through. <code>eksctl</code>, which creates the VPC of the cluster, has no option for it (0.234.0 has <code>HighlyAvailable</code>,
+<code>Single</code> and <code>Disable</code>), so this part is four commands of the AWS CLI on a cluster that exists. The run used
+AWS CLI 2.36.11.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>VPC=$(aws eks describe-cluster --name demo --query cluster.resourcesVpcConfig.vpcId --output text)
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ZONAL=$(aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=$VPC Name=state,Values=available \
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  --query "NatGateways[0].NatGatewayId" --output text)
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>REGIONAL=$(aws ec2 create-nat-gateway --vpc-id $VPC --availability-mode regional \
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  --query NatGateway.NatGatewayId --output text)
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>aws ec2 describe-nat-gateways --nat-gateway-ids $REGIONAL \
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>  --query "NatGateways[0].[State,NatGatewayAddresses[].[AvailabilityZone,PublicIp,Status]]"
+</code></pre></div>
+<p>Repeat the last command until the state is <code>available</code>, then point the private route tables at it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    Name=route.nat-gateway-id,Values=$ZONAL --query "RouteTables[].RouteTableId" --output text); do
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $REGIONAL
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>done
+</code></pre></div>
+<p>In the run, on the EKS Auto Mode cluster with a node in each of three zones, the gateway was <code>available</code> 137
+seconds after the command, with an address in two of the zones. The third zone went out through the address of
+another zone until it had its own, 969 seconds after the command: the article above says a new zone can take
+up to an hour.
+One request from that third zone failed 20 seconds after the routes changed, and none after that. The three
+addresses are managed by the service and did not count for the quota of Elastic IP addresses: the Region had
+six with a quota of five.</p>
+<p>Install the example with the zone of the old gateway, so that the two outages are the same one:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>eksdemo install example-zone-outage -c demo --zone &lt;zone of the zonal gateway&gt; --duration 4m
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>eksdemo create fis-experiment zone-outage -c demo
+</code></pre></div>
+<p>The install reads the routes, so with the routes on the regional gateway it has no note about a zone that the
+others go out through. Four minutes of the same zone, on the same cluster, with each gateway:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>One NAT gateway, in the zone that goes down</th>
+<th>Regional NAT gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nodes <code>NotReady</code> a minute in</td>
+<td>3 of 3</td>
+<td>1 of 3, the one of the zone</td>
+</tr>
+<tr>
+<td>Pods of <code>web-spread</code> ready a minute in</td>
+<td>0 of 6</td>
+<td>4 of 6</td>
+</tr>
+<tr>
+<td>Calls to <code>web-spread</code> that failed, from the two zones that stayed up, in each of the four minutes</td>
+<td>10 of 68, 13 of 30, 8 of 33, 12 of 31</td>
+<td>6 of 62, 1 of 52, 0 of 60, 0 of 55</td>
+</tr>
+<tr>
+<td>The last call that failed</td>
+<td>262 seconds in, when the zone was back</td>
+<td>63 seconds in</td>
+</tr>
+</tbody>
+</table>
+<p>With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
+losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
+what the applications are built for: <code>web-spread</code> lost 7 of 622 calls, all in the first 63 seconds.</p>
+<p>To go back, before the cluster is deleted: the regional gateway is not of the stack that <code>eksctl</code> made, and a
+VPC with a gateway in it cannot be deleted.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    Name=route.nat-gateway-id,Values=$REGIONAL --query "RouteTables[].RouteTableId" --output text); do
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $ZONAL
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>done
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>aws ec2 delete-nat-gateway --nat-gateway-id $REGIONAL
+</code></pre></div>
+<p>In the run the gateway was deleted 59 seconds after the command, its three addresses went with it, and every
+zone went out through the address of the first gateway again.</p>
+<p>A regional gateway is billed for each zone it is active in, at the hourly price of a NAT gateway, as the same
+article has it, so three zones are three times the one gateway of the demo cluster. While both exist the zonal
+one is billed too. See <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC pricing</a>.</p>
 <h2 id="what-to-point-out-during-the-demo">What to point out during the demo<a class="headerlink" href="#what-to-point-out-during-the-demo" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Measure from the side of the user.</strong> The probes do not know about zones or nodes. They count answers,
@@ -3201,7 +3386,7 @@ so Kubernetes has nothing to move, and <code>web-onezone</code> is down for as l
   before that.</li>
 </ul>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>eksdemo uninstall example-zone-outage -c demo --delete-dependencies
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>eksdemo uninstall example-zone-outage -c demo --delete-dependencies
 </code></pre></div>
 <p><code>--delete-dependencies</code> deletes the stack with the experiment templates and the role. An experiment that is
 running is stopped first, and the uninstall waits until FIS has put the network back.</p>
@@ -3220,7 +3405,7 @@ than a minute. The templates and the role cost nothing while no experiment runs.
   With <code>--zone</code> set to it, the outage is of another kind. In a run of four minutes on the node group cluster,
   whose API server has a public endpoint only, all three nodes were <code>NotReady</code> 132 seconds in, and <code>web-spread</code>
   kept losing calls until the zone was back: 49 of 641, 7.6%. A VPC made for more than a demo has a NAT gateway
-  in each zone.</li>
+  in each zone, or a regional one: see <a href="#the-same-outage-with-a-regional-nat-gateway">the same outage with a regional NAT gateway</a>.</li>
 <li>The install is two steps. The probes come first, each one tied to its zone, and the install waits until
   they run. On EKS Auto Mode that is what brings a node to every zone. The two applications come after: the
   scheduler only spreads over the zones that have a node at that moment, so on a cluster with no node in the
@@ -3297,13 +3482,13 @@ than a minute. The templates and the role cost nothing while no experiment runs.
         
         
           
-          <a href="../knative/" class="md-footer__link md-footer__link--next" aria-label="Next: Functions that scale to zero with Knative">
+          <a href="../multi-cluster-service/" class="md-footer__link md-footer__link--next" aria-label="Next: A Service across two clusters with AWS Cloud Map">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Functions that scale to zero with Knative
+                A Service across two clusters with AWS Cloud Map
               </div>
             </div>
             <div class="md-footer__button md-icon">

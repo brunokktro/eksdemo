@@ -2028,6 +2028,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../multi-cluster-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Service across two clusters with AWS Cloud Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -2952,6 +2980,11 @@
 <td><code>cilium --hubble</code> and <code>example-cilium</code> (policies by identity, by HTTP request and by DNS name, and the flows in Hubble, <a href="../cilium/">tutorial</a>), <code>kubevirt-cdi</code> and <code>example-kubevirt-windows</code> (Windows Server 2025 or 2022 as a virtual machine, <a href="../kubevirt/#a-windows-virtual-machine">tutorial</a>), <code>example-operators</code> (the two operators from a public image), and <a href="../compatibility/">one table</a> of which demo runs on EKS with node groups and on EKS Auto Mode</td>
 </tr>
 <tr>
+<td>A Service across clusters</td>
+<td>not in the catalog</td>
+<td><code>create vpc-peering</code> (the VPCs of two clusters, with routes and security group rules), <code>cloud-map-mcs-controller</code> and <code>example-multi-cluster-service</code> (a Service of one cluster answers in the other through AWS Cloud Map, <a href="../multi-cluster-service/">tutorial</a>)</td>
+</tr>
+<tr>
 <td>AI on the cluster</td>
 <td><code>k8sgpt-operator</code></td>
 <td><code>kagent</code> (agents that operate the cluster with a model of Amazon Bedrock, <a href="../kagent/">tutorial</a>), <code>example-llm</code> (DeepSeek, GLM or Kimi served by vLLM on a GPU node that scales from zero, <a href="../llm-inference/">tutorial</a>), and the MCP server describes the architecture of an install so that an agent can draw it (<a href="../mcp/#draw-the-architecture-of-an-application">tutorial</a>)</td>
@@ -2959,7 +2992,7 @@
 <tr>
 <td>Cost</td>
 <td>Kubecost 1.103.3</td>
-<td><code>opencost</code> (the CNCF project, with no Prometheus by default, <a href="../opencost/">tutorial</a>) next to Kubecost 3.3.2</td>
+<td><code>opencost</code> (the CNCF project, with no Prometheus by default, <a href="../opencost/">tutorial</a>) next to Kubecost 3.3.2, which can read the Cost and Usage Report and the Spot data feed of the account (<a href="../install-kubecost/#the-bill-of-the-account-in-kubecost">tutorial</a>)</td>
 </tr>
 <tr>
 <td>Bitnami images</td>

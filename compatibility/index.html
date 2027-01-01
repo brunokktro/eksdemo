@@ -2113,6 +2113,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../multi-cluster-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Service across two clusters with AWS Cloud Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knative/" class="md-nav__link">
         
   
@@ -3089,6 +3117,13 @@ does not.</p>
 <td>Cilium installs on EKS Auto Mode, and the rules by identity and by HTTP request held there. The rule by DNS name did not, since Auto Mode answers DNS from the node and not from Pods that a policy can name, so the example stops there.</td>
 </tr>
 <tr>
+<td><a href="../multi-cluster-service/">A Service across two clusters</a></td>
+<td>Networking and service mesh</td>
+<td>Yes, run</td>
+<td>No</td>
+<td>The install adds a zone to the Corefile of the coredns add-on. On EKS Auto Mode CoreDNS is part of the nodes and has no Corefile to change, so the install stops there. The image of the controller is built for amd64 nodes.</td>
+</tr>
+<tr>
 <td><a href="../install-kube-prometheus/">Observability with Prometheus and Grafana</a></td>
 <td>Observability and cost</td>
 <td>Yes, run</td>
@@ -3170,7 +3205,7 @@ does not.</p>
 <td>Security and resilience</td>
 <td>Yes, run</td>
 <td>Yes, run</td>
-<td>On EKS Auto Mode the experiment half-the-nodes is not created, since Auto Mode hides its instances from the search by tag that AWS Fault Injection Service does. The zone outage and the Chaos Mesh fault are the same on both.</td>
+<td>On EKS Auto Mode the experiment half-the-nodes is not created, since Amazon EC2 lets no one but EKS terminate the instances of Auto Mode. The tutorial deletes half of the NodeClaims in its place. The zone outage and the Chaos Mesh fault are the same on both.</td>
 </tr>
 <tr>
 <td><a href="../backup-restore/">Backup and restore</a></td>
