@@ -54,6 +54,8 @@ configs:
 server:
   service:
     type: {{ .ServiceType }}
+    annotations:
+      {{- .ServiceAnnotations | nindent 6 }}
 {{- if .IngressHost }}
   ingress:
     enabled: true

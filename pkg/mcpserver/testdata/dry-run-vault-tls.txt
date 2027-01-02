@@ -1,0 +1,56 @@
+
+Helm Installer Dry Run:
++---------------------+-------------------------------------+
+| Application Version | v2.2.2                              |
+| Chart Version       | 0.35.0                              |
+| Chart Repository    | https://helm.releases.hashicorp.com |
+| Chart Name          | vault                               |
+| Release Name        | vault                               |
+| Namespace           | vault                               |
+| Wait                | false                               |
++---------------------+-------------------------------------+
+Set Values: []
+Values File:
+---
+global:
+  tlsDisable: false
+server:
+  extraEnvironmentVars:
+    VAULT_CACERT: /vault/userconfig/vault-tls/ca.crt
+  volumes:
+  - name: tls
+    secret:
+      secretName: vault-tls
+  volumeMounts:
+  - name: tls
+    mountPath: /vault/userconfig/vault-tls
+    readOnly: true
+
+  ha:
+    enabled: false
+    replicas: 1
+  standalone:
+    enabled: true
+    config: |
+      ui = true
+      listener "tcp" {
+        address = "[::]:8200"
+        cluster_address = "[::]:8201"
+        tls_cert_file = "/vault/userconfig/vault-tls/tls.crt"
+        tls_key_file = "/vault/userconfig/vault-tls/tls.key"
+      }
+      storage "file" {
+        path = "/vault/data"
+      }
+
+Helm Installer Extra Resources Dry Run:
+apiVersion: v1
+kind: Secret
+metadata:
+  name: vault-tls
+  namespace: vault
+type: kubernetes.io/tls
+data:
+  ca.crt: <generated at install>
+  tls.crt: <generated at install>
+  tls.key: <generated at install>

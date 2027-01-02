@@ -9,6 +9,7 @@ import (
 
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/helm"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/brunokktro/eksdemo/pkg/kustomize"
 	"github.com/brunokktro/eksdemo/pkg/template"
@@ -22,11 +23,14 @@ type HelmInstaller struct {
 	ChartName           string
 	DryRun              bool
 	PostRenderKustomize template.Template
-	PVCLabels           map[string]string
-	ReleaseName         string
-	RepositoryURL       string
-	ValuesTemplate      template.Template
-	Wait                bool
+	// ExtraResources are manifests that become part of the release, next to what the chart renders: Helm
+	// creates them with it and deletes them with it. A template that renders to nothing adds nothing.
+	ExtraResources template.Template
+	PVCLabels      map[string]string
+	ReleaseName    string
+	RepositoryURL  string
+	ValuesTemplate template.Template
+	Wait           bool
 
 	options application.Options
 }
@@ -48,7 +52,17 @@ func (i *HelmInstaller) Install(options application.Options) error {
 			}
 			if strings.TrimSpace(kustomization) != "" {
 				fmt.Println("Helm Installer Post Render Kustomize Dry Run:")
-				fmt.Println(kustomization)
+				fmt.Println(highlight.YAML(kustomization))
+			}
+		}
+		if i.ExtraResources != nil {
+			extra, err := i.ExtraResources.Render(options)
+			if err != nil {
+				return err
+			}
+			if strings.TrimSpace(extra) != "" {
+				fmt.Println("Helm Installer Extra Resources Dry Run:")
+				fmt.Println(highlight.YAML(extra))
 			}
 		}
 		return nil
@@ -66,7 +80,7 @@ func (i *HelmInstaller) Install(options application.Options) error {
 		ValuesFile:    valuesFile,
 	}
 
-	if i.PostRenderKustomize != nil {
+	if i.PostRenderKustomize != nil || i.ExtraResources != nil {
 		i.options = options
 		helm.PostRenderer = i
 	}
@@ -135,6 +149,21 @@ func (i *HelmInstaller) Uninstall(options application.Options) error {
 // PostRender. A kustomization that renders to nothing leaves the chart as it is: an application whose patch
 // depends on a flag renders none without the flag.
 func (h *HelmInstaller) Run(renderedManifests *bytes.Buffer) (modifiedManifests *bytes.Buffer, err error) {
+	if h.ExtraResources != nil {
+		extra, err := h.ExtraResources.Render(h.options)
+		if err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(extra) != "" {
+			renderedManifests = bytes.NewBufferString(strings.TrimRight(renderedManifests.String(), "\n") +
+				"\n---\n" + strings.TrimSpace(extra) + "\n")
+		}
+	}
+
+	if h.PostRenderKustomize == nil {
+		return renderedManifests, nil
+	}
+
 	kustomization, err := h.PostRenderKustomize.Render(h.options)
 	if err != nil {
 		return nil, err

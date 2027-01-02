@@ -132,6 +132,23 @@ func TestComponentsOfKedaExample(t *testing.T) {
 	}
 }
 
+// The defect: the Secret that `install vault --tls` adds to the release was not a component. Its section starts
+// at the object, with no line of three dashes before it, and the reader only started an object at such a line.
+func TestComponentsOfAHelmReleaseWithExtraResources(t *testing.T) {
+	cs := components(fixture(t, "vault-tls"))
+
+	if find(cs, "helm-release", "vault") == nil {
+		t.Errorf("the release is missing: %+v", cs)
+	}
+	secret := find(cs, "kubernetes-object", "vault-tls")
+	if secret == nil || secret.Kind != "Secret" || secret.Namespace != "vault" {
+		t.Errorf("the Secret of the certificate: %+v, of %+v", secret, cs)
+	}
+	if len(cs) != 2 {
+		t.Errorf("%d components, want the release and the Secret: %+v", len(cs), cs)
+	}
+}
+
 // The defect: kagent is installed by its own CLI, its dry run has no chart and no manifest, and the tool answered
 // with "components": null.
 func TestComponentsOfAnExternalInstaller(t *testing.T) {

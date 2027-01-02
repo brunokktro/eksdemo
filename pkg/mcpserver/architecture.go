@@ -181,7 +181,8 @@ func sectionComponents(section, step string, body []string) []Component {
 		return stacks(step, body)
 	case section == "Helm Installer":
 		return helmRelease(body)
-	case strings.HasPrefix(section, "Manifest Installer"), strings.HasPrefix(section, "Kubernetes Resource Manager"):
+	case strings.HasPrefix(section, "Manifest Installer"), strings.HasPrefix(section, "Kubernetes Resource Manager"),
+		section == "Helm Installer Extra Resources":
 		return kubernetesObjects(step, body)
 	case strings.HasPrefix(section, "Check Resource Manager"):
 		for _, line := range body {
@@ -340,6 +341,11 @@ func kubernetesObjects(step string, body []string) []Component {
 	for _, line := range body {
 		if strings.HasPrefix(line, "---") {
 			finish()
+			current = &Component{Type: "kubernetes-object", Step: step}
+			continue
+		}
+		// A section with one object may start at the object, with no line of three dashes before it.
+		if current == nil && strings.HasPrefix(line, "apiVersion:") {
 			current = &Component{Type: "kubernetes-object", Step: step}
 			continue
 		}
