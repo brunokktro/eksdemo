@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/printer"
 )
 
@@ -37,7 +38,7 @@ func (p *HelmPrinter) PrintTable(writer io.Writer) error {
 
 	fmt.Printf("Set Values: %v\n", opt.SetValues)
 	fmt.Println("Values File:")
-	fmt.Println(p.values)
+	fmt.Println(highlight.YAML(p.values))
 
 	return nil
 }

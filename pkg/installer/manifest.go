@@ -5,6 +5,7 @@ import (
 
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/helm"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/kustomize"
 	"github.com/brunokktro/eksdemo/pkg/template"
 
@@ -47,7 +48,7 @@ func (i *ManifestInstaller) Install(options application.Options) error {
 
 	if i.DryRun {
 		fmt.Println("\nManifest Installer Dry Run:")
-		fmt.Println(yaml)
+		fmt.Println(highlight.YAML(yaml))
 		return nil
 	}
 

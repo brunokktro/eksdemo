@@ -15,11 +15,9 @@ func NewResource() *resource.Resource {
 		},
 
 		Getter: &Getter{},
-
-		Options: &resource.CommonOptions{
-			ClusterFlagOptional: true,
-		},
 	}
+
+	res.Options, res.GetFlags = newOptions()
 
 	return res
 }

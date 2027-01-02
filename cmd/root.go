@@ -10,12 +10,13 @@ import (
 	"github.com/brunokktro/eksdemo/cmd/install"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/helm"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
 
 var cfgFile, region, profile string
-var debug, responseBodyDebug bool
+var debug, responseBodyDebug, noColor bool
 
 var rootCmd = &cobra.Command{
 	Use:              "eksdemo",
@@ -40,6 +41,7 @@ func preRun(cmd *cobra.Command, args []string) {
 
 	aws.Init(profile, region, debug, responseBodyDebug)
 	helm.Init(debug)
+	highlight.Init(noColor)
 }
 
 func init() {
@@ -61,6 +63,8 @@ func init() {
 	// rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.eksdemo.yaml)")
 	rootCmd.PersistentFlags().StringVar(&profile, "profile", "", "use the specific profile from your credential file")
 	rootCmd.PersistentFlags().StringVar(&region, "region", "", "the region to use, overrides config/env settings")
+
+	rootCmd.PersistentFlags().BoolVar(&noColor, "no-color", false, "don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)")
 
 	// Hidden debug flags
 	rootCmd.PersistentFlags().BoolVar(&debug, "debug", debug, "")

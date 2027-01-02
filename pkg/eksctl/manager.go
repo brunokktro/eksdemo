@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/brunokktro/eksdemo/pkg/template"
 	"github.com/spf13/cobra"
@@ -59,7 +60,7 @@ func (e *ResourceManager) Create(options resource.Options) error {
 	if e.DryRun {
 		fmt.Println("\nEksctl Resource Manager Dry Run:")
 		fmt.Println("eksctl " + strings.Join(args, " "))
-		fmt.Println(eksctlConfig)
+		fmt.Println(highlight.YAML(eksctlConfig))
 		return nil
 	}
 

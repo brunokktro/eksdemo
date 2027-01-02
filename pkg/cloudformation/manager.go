@@ -5,6 +5,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/cloudformation/types"
 	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/brunokktro/eksdemo/pkg/resource/cloudformation_stack"
 	"github.com/brunokktro/eksdemo/pkg/template"
@@ -57,7 +58,7 @@ func (m *ResourceManager) Create(options resource.Options) error {
 	if m.DryRun {
 		fmt.Println("\nCloudFormation Resource Manager Dry Run:")
 		fmt.Printf("Stack name %q template:\n", stackName)
-		fmt.Println(cfTemplate)
+		fmt.Println(highlight.YAML(cfTemplate))
 		return nil
 	}
 

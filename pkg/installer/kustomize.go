@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/brunokktro/eksdemo/pkg/application"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/brunokktro/eksdemo/pkg/kustomize"
 	"github.com/brunokktro/eksdemo/pkg/template"
@@ -33,7 +34,7 @@ func (i *KustomizeInstaller) Install(options application.Options) error {
 
 	if i.DryRun {
 		fmt.Println("\nKustomize Installer Dry Run:")
-		fmt.Printf("%+v\n", yaml)
+		fmt.Println(highlight.YAML(yaml))
 		return nil
 	}
 

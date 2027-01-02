@@ -9,6 +9,7 @@ import (
 
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	api_errors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -135,7 +136,7 @@ func (i *installer) Install(options application.Options) error {
 
 	if i.dryRun {
 		fmt.Println("\nManifest Installer Dry Run:")
-		fmt.Printf("kubectl create -f %s\n%s", url, object)
+		fmt.Printf("kubectl create -f %s\n%s", url, highlight.YAML(object))
 		return nil
 	}
 

@@ -6,6 +6,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/defaultcluster"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/spf13/cobra"
 )
@@ -41,10 +42,20 @@ func (o *ApplicationOptions) NewClusterFlag(action Action) *cmd.StringFlag {
 	flag := &cmd.StringFlag{
 		CommandFlag: cmd.CommandFlag{
 			Name:        "cluster",
-			Description: fmt.Sprintf("cluster to %s application", action),
+			Description: fmt.Sprintf("cluster to %s application%s", action, defaultcluster.FlagNote),
 			Shorthand:   "c",
-			Required:    true,
 			Validate: func(cmd *cobra.Command, args []string) error {
+				if o.ClusterName == "" {
+					name, err := defaultcluster.Resolve(action == Uninstall)
+					if err != nil {
+						// The message says what to do. The usage of the command, which cobra prints before
+						// an error of a flag, would push it off the screen.
+						cmd.SilenceUsage = true
+						return err
+					}
+					o.ClusterName = name
+				}
+
 				cluster, err := aws.NewEKSClient().DescribeCluster(o.ClusterName)
 				if err != nil {
 					return aws.FormatErrorAsMessageOnly(err)

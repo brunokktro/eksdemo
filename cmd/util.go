@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/defaultcluster"
 	"github.com/brunokktro/eksdemo/pkg/util"
 	"github.com/spf13/cobra"
 )
@@ -20,6 +21,9 @@ var enablePrefixAssignmentCmd = &cobra.Command{
 	Short:   "Enable Prefix Assignmenr with VPC CNI",
 	Aliases: []string{"enable-prefix"},
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := useDefaultCluster(); err != nil {
+			return err
+		}
 		cluster, err := aws.NewEKSClient().DescribeCluster(clusterName)
 		if err != nil {
 			return err
@@ -33,6 +37,9 @@ var enableSecurityGroupsForPodsCmd = &cobra.Command{
 	Short:   "Enable Security Groups for Pods with VPC CNI",
 	Aliases: []string{"enable-sgpods"},
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := useDefaultCluster(); err != nil {
+			return err
+		}
 		cluster, err := aws.NewEKSClient().DescribeCluster(clusterName)
 		if err != nil {
 			return err
@@ -47,6 +54,9 @@ var serviceAccountToken = &cobra.Command{
 	Aliases: []string{"sa-token"},
 	Args:    cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := useDefaultCluster(); err != nil {
+			return err
+		}
 		cluster, err := aws.NewEKSClient().DescribeCluster(clusterName)
 		if err != nil {
 			return err
@@ -60,6 +70,9 @@ var tagSubnetsCmd = &cobra.Command{
 	Short:   "Add kubernetes.io/cluster/<cluster-name> tag to private VPC subnets",
 	Aliases: []string{"tag-subnet"},
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := useDefaultCluster(); err != nil {
+			return err
+		}
 		_, err := aws.NewEKSClient().DescribeCluster(clusterName)
 		if err != nil {
 			return err
@@ -69,6 +82,21 @@ var tagSubnetsCmd = &cobra.Command{
 	},
 }
 
+// useDefaultCluster sets clusterName when the command was given no -c. None of these commands deletes.
+func useDefaultCluster() error {
+	if clusterName != "" {
+		return nil
+	}
+
+	name, err := defaultcluster.Resolve(false)
+	if err != nil {
+		return err
+	}
+	clusterName = name
+
+	return nil
+}
+
 func init() {
 	rootCmd.AddCommand(utilCmd)
 	utilCmd.AddCommand(tagSubnetsCmd)
@@ -76,17 +104,13 @@ func init() {
 	utilCmd.AddCommand(enableSecurityGroupsForPodsCmd)
 	utilCmd.AddCommand(serviceAccountToken)
 
-	tagSubnetsCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster (required)")
-	tagSubnetsCmd.MarkFlagRequired("cluster")
+	tagSubnetsCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster"+defaultcluster.FlagNote)
 
-	enablePrefixAssignmentCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster (required)")
-	enablePrefixAssignmentCmd.MarkFlagRequired("cluster")
+	enablePrefixAssignmentCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster"+defaultcluster.FlagNote)
 
-	enableSecurityGroupsForPodsCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster (required)")
-	enableSecurityGroupsForPodsCmd.MarkFlagRequired("cluster")
+	enableSecurityGroupsForPodsCmd.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster"+defaultcluster.FlagNote)
 
-	serviceAccountToken.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster (required)")
-	serviceAccountToken.MarkFlagRequired("cluster")
+	serviceAccountToken.Flags().StringVarP(&clusterName, "cluster", "c", "", "cluster"+defaultcluster.FlagNote)
 	serviceAccountToken.Flags().StringVarP(&namespace, "namespace", "n", "", "namespace (required)")
 	serviceAccountToken.MarkFlagRequired("namespace")
 }

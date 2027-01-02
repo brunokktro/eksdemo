@@ -6,20 +6,39 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/cmd"
+	"github.com/brunokktro/eksdemo/pkg/defaultcluster"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/spf13/cobra"
 )
 
+// NewClusterFlag is the -c flag of a resource command. required is true for a command that works on one
+// cluster: given no -c, it takes the default cluster (see the defaultcluster package). A command with
+// required false works with no cluster at all, for example a list of every subnet of the Region.
 func (o *CommonOptions) NewClusterFlag(action Action, required bool) *cmd.StringFlag {
+	description := fmt.Sprintf("cluster to %s resource", action)
+	if required {
+		description += defaultcluster.FlagNote
+	}
+
 	flag := &cmd.StringFlag{
 		CommandFlag: cmd.CommandFlag{
 			Name:        "cluster",
-			Description: fmt.Sprintf("cluster to %s resource", action),
+			Description: description,
 			Shorthand:   "c",
-			Required:    required,
 			Validate: func(cmd *cobra.Command, args []string) error {
 				if !required && o.ClusterName == "" {
 					return nil
+				}
+
+				if o.ClusterName == "" {
+					name, err := defaultcluster.Resolve(action == Delete)
+					if err != nil {
+						// The message says what to do. The usage of the command, which cobra prints before
+						// an error of a flag, would push it off the screen.
+						cmd.SilenceUsage = true
+						return err
+					}
+					o.ClusterName = name
 				}
 
 				cluster, err := aws.NewEKSClient().DescribeCluster(o.ClusterName)

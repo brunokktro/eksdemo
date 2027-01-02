@@ -3,6 +3,7 @@ package manifest
 import (
 	"fmt"
 
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/brunokktro/eksdemo/pkg/template"
@@ -23,7 +24,7 @@ func (m *ResourceManager) Create(options resource.Options) error {
 
 	if m.DryRun {
 		fmt.Println("\nKubernetes Resource Manager Dry Run:")
-		fmt.Println(manifest)
+		fmt.Println(highlight.YAML(manifest))
 		return nil
 	}
 
