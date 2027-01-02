@@ -9,12 +9,14 @@ import (
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
 	"github.com/brunokktro/eksdemo/pkg/application/aws_fluent_bit"
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
+	"github.com/brunokktro/eksdemo/pkg/application/certmanager/privateca"
 	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
 	"github.com/brunokktro/eksdemo/pkg/application/cloud_map_mcs"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
 	"github.com/brunokktro/eksdemo/pkg/application/falco"
+	"github.com/brunokktro/eksdemo/pkg/application/gitea"
 	"github.com/brunokktro/eksdemo/pkg/application/goldilocks"
 	"github.com/brunokktro/eksdemo/pkg/application/harbor"
 	"github.com/brunokktro/eksdemo/pkg/application/headlamp"
@@ -78,6 +80,8 @@ func NewUninstallCmd() *cobra.Command {
 	cmd.AddCommand(externaldns.New().NewUninstallCmd())
 	cmd.AddCommand(chaos_mesh.NewApp().NewUninstallCmd())
 	cmd.AddCommand(falco.NewApp().NewUninstallCmd())
+	cmd.AddCommand(privateca.NewApp().NewUninstallCmd())
+	cmd.AddCommand(gitea.NewApp().NewUninstallCmd())
 	cmd.AddCommand(kargo.NewApp().NewUninstallCmd())
 	cmd.AddCommand(knative.NewApp().NewUninstallCmd())
 	cmd.AddCommand(trainer.NewApp().NewUninstallCmd())

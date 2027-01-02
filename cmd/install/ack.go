@@ -47,9 +47,11 @@ func init() {
 		ack.NewECRController,
 		ack.NewEFSController,
 		ack.NewEKSController,
+		ack.NewEventBridgeController,
 		ack.NewIAMController,
 		ack.NewPrometheusServiceController,
 		ack.NewRDSController,
 		ack.NewS3Controller,
+		ack.NewSQSController,
 	}
 }

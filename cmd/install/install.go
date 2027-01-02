@@ -9,12 +9,14 @@ import (
 	awslbc "github.com/brunokktro/eksdemo/pkg/application/aws/lbc"
 	"github.com/brunokktro/eksdemo/pkg/application/aws_fluent_bit"
 	"github.com/brunokktro/eksdemo/pkg/application/certmanager"
+	"github.com/brunokktro/eksdemo/pkg/application/certmanager/privateca"
 	"github.com/brunokktro/eksdemo/pkg/application/chaos_mesh"
 	"github.com/brunokktro/eksdemo/pkg/application/cilium"
 	"github.com/brunokktro/eksdemo/pkg/application/cloud_map_mcs"
 	"github.com/brunokktro/eksdemo/pkg/application/consul"
 	"github.com/brunokktro/eksdemo/pkg/application/externaldns"
 	"github.com/brunokktro/eksdemo/pkg/application/falco"
+	"github.com/brunokktro/eksdemo/pkg/application/gitea"
 	"github.com/brunokktro/eksdemo/pkg/application/goldilocks"
 	"github.com/brunokktro/eksdemo/pkg/application/harbor"
 	"github.com/brunokktro/eksdemo/pkg/application/headlamp"
@@ -78,6 +80,8 @@ func NewInstallCmd() *cobra.Command {
 	cmd.AddCommand(externaldns.New().NewInstallCmd())
 	cmd.AddCommand(chaos_mesh.NewApp().NewInstallCmd())
 	cmd.AddCommand(falco.NewApp().NewInstallCmd())
+	cmd.AddCommand(privateca.NewApp().NewInstallCmd())
+	cmd.AddCommand(gitea.NewApp().NewInstallCmd())
 	cmd.AddCommand(kargo.NewApp().NewInstallCmd())
 	cmd.AddCommand(knative.NewApp().NewInstallCmd())
 	cmd.AddCommand(trainer.NewApp().NewInstallCmd())

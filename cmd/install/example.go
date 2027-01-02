@@ -3,6 +3,7 @@ package install
 import (
 	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ambient"
+	"github.com/brunokktro/eksdemo/pkg/application/example/argo_events"
 	"github.com/brunokktro/eksdemo/pkg/application/example/ascp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/chaos"
 	example_cilium "github.com/brunokktro/eksdemo/pkg/application/example/cilium"
@@ -15,6 +16,7 @@ import (
 	example_kargo "github.com/brunokktro/eksdemo/pkg/application/example/kargo"
 	"github.com/brunokktro/eksdemo/pkg/application/example/keda_sqs"
 	example_knative "github.com/brunokktro/eksdemo/pkg/application/example/knative"
+	"github.com/brunokktro/eksdemo/pkg/application/example/kro_event_queue"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kro_webapp"
 	"github.com/brunokktro/eksdemo/pkg/application/example/kube_ops_view"
 	example_kubevirt "github.com/brunokktro/eksdemo/pkg/application/example/kubevirt"
@@ -79,7 +81,9 @@ func init() {
 	exampleApps = []func() *application.Application{
 		ambient.NewApp,
 		chaos.NewApp,
+		argo_events.NewApp,
 		example_kargo.NewApp,
+		kro_event_queue.NewApp,
 		example_knative.NewApp,
 		example_kubevirt.NewApp,
 		example_cilium.NewApp,
