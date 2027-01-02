@@ -1,5 +1,5 @@
 {
- "release": "v0.31.1",
+ "release": "v0.32.0",
  "categories": [
   "Autoscaling",
   "Networking",
@@ -84,6 +84,23 @@
    "validated": null
   },
   {
+   "id": "ack-eventbridge-controller",
+   "command": "eksdemo install ack-eventbridge-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "eventbridge-controller",
+   "desc": "ACK EventBridge Controller",
+   "category": "Platform",
+   "chart": "1.11.0",
+   "version": "1.11.0",
+   "options": [],
+   "tutorial": "platform-demo-kro-ack.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "43 to 47 seconds each, after `install kro` in 4 to 9. Their uninstall, and the one of kro, leave the definitions of the charts in the cluster, as Helm does: 10 of them"
+   }
+  },
+  {
    "id": "ack-iam-controller",
    "command": "eksdemo install ack-iam-controller -c <cluster>",
    "group": "ack",
@@ -143,6 +160,23 @@
    }
   },
   {
+   "id": "ack-sqs-controller",
+   "command": "eksdemo install ack-sqs-controller -c <cluster>",
+   "group": "ack",
+   "group_desc": "AWS Controllers for Kubernetes (ACK)",
+   "name": "sqs-controller",
+   "desc": "ACK SQS Controller",
+   "category": "Platform",
+   "chart": "1.11.0",
+   "version": "1.11.0",
+   "options": [],
+   "tutorial": "platform-demo-kro-ack.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "43 to 47 seconds each, after `install kro` in 4 to 9. Their uninstall, and the one of kro, leave the definitions of the charts in the cluster, as Helm does: 10 of them"
+   }
+  },
+  {
    "id": "adot-operator",
    "command": "eksdemo install adot-operator -c <cluster>",
    "group": "",
@@ -155,8 +189,8 @@
    "options": [],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "The operator ran a collector with the IAM role in the Pod. The uninstall left no object, no CRD and no webhook"
+    "date": "2026-12-31",
+    "checked": "73 and 39 seconds. The operator has the Java agent 2.33.0 and the .NET agent image 1.20.0"
    }
   },
   {
@@ -209,6 +243,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -219,7 +260,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -239,8 +280,25 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "Health 200, an admin session token, a wrong password 401. The uninstall now leaves nothing"
+    "date": "2027-01-02",
+    "checked": "An internal load balancer. Its Service had no annotation before"
+   }
+  },
+  {
+   "id": "argo-events",
+   "command": "eksdemo install argo-events -c <cluster>",
+   "group": "argo",
+   "group_desc": "Get stuff done with Kubernetes!",
+   "name": "events",
+   "desc": "Event-driven workflow automation: event sources, sensors and triggers",
+   "category": "GitOps",
+   "chart": "2.5.1",
+   "version": "v1.9.14",
+   "options": [],
+   "tutorial": "argo-events.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "46 seconds. The uninstall was refused while the example was there, with the objects named. After the example it left nothing, and the definitions were gone"
    }
   },
   {
@@ -293,6 +351,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -303,7 +368,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -360,6 +425,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -370,7 +442,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -548,6 +620,13 @@
      "default": ""
     },
     {
+     "name": "pod-identity",
+     "short": "",
+     "type": "bool",
+     "desc": "give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)",
+     "default": ""
+    },
+    {
      "name": "replicas",
      "short": "",
      "type": "int",
@@ -557,8 +636,40 @@
    ],
    "tutorial": "install-awslb.md",
    "validated": {
-    "date": "2026-12-11",
-    "checked": "`example-game-2048 --nlb` got an internet-facing NLB that answered HTTP 200, and the uninstall removed it"
+    "date": "2026-12-16",
+    "checked": "Controller running, records written to the hosted zone"
+   }
+  },
+  {
+   "id": "aws-privateca-issuer",
+   "command": "eksdemo install aws-privateca-issuer -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "aws-privateca-issuer",
+   "desc": "cert-manager issuer for AWS Private CA: certificates of a private authority, for mutual TLS",
+   "category": "Security",
+   "chart": "v1.14.0",
+   "version": "v1.14.0",
+   "options": [
+    {
+     "name": "ca-arn",
+     "short": "",
+     "type": "string",
+     "desc": "ARN of the certificate authority of AWS Private CA that signs the certificates",
+     "default": ""
+    },
+    {
+     "name": "create-ca",
+     "short": "",
+     "type": "bool",
+     "desc": "create a root certificate authority for the demo, in short-lived certificate mode: certificates of 7 days at most, about 50 USD a month while it exists",
+     "default": ""
+    }
+   ],
+   "tutorial": "aws-private-ca.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "Refused with no authority, with both flags, and without cert-manager, and the refused install created nothing. Install in 133 seconds, the stack included: an active root authority in short-lived mode, and the issuer `Ready`. Two certificates ready one second after the apply, signed by the authority, for one day. Mutual TLS between two Pods: `hello CN=client.mtls-demo.svc` with the client certificate, 400 without it, curl exit 60 without the authority. The role may use the authorities with the tag of the cluster. `uninstall --delete-dependencies` in 13 seconds left no object, no definition and no role, and the authority was `DELETED`, restorable for 30 days"
    }
   },
   {
@@ -571,11 +682,26 @@
    "category": "Security",
    "chart": "1.22.0",
    "version": "v1.22.0",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"cert-manager\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "install-cert-manager.md",
    "validated": {
-    "date": "2026-12-11",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-16",
+    "checked": "An NLB with two target groups of type `ip`. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200"
    }
   },
   {
@@ -630,8 +756,8 @@
    ],
    "tutorial": "cilium.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "Chained to the VPC CNI, with the values the Cilium guide gives for this version (`routingMode: native`, `cni.exclusive: false`). A new Pod resolved a Service name and the agent reported `OK`"
+    "date": "2026-12-26",
+    "checked": "Returned in 17 and 18 seconds. One agent on each node, Hubble Relay and the Hubble UI ready"
    }
   },
   {
@@ -654,7 +780,10 @@
     }
    ],
    "tutorial": "multi-cluster-service.md",
-   "validated": null
+   "validated": {
+    "date": "2027-01-01",
+    "checked": "131, 110 and 125 seconds in three runs. The controller and the two Pods of the CoreDNS for the cluster set running, with no restart. The Corefile of the `coredns` add-on had the block for `clusterset.local`, through the configuration values of the add-on, which was active again 12 seconds after the update"
+   }
   },
   {
    "id": "consul",
@@ -705,8 +834,8 @@
    ],
    "tutorial": "install-hashicorp-consul.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "With `install storage ebs-csi` first, for the volume of the server"
+    "date": "2026-12-16",
+    "checked": "UI over HTTPS 200, 3 server peers and a leader"
    }
   },
   {
@@ -856,6 +985,23 @@
    }
   },
   {
+   "id": "example-argo-events",
+   "command": "eksdemo install example-argo-events -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "argo-events",
+   "desc": "An HTTP request becomes an object in the cluster: event bus, webhook event source and sensor",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [],
+   "tutorial": "argo-events.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "Refused without Argo Events, with the command that installs it. Event bus, event source and sensor running 35 seconds after the install. A `POST` got `success`, and its ConfigMap was there 2 seconds later with the message of the request. A second request made a second ConfigMap, and a `GET` got a 400. The uninstall deleted the ConfigMaps of the events too"
+   }
+  },
+  {
    "id": "example-ascp",
    "command": "eksdemo install example-ascp -c <cluster>",
    "group": "example",
@@ -943,7 +1089,10 @@
     }
    ],
    "tutorial": "cilium.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-26",
+    "checked": "Pods ready 12 and 14 seconds after the command"
+   }
   },
   {
    "id": "example-crossplane-webapp",
@@ -1003,6 +1152,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1013,7 +1169,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1098,6 +1254,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1108,7 +1271,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1162,6 +1325,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1172,7 +1342,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1206,8 +1376,8 @@
    ],
    "tutorial": "install-game-2048.md",
    "validated": {
-    "date": "2026-12-12",
-    "checked": "On Auto Mode, with no AWS Load Balancer Controller: an internet-facing Application Load Balancer with the certificate on its HTTPS listener. The game answered 200 over HTTPS with the certificate checked by the client, and HTTP answered 301 to HTTPS"
+    "date": "2027-01-02",
+    "checked": "An internal ALB. The name resolved to private addresses only, 200 from a Pod of the VPC and no answer from outside"
    }
   },
   {
@@ -1240,6 +1410,13 @@
      "short": "-I",
      "type": "string",
      "desc": "hostname for Ingress with TLS (required)",
+     "default": ""
+    },
+    {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet",
      "default": ""
     },
     {
@@ -1395,6 +1572,31 @@
    }
   },
   {
+   "id": "example-kro-event-queue",
+   "command": "eksdemo install example-kro-event-queue -c <cluster>",
+   "group": "example",
+   "group_desc": "Example Applications",
+   "name": "kro-event-queue",
+   "desc": "One object creates an SQS queue, an EventBridge rule and the policy between them: kro with ACK",
+   "category": "Examples",
+   "chart": "",
+   "version": "",
+   "options": [
+    {
+     "name": "queue",
+     "short": "",
+     "type": "string",
+     "desc": "name of the EventQueue to create; the events with the source eksdemo.<name> go to its queue (default \"demo\")",
+     "default": "demo"
+    }
+   ],
+   "tutorial": "platform-demo-kro-ack.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "Three runs. Refused without kro and the two controllers, with the three commands. Install in 9 to 11 seconds, and the URL of the queue and the ARN of the rule in the status of the object 11 and 12 seconds after the command. An event of the source of the object reached the queue, and one of another source did not. Sent right after the install the event was lost in two runs: sent again it was there 23 seconds after the first, and with the rule two minutes old in 3. A second object, applied by hand, had its queue and its rule 3 and 4 seconds later, and they went with it in 7 and 8. The uninstall took 12 seconds and left no queue and no rule. Two defects found and fixed: the uninstall left the API that kro makes from the definition, and on a cluster where the controllers had been uninstalled, and their APIs were still there, the example was installed with nothing to act on it"
+   }
+  },
+  {
    "id": "example-kro-webapp",
    "command": "eksdemo install example-kro-webapp -c <cluster>",
    "group": "example",
@@ -1437,6 +1639,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1447,7 +1656,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1466,7 +1675,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "An internal NLB, 200 from a Pod of the VPC"
+   }
   },
   {
    "id": "example-kubevirt",
@@ -1634,7 +1846,10 @@
     }
    ],
    "tutorial": "multi-cluster-service.md",
-   "validated": null
+   "validated": {
+    "date": "2027-01-01",
+    "checked": "The client was answered by its own cluster, through `hello.mcs-demo.svc.clusterset.local`, 41 seconds after it started. AWS Cloud Map had the namespace `mcs-demo`, the service `hello` and the two Pods as instances"
+   }
   },
   {
    "id": "example-nitro-sandbox",
@@ -1647,6 +1862,13 @@
    "chart": "",
    "version": "",
    "options": [
+    {
+     "name": "confidential",
+     "short": "",
+     "type": "bool",
+     "desc": "also run a Pod in a confidential sandbox, with the policy that mode asks for: the sandbox runs that Pod and no other, and refuses kubectl exec",
+     "default": ""
+    },
     {
      "name": "cpu",
      "short": "",
@@ -1667,12 +1889,19 @@
      "type": "string",
      "desc": "RuntimeClass of the two sandboxed Pods (default \"isolated-sandbox\")",
      "default": "isolated-sandbox"
+    },
+    {
+     "name": "warm-pool",
+     "short": "",
+     "type": "int",
+     "desc": "also keep this number of sandboxes booted and waiting to be claimed (needs eksdemo install agent-sandbox first)",
+     "default": ""
     }
    ],
    "tutorial": "nitro-sandbox.md",
    "validated": {
-    "date": "2026-12-12",
-    "checked": "Three pods with the same command. `regular` printed the node (`c6a.large`, 2 CPUs, kernel up for 215 s). `sandboxed` and `sandboxed-no-network` printed `c8a.enclave`, 1 CPU, 144 MiB, a kernel up for 12 s and virtual disks. `sandboxed-no-network` had only the loopback address and no route, and could not resolve a name, while `sandboxed` reached a website. With `--cpu 2 --memory 1Gi` the sandbox had 2 CPUs and 1149 MiB"
+    "date": "2027-01-02",
+    "checked": "The four Pods ready 51 and 88 seconds after the install, in two runs. `kubectl exec` worked in the isolated sandbox and was refused in the confidential one: `policy denied Agent::Action::\"Exec\"`. Its logs were readable. The same Pod with one word of its command changed, and the same policy: the container never started, `policy denied Agent::Action::\"CreateContainer\"`, while the phase of the Pod read `Running`. The same Pod in another namespace started: the policy does not name the namespace. The uninstall left nothing"
    }
   },
   {
@@ -1715,6 +1944,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1725,7 +1961,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1791,8 +2027,8 @@
    ],
    "tutorial": "opentofu.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "The bucket existed 36 seconds after the install, with the tags of the module, and the outputs were in a Secret. Tags removed by hand were back after 45 seconds. With `--manual-approval` no bucket was created until the plan was approved, then it existed after 27 seconds. `uninstall` waited for the destroy (34 seconds) and left no bucket, no object and no state"
+    "date": "2026-12-14",
+    "checked": "Ready 55 seconds after the install. Four `curl` calls to the API answered with the saved item, and DynamoDB had 4 items. Memory of the function changed by hand from 128 to 512 MB was back to 128 after 91 seconds. With `--manual-approval` nothing existed in AWS until the approval, then the API answered 41 seconds after it. `uninstall` took 46 seconds and left no table, function, role, log group or API"
    }
   },
   {
@@ -1852,8 +2088,8 @@
    ],
    "tutorial": "opentelemetry.md",
    "validated": {
-    "date": "2026-12-24",
-    "checked": "Operator ready in 62 seconds. Jaeger had both services 27 seconds after the install of the example, and 20 traces of 3 spans across the frontend and the backend on both clusters. The first try sent the traces to port 4317 and Jaeger stayed empty with no error: the agent speaks HTTP, on port 4318"
+    "date": "2026-12-31",
+    "checked": "13 and 12 seconds, the four services ready 40 and 43 seconds after the command, each with the init container of the agent of its language and no restart"
    }
   },
   {
@@ -1899,6 +2135,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1909,7 +2152,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -1929,8 +2172,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2027-01-02",
+    "checked": "An internal NLB, 200 from a Pod of the VPC and no answer from outside"
    }
   },
   {
@@ -1959,6 +2202,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -1969,7 +2219,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -2035,8 +2285,8 @@
    ],
    "tutorial": "argo-rollouts.md",
    "validated": {
-    "date": "2026-12-14",
-    "checked": "Four Pods moved 3 + 1, then 2 + 2, then 0 + 4 in 72 seconds. At 2 + 2, 17 of 40 requests to the Service were answered by the old version and 23 by the new one"
+    "date": "2026-12-24",
+    "checked": "The steps of 25%, 50% and all came at 12, 38 and 71 seconds"
    }
   },
   {
@@ -2150,6 +2400,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -2160,7 +2417,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -2194,8 +2451,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "The home page and the login form were served through the Service"
+    "date": "2026-12-14",
+    "checked": "Ready 34 seconds after the install. The login form answered 200, the right password led to the dashboard and a wrong one showed the form again. The uninstall left nothing in the namespace"
    }
   },
   {
@@ -2239,7 +2496,10 @@
     }
    ],
    "tutorial": "zone-outage.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-31",
+    "checked": "The command in 42 and 74 seconds, every Pod ready 51 and 93 seconds after it. The zone it chose was not the one of the NAT gateway, and it said which one that is. `web-spread` had 2 Pods in each zone, `web-onezone` its 3 Pods in the zone that goes down, and each zone a probe. Auto Mode had no node in two of the zones before the install, and one in each after it"
+   }
   },
   {
    "id": "external-dns",
@@ -2251,11 +2511,33 @@
    "category": "Networking",
    "chart": "1.24.0",
    "version": "v0.24.0",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"external-dns\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    },
+    {
+     "name": "pod-identity",
+     "short": "",
+     "type": "bool",
+     "desc": "give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)",
+     "default": ""
+    }
+   ],
    "tutorial": "install-edns.md",
    "validated": {
-    "date": "2026-12-12",
-    "checked": "Created the records of the two applications below. With the provider setting in the form the chart asks for now, the install printed no deprecation warning, and a record for a third host name was created"
+    "date": "2026-12-16",
+    "checked": "Controller running, records written to the hosted zone"
    }
   },
   {
@@ -2279,8 +2561,8 @@
    ],
    "tutorial": "falco.md",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "0 alerts before the generator and 94 after 75 seconds"
+    "date": "2026-12-24",
+    "checked": "Ready in 55 and 69 seconds. `cat /etc/shadow` inside a Pod was the alert `Read sensitive file untrusted` in the log of Falco 4 seconds later, on both, with the names of the Pod and the namespace, and it was in the API of the UI. No PersistentVolumeClaim"
    }
   },
   {
@@ -2304,8 +2586,8 @@
    ],
    "tutorial": "falco.md",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "0 alerts before the generator and 94 after 75 seconds"
+    "date": "2026-12-24",
+    "checked": "After 60 seconds the UI had 84 and 74 alerts of 19 rules"
    }
   },
   {
@@ -2382,6 +2664,87 @@
    }
   },
   {
+   "id": "gitea",
+   "command": "eksdemo install gitea -c <cluster>",
+   "group": "",
+   "group_desc": "",
+   "name": "gitea",
+   "desc": "Git service in the cluster: repositories for a GitOps demo with no account anywhere",
+   "category": "GitOps",
+   "chart": "12.7.0",
+   "version": "1.27.0",
+   "options": [
+    {
+     "name": "admin-pass",
+     "short": "-P",
+     "type": "string",
+     "desc": "password of the administrator, 8 characters or more (required)",
+     "default": ""
+    },
+    {
+     "name": "admin-user",
+     "short": "",
+     "type": "string",
+     "desc": "name of the administrator (\"admin\" is reserved by Gitea) (default \"gitea_admin\")",
+     "default": "gitea_admin"
+    },
+    {
+     "name": "ingress-class",
+     "short": "",
+     "type": "string",
+     "desc": "name of IngressClass (default \"alb\")",
+     "default": "alb"
+    },
+    {
+     "name": "ingress-host",
+     "short": "-I",
+     "type": "string",
+     "desc": "hostname for Ingress with TLS (default is Service of type ClusterIP)",
+     "default": "is Service of type ClusterIP"
+    },
+    {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
+     "name": "nginx-pass",
+     "short": "-X",
+     "type": "string",
+     "desc": "basic auth password for admin user (only valid with --ingress-class=nginx)",
+     "default": ""
+    },
+    {
+     "name": "nlb",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
+     "default": ""
+    },
+    {
+     "name": "public",
+     "short": "",
+     "type": "bool",
+     "desc": "expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)",
+     "default": "is ClusterIP, reach it with kubectl port-forward"
+    },
+    {
+     "name": "target-type",
+     "short": "",
+     "type": "string",
+     "desc": "target type when deploying NLB or ALB Ingress (default \"ip\")",
+     "default": "ip"
+    }
+   ],
+   "tutorial": "gitea.md",
+   "validated": {
+    "date": "2027-01-02",
+    "checked": "39 seconds, one Pod and one volume claim. A password of 5 characters was refused before the install. A repository was created with the API, cloned and pushed to from a Pod, and a wrong password got a 401. `install argo cd` and an Application on that repository: the ConfigMap of the repository was in the cluster 13 seconds later, `Synced Healthy`, and a second push changed it. The uninstall left nothing, the volume claim included"
+   }
+  },
+  {
    "id": "goldilocks",
    "command": "eksdemo install goldilocks -c <cluster>",
    "group": "",
@@ -2407,6 +2770,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -2417,7 +2787,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -2481,6 +2851,13 @@
      "default": ""
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -2497,8 +2874,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "Over HTTPS: ping `Pong`, admin login 200, wrong password 401, a project created 201, the registry answered 401 without a login"
+    "date": "2027-01-02",
+    "checked": "An internal ALB. The API of Harbor answered 200 over HTTPS from a Pod of the VPC, with the certificate checked, and did not answer from outside. Run after the EBS CSI driver was installed: the first run, before it, had the volumes of Harbor pending"
    }
   },
   {
@@ -2589,8 +2966,8 @@
    ],
    "tutorial": "install-ingress-nginx.md",
    "validated": {
-    "date": "2026-12-11",
-    "checked": "Installed, every workload rolled out, image tag checked, uninstalled"
+    "date": "2026-12-16",
+    "checked": "An NLB with two target groups of type `ip`. A Let's Encrypt certificate issued in 93 seconds. Game 2048 behind both answered HTTPS 200"
    }
   },
   {
@@ -2766,6 +3143,13 @@
      "default": "720h"
     },
     {
+     "name": "pod-identity",
+     "short": "",
+     "type": "bool",
+     "desc": "give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)",
+     "default": ""
+    },
+    {
      "name": "replicas",
      "short": "",
      "type": "int",
@@ -2775,8 +3159,8 @@
    ],
    "tutorial": "install-karpenter.md",
    "validated": {
-    "date": "2026-12-12",
-    "checked": "Chart from an OCI registry. The default NodePool was created, and `example-inflate --replicas 12` made Karpenter add a node with 12 of 12 pods running"
+    "date": "2026-12-16",
+    "checked": "10 Pods ran 35 seconds after the scale up, with 1 NodeClaim (a Spot `c8i.xlarge`). 118 seconds after the scale down there were 0. The node role has an EKS access entry and no entry in `aws-auth`"
    }
   },
   {
@@ -2809,6 +3193,13 @@
      "short": "-I",
      "type": "string",
      "desc": "hostname for Ingress with TLS (required)",
+     "default": ""
+    },
+    {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet",
      "default": ""
     },
     {
@@ -2883,7 +3274,10 @@
     }
    ],
    "tutorial": "",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held `kube_pod_info` of 8 namespaces. The two Karpenter dashboards were in Grafana"
+   }
   },
   {
    "id": "kube-prometheus-stack",
@@ -2918,6 +3312,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -2928,7 +3329,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -2985,6 +3386,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -2995,7 +3403,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -3015,8 +3423,8 @@
    ],
    "tutorial": "install-kube-prometheus.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "150 seconds after the install, a query to the workspace of Amazon Managed Service for Prometheus returned `kube_pod_info` for 22 Pods"
+    "date": "2026-12-16",
+    "checked": "Grafana over HTTPS: health 200, login 200, wrong password 401. The workspace held `kube_pod_info` of 8 namespaces. The two Karpenter dashboards were in Grafana"
    }
   },
   {
@@ -3029,7 +3437,22 @@
    "category": "Observability",
    "chart": "9.2.0",
    "version": "v2.21.0",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"kube-state-metrics\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "",
    "validated": {
     "date": "2026-12-11",
@@ -3118,6 +3541,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -3128,7 +3558,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -3169,8 +3599,8 @@
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "UI 200. 14 namespaces with cost 17 minutes after the install"
+    "date": "2027-01-01",
+    "checked": "Two roles: the service account `kubecost` may assume the role of the payer account, the one of the agent may read the bucket of the feed. The cluster controller, which the chart gives the annotations of the first one, has no role"
    }
   },
   {
@@ -3199,6 +3629,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "network-costs",
      "short": "",
      "type": "bool",
@@ -3216,7 +3653,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -3250,8 +3687,8 @@
    ],
    "tutorial": "install-kubecost.md",
    "validated": {
-    "date": "2026-12-16",
-    "checked": "Behind Ingress NGINX: 401 without the password and 200 with it. 9 namespaces with cost in the allocation API and 9 in the Amazon Managed Prometheus workspace. The uninstall deleted the workspace and both IAM roles"
+    "date": "2026-12-31",
+    "checked": "The command in 98 and 97 seconds, everything ready 135 and 146 seconds after it. The agent was on every node, 3 of 3 and 2 of 2, privileged and on the network of the host. The Prometheus of the chart had 38 and 6 series of `kubecost_pod_network_egress_bytes_total` at 150 and 160 seconds, with the labels `internet`, `same_region` and `same_zone`. Eight minutes after the install, on node groups, the allocation had a network cost for `kube-system` and `kubecost`, for traffic to the internet"
    }
   },
   {
@@ -3336,6 +3773,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -3346,7 +3790,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -3462,7 +3906,10 @@
    "version": "v1.67.0",
    "options": [],
    "tutorial": "kubevirt.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-26",
+    "checked": "24 seconds for the importer, 75 with the wait for KubeVirt. Four Pods"
+   }
   },
   {
    "id": "linkerd-control-plane",
@@ -3533,7 +3980,22 @@
    "category": "Observability",
    "chart": "3.14.0",
    "version": "v0.9.0",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"metrics-server\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "",
    "validated": {
     "date": "2026-12-11",
@@ -3580,6 +4042,13 @@
      "default": "is Service of type ClusterIP"
     },
     {
+     "name": "internal",
+     "short": "",
+     "type": "bool",
+     "desc": "use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)",
+     "default": ""
+    },
+    {
      "name": "nginx-pass",
      "short": "-X",
      "type": "string",
@@ -3590,7 +4059,7 @@
      "name": "nlb",
      "short": "",
      "type": "bool",
-     "desc": "expose with an internet-facing NLB (when not using Ingress)",
+     "desc": "expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal",
      "default": ""
     },
     {
@@ -3673,7 +4142,22 @@
    "category": "Observability",
    "chart": "6.0.1",
    "version": "v1.13.1",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"prometheus-node-exporter\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "",
    "validated": {
     "date": "2026-12-11",
@@ -3811,10 +4295,31 @@
    "version": "v1.70.0",
    "options": [
     {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"aws-ebs-csi-driver\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    },
+    {
      "name": "no-storageclasses",
      "short": "",
      "type": "bool",
      "desc": "don't create the gp3 Storage Classes",
+     "default": ""
+    },
+    {
+     "name": "pod-identity",
+     "short": "",
+     "type": "bool",
+     "desc": "give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)",
      "default": ""
     },
     {
@@ -3827,8 +4332,8 @@
    ],
    "tutorial": "install-ebs-csi-driver.md",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "A pod with a volume claim on the `gp3` class became Ready"
+    "date": "2026-12-16",
+    "checked": "A PersistentVolumeClaim of `gp3` became `Bound`"
    }
   },
   {
@@ -3841,7 +4346,22 @@
    "category": "Storage",
    "chart": "5.0.1",
    "version": "v4.0.1",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"aws-efs-csi-driver\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "",
    "validated": {
     "date": "2026-12-13",
@@ -3858,7 +4378,22 @@
    "category": "Storage",
    "chart": "1.20.0",
    "version": "v1.12.0",
-   "options": [],
+   "options": [
+    {
+     "name": "addon",
+     "short": "",
+     "type": "bool",
+     "desc": "install the EKS managed add-on \"aws-fsx-csi-driver\", in the place of the chart: EKS installs and patches it",
+     "default": ""
+    },
+    {
+     "name": "addon-config",
+     "short": "",
+     "type": "string",
+     "desc": "configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon",
+     "default": ""
+    }
+   ],
    "tutorial": "",
    "validated": {
     "date": "2026-12-13",
@@ -3899,12 +4434,19 @@
      "type": "int",
      "desc": "Number of replicas (3 recommended for High Availability) (default 1)",
      "default": "1"
+    },
+    {
+     "name": "tls",
+     "short": "",
+     "type": "bool",
+     "desc": "Vault answers over TLS only, with a certificate that the install makes and signs with its own authority, good for one year",
+     "default": ""
     }
    ],
    "tutorial": "",
    "validated": {
-    "date": "2026-12-13",
-    "checked": "With `install storage ebs-csi` first: the Pod ran with its volume bound, `vault status` showed version 2.2.2, sealed and not initialized, and after `vault operator init` and `unseal` the Pod was Ready"
+    "date": "2027-01-02",
+    "checked": "Install in 11 and 12 seconds. The three Pods joined by themselves, with `vault-0` as the leader. The Service `vault` answered 200 or 429, since it also reaches the standbys. The first run, on Auto Mode, found that the uninstall left the volume claims of Vault: fixed, and run again on the node group cluster"
    }
   },
   {
@@ -3966,7 +4508,10 @@
     }
    ],
    "tutorial": "install-vpc-lattice-controller.md",
-   "validated": null
+   "validated": {
+    "date": "2026-12-16",
+    "checked": "`/parking` and `/review` through the Lattice service went to the right Pods"
+   }
   }
  ],
  "get": [
@@ -4001,6 +4546,10 @@
   {
    "name": "amp-rule",
    "desc": "Amazon Managed Prometheus Rule Namespace"
+  },
+  {
+   "name": "amp-scraper",
+   "desc": "Amazon Managed Prometheus collector (scraper) of a cluster: metrics with no agent in the cluster"
   },
   {
    "name": "amp-workspace",

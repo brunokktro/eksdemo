@@ -1219,6 +1219,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#as-an-eks-add-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As an EKS add-on
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2306,6 +2317,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2493,6 +2616,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2847,6 +2998,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#as-an-eks-add-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        As an EKS add-on
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2906,21 +3068,25 @@
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>  storage-ebs-csi, storage-ebscsi, storage-ebs
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>Flags:
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      --chart-version string     chart version (default "2.70.0")
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  -c, --cluster string           cluster to install application (required)
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      --dry-run                  don't install, just print out all installation steps
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  -h, --help                     help for storage-ebs-csi
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>  -n, --namespace string         namespace to install (default "kube-system")
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>      --no-storageclasses        don't create the gp3 Storage Classes
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>      --replicas int             number of replicas for the controller deployment (default 1)
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>      --service-account string   service account name (default "ebs-csi-controller-sa")
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --use-previous             use previous working chart/app versions ("2.69.0"/"v1.69.0")
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>  -v, --version string           application version (default "v1.70.0")
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>Global Flags:
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>      --addon                    install the EKS managed add-on "aws-ebs-csi-driver", in the place of the chart: EKS installs and patches it
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>      --addon-config string      configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>      --chart-version string     chart version (default "2.70.0")
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>  -c, --cluster string           cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>      --dry-run                  don't install, just print out all installation steps
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  -h, --help                     help for storage-ebs-csi
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  -n, --namespace string         namespace to install (default "kube-system")
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>      --no-storageclasses        don't create the gp3 Storage Classes
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>      --pod-identity             give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>      --replicas int             number of replicas for the controller deployment (default 1)
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>      --service-account string   service account name (default "ebs-csi-controller-sa")
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>      --use-previous             use previous working chart/app versions ("2.69.0"/"v1.69.0")
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  -v, --version string           application version (default "v1.70.0")
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>Global Flags:
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The EBS CSI Driver specific flags are:</p>
 <ul>
@@ -3022,6 +3188,111 @@
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
 <a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>The EBS CSI Driver Chart will fail to render if `controller.volumeModificationFeature.enabled` is `true`. To temporarily re-enable the feature, set Helm parameter `controller.volumeModificationFeature.acknowledgeDeprecation=true`. This feature will be removed entirely in releases after January 31st, 2027.
 </code></pre></div>
+<h2 id="as-an-eks-add-on">As an EKS add-on<a class="headerlink" href="#as-an-eks-add-on" title="Permanent link">&para;</a></h2>
+<p>Eight applications of the catalog also exist as
+<a href="https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html">EKS managed add-ons</a>: <code>metrics-server</code>,
+<code>kube-state-metrics</code>, <code>prometheus-node-exporter</code>, <code>cert-manager</code>, <code>external-dns</code> and the CSI drivers of EBS, EFS
+and FSx for Lustre. With <code>--addon</code> the install creates the add-on in the place of the chart:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>eksdemo install storage ebs-csi -c demo --addon
+</code></pre></div>
+<p>The IAM role is the one that the chart gets, created the same way, and given to the add-on. EKS installs the
+add-on, patches it, and shows it in the console. The chart stays the default: it gives you every value of the
+chart, and <code>--set</code>.</p>
+<p><code>--dry-run</code> prints the call, after the role:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>EKS Add-on Installer Dry Run:
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>EKS API Call "CreateAddon" with request parameters:
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>clusterName: "demo"
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>addonName: "aws-ebs-csi-driver"
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>addonVersion: "v1.70.0-eksbuild.1"
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>serviceAccountRoleArn: "arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.kube-system.ebs-csi-controller-sa"
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>configurationValues: "{\"defaultStorageClass\":{\"enabled\":true}}"
+</code></pre></div>
+<p>An add-on takes configuration values, not chart values: JSON or YAML that follows the schema of the add-on
+version. <code>--addon-config</code> gives yours, and <code>eksdemo get addon-versions</code> lists the versions. For the EBS CSI
+driver the install asks the add-on for a default StorageClass, which the add-on names <code>ebs-csi-default-sc</code>. The
+<code>gp3</code> classes of the chart path are not created.</p>
+<p><code>eksdemo uninstall storage ebs-csi -c demo</code> finds the add-on and deletes it, with what it created in the
+cluster. An application is in the cluster one way or the other: the install of the chart stops when the cluster
+has the add-on, and says to uninstall it first.</p>
+<p>The run of 2027-01-02, on a cluster with a managed node group (us-east-2, Kubernetes 1.37). After each install
+the add-on was <code>ACTIVE</code> and the cluster had no Helm release of the application, and after each uninstall the
+add-on was gone:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Add-on</th>
+<th>Install</th>
+<th>What was checked</th>
+<th>Uninstall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metrics-server</code></td>
+<td>v0.9.2-eksbuild.1</td>
+<td>42 s</td>
+<td><code>kubectl top nodes</code> listed the three nodes. The cluster had it as an add-on since it was created: an install over it was refused, with what to do, and the uninstall removed it</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>kube-state-metrics</code></td>
+<td>v2.21.0-eksbuild.3</td>
+<td>26 s</td>
+<td>Its Pod ready</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>prometheus-node-exporter</code></td>
+<td>v1.13.1-eksbuild.1</td>
+<td>21 s</td>
+<td>A Pod ready on each of the three nodes</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>cert-manager</code></td>
+<td>v1.22.0-eksbuild.1</td>
+<td>135 s, the role included</td>
+<td>A certificate issued, and the service account with the role</td>
+<td>30 s, the role included</td>
+</tr>
+<tr>
+<td><code>external-dns</code></td>
+<td>v0.24.0-eksbuild.3</td>
+<td>106 s, the role included</td>
+<td>It read the hosted zones with its role</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>storage ebs-csi</code></td>
+<td>v1.70.0-eksbuild.1</td>
+<td>72 s, the role included</td>
+<td>A volume created on the class of the add-on, <code>ebs-csi-default-sc</code>, and written to</td>
+<td>28 s</td>
+</tr>
+<tr>
+<td><code>storage efs-csi</code></td>
+<td>v4.0.1-eksbuild.1</td>
+<td>91 s, the role included</td>
+<td>The add-on active. No file system was created</td>
+<td>26 s, the role included</td>
+</tr>
+<tr>
+<td><code>storage fsx-lustre-csi</code></td>
+<td>v1.12.0-eksbuild.2</td>
+<td>116 s, the role included</td>
+<td>The add-on active. No file system was created</td>
+<td>15 s, the role included</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>--addon --pod-identity</code> the EBS CSI driver was created with no role of its own, a volume was created with
+the role of the association, and <code>uninstall --delete-dependencies</code> deleted the add-on, the association and the
+role in 70 seconds.</p>
+<p><code>--addon</code> goes with <code>--pod-identity</code> on the applications that have both, <code>external-dns</code> and <code>storage ebs-csi</code>:
+the role then reaches the application through an
+<a href="../pod-identity/#an-application-of-the-catalog-with-eks-pod-identity">association</a>. The two together were run
+with the EBS CSI driver only.</p>
 
 
 

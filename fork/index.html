@@ -2224,6 +2224,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2411,6 +2523,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -3008,6 +3148,31 @@
 <td>NAT gateway of the cluster</td>
 <td>one NAT gateway in one zone, which every zone goes out through</td>
 <td><code>create cluster --regional-nat</code> creates one regional NAT gateway and no zonal one, so an outage of a zone stays in that zone (<a href="../create-cluster/#a-regional-nat-gateway">what it does</a>, <a href="../zone-outage/#the-same-outage-with-a-regional-nat-gateway">measured</a>)</td>
+</tr>
+<tr>
+<td>The command line</td>
+<td><code>-c</code> is required by every command, and a dry run has one color</td>
+<td><code>-c</code> is optional: the only cluster of the Region, or the one of the current kubeconfig context, and never a guess for a <code>delete</code> or an <code>uninstall</code>. The YAML of <code>--dry-run</code> has colors on a terminal. An install waits for what an uninstall is still deleting. <code>get subnet --show-prefix-count</code> counts the /28 blocks that prefix delegation needs (<a href="../command-line/">page</a>)</td>
+</tr>
+<tr>
+<td>A load balancer inside the VPC</td>
+<td>no flag for it</td>
+<td><code>--internal</code> on every application that can be exposed: an internal ALB or NLB, reached from the VPC and the networks connected to it (<a href="../install-game-2048/#an-internal-load-balancer">tutorial</a>)</td>
+</tr>
+<tr>
+<td>IAM role and install path of an application</td>
+<td>IAM roles for service accounts, and charts</td>
+<td><code>--pod-identity</code> on four applications gives the role through EKS Pod Identity (<a href="../pod-identity/#an-application-of-the-catalog-with-eks-pod-identity">tutorial</a>), and <code>--addon</code> installs the EKS managed add-on of eight applications in the place of the chart (<a href="../install-ebs-csi-driver/#as-an-eks-add-on">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Metrics with no agent</td>
+<td>Prometheus in the cluster</td>
+<td><code>create amp-scraper</code>: the managed collector of Amazon Managed Service for Prometheus, with nothing installed in the cluster (<a href="../amp-scraper/">tutorial</a>)</td>
+</tr>
+<tr>
+<td>Git, events, certificates and secrets</td>
+<td>not in the catalog, and Vault over plain HTTP</td>
+<td><code>gitea</code> (a Git server in the cluster for a GitOps demo, <a href="../gitea/">tutorial</a>), <code>argo events</code> and <code>example-argo-events</code> (a request that creates an object, <a href="../argo-events/">tutorial</a>), <code>aws-privateca-issuer</code> (certificates of AWS Private CA and mutual TLS, <a href="../aws-private-ca/">tutorial</a>), <code>example-kro-event-queue</code> (an SQS queue and an EventBridge rule from one object, <a href="../platform-demo-kro-ack/#a-second-api-a-queue-that-receives-events">tutorial</a>), <code>vault --tls</code> (<a href="https://github.com/brunokktro/eksdemo/blob/main/pkg/application/vault/README.md#vault-over-tls">README</a>) and <code>example-nitro-sandbox --confidential</code> (<a href="../nitro-sandbox/#a-confidential-sandbox">tutorial</a>)</td>
 </tr>
 <tr>
 <td>Leftovers after <code>uninstall</code></td>

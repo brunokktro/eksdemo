@@ -13,6 +13,14 @@
          <lastmod>2027-01-02</lastmod>
     </url>
     <url>
+         <loc>https://brunokktro.github.io/eksdemo/amp-scraper/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/argo-events/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
          <loc>https://brunokktro.github.io/eksdemo/argo-rollouts/</loc>
          <lastmod>2027-01-02</lastmod>
     </url>
@@ -25,6 +33,10 @@
          <lastmod>2027-01-02</lastmod>
     </url>
     <url>
+         <loc>https://brunokktro.github.io/eksdemo/aws-private-ca/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
          <loc>https://brunokktro.github.io/eksdemo/backup-restore/</loc>
          <lastmod>2027-01-02</lastmod>
     </url>
@@ -34,6 +46,10 @@
     </url>
     <url>
          <loc>https://brunokktro.github.io/eksdemo/cilium/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/command-line/</loc>
          <lastmod>2027-01-02</lastmod>
     </url>
     <url>
@@ -54,6 +70,10 @@
     </url>
     <url>
          <loc>https://brunokktro.github.io/eksdemo/falco/</loc>
+         <lastmod>2027-01-02</lastmod>
+    </url>
+    <url>
+         <loc>https://brunokktro.github.io/eksdemo/gitea/</loc>
          <lastmod>2027-01-02</lastmod>
     </url>
     <url>

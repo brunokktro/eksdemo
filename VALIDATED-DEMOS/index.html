@@ -708,6 +708,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2027-01-02-v0320-the-command-line-load-balancers-inside-the-vpc-pod-identity-add-ons-and-five-new-things-to-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2027-01-02, v0.32.0: the command line, load balancers inside the VPC, Pod Identity, add-ons, and five new things to install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2617,6 +2628,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2804,6 +2927,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -3207,6 +3358,17 @@
     <span class="md-ellipsis">
       
         Karpenter uninstall validated on 2026-12-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validated-on-2027-01-02-v0320-the-command-line-load-balancers-inside-the-vpc-pod-identity-add-ons-and-five-new-things-to-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2027-01-02, v0.32.0: the command line, load balancers inside the VPC, Pod Identity, add-ons, and five new things to install
       
     </span>
   </a>
@@ -4038,6 +4200,374 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 </tr>
 </tbody>
 </table>
+<h2 id="validated-on-2027-01-02-v0320-the-command-line-load-balancers-inside-the-vpc-pod-identity-add-ons-and-five-new-things-to-install">Validated on 2027-01-02, v0.32.0: the command line, load balancers inside the VPC, Pod Identity, add-ons, and five new things to install<a class="headerlink" href="#validated-on-2027-01-02-v0320-the-command-line-load-balancers-inside-the-vpc-pod-identity-add-ons-and-five-new-things-to-install" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-2 on Kubernetes 1.37, created with the binary of v0.31.1: <code>eksdemo-a</code> with a managed
+node group of three <code>m5.xlarge</code>, <code>--regional-nat</code> and <code>--prefix-assignment</code> (1228 seconds), and <code>eksdemo-b</code>
+with <code>--auto-mode</code> (802 seconds). Every install, uninstall and delete was done with binaries built from the
+source of v0.32.0 as it was written, the last runs with the code that was released. A step that failed for a
+reason of the test was run again, and the row has the run that counted. A step that found a defect has the
+defect in its row.</p>
+<p><strong>The command line.</strong></p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A command with no <code>-c</code>, two clusters in the Region</td>
+<td><code>get node</code> used the cluster of the current kubeconfig context, said so on the standard error, and printed what <code>-c</code> prints. With a context of neither cluster it stopped and named both. An <code>uninstall</code> and a <code>delete</code> stopped whatever the context, before anything was read. <code>get subnet</code>, whose <code>-c</code> was optional before, listed the subnets of the Region and chose no cluster. 14 checks</td>
+</tr>
+<tr>
+<td>A command with no <code>-c</code>, one cluster in the Region</td>
+<td>After the other cluster was deleted: <code>get node</code> used the only cluster with a kubeconfig that had no current context. An install, an uninstall and a <code>delete nodegroup</code> of a name that does not exist went ahead without <code>-c</code>, each with <code>Using cluster "eksdemo-a", the only one in us-east-2</code>. A first check used an empty kubeconfig and failed as it fails with <code>-c</code>: the cluster has to be in the kubeconfig</td>
+</tr>
+<tr>
+<td>Colors of <code>--dry-run</code></td>
+<td>Five dry runs (ExternalDNS, the game, cert-manager, Kubecost, the zone outage example) through a pseudo-terminal and through a pipe: colors on the terminal, no color code in the pipe, and the text of the terminal with the codes taken out was the text of the pipe. <code>--no-color</code>, <code>NO_COLOR=1</code> and <code>TERM=dumb</code> gave no code. <code>get -o yaml</code> has no color. 20 checks</td>
+</tr>
+<tr>
+<td><code>get subnet --show-prefix-count</code></td>
+<td>The assigned prefixes were the ones that Amazon EC2 lists on the network interfaces, subnet by subnet: 6 in the VPC. An empty <code>/19</code> had 510 free blocks. On a <code>/26</code> made for the test: empty, 59 free addresses and 2 free blocks. With one address in each of the two, 57 free addresses and 0 blocks, and EC2 answered <code>InsufficientCidrBlocks</code> to a request for a prefix. With one address released, 1 block, and EC2 gave that block, <code>192.168.192.32/28</code>. Then 0 free and 1 assigned, and EC2 refused again</td>
+</tr>
+<tr>
+<td>An install right after an uninstall</td>
+<td>The defect: an uninstall of the game and, 40 seconds later, an install with <code>--internal</code> ended with no Ingress and no error. With the fix the install printed <code>Waiting for what an uninstall is still deleting (Ingress ingress-2048)...done</code>, took 27 seconds, and its Ingress was there</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Load balancers inside the VPC, and Vault over TLS.</strong></p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install example-game-2048 -I &lt;host&gt;</code>, as a control</td>
+<td>An internet-facing ALB, 200 from outside the VPC</td>
+</tr>
+<tr>
+<td><code>install example-game-2048 -I &lt;host&gt; --internal</code></td>
+<td>An internal ALB. The name resolved to private addresses only, 200 from a Pod of the VPC and no answer from outside</td>
+</tr>
+<tr>
+<td><code>install example-podinfo --internal</code></td>
+<td>An internal NLB, 200 from a Pod of the VPC and no answer from outside</td>
+</tr>
+<tr>
+<td><code>install example-kube-ops-view --internal --nlb</code></td>
+<td>An internal NLB, 200 from a Pod of the VPC</td>
+</tr>
+<tr>
+<td><code>install argo cd --internal</code></td>
+<td>An internal load balancer. Its Service had no annotation before</td>
+</tr>
+<tr>
+<td><code>install harbor -I &lt;host&gt; --internal</code></td>
+<td>An internal ALB. The API of Harbor answered 200 over HTTPS from a Pod of the VPC, with the certificate checked, and did not answer from outside. Run after the EBS CSI driver was installed: the first run, before it, had the volumes of Harbor pending</td>
+</tr>
+<tr>
+<td><code>--internal</code> with <code>--public</code>, and with <code>--ingress-class nginx</code></td>
+<td>Both refused before anything was created</td>
+</tr>
+<tr>
+<td><code>install vault --tls</code></td>
+<td>Node groups and Auto Mode. Install in 9 to 11 seconds. From another Pod: 200 over HTTPS with the authority, curl exit 60 without it, and <code>Client sent an HTTP request to an HTTPS server</code> with a 400 for plain HTTP. A Pod answered by its own name. A secret was written and read. The certificate: <code>CN=vault.vault.svc</code>, issuer <code>CN=eksdemo Vault CA</code>, one year. The uninstall left nothing, the Secret and the volume claim included</td>
+</tr>
+<tr>
+<td><code>install vault --tls --replicas 3</code></td>
+<td>Install in 11 and 12 seconds. The three Pods joined by themselves, with <code>vault-0</code> as the leader. The Service <code>vault</code> answered 200 or 429, since it also reaches the standbys. The first run, on Auto Mode, found that the uninstall left the volume claims of Vault: fixed, and run again on the node group cluster</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pod Identity, add-ons, and the collector.</strong></p>
+<p><code>install &lt;application&gt; --pod-identity</code>, on the node group cluster, run twice. A Pod with the service account of
+the application and a Pod of the same namespace without it each asked AWS who it is:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>A Pod with its service account</th>
+<th>A Pod of the namespace without it</th>
+<th>At work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aws-lb-controller</code></td>
+<td>The role of the association</td>
+<td>The role of the node</td>
+<td>It created the ALB of an Ingress</td>
+</tr>
+<tr>
+<td><code>external-dns</code></td>
+<td>The role of the association</td>
+<td>The role of the node</td>
+<td>It created the DNS record of that Ingress, and the game answered 200 over HTTPS on its name</td>
+</tr>
+<tr>
+<td><code>storage ebs-csi</code></td>
+<td>The role of the association</td>
+<td>The role of the node</td>
+<td>A volume was created for a claim and written to</td>
+</tr>
+<tr>
+<td><code>karpenter</code></td>
+<td>The role of the association</td>
+<td>The role of the node</td>
+<td>24 Pods that did not fit: a NodeClaim was ready 46 seconds later, and the log of Karpenter had no denied call</td>
+</tr>
+</tbody>
+</table>
+<p>The first run found that the name of a role longer than 64 characters lost its ending, <code>.pod-id</code>, when it was
+cut: fixed, and the second run has the names with it. <code>uninstall --delete-dependencies</code> of each application deleted its association and its role: at the end the cluster had no association, and the account no role and no stack of them.</p>
+<p><code>install &lt;application&gt; --addon</code>, on the node group cluster. After each install the add-on was <code>ACTIVE</code> with no
+Helm release of the application, and after each uninstall it was gone:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Add-on</th>
+<th>Install</th>
+<th>What was checked</th>
+<th>Uninstall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metrics-server</code></td>
+<td>v0.9.2-eksbuild.1</td>
+<td>42 s</td>
+<td><code>kubectl top nodes</code> listed the three nodes. The cluster had it as an add-on since it was created: an install over it was refused, with what to do, and the uninstall removed it</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>kube-state-metrics</code></td>
+<td>v2.21.0-eksbuild.3</td>
+<td>26 s</td>
+<td>Its Pod ready</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>prometheus-node-exporter</code></td>
+<td>v1.13.1-eksbuild.1</td>
+<td>21 s</td>
+<td>A Pod ready on each of the three nodes</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>cert-manager</code></td>
+<td>v1.22.0-eksbuild.1</td>
+<td>135 s, the role included</td>
+<td>A certificate issued, and the service account with the role</td>
+<td>30 s, the role included</td>
+</tr>
+<tr>
+<td><code>external-dns</code></td>
+<td>v0.24.0-eksbuild.3</td>
+<td>106 s, the role included</td>
+<td>It read the hosted zones with its role</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td><code>storage ebs-csi</code></td>
+<td>v1.70.0-eksbuild.1</td>
+<td>72 s, the role included</td>
+<td>A volume created on the class of the add-on, <code>ebs-csi-default-sc</code>, and written to</td>
+<td>28 s</td>
+</tr>
+<tr>
+<td><code>storage efs-csi</code></td>
+<td>v4.0.1-eksbuild.1</td>
+<td>91 s, the role included</td>
+<td>The add-on active. No file system was created</td>
+<td>26 s, the role included</td>
+</tr>
+<tr>
+<td><code>storage fsx-lustre-csi</code></td>
+<td>v1.12.0-eksbuild.2</td>
+<td>116 s, the role included</td>
+<td>The add-on active. No file system was created</td>
+<td>15 s, the role included</td>
+</tr>
+<tr>
+<td><code>storage ebs-csi --addon --pod-identity</code></td>
+<td>v1.70.0-eksbuild.1</td>
+<td></td>
+<td>The add-on had no role of its own, and a volume was created with the role of the association</td>
+<td>70 s, with the association and the role</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create amp-scraper</code> on a cluster with the public endpoint only</td>
+<td>Refused, with the flag to add. With <code>--enable-private-endpoint</code>: 923 seconds, the change of the endpoint included. Both endpoints on after it, and <code>kubectl</code> still worked from outside the VPC. The collector had an access entry in the cluster, and no Pod of it ran there</td>
+</tr>
+<tr>
+<td>The metrics in the workspace</td>
+<td><code>count(up)</code> was 15 targets in 6 jobs. <code>apiserver_request_total</code> had 617 series, and the namespace of a sample application 151. The metrics that the application itself exposes were not there with the default configuration</td>
+</tr>
+<tr>
+<td><code>create amp-scraper</code> again</td>
+<td>Refused, with the collector that exists</td>
+</tr>
+<tr>
+<td><code>delete amp-scraper --delete-workspace</code></td>
+<td>595 seconds. No collector, no workspace and no network interface of the collector left</td>
+</tr>
+<tr>
+<td><code>create amp-scraper</code> with the private endpoint already on</td>
+<td>No flag needed. The collector was active about 10 minutes after the command</td>
+</tr>
+<tr>
+<td><code>delete cluster</code> with a collector</td>
+<td>The collector was deleted first and waited for, 12 minutes, and then the cluster: 905 seconds in all. No collector and no network interface was left, and the workspace stayed, as the command says</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Five new things to install.</strong> All on the cluster with EKS Auto Mode.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Version</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install gitea</code></td>
+<td>chart 12.7.0, Gitea 1.27.0</td>
+<td>39 seconds, one Pod and one volume claim. A password of 5 characters was refused before the install. A repository was created with the API, cloned and pushed to from a Pod, and a wrong password got a 401. <code>install argo cd</code> and an Application on that repository: the ConfigMap of the repository was in the cluster 13 seconds later, <code>Synced Healthy</code>, and a second push changed it. The uninstall left nothing, the volume claim included</td>
+</tr>
+<tr>
+<td><code>install argo events</code></td>
+<td>chart 2.5.1, v1.9.14</td>
+<td>46 seconds. The uninstall was refused while the example was there, with the objects named. After the example it left nothing, and the definitions were gone</td>
+</tr>
+<tr>
+<td><code>install example-argo-events</code></td>
+<td></td>
+<td>Refused without Argo Events, with the command that installs it. Event bus, event source and sensor running 35 seconds after the install. A <code>POST</code> got <code>success</code>, and its ConfigMap was there 2 seconds later with the message of the request. A second request made a second ConfigMap, and a <code>GET</code> got a 400. The uninstall deleted the ConfigMaps of the events too</td>
+</tr>
+<tr>
+<td><code>install aws-privateca-issuer --create-ca</code></td>
+<td>chart v1.14.0</td>
+<td>Refused with no authority, with both flags, and without cert-manager, and the refused install created nothing. Install in 133 seconds, the stack included: an active root authority in short-lived mode, and the issuer <code>Ready</code>. Two certificates ready one second after the apply, signed by the authority, for one day. Mutual TLS between two Pods: <code>hello CN=client.mtls-demo.svc</code> with the client certificate, 400 without it, curl exit 60 without the authority. The role may use the authorities with the tag of the cluster. <code>uninstall --delete-dependencies</code> in 13 seconds left no object, no definition and no role, and the authority was <code>DELETED</code>, restorable for 30 days</td>
+</tr>
+<tr>
+<td><code>install ack sqs-controller</code>, <code>install ack eventbridge-controller</code></td>
+<td>v1.11.0</td>
+<td>43 to 47 seconds each, after <code>install kro</code> in 4 to 9. Their uninstall, and the one of kro, leave the definitions of the charts in the cluster, as Helm does: 10 of them</td>
+</tr>
+<tr>
+<td><code>install example-kro-event-queue</code></td>
+<td>kro v0.10.0</td>
+<td>Three runs. Refused without kro and the two controllers, with the three commands. Install in 9 to 11 seconds, and the URL of the queue and the ARN of the rule in the status of the object 11 and 12 seconds after the command. An event of the source of the object reached the queue, and one of another source did not. Sent right after the install the event was lost in two runs: sent again it was there 23 seconds after the first, and with the rule two minutes old in 3. A second object, applied by hand, had its queue and its rule 3 and 4 seconds later, and they went with it in 7 and 8. The uninstall took 12 seconds and left no queue and no rule. Two defects found and fixed: the uninstall left the API that kro makes from the definition, and on a cluster where the controllers had been uninstalled, and their APIs were still there, the example was installed with nothing to act on it</td>
+</tr>
+<tr>
+<td><code>install example-nitro-sandbox --confidential</code></td>
+<td></td>
+<td>The four Pods ready 51 and 88 seconds after the install, in two runs. <code>kubectl exec</code> worked in the isolated sandbox and was refused in the confidential one: <code>policy denied Agent::Action::"Exec"</code>. Its logs were readable. The same Pod with one word of its command changed, and the same policy: the container never started, <code>policy denied Agent::Action::"CreateContainer"</code>, while the phase of the Pod read <code>Running</code>. The same Pod in another namespace started: the policy does not name the namespace. The uninstall left nothing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Through the MCP server.</strong> 22 checks on each cluster, with the real server over stdio: the new applications in
+the catalog, <code>amp-scraper</code> among the resources, the plan of each new install and of each new flag, the Secret of
+<code>vault --tls</code> in the architecture of the install, and <code>get subnet --show-prefix-count</code> as JSON. The plans of
+<code>aws-lb-controller --pod-identity</code> and <code>storage ebs-csi --addon</code> were refused on Auto Mode, which does their
+job, and printed on the node group cluster.</p>
+<p><strong>The five new demos, on the node group cluster, through the MCP server</strong>: <code>plan_demo</code>, <code>run_demo</code>, a wait for
+the Pods, <code>cleanup_demo</code>. By hand they were run on EKS Auto Mode, in the tables above.</p>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Commands</th>
+<th>Pods ready</th>
+<th>Clean up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kro-event-queue</code></td>
+<td>4 in 110 seconds</td>
+<td>4, 188 seconds after the call</td>
+<td>4 commands in 59 seconds, nothing left, and no queue or rule in AWS</td>
+</tr>
+<tr>
+<td><code>argo-events</code></td>
+<td>2 in 50 seconds</td>
+<td>7, 143 seconds after the call</td>
+<td>2 commands in 25 seconds, nothing left</td>
+</tr>
+<tr>
+<td><code>private-ca-mtls</code></td>
+<td>2 in 270 seconds</td>
+<td>6, 309 seconds after the call</td>
+<td>2 commands in 44 seconds, nothing left, and the authority <code>DELETED</code></td>
+</tr>
+<tr>
+<td><code>gitea</code></td>
+<td>3 in 250 seconds: the EBS CSI driver, Gitea, Argo CD</td>
+<td>8, 300 seconds after the call</td>
+<td>3 commands in 76 seconds, nothing left</td>
+</tr>
+<tr>
+<td><code>managed-collector</code></td>
+<td>1 in 951 seconds: the private endpoint turned on, the workspace and the collector</td>
+<td>No Pod: nothing runs in the cluster</td>
+<td>Kept, for <code>delete cluster</code> to remove</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>delete cluster</code>.</strong></p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Auto Mode cluster, with a collector</td>
+<td>905 seconds, 12 minutes of it the collector. Nothing of the cluster left in the account. The workspace of the collector stays, as the command says</td>
+</tr>
+<tr>
+<td>The node group cluster, with <code>--regional-nat</code> and a collector</td>
+<td>1632 seconds: the collector 703, the stack of the gateway 60, the node group 643, and then the cluster. Nothing of the cluster left in the account</td>
+</tr>
+<tr>
+<td>The order of the delete with a regional NAT gateway</td>
+<td>In the run of v0.31.1 the node group took 792 seconds to go with the gateway deleted before it, against 582 and 634 on clusters with no regional gateway. Here, with the gateway deleted before it again, it took 643: inside that range. So the order stays. The binary of this run first tried to delete the node group before the gateway and CloudFormation refused, since <code>eksctl</code> protects its stacks from deletion. It went on in the order of v0.31.1, which is what the release does, with no such try</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Changed logic, checked by mutation.</strong> 21 changes to the new logic (the rule of <code>-c</code>, the count of blocks, the
+decision to color, the refusals of <code>--internal</code>, the wait after an uninstall, the flags of the add-on, the API
+that kro leaves, the names in the certificate of Vault, the applications with <code>--pod-identity</code>), each applied
+alone to a copy of the source: the unit tests failed for all 21.</p>
+<p><strong>Not run.</strong> <code>--pod-identity</code> on an application other than the four that have the flag, and on EKS Auto Mode, which
+does the job of three of them. <code>--addon</code> on EKS Auto Mode, a file system behind the add-ons of EFS and of FSx
+for Lustre, and <code>--addon-config</code> with values other than the ones the install sets. <code>--internal</code> on EKS Auto
+Mode. <code>vault --tls</code> behind an Ingress. <code>create amp-scraper --scrape-config</code> with a file. <code>install gitea -I</code>.
+<code>install aws-privateca-issuer --ca-arn</code>, and a subordinate authority. A Sensor of Argo Events that starts a
+workflow. An attestation of a confidential sandbox, and a confidential Pod with a volume or an IAM role. The
+colors of <code>--dry-run</code> on a Windows terminal. Subnet CIDR reservations in the count of blocks.</p>
 <h2 id="validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway">Validated on 2027-01-02, v0.31.1: a cluster with a regional NAT gateway<a class="headerlink" href="#validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway" title="Permanent link">&para;</a></h2>
 <p>Two clusters in us-east-2 on Kubernetes 1.37, three zones each, created with <code>--regional-nat</code> by a binary built
 from the source of v0.31.1: one with a managed node group of three <code>m5.xlarge</code> and <code>--fargate</code>, one with

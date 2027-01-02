@@ -16,7 +16,7 @@
         <link rel="prev" href="../CATALOG-STATUS/">
       
       
-        <link rel="next" href="../changelog/">
+        <link rel="next" href="../command-line/">
       
       
         
@@ -2226,6 +2226,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2436,6 +2548,34 @@
 
       </a>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2777,8 +2917,8 @@
 <p><code>eksdemo</code> makes it easy to view AWS resources from the command line with commands that are very similar to how <code>kubectl get</code> works. Output defaults to a table, but raw AWS API output can be viewed with <code>-o yaml</code> and <code>-o json</code> flag options.</p>
 <p>Almost all of the command have shorthand alaises to make it easier to type. For example, <code>get ec2</code> is an alias for <code>get ec2-instance</code>. You can find the aliases using the help command, <code>eksdemo get ec2-instance -h</code>.</p>
 <div class="ek-table" data-ek-table>
-<label class="ek-search"><span class="ek-sr">Filter the get commands</span><input type="search" data-ek-search placeholder="Filter 65 commands: nodegroup, load balancer, iam ..." autocomplete="off"></label>
-<table><thead><tr><th>Command</th><th>Shows</th></tr></thead><tbody><tr data-ek-text="access-entry eks access entry"><td><code>eksdemo get access-entry</code></td><td>EKS Access Entry</td></tr><tr data-ek-text="acm-certificate acm cerificate"><td><code>eksdemo get acm-certificate</code></td><td>ACM Cerificate</td></tr><tr data-ek-text="addon eks managed addon"><td><code>eksdemo get addon</code></td><td>EKS Managed Addon</td></tr><tr data-ek-text="addon-versions eks managed addon versions"><td><code>eksdemo get addon-versions</code></td><td>EKS Managed Addon Versions</td></tr><tr data-ek-text="alarm cloudwatch alarm"><td><code>eksdemo get alarm</code></td><td>CloudWatch Alarm</td></tr><tr data-ek-text="amg-workspace amazon managed grafana workspace"><td><code>eksdemo get amg-workspace</code></td><td>Amazon Managed Grafana Workspace</td></tr><tr data-ek-text="ami amazon machine image (ami)"><td><code>eksdemo get ami</code></td><td>Amazon Machine Image (AMI)</td></tr><tr data-ek-text="amp-rule amazon managed prometheus rule namespace"><td><code>eksdemo get amp-rule</code></td><td>Amazon Managed Prometheus Rule Namespace</td></tr><tr data-ek-text="amp-workspace amazon managed prometheus workspace"><td><code>eksdemo get amp-workspace</code></td><td>Amazon Managed Prometheus Workspace</td></tr><tr data-ek-text="application installed applications"><td><code>eksdemo get application</code></td><td>Installed Applications</td></tr><tr data-ek-text="auto-scaling-group auto scaling group"><td><code>eksdemo get auto-scaling-group</code></td><td>Auto Scaling Group</td></tr><tr data-ek-text="availability-zone availability zone"><td><code>eksdemo get availability-zone</code></td><td>Availability Zone</td></tr><tr data-ek-text="cloudformation-stack cloudformation stack"><td><code>eksdemo get cloudformation-stack</code></td><td>CloudFormation Stack</td></tr><tr data-ek-text="cloudtrail-event cloudtrail event history"><td><code>eksdemo get cloudtrail-event</code></td><td>CloudTrail Event History</td></tr><tr data-ek-text="cloudtrail-trail cloudtrail trail"><td><code>eksdemo get cloudtrail-trail</code></td><td>CloudTrail Trail</td></tr><tr data-ek-text="cluster eks cluster"><td><code>eksdemo get cluster</code></td><td>EKS Cluster</td></tr><tr data-ek-text="cognito amazon cognito resources"><td><code>eksdemo get cognito</code></td><td>Amazon Cognito Resources</td></tr><tr data-ek-text="dns-record route53 resource record set"><td><code>eksdemo get dns-record</code></td><td>Route53 Resource Record Set</td></tr><tr data-ek-text="ec2-instance ec2 instance"><td><code>eksdemo get ec2-instance</code></td><td>EC2 Instance</td></tr><tr data-ek-text="ecr-repository ecr repository"><td><code>eksdemo get ecr-repository</code></td><td>ECR Repository</td></tr><tr data-ek-text="efs-filesystem efs file systems"><td><code>eksdemo get efs-filesystem</code></td><td>EFS File Systems</td></tr><tr data-ek-text="elastic-ip elastic ip address"><td><code>eksdemo get elastic-ip</code></td><td>Elastic IP Address</td></tr><tr data-ek-text="event-rule eventbridge rule"><td><code>eksdemo get event-rule</code></td><td>EventBridge Rule</td></tr><tr data-ek-text="fargate-profile eks fargate profile"><td><code>eksdemo get fargate-profile</code></td><td>EKS Fargate Profile</td></tr><tr data-ek-text="fis-experiment aws fault injection service experiment"><td><code>eksdemo get fis-experiment</code></td><td>AWS Fault Injection Service Experiment</td></tr><tr data-ek-text="hosted-zone route53 hosted zone"><td><code>eksdemo get hosted-zone</code></td><td>Route53 Hosted Zone</td></tr><tr data-ek-text="iam-oidc iam oidc identity provider"><td><code>eksdemo get iam-oidc</code></td><td>IAM OIDC Identity Provider</td></tr><tr data-ek-text="iam-policy iam policy"><td><code>eksdemo get iam-policy</code></td><td>IAM Policy</td></tr><tr data-ek-text="iam-role iam role"><td><code>eksdemo get iam-role</code></td><td>IAM Role</td></tr><tr data-ek-text="internet-gateway internet gateway"><td><code>eksdemo get internet-gateway</code></td><td>Internet Gateway</td></tr><tr data-ek-text="kms-key kms key"><td><code>eksdemo get kms-key</code></td><td>KMS Key</td></tr><tr data-ek-text="listener load balancer listener"><td><code>eksdemo get listener</code></td><td>Load Balancer Listener</td></tr><tr data-ek-text="listener-rule load balancer listener rule"><td><code>eksdemo get listener-rule</code></td><td>Load Balancer Listener Rule</td></tr><tr data-ek-text="load-balancer elastic load balancer"><td><code>eksdemo get load-balancer</code></td><td>Elastic Load Balancer</td></tr><tr data-ek-text="log-event cloudwatch log events"><td><code>eksdemo get log-event</code></td><td>CloudWatch Log Events</td></tr><tr data-ek-text="log-group cloudwatch log group"><td><code>eksdemo get log-group</code></td><td>CloudWatch Log Group</td></tr><tr data-ek-text="log-stream cloudwatch log stream"><td><code>eksdemo get log-stream</code></td><td>CloudWatch Log Stream</td></tr><tr data-ek-text="logs-insights cloudwatch logs insights query"><td><code>eksdemo get logs-insights</code></td><td>CloudWatch Logs Insights Query</td></tr><tr data-ek-text="metric cloudwatch metric"><td><code>eksdemo get metric</code></td><td>CloudWatch Metric</td></tr><tr data-ek-text="nat-gateway nat gateway"><td><code>eksdemo get nat-gateway</code></td><td>NAT Gateway</td></tr><tr data-ek-text="network-acl network acl"><td><code>eksdemo get network-acl</code></td><td>Network ACL</td></tr><tr data-ek-text="network-acl-rule network acl rule"><td><code>eksdemo get network-acl-rule</code></td><td>Network ACL Rule</td></tr><tr data-ek-text="network-interface elastic network interface"><td><code>eksdemo get network-interface</code></td><td>Elastic Network Interface</td></tr><tr data-ek-text="node kubernetes node"><td><code>eksdemo get node</code></td><td>Kubernetes Node</td></tr><tr data-ek-text="nodegroup eks managed nodegroup"><td><code>eksdemo get nodegroup</code></td><td>EKS Managed Nodegroup</td></tr><tr data-ek-text="organization aws organization"><td><code>eksdemo get organization</code></td><td>AWS Organization</td></tr><tr data-ek-text="prefix-list managed prefix list"><td><code>eksdemo get prefix-list</code></td><td>Managed Prefix List</td></tr><tr data-ek-text="route-table route table"><td><code>eksdemo get route-table</code></td><td>Route Table</td></tr><tr data-ek-text="s3-bucket amazon s3 bucket"><td><code>eksdemo get s3-bucket</code></td><td>Amazon S3 Bucket</td></tr><tr data-ek-text="sagemaker amazon sagemaker resources"><td><code>eksdemo get sagemaker</code></td><td>Amazon SageMaker Resources</td></tr><tr data-ek-text="security-group security group"><td><code>eksdemo get security-group</code></td><td>Security Group</td></tr><tr data-ek-text="security-group-rule security group rule"><td><code>eksdemo get security-group-rule</code></td><td>Security Group Rule</td></tr><tr data-ek-text="sqs-queue sqs queue"><td><code>eksdemo get sqs-queue</code></td><td>SQS Queue</td></tr><tr data-ek-text="ssm-node ssm managed node"><td><code>eksdemo get ssm-node</code></td><td>SSM Managed Node</td></tr><tr data-ek-text="ssm-parameter ssm parameter"><td><code>eksdemo get ssm-parameter</code></td><td>SSM Parameter</td></tr><tr data-ek-text="ssm-session ssm session"><td><code>eksdemo get ssm-session</code></td><td>SSM Session</td></tr><tr data-ek-text="subnet vpc subnet"><td><code>eksdemo get subnet</code></td><td>VPC Subnet</td></tr><tr data-ek-text="target-group target group"><td><code>eksdemo get target-group</code></td><td>Target Group</td></tr><tr data-ek-text="target-health target health"><td><code>eksdemo get target-health</code></td><td>Target Health</td></tr><tr data-ek-text="volume ebs volume"><td><code>eksdemo get volume</code></td><td>EBS Volume</td></tr><tr data-ek-text="vpc virtual private cloud"><td><code>eksdemo get vpc</code></td><td>Virtual Private Cloud</td></tr><tr data-ek-text="vpc-endpoint vpc endpoint"><td><code>eksdemo get vpc-endpoint</code></td><td>VPC Endpoint</td></tr><tr data-ek-text="vpc-lattice vpc lattice resources"><td><code>eksdemo get vpc-lattice</code></td><td>VPC Lattice Resources</td></tr><tr data-ek-text="vpc-peering vpc peering between two clusters, with routes and security group rules"><td><code>eksdemo get vpc-peering</code></td><td>VPC Peering between two clusters, with routes and security group rules</td></tr><tr data-ek-text="vpc-summary vpc summary"><td><code>eksdemo get vpc-summary</code></td><td>VPC Summary</td></tr></tbody></table>
+<label class="ek-search"><span class="ek-sr">Filter the get commands</span><input type="search" data-ek-search placeholder="Filter 66 commands: nodegroup, load balancer, iam ..." autocomplete="off"></label>
+<table><thead><tr><th>Command</th><th>Shows</th></tr></thead><tbody><tr data-ek-text="access-entry eks access entry"><td><code>eksdemo get access-entry</code></td><td>EKS Access Entry</td></tr><tr data-ek-text="acm-certificate acm cerificate"><td><code>eksdemo get acm-certificate</code></td><td>ACM Cerificate</td></tr><tr data-ek-text="addon eks managed addon"><td><code>eksdemo get addon</code></td><td>EKS Managed Addon</td></tr><tr data-ek-text="addon-versions eks managed addon versions"><td><code>eksdemo get addon-versions</code></td><td>EKS Managed Addon Versions</td></tr><tr data-ek-text="alarm cloudwatch alarm"><td><code>eksdemo get alarm</code></td><td>CloudWatch Alarm</td></tr><tr data-ek-text="amg-workspace amazon managed grafana workspace"><td><code>eksdemo get amg-workspace</code></td><td>Amazon Managed Grafana Workspace</td></tr><tr data-ek-text="ami amazon machine image (ami)"><td><code>eksdemo get ami</code></td><td>Amazon Machine Image (AMI)</td></tr><tr data-ek-text="amp-rule amazon managed prometheus rule namespace"><td><code>eksdemo get amp-rule</code></td><td>Amazon Managed Prometheus Rule Namespace</td></tr><tr data-ek-text="amp-scraper amazon managed prometheus collector (scraper) of a cluster: metrics with no agent in the cluster"><td><code>eksdemo get amp-scraper</code></td><td>Amazon Managed Prometheus collector (scraper) of a cluster: metrics with no agent in the cluster</td></tr><tr data-ek-text="amp-workspace amazon managed prometheus workspace"><td><code>eksdemo get amp-workspace</code></td><td>Amazon Managed Prometheus Workspace</td></tr><tr data-ek-text="application installed applications"><td><code>eksdemo get application</code></td><td>Installed Applications</td></tr><tr data-ek-text="auto-scaling-group auto scaling group"><td><code>eksdemo get auto-scaling-group</code></td><td>Auto Scaling Group</td></tr><tr data-ek-text="availability-zone availability zone"><td><code>eksdemo get availability-zone</code></td><td>Availability Zone</td></tr><tr data-ek-text="cloudformation-stack cloudformation stack"><td><code>eksdemo get cloudformation-stack</code></td><td>CloudFormation Stack</td></tr><tr data-ek-text="cloudtrail-event cloudtrail event history"><td><code>eksdemo get cloudtrail-event</code></td><td>CloudTrail Event History</td></tr><tr data-ek-text="cloudtrail-trail cloudtrail trail"><td><code>eksdemo get cloudtrail-trail</code></td><td>CloudTrail Trail</td></tr><tr data-ek-text="cluster eks cluster"><td><code>eksdemo get cluster</code></td><td>EKS Cluster</td></tr><tr data-ek-text="cognito amazon cognito resources"><td><code>eksdemo get cognito</code></td><td>Amazon Cognito Resources</td></tr><tr data-ek-text="dns-record route53 resource record set"><td><code>eksdemo get dns-record</code></td><td>Route53 Resource Record Set</td></tr><tr data-ek-text="ec2-instance ec2 instance"><td><code>eksdemo get ec2-instance</code></td><td>EC2 Instance</td></tr><tr data-ek-text="ecr-repository ecr repository"><td><code>eksdemo get ecr-repository</code></td><td>ECR Repository</td></tr><tr data-ek-text="efs-filesystem efs file systems"><td><code>eksdemo get efs-filesystem</code></td><td>EFS File Systems</td></tr><tr data-ek-text="elastic-ip elastic ip address"><td><code>eksdemo get elastic-ip</code></td><td>Elastic IP Address</td></tr><tr data-ek-text="event-rule eventbridge rule"><td><code>eksdemo get event-rule</code></td><td>EventBridge Rule</td></tr><tr data-ek-text="fargate-profile eks fargate profile"><td><code>eksdemo get fargate-profile</code></td><td>EKS Fargate Profile</td></tr><tr data-ek-text="fis-experiment aws fault injection service experiment"><td><code>eksdemo get fis-experiment</code></td><td>AWS Fault Injection Service Experiment</td></tr><tr data-ek-text="hosted-zone route53 hosted zone"><td><code>eksdemo get hosted-zone</code></td><td>Route53 Hosted Zone</td></tr><tr data-ek-text="iam-oidc iam oidc identity provider"><td><code>eksdemo get iam-oidc</code></td><td>IAM OIDC Identity Provider</td></tr><tr data-ek-text="iam-policy iam policy"><td><code>eksdemo get iam-policy</code></td><td>IAM Policy</td></tr><tr data-ek-text="iam-role iam role"><td><code>eksdemo get iam-role</code></td><td>IAM Role</td></tr><tr data-ek-text="internet-gateway internet gateway"><td><code>eksdemo get internet-gateway</code></td><td>Internet Gateway</td></tr><tr data-ek-text="kms-key kms key"><td><code>eksdemo get kms-key</code></td><td>KMS Key</td></tr><tr data-ek-text="listener load balancer listener"><td><code>eksdemo get listener</code></td><td>Load Balancer Listener</td></tr><tr data-ek-text="listener-rule load balancer listener rule"><td><code>eksdemo get listener-rule</code></td><td>Load Balancer Listener Rule</td></tr><tr data-ek-text="load-balancer elastic load balancer"><td><code>eksdemo get load-balancer</code></td><td>Elastic Load Balancer</td></tr><tr data-ek-text="log-event cloudwatch log events"><td><code>eksdemo get log-event</code></td><td>CloudWatch Log Events</td></tr><tr data-ek-text="log-group cloudwatch log group"><td><code>eksdemo get log-group</code></td><td>CloudWatch Log Group</td></tr><tr data-ek-text="log-stream cloudwatch log stream"><td><code>eksdemo get log-stream</code></td><td>CloudWatch Log Stream</td></tr><tr data-ek-text="logs-insights cloudwatch logs insights query"><td><code>eksdemo get logs-insights</code></td><td>CloudWatch Logs Insights Query</td></tr><tr data-ek-text="metric cloudwatch metric"><td><code>eksdemo get metric</code></td><td>CloudWatch Metric</td></tr><tr data-ek-text="nat-gateway nat gateway"><td><code>eksdemo get nat-gateway</code></td><td>NAT Gateway</td></tr><tr data-ek-text="network-acl network acl"><td><code>eksdemo get network-acl</code></td><td>Network ACL</td></tr><tr data-ek-text="network-acl-rule network acl rule"><td><code>eksdemo get network-acl-rule</code></td><td>Network ACL Rule</td></tr><tr data-ek-text="network-interface elastic network interface"><td><code>eksdemo get network-interface</code></td><td>Elastic Network Interface</td></tr><tr data-ek-text="node kubernetes node"><td><code>eksdemo get node</code></td><td>Kubernetes Node</td></tr><tr data-ek-text="nodegroup eks managed nodegroup"><td><code>eksdemo get nodegroup</code></td><td>EKS Managed Nodegroup</td></tr><tr data-ek-text="organization aws organization"><td><code>eksdemo get organization</code></td><td>AWS Organization</td></tr><tr data-ek-text="prefix-list managed prefix list"><td><code>eksdemo get prefix-list</code></td><td>Managed Prefix List</td></tr><tr data-ek-text="route-table route table"><td><code>eksdemo get route-table</code></td><td>Route Table</td></tr><tr data-ek-text="s3-bucket amazon s3 bucket"><td><code>eksdemo get s3-bucket</code></td><td>Amazon S3 Bucket</td></tr><tr data-ek-text="sagemaker amazon sagemaker resources"><td><code>eksdemo get sagemaker</code></td><td>Amazon SageMaker Resources</td></tr><tr data-ek-text="security-group security group"><td><code>eksdemo get security-group</code></td><td>Security Group</td></tr><tr data-ek-text="security-group-rule security group rule"><td><code>eksdemo get security-group-rule</code></td><td>Security Group Rule</td></tr><tr data-ek-text="sqs-queue sqs queue"><td><code>eksdemo get sqs-queue</code></td><td>SQS Queue</td></tr><tr data-ek-text="ssm-node ssm managed node"><td><code>eksdemo get ssm-node</code></td><td>SSM Managed Node</td></tr><tr data-ek-text="ssm-parameter ssm parameter"><td><code>eksdemo get ssm-parameter</code></td><td>SSM Parameter</td></tr><tr data-ek-text="ssm-session ssm session"><td><code>eksdemo get ssm-session</code></td><td>SSM Session</td></tr><tr data-ek-text="subnet vpc subnet"><td><code>eksdemo get subnet</code></td><td>VPC Subnet</td></tr><tr data-ek-text="target-group target group"><td><code>eksdemo get target-group</code></td><td>Target Group</td></tr><tr data-ek-text="target-health target health"><td><code>eksdemo get target-health</code></td><td>Target Health</td></tr><tr data-ek-text="volume ebs volume"><td><code>eksdemo get volume</code></td><td>EBS Volume</td></tr><tr data-ek-text="vpc virtual private cloud"><td><code>eksdemo get vpc</code></td><td>Virtual Private Cloud</td></tr><tr data-ek-text="vpc-endpoint vpc endpoint"><td><code>eksdemo get vpc-endpoint</code></td><td>VPC Endpoint</td></tr><tr data-ek-text="vpc-lattice vpc lattice resources"><td><code>eksdemo get vpc-lattice</code></td><td>VPC Lattice Resources</td></tr><tr data-ek-text="vpc-peering vpc peering between two clusters, with routes and security group rules"><td><code>eksdemo get vpc-peering</code></td><td>VPC Peering between two clusters, with routes and security group rules</td></tr><tr data-ek-text="vpc-summary vpc summary"><td><code>eksdemo get vpc-summary</code></td><td>VPC Summary</td></tr></tbody></table>
 <p class="ek-empty" data-ek-empty hidden>No command matches.</p>
 </div>
 
@@ -2840,13 +2980,13 @@
         
         
           
-          <a href="../changelog/" class="md-footer__link md-footer__link--next" aria-label="Next: Changelog">
+          <a href="../command-line/" class="md-footer__link md-footer__link--next" aria-label="Next: The command line">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Changelog
+                The command line
               </div>
             </div>
             <div class="md-footer__button md-icon">

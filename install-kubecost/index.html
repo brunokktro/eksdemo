@@ -2450,6 +2450,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2637,6 +2749,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -3403,27 +3543,29 @@ Managed Service for Prometheus.</p>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Flags:
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>      --chart-version string     chart version (default "2.8.4")
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  -c, --cluster string           cluster to install application (required)
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  -c, --cluster string           cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>      --dry-run                  don't install, just print out all installation steps
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  -h, --help                     help for kubecost-eks-amp
 <a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>      --ingress-class string     name of IngressClass (default "alb")
 <a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>  -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>  -n, --namespace string         namespace to install (default "kubecost")
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>      --network-costs            price the network traffic of each workload: a privileged Pod on every node reads its connections
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>      --nlb                      expose with an internet-facing NLB (when not using Ingress)
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>      --no-prometheus            don't install prometheus
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>      --node-exporter            install prometheus node exporter (not installed by default)
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>      --public                   expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>      --service-account string   service account name (default "kubecost-cost-analyzer")
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>      --target-type string       target type when deploying NLB or ALB Ingress (default "ip")
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>      --use-previous             use previous working chart/app versions ("1.103.3"/"1.103.3")
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>  -v, --version string           application version (default "2.8.4")
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>Global Flags:
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>      --internal                 use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>  -n, --namespace string         namespace to install (default "kubecost")
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>      --network-costs            price the network traffic of each workload: a privileged Pod on every node reads its connections
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>  -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>      --nlb                      expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>      --no-prometheus            don't install prometheus
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>      --node-exporter            install prometheus node exporter (not installed by default)
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>      --public                   expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>      --service-account string   service account name (default "kubecost-cost-analyzer")
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>      --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>      --target-type string       target type when deploying NLB or ALB Ingress (default "ip")
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>      --use-previous             use previous working chart/app versions ("1.103.3"/"1.103.3")
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>  -v, --version string           application version (default "2.8.4")
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>Global Flags:
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>The Kubecost specific flags are:</p>
 <ul>

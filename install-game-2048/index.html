@@ -1152,6 +1152,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#an-internal-load-balancer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An internal load balancer
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2323,6 +2334,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2510,6 +2633,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2881,6 +3032,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#an-internal-load-balancer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An internal load balancer
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2935,24 +3097,26 @@
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  example-game-2048, example-game2048, example-2048
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Flags:
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  -c, --cluster string         cluster to install application (required)
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  -c, --cluster string         cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>      --dry-run                don't install, just print out all installation steps
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  -h, --help                   help for example-game-2048
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>      --ingress-class string   name of IngressClass (default "alb")
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  -n, --namespace string       namespace to install (default "game-2048")
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>      --nlb                    expose with an internet-facing NLB (when not using Ingress)
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --replicas int           number of replicas for the deployment (default 1)
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --runtime-class string   RuntimeClass of the Pods, for example "isolated-sandbox" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --use-previous           use previous working chart/app versions (""/"stable")
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  -v, --version string         application version (default "stable")
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>Global Flags:
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>      --internal               use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  -n, --namespace string       namespace to install (default "game-2048")
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>      --nlb                    expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>      --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>      --replicas int           number of replicas for the deployment (default 1)
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>      --runtime-class string   RuntimeClass of the Pods, for example "isolated-sandbox" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>      --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>      --use-previous           use previous working chart/app versions (""/"stable")
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  -v, --version string         application version (default "stable")
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>Global Flags:
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>You’ll notice above there is an optional <code>--ingress-host</code> flag with a <code>-I</code> shorthand version of the flag. For this application and others that have external access, <code>eksdemo</code> defaults to a Service of type <code>ClusterIP</code>, which is not reachable from outside the cluster. If you have a Hosted Zone configured in Route 53, you will include the Ingress Host flag with the fully qualified domain name for the application, like <code>-I game2048.example.com</code>.</p>
 <p>Since Game 2048 is included in the EKS documentation as a manifest file, let’s use the the <code>--dry-run</code> flag to understand how the application will be installed. <strong>Replace <code>example.com</code> with your Hosted Zone.</strong></p>
@@ -3117,6 +3281,74 @@
 <p>To expose the application encrypted as an Ingress using Nginx Ingress, the command is:
 <strong><code>eksdemo install example-game-2048 -c blue -I game2048.example.com --ingress-class nginx</code></strong></p>
 <p>If exposing using a Service and NLB, you will need to have AWS Load Balancer Controller installed. If exposing using an Ingress, you will need to have the Ingress Controller and ExternalDNS installed. Also, if using an IngressClass other than <code>alb</code>, you will need to have cert-manager installed.</p>
+<h2 id="an-internal-load-balancer">An internal load balancer<a class="headerlink" href="#an-internal-load-balancer" title="Permanent link">&para;</a></h2>
+<p><code>--internal</code> gives the application an internal load balancer: it has private addresses only, and is reached
+from the VPC and from the networks connected to it (a VPN, a peering, a transit gateway), not from the internet.
+It is for a demo of something that should not be public, a registry or an admin page, on a cluster whose
+audience is inside the network. Every application with <code>--ingress-host</code>, <code>--nlb</code> and <code>--public</code> has it.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Load balancer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eksdemo install example-game-2048 -c blue -I game.example.com --internal</code></td>
+<td>An internal Application Load Balancer, with the certificate and the DNS record as before</td>
+</tr>
+<tr>
+<td><code>eksdemo install example-game-2048 -c blue --nlb --internal</code></td>
+<td>An internal Network Load Balancer</td>
+</tr>
+<tr>
+<td><code>eksdemo install example-game-2048 -c blue --internal</code></td>
+<td>A Service of type LoadBalancer with an internal load balancer</td>
+</tr>
+</tbody>
+</table>
+<p>The run of 2027-01-02, on a cluster with a managed node group and the AWS Load Balancer Controller (us-east-2,
+Kubernetes 1.37), with the game, podinfo, kube-ops-view, Argo CD and Harbor:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control: the Ingress without the flag</td>
+<td><code>internet-facing</code>, and the game answered 200 from outside the VPC</td>
+</tr>
+<tr>
+<td>The Ingress with <code>--internal</code></td>
+<td>An internal ALB. The name resolved to private addresses only. 200 from a Pod of the VPC, and no answer from outside</td>
+</tr>
+<tr>
+<td><code>--internal</code> alone</td>
+<td>An internal Network Load Balancer, which the controller creates for the Service. 200 from a Pod of the VPC, and no answer from outside</td>
+</tr>
+<tr>
+<td><code>--internal --nlb</code></td>
+<td>An internal Network Load Balancer, 200 from a Pod of the VPC</td>
+</tr>
+<tr>
+<td>Argo CD with <code>--internal</code></td>
+<td>An internal load balancer. Its Service had no annotation for the load balancer before this version</td>
+</tr>
+<tr>
+<td>Harbor with <code>-I &lt;host&gt; --internal</code></td>
+<td>An internal Application Load Balancer. The API of Harbor answered 200 over HTTPS from a Pod of the VPC, with its certificate checked, and did not answer from outside</td>
+</tr>
+</tbody>
+</table>
+<p>The DNS record of an internal load balancer is still in the public hosted zone, when that is the zone
+ExternalDNS writes to: the name is public, and it resolves to private addresses.</p>
+<p><code>--internal</code> is refused with <code>--public</code>, which asks for the opposite, and with an Ingress class other than
+<code>alb</code>: with Ingress NGINX the load balancer is the one of the ingress controller, and its scheme is set where
+that controller is installed.</p>
 
 
 

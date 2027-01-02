@@ -388,9 +388,9 @@
   <section class="ek-hero">
     <div class="ek-wrap ek-hero__grid">
       <div class="ek-hero__text">
-        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.31.1</a> <span>maintained fork, tested on current EKS versions</span></p>
+        <p class="ek-eyebrow"><a href="https://github.com/brunokktro/eksdemo/releases/latest">v0.32.0</a> <span>maintained fork, tested on current EKS versions</span></p>
         <h1>The easy button for <span class="ek-grad">Amazon EKS</span></h1>
-        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 48 demos run on a real cluster.</p>
+        <p class="ek-lead">Short, repeatable demos: create a cluster, show Karpenter, GitOps or a platform API of your own, and delete everything. One command each, 53 demos run on a real cluster.</p>
         <div class="ek-actions">
           <a class="ek-btn ek-btn--primary" href="demos/">See the demos <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg></a>
           <a class="ek-btn" href="quick-start/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7z"/></svg> Quick start</a>
@@ -432,10 +432,10 @@
 
   <section class="ek-stats" aria-label="eksdemo in numbers">
     <div class="ek-wrap ek-stats__grid">
-      <a href="demos/"><strong data-ek-count-to="48">48</strong><span>demos, each run on a real cluster</span></a>
-      <a href="tutorials/"><strong data-ek-count-to="47">47</strong><span>step-by-step tutorials</span></a>
-      <a href="catalog/"><strong data-ek-count-to="121">121</strong><span>building blocks behind the demos</span></a>
-      <a href="get-commands/"><strong data-ek-count-to="65">65</strong><span>kubectl-like get commands</span></a>
+      <a href="demos/"><strong data-ek-count-to="53">53</strong><span>demos, each run on a real cluster</span></a>
+      <a href="tutorials/"><strong data-ek-count-to="52">52</strong><span>step-by-step tutorials</span></a>
+      <a href="catalog/"><strong data-ek-count-to="128">128</strong><span>building blocks behind the demos</span></a>
+      <a href="get-commands/"><strong data-ek-count-to="66">66</strong><span>kubectl-like get commands</span></a>
     </div>
   </section>
 
@@ -490,7 +490,7 @@
       <p class="ek-kicker">Demos</p>
       <h2>Pick what you want to show. Start and end with an empty account.</h2>
       <nav class="ek-cats" aria-label="Demo categories"><ul>
-        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">5</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">4</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">3</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">4</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">8</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li>
+        <li><a href="#demos-start-here">Start here <span class="ek-count">4</span></a></li><li><a href="#demos-compute-and-scaling">Compute and scaling <span class="ek-count">10</span></a></li><li><a href="#demos-applications">Applications <span class="ek-count">3</span></a></li><li><a href="#demos-delivery-and-gitops">Delivery and GitOps <span class="ek-count">7</span></a></li><li><a href="#demos-platform-engineering">Platform engineering <span class="ek-count">5</span></a></li><li><a href="#demos-networking-and-service-mesh">Networking and service mesh <span class="ek-count">3</span></a></li><li><a href="#demos-observability-and-cost">Observability and cost <span class="ek-count">5</span></a></li><li><a href="#demos-security-and-resilience">Security and resilience <span class="ek-count">9</span></a></li><li><a href="#demos-storage-and-data">Storage and data <span class="ek-count">2</span></a></li><li><a href="#demos-ai-on-the-cluster">AI on the cluster <span class="ek-count">5</span></a></li>
       </ul></nav>
       
       <h3 class="ek-cat" id="demos-start-here">Start here</h3>
@@ -753,6 +753,28 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#gitops-with-a-git-server-in-the-cluster">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>GitOps with a Git server in the cluster</h3>
+          <p>Gitea in one Pod, and Argo CD deploying from a repository in it. No account on a Git host, and nothing leaves the cluster</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#an-event-that-creates-an-object">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/argo.svg" alt="Argo" title="Argo" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>An event that creates an object</h3>
+          <p>An HTTP request arrives at a webhook of Argo Events, and 2 seconds later a sensor has created a ConfigMap with the message of the request</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
       </div>
       
       <h3 class="ek-cat" id="demos-platform-engineering">Platform engineering</h3>
@@ -766,6 +788,17 @@
           
           <h3>Your own API with kro and ACK</h3>
           <p>A <code>WebApp</code> kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#a-queue-that-receives-events-from-one-object">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/kro.png" alt="kro" title="kro" width="46" height="46" loading="lazy"><img src="assets/logos/ack.png" alt="AWS Controllers for Kubernetes" title="AWS Controllers for Kubernetes" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>A queue that receives events, from one object</h3>
+          <p>One <code>EventQueue</code> object becomes an SQS queue, an EventBridge rule and the policy between them, 12 seconds after the apply. An event of its source lands in the queue</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -889,6 +922,17 @@
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
+        <a class="ek-recipe" href="demos/#metrics-with-no-agent-in-the-cluster">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/prometheus.svg" alt="Prometheus" title="Prometheus" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Metrics with no agent in the cluster</h3>
+          <p>The metrics of the cluster in a workspace of Amazon Managed Service for Prometheus, read by a managed collector, with no Prometheus and no Pod in the cluster</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
       </div>
       
       <h3 class="ek-cat" id="demos-security-and-resilience">Security and resilience</h3>
@@ -946,6 +990,17 @@
           
           <h3>An IAM role for one Pod</h3>
           <p>Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot</p>
+          <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
+        </a>
+        
+        <a class="ek-recipe" href="demos/#certificates-of-aws-private-ca-and-mutual-tls">
+          
+          <span class="ek-logos">
+            <img src="assets/logos/amazon-eks.svg" alt="Amazon EKS" title="Amazon EKS" width="46" height="46" loading="lazy">
+          </span>
+          
+          <h3>Certificates of AWS Private CA and mutual TLS</h3>
+          <p>cert-manager gets certificates from a certificate authority of AWS Private CA, and two Pods prove who they are to each other with them</p>
           <p class="ek-run"><span aria-hidden="true">&#10003;</span> Run on a real cluster: Yes</p>
         </a>
         
@@ -1126,7 +1181,7 @@
         <article>
           <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.3 17.89c1.32-2.1.7-4.89-1.41-6.21a4.52 4.52 0 0 0-6.21 1.41C10.36 15.2 11 18 13.09 19.3c1.47.92 3.33.92 4.8 0L21 22.39 22.39 21zm-2-.62c-.98.98-2.56.97-3.54 0-.97-.98-.97-2.56.01-3.54.97-.97 2.55-.97 3.53 0 .96.99.95 2.57-.03 3.54zM19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5.81a6.3 6.3 0 0 1-1.31-2H5v-4h4.18c.16-.71.43-1.39.82-2H5V8h6v2.81a6.3 6.3 0 0 1 2-1.31V8h6v2a6.499 6.499 0 0 1 2 2V6a2 2 0 0 0-2-2"/></svg></span>
           <h3>kubectl-like get</h3>
-          <p>65 <code>get</code> commands read AWS resources as a table, JSON or YAML: clusters, node groups, load balancers, IAM roles and more.</p>
+          <p>66 <code>get</code> commands read AWS resources as a table, JSON or YAML: clusters, node groups, load balancers, IAM roles and more.</p>
         </article>
         <article>
           <span class="ek-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17a2 2 0 0 1-2-2c0-1.11.89-2 2-2a2 2 0 0 1 2 2 2 2 0 0 1-2 2m6 3V10H6v10zm0-12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3"/></svg></span>

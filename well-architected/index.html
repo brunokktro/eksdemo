@@ -2331,6 +2331,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2518,6 +2630,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2971,7 +3111,7 @@ with what to do for a workload that stays.</p>
 </tr>
 <tr>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp01.html">SEC05-BP01</a> Create network layers</td>
-<td>The nodes are in private subnets with no public address. An application is a <code>ClusterIP</code> Service by default and is reached with <code>kubectl port-forward</code>. <code>--public</code>, <code>--nlb</code> and <code>--ingress-host</code> expose it, and only when you ask</td>
+<td>The nodes are in private subnets with no public address. An application is a <code>ClusterIP</code> Service by default and is reached with <code>kubectl port-forward</code>. <code>--public</code>, <code>--nlb</code> and <code>--ingress-host</code> expose it, and only when you ask. With <code>--internal</code> the load balancer of any of them has private addresses only</td>
 </tr>
 <tr>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03-bp01.html">SEC03-BP01</a> Grant least privilege access in workload components, <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd02-bp10.html">FND02-BP10</a> Establish workload and machine identity federation</td>

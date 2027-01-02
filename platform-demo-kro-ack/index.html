@@ -1636,6 +1636,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-second-api-a-queue-that-receives-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A second API: a queue that receives events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-to-point-out-during-the-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2317,6 +2328,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2504,6 +2627,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2848,6 +2999,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-second-api-a-queue-that-receives-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A second API: a queue that receives events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-to-point-out-during-the-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2967,6 +3129,88 @@ This one shows how a platform is assembled, so it takes three installs and a sho
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>eksdemo uninstall ack-s3-controller -c demo
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>eksdemo uninstall kro -c demo
 </code></pre></div>
+<h2 id="a-second-api-a-queue-that-receives-events">A second API: a queue that receives events<a class="headerlink" href="#a-second-api-a-queue-that-receives-events" title="Permanent link">&para;</a></h2>
+<p><code>WebApp</code> creates Kubernetes objects and, at most, one AWS resource. <code>eksdemo install example-kro-event-queue</code>
+is the same idea with AWS resources that depend on each other: one <code>EventQueue</code> object becomes an Amazon SQS
+queue, an Amazon EventBridge rule that sends the events of one source to it, and the policy of the queue that
+lets that rule, and no other, write to it. kro reads the ARN of the queue from the status that ACK writes, and
+gives it to the rule as its target.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>eksdemo install kro -c demo
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>eksdemo install ack sqs-controller -c demo
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>eksdemo install ack eventbridge-controller -c demo
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>eksdemo install example-kro-event-queue -c demo
+</code></pre></div>
+<p>The example is refused while kro or one of the two controllers is missing, and names the commands that install
+them. It looks for the controllers, not only for their APIs: Helm leaves the APIs of a chart in the cluster when
+the chart is uninstalled, and on such a cluster the example would be installed with nothing to act on it. It installs the definition, waits until kro serves the new API, and creates an <code>EventQueue</code> named <code>demo</code>,
+for the events whose source is <code>eksdemo.demo</code> (<code>--queue</code> gives it another name).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>» kubectl get eventqueue demo -o jsonpath='{.status.queueURL}'
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>https://sqs.us-east-2.amazonaws.com/&lt;account&gt;/eksdemo-demo-demo-events
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>» aws events put-events --entries '[{"Source":"eksdemo.demo","DetailType":"test","Detail":"{\"hello\":\"world\"}"}]'
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>» aws sqs receive-message --queue-url &lt;the URL above&gt; --wait-time-seconds 20 --query 'Messages[].Body' --output text
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>{"version":"0","id":"f35d2389-...","detail-type":"test","source":"eksdemo.demo", ... ,"detail":{"hello":"world"}}
+</code></pre></div>
+<p>A second queue is one more object:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kro.run/v1alpha1</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EventQueue</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">metadata</span><span class="p">:</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="nt">spec</span><span class="p">:</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shop.orders</span>
+</code></pre></div>
+<p>The run of 2027-01-02, on a cluster with EKS Auto Mode (us-east-2, Kubernetes 1.37, kro v0.10.0 and the two
+controllers at v1.11.0):</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The three installs before the example</td>
+<td>107 to 114 seconds in three runs, with the three Deployments rolled out</td>
+</tr>
+<tr>
+<td><code>install example-kro-event-queue</code></td>
+<td>9 to 11 seconds. The URL of the queue and the ARN of the rule were in the status of the object 11 and 12 seconds after the command</td>
+</tr>
+<tr>
+<td>An event of the source of the object</td>
+<td>In the queue 3 seconds after it was sent, with the rule two minutes old. Sent in the first seconds of the rule it was lost, in two runs. An event of another source never reached the queue</td>
+</tr>
+<tr>
+<td>A second <code>EventQueue</code>, applied by hand</td>
+<td>Its queue and its rule 3 and 4 seconds later</td>
+</tr>
+<tr>
+<td><code>kubectl delete eventqueue orders</code></td>
+<td>7 and 8 seconds, and its queue and its rule were gone in AWS</td>
+</tr>
+<tr>
+<td><code>uninstall example-kro-event-queue</code></td>
+<td>12 seconds: the object, a wait until the queue and the rule are deleted in AWS, the definition, and the API that kro made from it. No queue and no rule left</td>
+</tr>
+</tbody>
+</table>
+<p>Three things the runs showed:</p>
+<ul>
+<li><strong>An event sent in the first seconds is lost.</strong> In two runs an event sent right after the install, once the
+  object had its status, did not reach the queue. In one of them the same event, sent again, was in the queue
+  23 seconds after the first one. In a third run, with the rule two minutes old, it took 3 seconds. A new rule
+  takes a moment to start matching: wait half a minute after the install before the first event.</li>
+<li><strong>The order of the uninstall matters, and the command keeps it.</strong> The object goes first, and the definition
+  stays until kro and the controllers have deleted the queue and the rule. Uninstall the example before the
+  controllers and kro.</li>
+<li><strong>kro leaves the API of a definition in the cluster</strong> when the definition is deleted: its chart has
+  <code>config.allowCRDDeletion</code> off. The uninstall of this example deletes the <code>EventQueue</code> API too, once no object
+  of it is left. The uninstall of <code>example-kro-webapp</code> only deletes the definition, so with that default the
+  <code>WebApp</code> API stays: <code>kubectl delete crd webapps.kro.run</code>.</li>
+</ul>
+<p>The roles of the two controllers have <code>AmazonSQSFullAccess</code> and <code>AmazonEventBridgeFullAccess</code>, the policies
+that the ACK project recommends: wide, for a demo account.</p>
 <h2 id="what-to-point-out-during-the-demo">What to point out during the demo<a class="headerlink" href="#what-to-point-out-during-the-demo" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The developer never sees a Deployment, a Service or an IAM detail. The contract is the <code>WebApp</code> schema: <code>image</code>,

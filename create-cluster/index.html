@@ -2295,6 +2295,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2482,6 +2594,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2896,25 +3036,27 @@
 <a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>      --kubeconfig string                path to write kubeconfig (default "/Users/jsmith/.kube/config")
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>      --max int                          max nodes (default 10)
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>      --min int                          min nodes
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --no-roles                         don't create IAM roles
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      --no-taints                        don't taint nodes with GPUs, Neuron cores or Windows
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>  -N, --nodes int                        desired number of nodes (default 2)
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>      --os string                        Operating System (default "AmazonLinux2023")
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>      --prefix-assignment                configure VPC CNI for prefix assignment
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>      --private                          private cluster (includes ECR, S3, and other VPC endpoints)
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>      --public-access-cidrs strings      CIDRs allowed to reach the public API endpoint, for example your own address with /32 (default is open to the internet). Also turns on private access for the nodes
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>      --regional-nat                     one regional NAT gateway for the VPC and no zonal one: no zone is the way out of the others (billed for each zone it is active in)
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>      --timeout duration                 maximum waiting time for any long-running operation
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>  -v, --version string                   Kubernetes version (default "1.37")
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>      --volume-iops int                  IOPS for io1/io2 volumes
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>      --volume-size int                  volume size in GiB (default 80)
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>      --volume-type string               volume type (one of gp2/gp3/io1/io2/sc1/st1 etc) (default "gp3")
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>      --vpc-cidr string                  CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>      --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>Global Flags:
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>      --nested-virtualization            nodes that can run virtual machines, as KubeVirt needs (use an instance type as c8i.xlarge)
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>      --no-roles                         don't create IAM roles
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>      --no-taints                        don't taint nodes with GPUs, Neuron cores or Windows
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>  -N, --nodes int                        desired number of nodes (default 2)
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>      --os string                        Operating System (default "AmazonLinux2023")
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>      --prefix-assignment                configure VPC CNI for prefix assignment
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>      --private                          private cluster (includes ECR, S3, and other VPC endpoints)
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>      --public-access-cidrs strings      CIDRs allowed to reach the public API endpoint, for example your own address with /32 (default is open to the internet). Also turns on private access for the nodes
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>      --regional-nat                     one regional NAT gateway for the VPC and no zonal one: no zone is the way out of the others (billed for each zone it is active in)
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>      --timeout duration                 maximum waiting time for any long-running operation
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>  -v, --version string                   Kubernetes version (default "1.37")
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>      --volume-iops int                  IOPS for io1/io2 volumes
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>      --volume-size int                  volume size in GiB (default 80)
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>      --volume-type string               volume type (one of gp2/gp3/io1/io2/sc1/st1 etc) (default "gp3")
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>      --vpc-cidr string                  CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>      --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>Global Flags:
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>In this example, we would like the following customizations:</p>
 <ul>

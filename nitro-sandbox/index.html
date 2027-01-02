@@ -1607,6 +1607,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-confidential-sandbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A confidential sandbox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clean-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2361,6 +2372,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../gitea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A Git server in the cluster with Gitea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../argo-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An event that creates an object with Argo Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aws-private-ca/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Certificates of AWS Private CA and mutual TLS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../amp-scraper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../kagent/" class="md-nav__link">
         
   
@@ -2548,6 +2671,34 @@
     
   
     Get commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The command line
   
 
     
@@ -2947,6 +3098,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-confidential-sandbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A confidential sandbox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clean-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3000,6 +3162,7 @@ v1.0.15, with the same results. The results are in <a href="../VALIDATED-DEMOS/"
 <li><a href="#a-warm-pool-a-sandbox-in-about-a-second">A warm pool: a sandbox in about a second</a></li>
 <li><a href="#any-application-in-a-sandbox">Any application in a sandbox</a></li>
 <li><a href="#volumes-iam-roles-and-confidential-mode">Volumes, IAM roles and confidential mode</a></li>
+<li><a href="#a-confidential-sandbox">A confidential sandbox</a></li>
 <li><a href="#clean-up">Clean up</a></li>
 </ol>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
@@ -3141,15 +3304,71 @@ and <code>c8a.enclave</code> for the second one.</p>
 </tr>
 <tr>
 <td><code>runtimeClassName: confidential-sandbox</code></td>
-<td>A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". The policy is not covered here: see the confidential blueprint of <a href="https://aws-samples.github.io/sample-eks-nitro-sandbox/">aws-samples/sample-eks-nitro-sandbox</a></td>
+<td>A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". With its policy it starts: see <a href="#a-confidential-sandbox">a confidential sandbox</a></td>
 </tr>
 </tbody>
 </table>
+<h2 id="a-confidential-sandbox">A confidential sandbox<a class="headerlink" href="#a-confidential-sandbox" title="Permanent link">&para;</a></h2>
+<p>The third runtime class, <code>confidential-sandbox</code>, is for a workload that the operator of the cluster should not
+be able to look into. The sandbox starts only what a policy lets in, and the policy travels with the Pod, in
+the annotation <code>sandbox.amazonaws.com/policy</code>. It names the image by its digest, the command, the arguments
+and what is mounted, and it denies <code>exec</code> and <code>stdin</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>eksdemo<span class="w"> </span>install<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo<span class="w"> </span>--confidential
+</code></pre></div>
+<p>adds a fourth Pod, <code>confidential</code>, with its policy. The run of 2027-01-02 (us-east-2, Kubernetes 1.37):</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The four Pods</td>
+<td>Ready 51 and 88 seconds after the install, in two runs. <code>confidential</code> printed <code>c8a.enclave</code>, as the other sandboxed Pods do, with a kernel that had started 6 seconds before</td>
+</tr>
+<tr>
+<td><code>kubectl exec sandboxed -- id</code></td>
+<td><code>uid=0(root)</code>: an isolated sandbox takes a command</td>
+</tr>
+<tr>
+<td><code>kubectl exec confidential -- id</code></td>
+<td>Refused by the sandbox: <code>policy denied Agent::Action::"Exec" on container "main"</code></td>
+</tr>
+<tr>
+<td><code>kubectl logs confidential</code></td>
+<td>Works. The policy lets the logs out</td>
+</tr>
+<tr>
+<td>The same Pod with one word of its command changed, and the same policy</td>
+<td>The container never started: <code>PERMISSION_DENIED ... policy denied Agent::Action::"CreateContainer"</code>. The phase of the Pod still read <code>Running</code>, so look at the state of the container, not at the phase</td>
+</tr>
+<tr>
+<td>The same Pod, unchanged, in another namespace</td>
+<td>Started. This policy does not name the namespace</td>
+</tr>
+</tbody>
+</table>
+<p>The policy of the demo was made with <code>eks-nitro-sandbox-genpolicy</code>, the tool that AWS publishes in the runtime
+package of the sandboxes (version 0.1.4682.0 here; the confidential blueprint of
+<a href="https://aws-samples.github.io/sample-eks-nitro-sandbox/">aws-samples/sample-eks-nitro-sandbox</a> shows where to
+get it), from the manifest of the Pod:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>./eks-nitro-sandbox-genpolicy<span class="w"> </span>--profile<span class="w"> </span>confidential<span class="w"> </span>pod.yaml
+</code></pre></div>
+<p>It prints the value of the annotation and the measurement that an attestation of the sandbox reports for it.
+The tool is a Linux binary: the policy of the demo was generated in a Pod of the cluster. A test of <code>eksdemo</code>
+ties the policy to the Pod: when the image, the command or the text that the Pod prints changes, the test
+fails until the policy is generated again.</p>
+<p>Two things the Pod needs, which the policy cannot name: <code>enableServiceLinks: false</code>, so that Kubernetes adds no
+variable for each Service of the namespace, and <code>automountServiceAccountToken: false</code>.</p>
+<p>Not run: an attestation of the sandbox against the measurement, and a confidential Pod with a volume or an
+IAM role.</p>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>delete<span class="w"> </span>sandboxclaim<span class="w"> </span>--all
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>agent-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>kubectl<span class="w"> </span>-n<span class="w"> </span>nitro-sandbox<span class="w"> </span>delete<span class="w"> </span>sandboxclaim<span class="w"> </span>--all
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>example-nitro-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>eksdemo<span class="w"> </span>uninstall<span class="w"> </span>agent-sandbox<span class="w"> </span>-c<span class="w"> </span>demo
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>eksdemo<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>demo
 </code></pre></div>
 
 
