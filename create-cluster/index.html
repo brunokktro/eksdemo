@@ -951,6 +951,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a cluster
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -967,6 +985,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A regional NAT gateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -2760,6 +2808,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A regional NAT gateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2796,6 +2863,7 @@
 <li>Choose a supported EKS version with the <code>--version</code> flag or the shorthand <code>-v</code> like <code>-v 1.36</code>. The default is 1.37</li>
 <li>Nodes run Amazon Linux 2023 by default. Using a different OS like Bottlerocket or Ubuntu is as easy as <code>--os bottlerocket</code> or <code>--os ubuntu2404</code></li>
 <li>To use IPv6 networking, set the <code>--ipv6</code> boolean flag</li>
+<li>For a VPC where no zone is the way out of the others, set the <code>--regional-nat</code> boolean flag: see <a href="#a-regional-nat-gateway">A regional NAT gateway</a></li>
 <li>If you need to further customize the config, add the <code>--dry-run</code> flag and it will output the eksctl YAML config file and you can copy/paste it into a file, make your edits and run <code>eksctl create cluster -f cluster.yaml</code></li>
 </ul>
 <p>The outputs on this page are from a run on 2026-12-16 in us-east-2, with <code>eksdemo</code> 0.23.0.</p>
@@ -2835,17 +2903,18 @@
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>      --prefix-assignment                configure VPC CNI for prefix assignment
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>      --private                          private cluster (includes ECR, S3, and other VPC endpoints)
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>      --public-access-cidrs strings      CIDRs allowed to reach the public API endpoint, for example your own address with /32 (default is open to the internet). Also turns on private access for the nodes
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>      --timeout duration                 maximum waiting time for any long-running operation
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>  -v, --version string                   Kubernetes version (default "1.37")
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>      --volume-iops int                  IOPS for io1/io2 volumes
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>      --volume-size int                  volume size in GiB (default 80)
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>      --volume-type string               volume type (one of gp2/gp3/io1/io2/sc1/st1 etc) (default "gp3")
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>      --vpc-cidr string                  CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>      --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>Global Flags:
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>      --profile string   use the specific profile from your credential file
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>      --region string    the region to use, overrides config/env settings
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>      --regional-nat                     one regional NAT gateway for the VPC and no zonal one: no zone is the way out of the others (billed for each zone it is active in)
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>      --timeout duration                 maximum waiting time for any long-running operation
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>  -v, --version string                   Kubernetes version (default "1.37")
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>      --volume-iops int                  IOPS for io1/io2 volumes
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>      --volume-size int                  volume size in GiB (default 80)
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>      --volume-type string               volume type (one of gp2/gp3/io1/io2/sc1/st1 etc) (default "gp3")
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>      --vpc-cidr string                  CIDR to use for EKS Cluster VPC (default "192.168.0.0/16")
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>      --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>Global Flags:
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>      --profile string   use the specific profile from your credential file
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>      --region string    the region to use, overrides config/env settings
 </code></pre></div>
 <p>In this example, we would like the following customizations:</p>
 <ul>
@@ -3010,6 +3079,124 @@
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>* Names end with "us-east-2.compute.internal"
 </code></pre></div>
 <p>Congratulations, your EKS cluster with 3 Bottlerocket <code>t3.xlarge</code> nodes is now ready!  In the future if you want to see more detail from a get command you can use <code>-o yaml</code> or <code>-o json</code> and you will see the raw AWS API response in full. For example, you can try running <strong><code>eksdemo get cluster blue -o yaml</code></strong>. You can also run <strong><code>eksdemo get</code></strong> to see all the options available.</p>
+<h2 id="a-regional-nat-gateway">A regional NAT gateway<a class="headerlink" href="#a-regional-nat-gateway" title="Permanent link">&para;</a></h2>
+<p>By default the VPC of the cluster has one NAT gateway, in one zone, as <code>eksctl</code> makes it. It is the cheapest
+way out to the internet, and the nodes of every zone depend on that one zone. With <code>--regional-nat</code> the VPC has
+one <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html">regional NAT gateway</a>
+instead, with an address in each zone that uses it, and no zonal gateway at all.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>eksdemo create cluster blue --regional-nat
+</code></pre></div>
+<p><code>eksctl</code> has no regional mode (0.234.0 has <code>HighlyAvailable</code>, <code>Single</code> and <code>Disable</code>), so the create is three
+steps, and <code>--dry-run</code> prints the three:</p>
+<ol>
+<li><code>eksctl</code> creates the VPC and the control plane with <code>vpc.nat.gateway: Disable</code> and no node group. A node
+   cannot join from a private subnet that has no way out.</li>
+<li><code>eksdemo</code> creates the CloudFormation stack <code>eksdemo-&lt;cluster&gt;-regional-nat</code>: the gateway and the default
+   route of each private route table.</li>
+<li><code>eksctl create nodegroup</code> creates the node group, from the same settings as without the flag. With
+   <code>--auto-mode</code> there is no node group and no third step.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>» eksdemo create cluster blue --regional-nat --dry-run
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>&lt;snip&gt;
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>vpc:
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  cidr: 192.168.0.0/16
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  hostnameType: resource-name
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  # No NAT gateway from eksctl, which has no regional one. eksdemo creates it once the VPC exists, and the
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  # node group after it.
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  nat:
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    gateway: Disable
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>Regional NAT Gateway Dry Run:
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>Stack name "eksdemo-blue-regional-nat", created once eksctl has created the VPC. Template:
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>AWSTemplateFormatVersion: "2010-09-09"
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Description: "eksdemo: the regional NAT gateway of cluster blue, and the default route of its private subnets"
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>Resources:
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>  NatGateway:
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    Type: AWS::EC2::NatGateway
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    Properties:
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>      VpcId: &lt;the VPC of the cluster&gt;
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>      AvailabilityMode: regional
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>      ConnectivityType: public
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>      &lt;snip&gt;
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>  Route0:
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    Type: AWS::EC2::Route
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    Properties:
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>      RouteTableId: &lt;the route table of each private subnet&gt;
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>      DestinationCidrBlock: 0.0.0.0/0
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>      NatGatewayId: !Ref NatGateway
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>&lt;snip&gt;
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>Eksctl Resource Manager Dry Run, after the regional NAT gateway:
+<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>eksctl create nodegroup -f -
+<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a>&lt;snip&gt;
+</code></pre></div>
+<p>Two runs on 2027-01-02 in us-east-2, with three zones:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Node group of 3 nodes, with <code>--fargate</code></th>
+<th><code>--auto-mode</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The whole create</td>
+<td>1245 seconds</td>
+<td>931 seconds</td>
+</tr>
+<tr>
+<td>The stack of the gateway</td>
+<td>124 seconds</td>
+<td>109 seconds</td>
+</tr>
+<tr>
+<td>NAT gateways of the VPC</td>
+<td>1 regional, 0 zonal</td>
+<td>1 regional, 0 zonal</td>
+</tr>
+<tr>
+<td>Private route tables with the default route to it</td>
+<td>3 of 3</td>
+<td>3 of 3</td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>3 <code>Ready</code>, one in each zone</td>
+<td>created by Auto Mode as Pods asked</td>
+</tr>
+</tbody>
+</table>
+<p>In both, a Pod in each zone reached the internet, and so did a Pod on Fargate. The add-ons and the Fargate
+profile are created in the first step, before there is a node or a way out, and that did no harm: their Pods
+waited for the nodes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>» eksdemo get nat-gateway -c blue
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>+-----------+-----------+-----------------------+-----------------------+
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>|    Age    |   State   |          Id           |         Name          |
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>+-----------+-----------+-----------------------+-----------------------+
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>| 5 minutes | available | nat-0123456789abcdef0 | eksdemo-blue-regional |
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>+-----------+-----------+-----------------------+-----------------------+
+</code></pre></div>
+<p>Good to know:</p>
+<ul>
+<li><strong>A zone gets its address after the gateway is available.</strong> Five minutes after it was created, the gateway
+  of the node group cluster had an address in two of the three zones, and the Pod of the third zone went out
+  through the address of another one. When it was read again, sixteen minutes after it was created, the third
+  zone had its own. The page above says a new zone can take up to 60 minutes.</li>
+<li><strong>It is billed for each zone it is active in</strong>, at the hourly price of a NAT gateway, so three zones are
+  three times the one gateway of the default. See <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC pricing</a>.
+  That is why it is a flag and not the default.</li>
+<li><strong>The addresses are managed by the service.</strong> The gateway allocates and releases them, and no Elastic IP
+  address of <code>eksctl</code> exists in the VPC.</li>
+<li><strong><code>--private</code> and <code>--ipv6</code> are refused with it.</strong> A private cluster has no NAT gateway, and the flag was
+  never run with IPv6.</li>
+<li><strong><code>eksdemo delete cluster</code> deletes it.</strong> The stack is deleted first, and the command waits until it is gone
+  before <code>eksctl</code> deletes the VPC. In the two runs <code>eksctl</code> started 79 and 80 seconds after the command, and nothing of
+  the cluster was left. The nodes of a node group have no way out while <code>eksctl</code> deletes them, and that delete
+  took about three minutes more than on a cluster with the default gateway, in one run. <code>eksctl delete cluster</code> knows nothing of that stack, so delete a cluster
+  created with the flag with <code>eksdemo</code>.</li>
+<li>To see what the flag is for, take a zone down: <a href="../zone-outage/#the-same-outage-with-a-regional-nat-gateway">the same outage with a regional NAT gateway</a>.</li>
+</ul>
 
 
 

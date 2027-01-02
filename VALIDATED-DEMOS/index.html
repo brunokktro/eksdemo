@@ -708,6 +708,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2027-01-02, v0.31.1: a cluster with a regional NAT gateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2027-01-01-v0310-a-service-across-two-clusters-the-bill-in-kubecost-a-regional-nat-gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3203,6 +3214,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validated on 2027-01-02, v0.31.1: a cluster with a regional NAT gateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#validated-on-2027-01-01-v0310-a-service-across-two-clusters-the-bill-in-kubecost-a-regional-nat-gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4013,6 +4035,132 @@ tags move together), <code>harbor</code> (its test needs an Ingress with a host 
 <tr>
 <td>On the cluster of the third run: <code>install karpenter</code>, a node of Karpenter running, then <code>helm uninstall karpenter</code> by hand, then <code>delete cluster</code></td>
 <td>It stopped after 2 seconds with <code>the Karpenter controller is not running and 1 NodeClaim(s) exist</code>, and marked nothing for deletion. After <code>eksdemo install karpenter</code> again, <code>delete cluster</code> went through</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway">Validated on 2027-01-02, v0.31.1: a cluster with a regional NAT gateway<a class="headerlink" href="#validated-on-2027-01-02-v0311-a-cluster-with-a-regional-nat-gateway" title="Permanent link">&para;</a></h2>
+<p>Two clusters in us-east-2 on Kubernetes 1.37, three zones each, created with <code>--regional-nat</code> by a binary built
+from the source of v0.31.1: one with a managed node group of three <code>m5.xlarge</code> and <code>--fargate</code>, one with
+<code>--auto-mode</code>.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Node group and Fargate</th>
+<th>EKS Auto Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create cluster --regional-nat</code></td>
+<td>1245 seconds. The node group was created after the gateway, in 3 minutes</td>
+<td>931 seconds</td>
+</tr>
+<tr>
+<td>The stack of the gateway</td>
+<td>124 seconds: one NAT gateway and three routes</td>
+<td>109 seconds: one NAT gateway and three routes</td>
+</tr>
+<tr>
+<td>The VPC</td>
+<td>One regional NAT gateway, no zonal one, no Elastic IP address of <code>eksctl</code>. The three private route tables had their default route to it, <code>active</code></td>
+<td>The same</td>
+</tr>
+<tr>
+<td>What <code>eksctl</code> created before there was a way out</td>
+<td>The add-ons <code>vpc-cni</code>, <code>coredns</code>, <code>kube-proxy</code> and <code>metrics-server</code>, and the Fargate profile. Once the nodes were there, no Pod of <code>kube-system</code> was not running</td>
+<td>The cluster, with no node group</td>
+</tr>
+<tr>
+<td>The nodes</td>
+<td>3 <code>Ready</code>, one in each zone</td>
+<td>One for each zone that a Pod asked for</td>
+</tr>
+<tr>
+<td>A Pod in each zone asks which address it goes out as</td>
+<td>All three answered. Two zones went out as the address of one of them, the third as its own: the gateway had an address in two zones, 5 minutes after it was created. It had one in the third zone when read again, 16 minutes after it was created</td>
+<td>12 of 12 calls answered, four from each zone, with the same two addresses for three zones</td>
+</tr>
+<tr>
+<td>A Pod on Fargate</td>
+<td>Pulled its image and went out</td>
+<td>Not run: Auto Mode has no Fargate profile here</td>
+</tr>
+<tr>
+<td><code>get nat-gateway -c</code></td>
+<td>Lists it, as <code>eksdemo-&lt;cluster&gt;-regional</code></td>
+<td>The same</td>
+</tr>
+<tr>
+<td><code>delete cluster</code></td>
+<td>The stack of the gateway deleted and waited for, <code>eksctl</code> started 80 seconds after the command, which returned in 1083 seconds: 129 for the Fargate profile and 792 for the node group and the rest, against 582 and 634 for the two node group clusters of 2027-01-01. The nodes lose their way to the API server when the gateway goes, before <code>eksctl</code> deletes them, which may be the difference: one run, not settled. Nothing of the cluster was left</td>
+<td>The stack of the gateway deleted and waited for, <code>eksctl</code> started 79 seconds after the command, which returned in 215 seconds. Nothing of the cluster was left: no stack, VPC, network interface, security group, instance, volume, load balancer, role or log group</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The zone outage on the cluster created with the flag.</strong> The node group cluster, zone us-east-2a off the
+network for four minutes with <code>example-zone-outage --duration 4m</code>. The install had no note about the zone of a
+NAT gateway.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nodes <code>NotReady</code> a minute in</td>
+<td>1 of 3, the one of the zone</td>
+</tr>
+<tr>
+<td>Pods of <code>web-spread</code> ready a minute in</td>
+<td>4 of 6</td>
+</tr>
+<tr>
+<td>Calls to <code>web-spread</code> from the two zones that stayed up</td>
+<td>9 of 636 failed, from second 23 to second 65. In each of the four minutes: 8 of 70, 1 of 54, 0 of 55, 0 of 60</td>
+</tr>
+<tr>
+<td>Calls to <code>web-onezone</code>, whose Pods are all in the zone, from the two zones that stayed up</td>
+<td>214 of 636 failed, from second 21 to second 265</td>
+</tr>
+<tr>
+<td>After the experiment</td>
+<td><code>completed</code>, the network ACLs as before, 3 nodes <code>Ready</code></td>
+</tr>
+</tbody>
+</table>
+<p>It is the result of the regional gateway of 2027-01-01, whose routes were changed by hand: 1 of 3 nodes, 4 of 6
+Pods, the last call that failed 63 seconds in.</p>
+<p><strong>Not run, or refused.</strong></p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--regional-nat</code> with <code>--private</code>, and with <code>--ipv6</code></td>
+<td>Refused before anything is created, each with its reason</td>
+</tr>
+<tr>
+<td>A cluster with no flag</td>
+<td>The configuration that <code>eksdemo</code> gives <code>eksctl</code> is the one of v0.31.0, in seven combinations of flags, but for the version tag</td>
+</tr>
+<tr>
+<td>An outage of the zone whose address another zone goes out as</td>
+<td>Not run. In the outage above the two zones that stayed up had their own address</td>
+</tr>
+<tr>
+<td><code>--regional-nat</code> with <code>--hybrid-gateway</code>, <code>--capacity-reservation-id</code> or <code>--enable-efa</code></td>
+<td>Not run</td>
+</tr>
+<tr>
+<td>A create that fails between the steps</td>
+<td>Not run on a cluster. The error of the second step says that the cluster is up with no NAT gateway and how to delete it, the one of the third that the node group is missing and the command that creates it</td>
 </tr>
 </tbody>
 </table>

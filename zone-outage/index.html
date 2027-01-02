@@ -2153,6 +2153,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The same outage with a regional NAT gateway">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-a-cluster-that-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a cluster that exists
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3011,6 +3028,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The same outage with a regional NAT gateway">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-a-cluster-that-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a cluster that exists
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3295,22 +3329,81 @@ so Kubernetes has nothing to move, and <code>web-onezone</code> is down for as l
 <h2 id="the-same-outage-with-a-regional-nat-gateway">The same outage with a regional NAT gateway<a class="headerlink" href="#the-same-outage-with-a-regional-nat-gateway" title="Permanent link">&para;</a></h2>
 <p>A <a href="https://repost.aws/articles/ARTxK2GTAdQZm5zpghxfwE9A/aws-regional-vs-zonal-nat-gateways-when-to-use-each">regional NAT gateway</a>
 is one gateway for the VPC, with an address in every zone that uses it. No zone is the one that the others go out
-through. <code>eksctl</code>, which creates the VPC of the cluster, has no option for it (0.234.0 has <code>HighlyAvailable</code>,
-<code>Single</code> and <code>Disable</code>), so this part is four commands of the AWS CLI on a cluster that exists. The run used
-AWS CLI 2.36.11.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>VPC=$(aws eks describe-cluster --name demo --query cluster.resourcesVpcConfig.vpcId --output text)
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ZONAL=$(aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=$VPC Name=state,Values=available \
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>  --query "NatGateways[0].NatGatewayId" --output text)
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>REGIONAL=$(aws ec2 create-nat-gateway --vpc-id $VPC --availability-mode regional \
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  --query NatGateway.NatGatewayId --output text)
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>aws ec2 describe-nat-gateways --nat-gateway-ids $REGIONAL \
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>  --query "NatGateways[0].[State,NatGatewayAddresses[].[AvailabilityZone,PublicIp,Status]]"
+through. A cluster is created with it by one flag, and has no zonal gateway at all: see
+<a href="../create-cluster/#a-regional-nat-gateway">A regional NAT gateway</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>eksdemo create cluster demo --regional-nat
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>eksdemo install example-zone-outage -c demo --duration 4m
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>eksdemo create fis-experiment zone-outage -c demo
+</code></pre></div>
+<p>The install reads the routes, so on this cluster it has no note about a zone that the others go out through,
+and any zone can be the one that goes down. Four minutes of one zone, with each gateway:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>One NAT gateway, in the zone that goes down</th>
+<th>Regional NAT gateway, routes changed by hand</th>
+<th>Cluster created with <code>--regional-nat</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The run</td>
+<td>2027-01-01, EKS Auto Mode</td>
+<td>2027-01-01, the same cluster</td>
+<td>2027-01-02, node group of 3 nodes</td>
+</tr>
+<tr>
+<td>Nodes <code>NotReady</code> a minute in</td>
+<td>3 of 3</td>
+<td>1 of 3, the one of the zone</td>
+<td>1 of 3, the one of the zone</td>
+</tr>
+<tr>
+<td>Pods of <code>web-spread</code> ready a minute in</td>
+<td>0 of 6</td>
+<td>4 of 6</td>
+<td>4 of 6</td>
+</tr>
+<tr>
+<td>Calls to <code>web-spread</code> that failed, from the two zones that stayed up, in each of the four minutes</td>
+<td>10 of 68, 13 of 30, 8 of 33, 12 of 31</td>
+<td>6 of 62, 1 of 52, 0 of 60, 0 of 55</td>
+<td>8 of 70, 1 of 54, 0 of 55, 0 of 60</td>
+</tr>
+<tr>
+<td>The last call that failed</td>
+<td>262 seconds in, when the zone was back</td>
+<td>63 seconds in</td>
+<td>65 seconds in</td>
+</tr>
+</tbody>
+</table>
+<p>With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
+losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
+what the applications are built for: <code>web-spread</code> lost 7 of 622 calls in the first run and 9 of 636 in the
+second, all in the first 65 seconds.</p>
+<p>One case was not run. Until a zone has its own address in the gateway it goes out through the address of
+another zone, which can last up to 60 minutes after the first node of that zone. An outage of the zone that
+lends the address, in that window, was not measured: in the run of 2027-01-02 the two zones that stayed up had
+their own.</p>
+<h3 id="on-a-cluster-that-exists">On a cluster that exists<a class="headerlink" href="#on-a-cluster-that-exists" title="Permanent link">&para;</a></h3>
+<p><code>eksctl</code>, which creates the VPC of the cluster, has no option for a regional gateway (0.234.0 has
+<code>HighlyAvailable</code>, <code>Single</code> and <code>Disable</code>). On a cluster created without the flag it is four commands of the
+AWS CLI. The run used AWS CLI 2.36.11.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>VPC=$(aws eks describe-cluster --name demo --query cluster.resourcesVpcConfig.vpcId --output text)
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ZONAL=$(aws ec2 describe-nat-gateways --filter Name=vpc-id,Values=$VPC Name=state,Values=available \
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  --query "NatGateways[0].NatGatewayId" --output text)
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>REGIONAL=$(aws ec2 create-nat-gateway --vpc-id $VPC --availability-mode regional \
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  --query NatGateway.NatGatewayId --output text)
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>aws ec2 describe-nat-gateways --nat-gateway-ids $REGIONAL \
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  --query "NatGateways[0].[State,NatGatewayAddresses[].[AvailabilityZone,PublicIp,Status]]"
 </code></pre></div>
 <p>Repeat the last command until the state is <code>available</code>, then point the private route tables at it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    Name=route.nat-gateway-id,Values=$ZONAL --query "RouteTables[].RouteTableId" --output text); do
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $REGIONAL
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>done
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    Name=route.nat-gateway-id,Values=$ZONAL --query "RouteTables[].RouteTableId" --output text); do
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $REGIONAL
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>done
 </code></pre></div>
 <p>In the run, on the EKS Auto Mode cluster with a node in each of three zones, the gateway was <code>available</code> 137
 seconds after the command, with an address in two of the zones. The third zone went out through the address of
@@ -3319,59 +3412,24 @@ up to an hour.
 One request from that third zone failed 20 seconds after the routes changed, and none after that. The three
 addresses are managed by the service and did not count for the quota of Elastic IP addresses: the Region had
 six with a quota of five.</p>
-<p>Install the example with the zone of the old gateway, so that the two outages are the same one:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>eksdemo install example-zone-outage -c demo --zone &lt;zone of the zonal gateway&gt; --duration 4m
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>eksdemo create fis-experiment zone-outage -c demo
+<p>Install the example with the zone of the old gateway, so that the two outages are the same one. It is the
+first two columns of the table above:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>eksdemo install example-zone-outage -c demo --zone &lt;zone of the zonal gateway&gt; --duration 4m
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>eksdemo create fis-experiment zone-outage -c demo
 </code></pre></div>
-<p>The install reads the routes, so with the routes on the regional gateway it has no note about a zone that the
-others go out through. Four minutes of the same zone, on the same cluster, with each gateway:</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>One NAT gateway, in the zone that goes down</th>
-<th>Regional NAT gateway</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Nodes <code>NotReady</code> a minute in</td>
-<td>3 of 3</td>
-<td>1 of 3, the one of the zone</td>
-</tr>
-<tr>
-<td>Pods of <code>web-spread</code> ready a minute in</td>
-<td>0 of 6</td>
-<td>4 of 6</td>
-</tr>
-<tr>
-<td>Calls to <code>web-spread</code> that failed, from the two zones that stayed up, in each of the four minutes</td>
-<td>10 of 68, 13 of 30, 8 of 33, 12 of 31</td>
-<td>6 of 62, 1 of 52, 0 of 60, 0 of 55</td>
-</tr>
-<tr>
-<td>The last call that failed</td>
-<td>262 seconds in, when the zone was back</td>
-<td>63 seconds in</td>
-</tr>
-</tbody>
-</table>
-<p>With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
-losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
-what the applications are built for: <code>web-spread</code> lost 7 of 622 calls, all in the first 63 seconds.</p>
-<p>To go back, before the cluster is deleted: the regional gateway is not of the stack that <code>eksctl</code> made, and a
-VPC with a gateway in it cannot be deleted.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    Name=route.nat-gateway-id,Values=$REGIONAL --query "RouteTables[].RouteTableId" --output text); do
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $ZONAL
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>done
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>aws ec2 delete-nat-gateway --nat-gateway-id $REGIONAL
+<p>To go back, before the cluster is deleted: a gateway created this way is not of a stack that <code>eksdemo delete
+cluster</code> knows, and a VPC with a gateway in it cannot be deleted.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    Name=route.nat-gateway-id,Values=$REGIONAL --query "RouteTables[].RouteTableId" --output text); do
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  aws ec2 replace-route --route-table-id $table --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $ZONAL
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>done
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>aws ec2 delete-nat-gateway --nat-gateway-id $REGIONAL
 </code></pre></div>
 <p>In the run the gateway was deleted 59 seconds after the command, its three addresses went with it, and every
 zone went out through the address of the first gateway again.</p>
 <p>A regional gateway is billed for each zone it is active in, at the hourly price of a NAT gateway, as the same
 article has it, so three zones are three times the one gateway of the demo cluster. While both exist the zonal
-one is billed too. See <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC pricing</a>.</p>
+one is billed too, which a cluster created with <code>--regional-nat</code> never has. See <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC pricing</a>.</p>
 <h2 id="what-to-point-out-during-the-demo">What to point out during the demo<a class="headerlink" href="#what-to-point-out-during-the-demo" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Measure from the side of the user.</strong> The probes do not know about zones or nodes. They count answers,
@@ -3386,7 +3444,7 @@ one is billed too. See <a href="https://aws.amazon.com/vpc/pricing/">Amazon VPC 
   before that.</li>
 </ul>
 <h2 id="clean-up">Clean up<a class="headerlink" href="#clean-up" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>eksdemo uninstall example-zone-outage -c demo --delete-dependencies
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>eksdemo uninstall example-zone-outage -c demo --delete-dependencies
 </code></pre></div>
 <p><code>--delete-dependencies</code> deletes the stack with the experiment templates and the role. An experiment that is
 running is stopped first, and the uninstall waits until FIS has put the network back.</p>
@@ -3405,7 +3463,8 @@ than a minute. The templates and the role cost nothing while no experiment runs.
   With <code>--zone</code> set to it, the outage is of another kind. In a run of four minutes on the node group cluster,
   whose API server has a public endpoint only, all three nodes were <code>NotReady</code> 132 seconds in, and <code>web-spread</code>
   kept losing calls until the zone was back: 49 of 641, 7.6%. A VPC made for more than a demo has a NAT gateway
-  in each zone, or a regional one: see <a href="#the-same-outage-with-a-regional-nat-gateway">the same outage with a regional NAT gateway</a>.</li>
+  in each zone, or a regional one, which <code>eksdemo create cluster --regional-nat</code> makes: see
+  <a href="#the-same-outage-with-a-regional-nat-gateway">the same outage with a regional NAT gateway</a>.</li>
 <li>The install is two steps. The probes come first, each one tied to its zone, and the install waits until
   they run. On EKS Auto Mode that is what brings a node to every zone. The two applications come after: the
   scheduler only spreads over the zones that have a node at that moment, so on a cluster with no node in the

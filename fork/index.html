@@ -3005,6 +3005,11 @@
 <td><code>create cluster --public-access-cidrs</code> limits it to the addresses you list, and turns on the private endpoint for the nodes</td>
 </tr>
 <tr>
+<td>NAT gateway of the cluster</td>
+<td>one NAT gateway in one zone, which every zone goes out through</td>
+<td><code>create cluster --regional-nat</code> creates one regional NAT gateway and no zonal one, so an outage of a zone stays in that zone (<a href="../create-cluster/#a-regional-nat-gateway">what it does</a>, <a href="../zone-outage/#the-same-outage-with-a-regional-nat-gateway">measured</a>)</td>
+</tr>
+<tr>
 <td>Leftovers after <code>uninstall</code></td>
 <td>the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket, the objects of the hook Jobs of Argo CD and ADOT, the volumes of Kubecost 3, the ACL token and the volumes of Consul</td>
 <td>removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups), and the rest by a step that runs after the Helm uninstall</td>

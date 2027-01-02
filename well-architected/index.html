@@ -3012,9 +3012,9 @@ with what to do for a workload that stays.</p>
 <tbody>
 <tr>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html">REL10-BP01</a> Deploy the workload to multiple locations</td>
-<td>One replica of each workload, one cluster, one Region. The nodes are in more than one Availability Zone, the application is not spread over them</td>
-<td>A demo shows a mechanism, and one replica shows it with fewer Pods on the screen</td>
-<td><code>--replicas</code>, a PodDisruptionBudget and a topology spread constraint</td>
+<td>One replica of each workload, one cluster, one Region. The nodes are in more than one Availability Zone, the application is not spread over them, and the VPC has one NAT gateway, in one zone</td>
+<td>A demo shows a mechanism, and one replica shows it with fewer Pods on the screen. One NAT gateway is the cheapest way out to the internet</td>
+<td><code>--replicas</code>, a PodDisruptionBudget and a topology spread constraint. <code>eksdemo create cluster --regional-nat</code> for a VPC where <a href="../zone-outage/#the-same-outage-with-a-regional-nat-gateway">no zone is the way out of the others</a></td>
 </tr>
 <tr>
 <td><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp02.html">SEC05-BP02</a> Control traffic flow within your network layers</td>
