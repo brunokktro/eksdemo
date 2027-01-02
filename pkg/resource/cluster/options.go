@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -53,6 +54,7 @@ type ClusterOptions struct {
 	NoRoles              bool
 	PrefixAssignment     bool
 	Private              bool
+	RegionalNAT          bool
 	VpcCidr              string
 	Zones                []string
 
@@ -213,6 +215,14 @@ func addOptions(res *resource.Resource, resMgr *eksctl.ResourceManager) *resourc
 			},
 			Option: &options.Private,
 		},
+		&cmd.BoolFlag{
+			CommandFlag: cmd.CommandFlag{
+				Name: "regional-nat",
+				Description: "one regional NAT gateway for the VPC and no zonal one: no zone is the way out of the others " +
+					"(billed for each zone it is active in)",
+			},
+			Option: &options.RegionalNAT,
+		},
 		&cmd.StringFlag{
 			CommandFlag: cmd.CommandFlag{
 				Name:        "vpc-cidr",
@@ -333,6 +343,10 @@ func (o *ClusterOptions) PreCreate() error {
 		return err
 	}
 
+	if err := o.validateRegionalNAT(); err != nil {
+		return err
+	}
+
 	// For apps we want to pre-create IRSA for, find the IRSA dependency
 	for _, app := range o.appsForIrsa {
 		// An Auto Mode cluster does the job of these applications itself: they are never installed, so no IAM role
@@ -406,6 +420,17 @@ func (o *ClusterOptions) PreDelete() error {
 		if err != nil {
 			return err
 		}
+	}
+
+	// The other stacks are deleted while eksctl deletes the node groups. The regional NAT gateway is in the VPC,
+	// which eksctl deletes, so it has to be gone first.
+	if natStack := regionalNATStack(o.ClusterName); slices.Contains(names, natStack) {
+		fmt.Printf("Waiting for the regional NAT gateway of the cluster to be deleted (stack %q)...", natStack)
+		if err := waitForRegionalNATGone(cloudformationClient, natStack, regionalNATTimeout, 10*time.Second); err != nil {
+			fmt.Println()
+			return err
+		}
+		fmt.Println("done")
 	}
 
 	return nil

@@ -42,6 +42,13 @@ parameters:
 // PostCreate runs after `eksctl create cluster` returned. On an Auto Mode cluster it creates the IngressClass and
 // the StorageClass that the applications of the catalog expect.
 func (o *ClusterOptions) PostCreate() error {
+	// First of all: with --regional-nat the cluster has no way out to the internet, and no node group, until this.
+	if o.RegionalNAT {
+		if err := o.createRegionalNAT(); err != nil {
+			return err
+		}
+	}
+
 	if len(o.HybridNodeCIDRs) > 0 {
 		if err := o.allowHybridNodesToListAccessEntries(); err != nil {
 			return err

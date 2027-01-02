@@ -12,7 +12,7 @@ func NewResource() *resource.Resource {
 	resManager := &eksctl.ResourceManager{
 		Resource: "cluster",
 		ConfigTemplate: &template.TextTemplate{
-			Template: eksctl.EksctlHeader + EksctlTemplate + "{{- if not .AutoMode }}" + nodegroup.EksctlTemplate + "{{- end }}",
+			Template: eksctl.EksctlHeader + EksctlTemplate + "{{- if .NodegroupWithCluster }}" + nodegroup.EksctlTemplate + "{{- end }}",
 		},
 		DeleteFlags: []string{"--disable-nodegroup-eviction"},
 	}
@@ -116,6 +116,12 @@ secretsEncryption:
 vpc:
   cidr: {{ .VpcCidr }}
   hostnameType: {{ .HostnameType }}
+{{- if .RegionalNAT }}
+  # No NAT gateway from eksctl, which has no regional one. eksdemo creates it once the VPC exists, and the
+  # node group after it.
+  nat:
+    gateway: Disable
+{{- end }}
 {{- if .PublicAccessCIDRs }}
   # The nodes are in private subnets and would reach a restricted public endpoint through the NAT gateway,
   # whose address is not in the list. With private access they reach it inside the VPC.
