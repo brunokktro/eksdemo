@@ -85,23 +85,25 @@ Aliases:
   kube-prometheus-stack-amp, kube-prometheus-amp
 
 Flags:
-      --chart-version string   chart version (default "96.2.1")
-  -c, --cluster string         cluster to install application (required)
+      --chart-version string   chart version (default "96.9.4")
+  -c, --cluster string         cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --dry-run                don't install, just print out all installation steps
   -P, --grafana-pass string    grafana admin password (required)
   -h, --help                   help for kube-prometheus-stack-amp
       --ingress-class string   name of IngressClass (default "alb")
   -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
+      --internal               use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)
   -n, --namespace string       namespace to install (default "monitoring")
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+      --nlb                    expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal
       --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --set strings            set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
       --target-type string     target type when deploying NLB or ALB Ingress (default "ip")
-      --use-previous           use previous working chart/app versions ("51.2.0"/"v0.68.0")
-  -v, --version string         application version (default "v0.95.2")
+      --use-previous           use previous working chart/app versions ("96.2.1"/"v0.95.2")
+  -v, --version string         application version (default "v0.96.0")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```

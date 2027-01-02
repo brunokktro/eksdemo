@@ -36,21 +36,23 @@ Aliases:
   aws-lb-controller, aws-lb, awslb
 
 Flags:
-      --chart-version string         chart version (default "3.7.1")
-  -c, --cluster string               cluster to install application (required)
+      --chart-version string         chart version (default "3.8.0")
+  -c, --cluster string               cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --default-ingress-class        set the alb IngressClass as the default for the cluster
       --default-target-type string   set the default target type for target groups (default "ip")
       --disable-webhook              disable the webhook so the in-tree controller can provision CLBs
       --dry-run                      don't install, just print out all installation steps
   -h, --help                         help for aws-lb-controller
   -n, --namespace string             namespace to install (default "awslb")
+      --pod-identity                 give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)
       --replicas int                 number of replicas for the controller deployment (default 1)
       --service-account string       service account name (default "aws-load-balancer-controller")
       --set strings                  set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
-      --use-previous                 use previous working chart/app versions ("1.9.0"/"v2.9.0")
-  -v, --version string               application version (default "v3.7.1")
+      --use-previous                 use previous working chart/app versions ("3.7.1"/"v3.7.1")
+  -v, --version string               application version (default "v3.8.0")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```

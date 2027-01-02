@@ -89,6 +89,75 @@ eksdemo uninstall ack-s3-controller -c demo
 eksdemo uninstall kro -c demo
 ```
 
+## A second API: a queue that receives events
+
+`WebApp` creates Kubernetes objects and, at most, one AWS resource. `eksdemo install example-kro-event-queue`
+is the same idea with AWS resources that depend on each other: one `EventQueue` object becomes an Amazon SQS
+queue, an Amazon EventBridge rule that sends the events of one source to it, and the policy of the queue that
+lets that rule, and no other, write to it. kro reads the ARN of the queue from the status that ACK writes, and
+gives it to the rule as its target.
+
+```
+eksdemo install kro -c demo
+eksdemo install ack sqs-controller -c demo
+eksdemo install ack eventbridge-controller -c demo
+eksdemo install example-kro-event-queue -c demo
+```
+
+The example is refused while kro or one of the two controllers is missing, and names the commands that install
+them. It looks for the controllers, not only for their APIs: Helm leaves the APIs of a chart in the cluster when
+the chart is uninstalled, and on such a cluster the example would be installed with nothing to act on it. It installs the definition, waits until kro serves the new API, and creates an `EventQueue` named `demo`,
+for the events whose source is `eksdemo.demo` (`--queue` gives it another name).
+
+```
+» kubectl get eventqueue demo -o jsonpath='{.status.queueURL}'
+https://sqs.us-east-2.amazonaws.com/<account>/eksdemo-demo-demo-events
+
+» aws events put-events --entries '[{"Source":"eksdemo.demo","DetailType":"test","Detail":"{\"hello\":\"world\"}"}]'
+» aws sqs receive-message --queue-url <the URL above> --wait-time-seconds 20 --query 'Messages[].Body' --output text
+{"version":"0","id":"f35d2389-...","detail-type":"test","source":"eksdemo.demo", ... ,"detail":{"hello":"world"}}
+```
+
+A second queue is one more object:
+
+```yaml
+apiVersion: kro.run/v1alpha1
+kind: EventQueue
+metadata:
+  name: orders
+spec:
+  source: shop.orders
+```
+
+The run of 2027-01-02, on a cluster with EKS Auto Mode (us-east-2, Kubernetes 1.37, kro v0.10.0 and the two
+controllers at v1.11.0):
+
+| Check | Result |
+|---|---|
+| The three installs before the example | 107 to 114 seconds in three runs, with the three Deployments rolled out |
+| `install example-kro-event-queue` | 9 to 11 seconds. The URL of the queue and the ARN of the rule were in the status of the object 11 and 12 seconds after the command |
+| An event of the source of the object | In the queue 3 seconds after it was sent, with the rule two minutes old. Sent in the first seconds of the rule it was lost, in two runs. An event of another source never reached the queue |
+| A second `EventQueue`, applied by hand | Its queue and its rule 3 and 4 seconds later |
+| `kubectl delete eventqueue orders` | 7 and 8 seconds, and its queue and its rule were gone in AWS |
+| `uninstall example-kro-event-queue` | 12 seconds: the object, a wait until the queue and the rule are deleted in AWS, the definition, and the API that kro made from it. No queue and no rule left |
+
+Three things the runs showed:
+
+* **An event sent in the first seconds is lost.** In two runs an event sent right after the install, once the
+  object had its status, did not reach the queue. In one of them the same event, sent again, was in the queue
+  23 seconds after the first one. In a third run, with the rule two minutes old, it took 3 seconds. A new rule
+  takes a moment to start matching: wait half a minute after the install before the first event.
+* **The order of the uninstall matters, and the command keeps it.** The object goes first, and the definition
+  stays until kro and the controllers have deleted the queue and the rule. Uninstall the example before the
+  controllers and kro.
+* **kro leaves the API of a definition in the cluster** when the definition is deleted: its chart has
+  `config.allowCRDDeletion` off. The uninstall of this example deletes the `EventQueue` API too, once no object
+  of it is left. The uninstall of `example-kro-webapp` only deletes the definition, so with that default the
+  `WebApp` API stays: `kubectl delete crd webapps.kro.run`.
+
+The roles of the two controllers have `AmazonSQSFullAccess` and `AmazonEventBridgeFullAccess`, the policies
+that the ACK project recommends: wide, for a demo account.
+
 ## What to point out during the demo
 
 * The developer never sees a Deployment, a Service or an IAM detail. The contract is the `WebApp` schema: `image`,

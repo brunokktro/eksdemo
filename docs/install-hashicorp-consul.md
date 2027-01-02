@@ -33,7 +33,7 @@ Usage:
 
 Flags:
       --chart-version string     chart version (default "2.1.1")
-  -c, --cluster string           cluster to install application (required)
+  -c, --cluster string           cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --datacenter string        Specify Consul Datacenter (default "dc1")
       --dry-run                  don't install, just print out all installation steps
       --enable-api-gw            Enable Consul API Gateway
@@ -48,6 +48,7 @@ Flags:
   -v, --version string           application version (default "v2.1.1")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```

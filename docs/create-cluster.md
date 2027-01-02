@@ -47,6 +47,7 @@ Flags:
       --kubeconfig string                path to write kubeconfig (default "/Users/jsmith/.kube/config")
       --max int                          max nodes (default 10)
       --min int                          min nodes
+      --nested-virtualization            nodes that can run virtual machines, as KubeVirt needs (use an instance type as c8i.xlarge)
       --no-roles                         don't create IAM roles
       --no-taints                        don't taint nodes with GPUs, Neuron cores or Windows
   -N, --nodes int                        desired number of nodes (default 2)
@@ -64,6 +65,7 @@ Flags:
       --zones strings                    list of AZs to use. ie. us-east-1a,us-east-1b,us-east-1c
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
   ```

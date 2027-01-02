@@ -35,14 +35,15 @@ Aliases:
   example-game-2048, example-game2048, example-2048
 
 Flags:
-  -c, --cluster string         cluster to install application (required)
+  -c, --cluster string         cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --dry-run                don't install, just print out all installation steps
   -h, --help                   help for example-game-2048
       --ingress-class string   name of IngressClass (default "alb")
   -I, --ingress-host string    hostname for Ingress with TLS (default is Service of type ClusterIP)
+      --internal               use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)
   -n, --namespace string       namespace to install (default "game-2048")
   -X, --nginx-pass string      basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                    expose with an internet-facing NLB (when not using Ingress)
+      --nlb                    expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal
       --public                 expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
       --replicas int           number of replicas for the deployment (default 1)
       --runtime-class string   RuntimeClass of the Pods, for example "isolated-sandbox" to run each Pod in its own Nitro Sandbox on an EKS Auto Mode cluster
@@ -51,6 +52,7 @@ Flags:
   -v, --version string         application version (default "stable")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```
@@ -250,3 +252,35 @@ To expose the application encrypted as an Ingress using Nginx Ingress, the comma
 **`eksdemo install example-game-2048 -c blue -I game2048.example.com --ingress-class nginx`**
 
 If exposing using a Service and NLB, you will need to have AWS Load Balancer Controller installed. If exposing using an Ingress, you will need to have the Ingress Controller and ExternalDNS installed. Also, if using an IngressClass other than `alb`, you will need to have cert-manager installed.
+
+## An internal load balancer
+
+`--internal` gives the application an internal load balancer: it has private addresses only, and is reached
+from the VPC and from the networks connected to it (a VPN, a peering, a transit gateway), not from the internet.
+It is for a demo of something that should not be public, a registry or an admin page, on a cluster whose
+audience is inside the network. Every application with `--ingress-host`, `--nlb` and `--public` has it.
+
+| Command | Load balancer |
+|---|---|
+| `eksdemo install example-game-2048 -c blue -I game.example.com --internal` | An internal Application Load Balancer, with the certificate and the DNS record as before |
+| `eksdemo install example-game-2048 -c blue --nlb --internal` | An internal Network Load Balancer |
+| `eksdemo install example-game-2048 -c blue --internal` | A Service of type LoadBalancer with an internal load balancer |
+
+The run of 2027-01-02, on a cluster with a managed node group and the AWS Load Balancer Controller (us-east-2,
+Kubernetes 1.37), with the game, podinfo, kube-ops-view, Argo CD and Harbor:
+
+| Check | Result |
+|---|---|
+| Control: the Ingress without the flag | `internet-facing`, and the game answered 200 from outside the VPC |
+| The Ingress with `--internal` | An internal ALB. The name resolved to private addresses only. 200 from a Pod of the VPC, and no answer from outside |
+| `--internal` alone | An internal Network Load Balancer, which the controller creates for the Service. 200 from a Pod of the VPC, and no answer from outside |
+| `--internal --nlb` | An internal Network Load Balancer, 200 from a Pod of the VPC |
+| Argo CD with `--internal` | An internal load balancer. Its Service had no annotation for the load balancer before this version |
+| Harbor with `-I <host> --internal` | An internal Application Load Balancer. The API of Harbor answered 200 over HTTPS from a Pod of the VPC, with its certificate checked, and did not answer from outside |
+
+The DNS record of an internal load balancer is still in the public hosted zone, when that is the zone
+ExternalDNS writes to: the name is public, and it resolves to private addresses.
+
+`--internal` is refused with `--public`, which asks for the opposite, and with an Ingress class other than
+`alb`: with Ingress NGINX the load balancer is the one of the ingress controller, and its scheme is set where
+that controller is installed.

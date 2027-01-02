@@ -155,12 +155,17 @@ nav:
           - Traces with no code change with OpenTelemetry: opentelemetry.md
           - EKS Pod Identity: pod-identity.md
           - Cost by namespace with OpenCost: opencost.md
+          - A Git server in the cluster with Gitea: gitea.md
+          - An event that creates an object with Argo Events: argo-events.md
+          - Certificates of AWS Private CA and mutual TLS: aws-private-ca.md
+          - Metrics with no agent, the managed collector of Amazon Managed Service for Prometheus: amp-scraper.md
           - AI agents with kagent: kagent.md
           - Open LLM on a GPU node: llm-inference.md
   - Building blocks:
       - Applications: catalog.md
       - Chart versions: CATALOG-STATUS.md
       - Get commands: get-commands.md
+      - The command line: command-line.md
   - Reference:
       - Changelog: changelog.md
   - About:

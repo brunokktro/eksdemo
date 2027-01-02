@@ -31,8 +31,8 @@ CATEGORIES = {
     "Service mesh": ["istio", "linkerd", "consul"],
     "Observability": ["adot-operator", "aws-fluent-bit", "container-insights", "kube-prometheus", "kube-state-metrics",
                       "prometheus-node-exporter", "metrics-server", "kubecost", "opencost"],
-    "Security": ["cert-manager", "chaos-mesh", "falco", "falco-event-generator", "kubescape", "policy", "secrets", "vault", "keycloak-amg"],
-    "GitOps": ["argo", "flux", "kargo"],
+    "Security": ["cert-manager", "aws-privateca-issuer", "chaos-mesh", "falco", "falco-event-generator", "kubescape", "policy", "secrets", "vault", "keycloak-amg"],
+    "GitOps": ["argo", "flux", "kargo", "gitea"],
     "Platform": ["ack", "crossplane", "kro", "headlamp", "harbor", "rancher", "kubevirt", "kubevirt-cdi"],
     "Storage": ["storage", "velero", "longhorn"],
     "AI and data": ["neuron", "spark-operator", "k8sgpt-operator", "agent-sandbox", "kagent", "kubeflow-trainer"],
@@ -96,6 +96,13 @@ TUTORIALS = {
     "kagent": "kagent.md",
     "example-llm": "llm-inference.md",
     "kro": "platform-demo-kro-ack.md",
+    "example-kro-event-queue": "platform-demo-kro-ack.md",
+    "ack-sqs-controller": "platform-demo-kro-ack.md",
+    "ack-eventbridge-controller": "platform-demo-kro-ack.md",
+    "gitea": "gitea.md",
+    "argo-events": "argo-events.md",
+    "example-argo-events": "argo-events.md",
+    "aws-privateca-issuer": "aws-private-ca.md",
     "example-windows-iis": "windows-containers.md",
     "example-nitro-sandbox": "nitro-sandbox.md",
     "agent-sandbox": "nitro-sandbox.md",
@@ -182,7 +189,8 @@ def validated_rows():
         day = days[0]
         for line in body.splitlines():
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) < 3 or set(cells[0]) <= set("-: ") or cells[0] == "Demo":
+            # a table of two columns (what, result) counts too: the sections since v0.29.0 have them
+            if len(cells) < 2 or set(cells[0]) <= set("-: ") or cells[0] == "Demo":
                 continue
             checked = cells[-1] or "Installed, every workload rolled out, image tag checked, uninstalled"
             for cmd in re.findall(r"`install ([^`]+)`", cells[0]):
@@ -222,7 +230,9 @@ def main():
         match = [ids[named]] if named in ids else [a for a in apps if a["name"] == named]
         if len(match) != 1:
             sys.exit(f"docs/VALIDATED-DEMOS.md: `install {named}` matches {len(match)} applications")
-        match[0]["validated"] = {"date": day, "checked": checked}  # a later table wins: it is the newer run
+        # the newest run wins. The sections are not in the order of their dates: the newest ones are near the top
+        if not match[0]["validated"] or day >= match[0]["validated"]["date"]:
+            match[0]["validated"] = {"date": day, "checked": checked}
 
     release = subprocess.run(["git", "-C", ROOT, "describe", "--tags", "--abbrev=0"], capture_output=True, text=True)
     if release.returncode != 0:

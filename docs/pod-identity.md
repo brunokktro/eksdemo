@@ -52,6 +52,51 @@ aws eks list-pod-identity-associations --cluster-name demo --namespace pod-ident
   can be associated in other clusters without editing it. IRSA needs the OIDC provider of each cluster in the
   trust policy.
 
+## An application of the catalog with EKS Pod Identity
+
+The applications of the catalog that call AWS get their IAM role through an IAM role for service accounts
+(IRSA). Four of them take `--pod-identity`, which gives them the role through an EKS Pod Identity association:
+
+```
+eksdemo install aws-lb-controller -c demo --pod-identity
+eksdemo install external-dns -c demo --pod-identity
+eksdemo install storage ebs-csi -c demo --pod-identity
+eksdemo install karpenter -c demo --pod-identity
+```
+
+With the flag, the install:
+
+* Creates the EKS add-on `eks-pod-identity-agent`, when the cluster does not have it.
+* Creates the role and the association with `eksctl create podidentityassociation`. The role trusts
+  `pods.eks.amazonaws.com` and has the same permissions as without the flag. Its name ends in `.pod-id`, so it
+  is not taken for the role of IRSA.
+* Puts no `eks.amazonaws.com/role-arn` annotation on the service account. The AWS SDKs try that role first,
+  so it must not be there. The service account gets a note, `eksdemo.io/pod-identity-role`, with the name of the
+  role, for whoever reads it.
+
+`--dry-run` prints the add-on, the association and the chart. `eksdemo uninstall <application>
+--delete-dependencies` deletes the association and the role: the uninstall asks EKS whether the service account
+has an association, and deletes that or the role of IRSA, whichever is there.
+
+The run of 2027-01-02, on a cluster with a managed node group (us-east-2, Kubernetes 1.37). For each
+application, a Pod with its service account and a Pod of the same namespace without it each asked AWS who it
+is, and then the application did its job:
+
+| Application | A Pod with its service account | A Pod of the namespace without it | At work |
+|---|---|---|---|
+| `aws-lb-controller` | The role of the association | The role of the node | It created the ALB of an Ingress |
+| `external-dns` | The role of the association | The role of the node | It created the DNS record of that Ingress, and the game answered 200 over HTTPS on its name |
+| `storage ebs-csi` | The role of the association | The role of the node | A volume was created for a claim and written to |
+| `karpenter` | The role of the association | The role of the node | 24 Pods that did not fit: a NodeClaim was ready 46 seconds later, and the log of Karpenter had no denied call |
+
+The install of the AWS Load Balancer Controller took 134 and 140 seconds in two runs, the second with the
+add-on of the agent to create, and the one of Karpenter 193 and 207. The Pod of the controller had
+`AWS_CONTAINER_CREDENTIALS_FULL_URI`, which is how the agent gives credentials, and no `AWS_ROLE_ARN`.
+`uninstall --delete-dependencies` of each application deleted its association and its role: at the end the cluster had no association, and the account no role and no stack of them.
+
+The flag is only on the applications that were run with it. The others keep IRSA, which every cluster that
+`eksdemo` creates has the OIDC provider for.
+
 ## Clean up
 
 ```

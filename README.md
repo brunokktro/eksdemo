@@ -98,6 +98,11 @@ Without Homebrew, see [Install `eksdemo`](#install-eksdemo). Add `--dry-run` to 
 | Bitnami images | `docker.io/bitnami` images, which Bitnami removed in 2025 | `example-wordpress` and `example-ghost` on Docker Official Images, `ingress-contour` on the chart of the Contour project. `keycloak-amg` stays on the frozen `bitnamilegacy` images |
 | API endpoint of the cluster | open to the internet | `create cluster --public-access-cidrs` limits it to the addresses you list, and turns on the private endpoint for the nodes |
 | NAT gateway of the cluster | one NAT gateway in one zone, which every zone goes out through | `create cluster --regional-nat` creates one regional NAT gateway and no zonal one, so an outage of a zone stays in that zone ([what it does](docs/create-cluster.md#a-regional-nat-gateway), [measured](docs/zone-outage.md#the-same-outage-with-a-regional-nat-gateway)) |
+| The command line | `-c` is required by every command, and a dry run has one color | `-c` is optional: the only cluster of the Region, or the one of the current kubeconfig context, and never a guess for a `delete` or an `uninstall`. The YAML of `--dry-run` has colors on a terminal. An install waits for what an uninstall is still deleting. `get subnet --show-prefix-count` counts the /28 blocks that prefix delegation needs ([page](docs/command-line.md)) |
+| A load balancer inside the VPC | no flag for it | `--internal` on every application that can be exposed: an internal ALB or NLB, reached from the VPC and the networks connected to it ([tutorial](docs/install-game-2048.md#an-internal-load-balancer)) |
+| IAM role and install path of an application | IAM roles for service accounts, and charts | `--pod-identity` on four applications gives the role through EKS Pod Identity ([tutorial](docs/pod-identity.md#an-application-of-the-catalog-with-eks-pod-identity)), and `--addon` installs the EKS managed add-on of eight applications in the place of the chart ([tutorial](docs/install-ebs-csi-driver.md#as-an-eks-add-on)) |
+| Metrics with no agent | Prometheus in the cluster | `create amp-scraper`: the managed collector of Amazon Managed Service for Prometheus, with nothing installed in the cluster ([tutorial](docs/amp-scraper.md)) |
+| Git, events, certificates and secrets | not in the catalog, and Vault over plain HTTP | `gitea` (a Git server in the cluster for a GitOps demo, [tutorial](docs/gitea.md)), `argo events` and `example-argo-events` (a request that creates an object, [tutorial](docs/argo-events.md)), `aws-privateca-issuer` (certificates of AWS Private CA and mutual TLS, [tutorial](docs/aws-private-ca.md)), `example-kro-event-queue` (an SQS queue and an EventBridge rule from one object, [tutorial](docs/platform-demo-kro-ack.md#a-second-api-a-queue-that-receives-events)), `vault --tls` ([README](pkg/application/vault/README.md#vault-over-tls)) and `example-nitro-sandbox --confidential` ([tutorial](docs/nitro-sandbox.md#a-confidential-sandbox)) |
 | Leftovers after `uninstall` | the Cilium CNI file on the nodes, the Crossplane providers, the Velero bucket, the objects of the hook Jobs of Argo CD and ADOT, the volumes of Kubecost 3, the ACL token and the volumes of Consul | removed: the Cilium file by a short-lived DaemonSet, the providers before the chart, the bucket when it is empty (kept with the command to delete it when it has backups), and the rest by a step that runs after the Helm uninstall |
 | Build | needs a Go module proxy that still caches a dependency whose repository is gone | the dependency is kept in `third_party/`, the build also works with `GOPROXY=direct` |
 | Catalog drift | not tracked | [`scripts/check-chart-pins.py`](scripts/check-chart-pins.py), [`scripts/check-images.py`](scripts/check-images.py), [`scripts/check-links.py`](scripts/check-links.py) and [`docs/CATALOG-STATUS.md`](docs/CATALOG-STATUS.md) |
@@ -171,12 +176,15 @@ Some demos need nodes that you run, and a few need the ones that AWS runs. [One 
 | A canary that rolls itself back | The same canary, and Prometheus decides: a good version is promoted after three readings of its success rate, and a version that answers with errors is rolled back 55 seconds after its release, with nobody watching | `eksdemo install kube-prometheus-stack -c demo -P <grafana-password>`, `eksdemo install argo-rollouts -c demo`, `eksdemo install example-rollout -c demo --analysis`, then change the image ([tutorial](docs/argo-rollouts.md#let-the-metric-decide)) | Yes |
 | OpenTofu from Git | An OpenTofu module in Git becomes a serverless application, an API Gateway HTTP API, a Lambda function and a DynamoDB table, that answers `curl` and saves each call: the cluster plans it, applies it, undoes a change made by hand and destroys it on uninstall. A plan can wait for an approval | `eksdemo install flux-controllers -c demo`, `eksdemo install flux-tofu-controller -c demo`, `eksdemo install example-opentofu -c demo` ([tutorial](docs/opentofu.md)) | Yes |
 | Promotion from stage to stage with Kargo | The same version of an application moves through dev, staging and production: dev takes it by itself, the other two wait for a person, and a version that was not in staging is refused in production | `eksdemo install cert-manager -c demo`, `eksdemo install argo-cd -c demo -P <password>`, `eksdemo install kargo -c demo -P <password>`, `eksdemo install example-kargo -c demo` ([tutorial](docs/kargo.md)) | Yes |
+| GitOps with a Git server in the cluster | Gitea in one Pod, and Argo CD deploying from a repository in it. No account on a Git host, and nothing leaves the cluster | `eksdemo install gitea -c demo -P <admin-password>`, `eksdemo install argo-cd -c demo -P <admin-password>`, then a repository and an Application ([tutorial](docs/gitea.md)) | Yes |
+| An event that creates an object | An HTTP request arrives at a webhook of Argo Events, and 2 seconds later a sensor has created a ConfigMap with the message of the request | `eksdemo install argo events -c demo`, `eksdemo install example-argo-events -c demo`, then `curl` ([tutorial](docs/argo-events.md)) | Yes |
 
 ### Platform engineering
 
 | Demo | What it shows | Commands | Run on a real cluster |
 |---|---|---|---|
 | Your own API with kro and ACK | A `WebApp` kind of your own: one manifest becomes a Deployment, a Service and, when asked for, an S3 bucket | `eksdemo install kro -c demo`, `eksdemo install ack-s3-controller -c demo`, `eksdemo install example-kro-webapp -c demo` ([tutorial](docs/platform-demo-kro-ack.md)) | Yes |
+| A queue that receives events, from one object | One `EventQueue` object becomes an SQS queue, an EventBridge rule and the policy between them, 12 seconds after the apply. An event of its source lands in the queue | `eksdemo install kro -c demo`, `eksdemo install ack sqs-controller -c demo`, `eksdemo install ack eventbridge-controller -c demo`, `eksdemo install example-kro-event-queue -c demo` ([tutorial](docs/platform-demo-kro-ack.md#a-second-api-a-queue-that-receives-events)) | Yes |
 | Your own API with Crossplane | The same `WebApp` kind built with Crossplane 2, with no claim: a Deployment, a Service and, when asked for, an S3 bucket in 10 seconds. `--api-style v1` builds it the Crossplane 1 way, with a claim | `eksdemo install crossplane-core -c demo`, `eksdemo install crossplane-s3-provider -c demo`, `eksdemo install example-crossplane-webapp -c demo` ([tutorial](docs/platform-demo-crossplane.md)) | Yes |
 | Rancher | Rancher managing the cluster it runs on, with no domain name of your own | `eksdemo install ingress nginx -c demo`, `eksdemo install cert-manager -c demo`, `eksdemo install rancher -c demo -P <password>` ([tutorial](docs/install-rancher.md)) | Yes |
 | Write your own operator | Two small operators built with the Operator SDK: one breaks an application on purpose and knows when you fixed it, the other gives a team a namespace for a few hours and takes it back | `eksdemo install example-operators -c demo`, then `kubectl -n labs get challengescenarios` and `kubectl get ephemeralworkspaces`. To read and change the code: `make install run` in [`examples/operators`](examples/operators) ([tutorial](docs/operators.md)) | Yes |
@@ -197,6 +205,7 @@ Some demos need nodes that you run, and a few need the ones that AWS runs. [One 
 | Cost by namespace with OpenCost | What each namespace costs, a few minutes after the install, with no Prometheus, no volume and no IAM role. The same Pod has an API and an MCP server for an AI agent | `eksdemo install opencost -c demo` then `kubectl -n opencost port-forward service/opencost 9090`. For an application to price: `eksdemo install example-retail-store -c demo` ([tutorial](docs/opencost.md)) | Yes |
 | Cost with Kubecost | Kubecost 3 in its own UI: cost by namespace 17 to 20 minutes after the install, kept on volumes of its own. `kubecost-eks-amp` is the variant that keeps the metrics in Amazon Managed Service for Prometheus. It takes longer than OpenCost, the demo above, because it does more: savings recommendations, budgets, alerts and your own rates | On node groups, `eksdemo install storage-ebs-csi -c demo` first, for the default StorageClass. Then `eksdemo install kubecost-eks -c demo` and `kubectl -n kubecost port-forward service/kubecost-eks-frontend 9090`. For an application to price: `eksdemo install example-retail-store -c demo` ([tutorial](docs/install-kubecost.md), and [what OpenCost and Kubecost each bring](docs/opencost.md#opencost-or-kubecost)) | Yes |
 | Traces with no code change | Four services in Node.js, Java, Python and .NET with no tracing code in them: one annotation on their Pods and every request is one trace across the four, with the time spent in each, in Jaeger | `eksdemo install adot-operator -c demo`, `eksdemo install example-otel -c demo`, then `kubectl -n otel-demo port-forward service/jaeger 16686:16686` ([tutorial](docs/opentelemetry.md)) | Yes |
+| Metrics with no agent in the cluster | The metrics of the cluster in a workspace of Amazon Managed Service for Prometheus, read by a managed collector, with no Prometheus and no Pod in the cluster | `eksdemo create amp-scraper -c demo --enable-private-endpoint` ([tutorial](docs/amp-scraper.md)) | Yes |
 
 ### Security and resilience
 
@@ -207,6 +216,7 @@ Some demos need nodes that you run, and a few need the ones that AWS runs. [One 
 | Runtime security with Falco | A shell in a container reads a file of passwords, and four seconds later there is an alert with the Pod, the file and the process, in the log and in a web UI | `eksdemo install falco -c demo --ui`, then `kubectl exec` into any Pod ([tutorial](docs/falco.md)) | Yes |
 | Security posture with Kubescape | Every workload scanned against the hardening frameworks: a first draft of a Deployment fails 27 controls, the same Deployment hardened fails 11, and the difference is a list of what to change | `eksdemo install kubescape -c demo`, then `kubectl apply` of a risky workload and of its hardened version ([tutorial](docs/kubescape.md)) | Yes |
 | An IAM role for one Pod | Two Pods with the same image on the same node: the one with an EKS Pod Identity association can call AWS, the other one cannot | `eksdemo install example-pod-identity -c demo` then read the logs of both ([tutorial](docs/pod-identity.md)) | Yes |
+| Certificates of AWS Private CA and mutual TLS | cert-manager gets certificates from a certificate authority of AWS Private CA, and two Pods prove who they are to each other with them | `eksdemo install cert-manager -c demo`, `eksdemo install aws-privateca-issuer -c demo --create-ca`, then two Certificates ([tutorial](docs/aws-private-ca.md)) | Yes |
 | Nitro Sandbox for a Pod | Three Pods with the same command: the regular one sees the node, the sandboxed ones see a small machine of their own with a kernel that booted seconds ago, and one of them has no network | `eksdemo install example-nitro-sandbox -c demo` then `kubectl -n nitro-sandbox logs sandboxed` ([tutorial](docs/nitro-sandbox.md)) | Yes |
 | Break it on purpose with Chaos Mesh | A Pod killed every 30 seconds while a probe counts what the users see: with one replica requests fail, with three none does | `eksdemo install chaos-mesh -c demo`, `eksdemo install example-chaos -c demo`, then `kubectl -n chaos scale deploy/web --replicas 3` ([tutorial](docs/chaos-mesh.md)) | Yes |
 | A zone goes down | AWS Fault Injection Service takes one zone of the cluster off the network for ten minutes while probes in every zone count what the users see: the application spread over the zones loses under 1% of its calls, the one with every Pod in that zone answers nothing for six minutes. A second experiment terminates half of the nodes, and Chaos Mesh runs the same zone fault on the Pods | `eksdemo install example-zone-outage -c demo`, then `eksdemo create fis-experiment zone-outage -c demo` and `kubectl -n zone-outage logs -l app=probe --tail=1` ([tutorial](docs/zone-outage.md)) | Yes |
@@ -431,14 +441,17 @@ The application catalog includes:
     * `ecr-controller` - ACK ECR Controller
     * `efs-controller` - ACK EFS Controller
     * `eks-controller` - ACK EKS Controller
+    * `eventbridge-controller` - ACK EventBridge Controller
     * `iam-controller` - ACK IAM Controller
     * `prometheusservice-controller` - ACK Prometheus Service Controller
     * `rds-controller` - ACK RDS Controller
     * `s3-controller` - ACK S3 Controller
+    * `sqs-controller` - ACK SQS Controller
 * `adot-operator` - AWS Distro for OpenTelemetry (ADOT) Operator
 * `agent-sandbox` - Kubernetes SIG agent-sandbox: Sandbox API, warm pools and claims for AI agent workloads
 * `argo` - Get stuff done with Kubernetes!
     * `cd` - Declarative continuous deployment for Kubernetes
+    * `events` - Event-driven workflow automation: event sources, sensors and triggers
     * `rollouts` - Progressive delivery for Kubernetes: canary and blue-green
     * `workflows` - Workflow engine for Kubernetes
     * `workflows-cognito` - Workflow engine for Kubernetes using Cognito for authentication
@@ -449,6 +462,7 @@ The application catalog includes:
     * `vpa` - Vertical Pod Autoscaler
 * `aws-fluent-bit` - AWS Fluent Bit
 * `aws-lb-controller` - AWS Load Balancer Controller
+* `aws-privateca-issuer` - cert-manager issuer for AWS Private CA: certificates of a private authority, for mutual TLS
 * `cert-manager` - Cloud Native Certificate Management
 * `chaos-mesh` - Chaos engineering for Kubernetes: break things on purpose, as objects
 * `cilium` - eBPF-based Networking, Observability, Security
@@ -466,6 +480,7 @@ The application catalog includes:
     * `s3-provider` - Crossplane S3 Provider
 * `example` - Example Applications
     * `ambient` - Three small services to put in a service mesh: a client, a frontend and a backend
+    * `argo-events` - An HTTP request becomes an object in the cluster: event bus, webhook event source and sensor
     * `ascp` - Example for AWS Secrets Manager and Config Provider for Secret Store CSI Driver
     * `chaos` - A web application whose Pod is killed on a schedule, and a probe that counts what the users see
     * `cilium` - Three small services under Cilium network policies: by identity, by HTTP request and by DNS name
@@ -478,6 +493,7 @@ The application catalog includes:
     * `kargo` - A Kargo project with three stages (dev, staging, prod) that promotes podinfo through three Argo CD Applications
     * `keda-sqs` - Workers that KEDA scales from zero on the length of an SQS queue
     * `knative` - A Knative Service that has no Pod until a request comes, and a client to call it
+    * `kro-event-queue` - One object creates an SQS queue, an EventBridge rule and the policy between them: kro with ACK
     * `kro-webapp` - WebApp API built with kro: Deployment, Service and an optional S3 bucket through ACK
     * `kubevirt` - A small virtual machine that answers HTTP behind a Service, and a Pod that calls it
     * `kubevirt-windows` - A Windows Server virtual machine with IIS behind a Service, from the evaluation image of Microsoft
@@ -506,6 +522,7 @@ The application catalog includes:
     * `controllers` - Flux Controllers
     * `sync` - Flux GitRepository to sync with
     * `tofu-controller` - Flux controller that plans and applies OpenTofu modules from Git
+* `gitea` - Git service in the cluster: repositories for a GitOps demo with no account anywhere
 * `goldilocks` - Get your resource requests "Just Right"
 * `harbor` - Cloud Native Registry
 * `headlamp` - An easy-to-use and extensible Kubernetes web UI
@@ -576,6 +593,7 @@ Almost all of the command have shorthand alaises to make it easier to type. For 
 * `amg-workspace` - Amazon Managed Grafana Workspace
 * `ami` - Amazon Machine Image (AMI)
 * `amp-rule` - Amazon Managed Prometheus Rule Namespace
+* `amp-scraper` - Amazon Managed Prometheus collector (scraper) of a cluster: metrics with no agent in the cluster
 * `amp-workspace` - Amazon Managed Prometheus Workspace
 * `application` - Installed Applications
 * `auto-scaling-group` - Auto Scaling Group
@@ -697,6 +715,11 @@ The Basics tutorials provide detailed knowledge on how `eksdemo` works. It's rec
 * [A Service across two clusters with AWS Cloud Map](/docs/multi-cluster-service.md)
 * [EKS Pod Identity: an IAM role for one Pod](/docs/pod-identity.md)
 * [Cost by namespace with OpenCost](/docs/opencost.md)
+* [A Git server in the cluster with Gitea](/docs/gitea.md)
+* [An event that creates an object, with Argo Events](/docs/argo-events.md)
+* [Certificates of AWS Private CA, and mutual TLS between two Pods](/docs/aws-private-ca.md)
+* [Metrics with no agent in the cluster: the managed collector of Amazon Managed Service for Prometheus](/docs/amp-scraper.md)
+* [The command line: the cluster of a command, colors, and what a command waits for](/docs/command-line.md)
 * [AI agents that operate the cluster, with kagent and Amazon Bedrock](/docs/kagent.md)
 * [Serve an open LLM on a GPU node that scales from zero](/docs/llm-inference.md)
 

@@ -232,15 +232,16 @@ Usage:
 
 Flags:
       --chart-version string     chart version (default "2.8.4")
-  -c, --cluster string           cluster to install application (required)
+  -c, --cluster string           cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --dry-run                  don't install, just print out all installation steps
   -h, --help                     help for kubecost-eks-amp
       --ingress-class string     name of IngressClass (default "alb")
   -I, --ingress-host string      hostname for Ingress with TLS (default is Service of type ClusterIP)
+      --internal                 use an internal load balancer: reached from the VPC and the networks connected to it, not from the internet (alone, a Service of type LoadBalancer)
   -n, --namespace string         namespace to install (default "kubecost")
       --network-costs            price the network traffic of each workload: a privileged Pod on every node reads its connections
   -X, --nginx-pass string        basic auth password for admin user (only valid with --ingress-class=nginx)
-      --nlb                      expose with an internet-facing NLB (when not using Ingress)
+      --nlb                      expose with an NLB (when not using Ingress): internet-facing, or an internal NLB with --internal
       --no-prometheus            don't install prometheus
       --node-exporter            install prometheus node exporter (not installed by default)
       --public                   expose with an internet-facing Service of type LoadBalancer (default is ClusterIP, reach it with kubectl port-forward)
@@ -251,6 +252,7 @@ Flags:
   -v, --version string           application version (default "2.8.4")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```

@@ -49,13 +49,14 @@ Usage:
 Flags:
   -a, --ami-family string          node class AMI family (default "AL2023")
       --chart-version string       chart version (default "1.15.4")
-  -c, --cluster string             cluster to install application (required)
+  -c, --cluster string             cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --consolidate-after string   time after a pod is scheduled/removed before considering the node consolidatable (default "1m")
       --dry-run                    don't install, just print out all installation steps
       --enable-spottospot          enables the spot to spot consolidation feature
       --expire-after string        time a node can live on the cluster before being deleted (default "720h")
   -h, --help                       help for karpenter
   -n, --namespace string           namespace to install (default "karpenter")
+      --pod-identity               give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)
       --replicas int               number of replicas for the controller deployment (default 1)
       --service-account string     service account name (default "karpenter")
       --set strings                set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
@@ -63,6 +64,7 @@ Flags:
   -v, --version string             application version (default "1.15.4")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```
@@ -155,7 +157,7 @@ Usage:
   eksdemo install example-inflate [flags]
 
 Flags:
-  -c, --cluster string     cluster to install application (required)
+  -c, --cluster string     cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --dry-run            don't install, just print out all installation steps
   -h, --help               help for example-inflate
   -n, --namespace string   namespace to install (default "inflate")
@@ -164,6 +166,7 @@ Flags:
       --spread             use topology spread constraints to spread across zones
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```

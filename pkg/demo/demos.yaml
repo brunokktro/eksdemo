@@ -367,6 +367,37 @@
   - open http://localhost:8443 and log in as admin
   tutorial: kargo/
 
+- id: gitea
+  name: GitOps with a Git server in the cluster
+  category: Delivery and GitOps
+  shows: Gitea in one Pod, and Argo CD deploying from a repository in it. No account on a Git host, and nothing leaves the cluster
+  cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - install: storage ebs-csi
+    note: The default StorageClass that Gitea keeps its repositories on. Skipped on EKS Auto Mode, which has one
+  - install: gitea
+  - install: argo-cd
+  then:
+  - kubectl -n gitea port-forward service/gitea-http 3000
+  - open http://localhost:3000 and log in as gitea_admin
+  tutorial: gitea/
+
+- id: argo-events
+  name: An event that creates an object
+  category: Delivery and GitOps
+  shows: An HTTP request arrives at a webhook of Argo Events, and 2 seconds later a sensor has created a ConfigMap with the message of the request
+  cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - install: argo events
+  - install: example-argo-events
+  then:
+  - kubectl -n argo-events port-forward service/webhook-eventsource-svc 12000
+  - "curl -X POST -H 'Content-Type: application/json' -d '{\"message\":\"hello\"}' http://localhost:12000/example"
+  - kubectl -n argo-events get configmap -l eksdemo.io/argo-event
+  tutorial: argo-events/
+
 # Platform engineering
 - id: kro-ack
   name: Your own API with kro and ACK
@@ -382,6 +413,21 @@
   - kubectl get resourcegraphdefinition
   - kubectl get webapp,deployment,service
   tutorial: platform-demo-kro-ack/
+
+- id: kro-event-queue
+  name: A queue that receives events, from one object
+  category: Platform engineering
+  shows: One EventQueue object becomes an SQS queue, an EventBridge rule and the policy between them, 12 seconds after the apply. An event of its source lands in the queue
+  cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - install: kro
+  - install: ack sqs-controller
+  - install: ack eventbridge-controller
+  - install: example-kro-event-queue
+  then:
+  - kubectl get eventqueue demo -o jsonpath='{.status.queueURL}'
+  tutorial: platform-demo-kro-ack/#a-second-api-a-queue-that-receives-events
 
 - id: crossplane
   name: Your own API with Crossplane
@@ -567,6 +613,22 @@
   - kubectl -n otel-demo get pod -l app=frontend -o jsonpath='{range .items[0].spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}'
   tutorial: opentelemetry/
 
+- id: managed-collector
+  name: Metrics with no agent in the cluster
+  category: Observability and cost
+  shows: The metrics of the cluster in a workspace of Amazon Managed Service for Prometheus, read by a managed collector, with no Prometheus and no Pod in the cluster
+  cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - run: [create, amp-scraper, --cluster, "{cluster}", --enable-private-endpoint]
+    undo: [delete, amp-scraper, --cluster, "{cluster}", --delete-workspace]
+    note: Turns on the private endpoint of the API server, which the collector needs, and leaves the public one as it is
+  ready:
+    after: 10 minutes after the command on a cluster with the private endpoint on, and 16 to 20 on one with the public endpoint only
+  then:
+  - eksdemo get amp-scraper -c demo
+  tutorial: amp-scraper/
+
 # Security and resilience
 - id: kyverno
   name: Policy guardrails
@@ -646,6 +708,21 @@
   - kubectl -n pod-identity logs deploy/with-identity --tail=2
   - kubectl -n pod-identity logs deploy/without-identity --tail=2
   tutorial: pod-identity/
+
+- id: private-ca-mtls
+  name: Certificates of AWS Private CA and mutual TLS
+  category: Security and resilience
+  shows: cert-manager gets certificates from a certificate authority of AWS Private CA, and two Pods prove who they are to each other with them
+  cluster: any
+  checked: [node-groups, auto-mode]
+  steps:
+  - install: cert-manager
+  - install: aws-privateca-issuer
+    args: [--create-ca]
+    note: Creates a root authority in short-lived certificate mode, about 50 USD a month while it exists. It goes with the uninstall
+  then:
+  - kubectl get awspcaclusterissuer aws-privateca
+  tutorial: aws-private-ca/
 
 - id: nitro-sandbox
   name: Nitro Sandbox for a Pod

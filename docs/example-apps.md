@@ -32,6 +32,7 @@ The three commands have the same flags to choose who can open the application:
 | none | A Service of type ClusterIP. Nothing is exposed, you open it with `kubectl port-forward` |
 | `--public` | An internet-facing load balancer in front of the Service |
 | `--nlb` | An internet-facing Network Load Balancer. On a cluster with node groups it needs `eksdemo install aws-lb-controller` first |
+| `--internal` | With `--nlb` or `-I`, the load balancer is internal: it has private addresses only, and is reached from the VPC and the networks connected to it. Alone, a Service of type LoadBalancer with an internal load balancer. See [an internal load balancer](install-game-2048.md#an-internal-load-balancer) |
 | `-I <host name>` | An Ingress with TLS on that host name. See [Game 2048 with TLS](install-game-2048.md) for the certificate and the DNS record, the steps are the same |
 
 On EKS Auto Mode `--public` and `--nlb` create the same Network Load Balancer and nothing has to be installed

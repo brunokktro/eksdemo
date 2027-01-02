@@ -48,7 +48,10 @@ The cells are words, so that the table reads the same in any color:
 | [A canary that rolls itself back](argo-rollouts.md#let-the-metric-decide) | Delivery and GitOps | Yes, run | Yes, run |  |
 | [OpenTofu from Git](opentofu.md) | Delivery and GitOps | Yes, run | Yes, run |  |
 | [Promotion from stage to stage with Kargo](kargo.md) | Delivery and GitOps | Yes, run | Yes, run |  |
+| [GitOps with a Git server in the cluster](gitea.md) | Delivery and GitOps | Yes, run | Yes, run |  |
+| [An event that creates an object](argo-events.md) | Delivery and GitOps | Yes, run | Yes, run |  |
 | [Your own API with kro and ACK](platform-demo-kro-ack.md) | Platform engineering | Yes, run | Yes, run |  |
+| [A queue that receives events, from one object](platform-demo-kro-ack.md#a-second-api-a-queue-that-receives-events) | Platform engineering | Yes, run | Yes, run |  |
 | [Your own API with Crossplane](platform-demo-crossplane.md) | Platform engineering | Yes, run | Yes, run |  |
 | [Rancher](install-rancher.md) | Platform engineering | Yes, run | Yes, run |  |
 | [Write your own operator](operators.md) | Platform engineering | Yes, run | Yes, run |  |
@@ -59,11 +62,13 @@ The cells are words, so that the table reads the same in any color:
 | [Cost by namespace with OpenCost](opencost.md) | Observability and cost | Yes, run | Yes, run |  |
 | [Cost with Kubecost](install-kubecost.md) | Observability and cost | Yes, run | Yes, run |  |
 | [Traces with no code change](opentelemetry.md) | Observability and cost | Yes, run | Yes, run |  |
+| [Metrics with no agent in the cluster](amp-scraper.md) | Observability and cost | Yes, run | Yes, run |  |
 | [Policy guardrails](policy-guardrails.md) | Security and resilience | Yes, run | Yes, run |  |
 | [Policy guardrails with OPA Gatekeeper](opa-gatekeeper.md) | Security and resilience | Yes, run | Yes, run |  |
 | [Runtime security with Falco](falco.md) | Security and resilience | Yes, run | Yes, run |  |
 | [Security posture with Kubescape](kubescape.md) | Security and resilience | Yes, run | Yes, run |  |
 | [An IAM role for one Pod](pod-identity.md) | Security and resilience | Yes, run | Yes, run |  |
+| [Certificates of AWS Private CA and mutual TLS](aws-private-ca.md) | Security and resilience | Yes, run | Yes, run |  |
 | [Nitro Sandbox for a Pod](nitro-sandbox.md) | Security and resilience | No | Yes, run | Nitro Sandboxes run on the nodes of EKS Auto Mode. A node group has no runtime for them. |
 | [Break it on purpose with Chaos Mesh](chaos-mesh.md) | Security and resilience | Yes, run | Yes, run |  |
 | [A zone goes down](zone-outage.md) | Security and resilience | Yes, run | Yes, run | On EKS Auto Mode the experiment half-the-nodes is not created, since Amazon EC2 lets no one but EKS terminate the instances of Auto Mode. The tutorial deletes half of the NodeClaims in its place. The zone outage and the Chaos Mesh fault are the same on both. |

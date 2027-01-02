@@ -44,12 +44,15 @@ Aliases:
   storage-ebs-csi, storage-ebscsi, storage-ebs
 
 Flags:
+      --addon                    install the EKS managed add-on "aws-ebs-csi-driver", in the place of the chart: EKS installs and patches it
+      --addon-config string      configuration values of the add-on, as JSON or YAML (see eksdemo get addon-versions); only with --addon
       --chart-version string     chart version (default "2.70.0")
-  -c, --cluster string           cluster to install application (required)
+  -c, --cluster string           cluster to install application (default: the only cluster of the Region, or the one of the current kubeconfig context)
       --dry-run                  don't install, just print out all installation steps
   -h, --help                     help for storage-ebs-csi
   -n, --namespace string         namespace to install (default "kube-system")
       --no-storageclasses        don't create the gp3 Storage Classes
+      --pod-identity             give the application its IAM role with EKS Pod Identity, in the place of an IAM role for service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)
       --replicas int             number of replicas for the controller deployment (default 1)
       --service-account string   service account name (default "ebs-csi-controller-sa")
       --set strings              set chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)
@@ -57,6 +60,7 @@ Flags:
   -v, --version string           application version (default "v1.70.0")
 
 Global Flags:
+      --no-color         don't color the YAML of --dry-run (colors are only used on a terminal; the NO_COLOR variable does the same)
       --profile string   use the specific profile from your credential file
       --region string    the region to use, overrides config/env settings
 ```
@@ -166,3 +170,63 @@ The `volume-modifier-for-k8s` container is nearing end of life and will no longe
 
 The EBS CSI Driver Chart will fail to render if `controller.volumeModificationFeature.enabled` is `true`. To temporarily re-enable the feature, set Helm parameter `controller.volumeModificationFeature.acknowledgeDeprecation=true`. This feature will be removed entirely in releases after January 31st, 2027.
 ```
+
+## As an EKS add-on
+
+Eight applications of the catalog also exist as
+[EKS managed add-ons](https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html): `metrics-server`,
+`kube-state-metrics`, `prometheus-node-exporter`, `cert-manager`, `external-dns` and the CSI drivers of EBS, EFS
+and FSx for Lustre. With `--addon` the install creates the add-on in the place of the chart:
+
+```
+eksdemo install storage ebs-csi -c demo --addon
+```
+
+The IAM role is the one that the chart gets, created the same way, and given to the add-on. EKS installs the
+add-on, patches it, and shows it in the console. The chart stays the default: it gives you every value of the
+chart, and `--set`.
+
+`--dry-run` prints the call, after the role:
+
+```
+EKS Add-on Installer Dry Run:
+EKS API Call "CreateAddon" with request parameters:
+clusterName: "demo"
+addonName: "aws-ebs-csi-driver"
+addonVersion: "v1.70.0-eksbuild.1"
+serviceAccountRoleArn: "arn:aws:iam::123456789012:role/eksdemo.us-east-2.demo.kube-system.ebs-csi-controller-sa"
+configurationValues: "{\"defaultStorageClass\":{\"enabled\":true}}"
+```
+
+An add-on takes configuration values, not chart values: JSON or YAML that follows the schema of the add-on
+version. `--addon-config` gives yours, and `eksdemo get addon-versions` lists the versions. For the EBS CSI
+driver the install asks the add-on for a default StorageClass, which the add-on names `ebs-csi-default-sc`. The
+`gp3` classes of the chart path are not created.
+
+`eksdemo uninstall storage ebs-csi -c demo` finds the add-on and deletes it, with what it created in the
+cluster. An application is in the cluster one way or the other: the install of the chart stops when the cluster
+has the add-on, and says to uninstall it first.
+
+The run of 2027-01-02, on a cluster with a managed node group (us-east-2, Kubernetes 1.37). After each install
+the add-on was `ACTIVE` and the cluster had no Helm release of the application, and after each uninstall the
+add-on was gone:
+
+| Application | Add-on | Install | What was checked | Uninstall |
+|---|---|---|---|---|
+| `metrics-server` | v0.9.2-eksbuild.1 | 42 s | `kubectl top nodes` listed the three nodes. The cluster had it as an add-on since it was created: an install over it was refused, with what to do, and the uninstall removed it | 8 s |
+| `kube-state-metrics` | v2.21.0-eksbuild.3 | 26 s | Its Pod ready | 8 s |
+| `prometheus-node-exporter` | v1.13.1-eksbuild.1 | 21 s | A Pod ready on each of the three nodes | 8 s |
+| `cert-manager` | v1.22.0-eksbuild.1 | 135 s, the role included | A certificate issued, and the service account with the role | 30 s, the role included |
+| `external-dns` | v0.24.0-eksbuild.3 | 106 s, the role included | It read the hosted zones with its role | 8 s |
+| `storage ebs-csi` | v1.70.0-eksbuild.1 | 72 s, the role included | A volume created on the class of the add-on, `ebs-csi-default-sc`, and written to | 28 s |
+| `storage efs-csi` | v4.0.1-eksbuild.1 | 91 s, the role included | The add-on active. No file system was created | 26 s, the role included |
+| `storage fsx-lustre-csi` | v1.12.0-eksbuild.2 | 116 s, the role included | The add-on active. No file system was created | 15 s, the role included |
+
+With `--addon --pod-identity` the EBS CSI driver was created with no role of its own, a volume was created with
+the role of the association, and `uninstall --delete-dependencies` deleted the add-on, the association and the
+role in 70 seconds.
+
+`--addon` goes with `--pod-identity` on the applications that have both, `external-dns` and `storage ebs-csi`:
+the role then reaches the application through an
+[association](pod-identity.md#an-application-of-the-catalog-with-eks-pod-identity). The two together were run
+with the EBS CSI driver only.

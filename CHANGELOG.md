@@ -3,6 +3,72 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.32.0
+
+Released on 2027-01-02. The thirteen issues that were open: the command line (a cluster chosen without `-c`,
+colors in `--dry-run`, the /28 blocks of a subnet), load balancers inside the VPC, Vault over TLS, EKS Pod
+Identity and EKS add-ons as ways to install, the managed collector of Amazon Managed Service for Prometheus,
+and five new things to install. What was run, and what was not, is in
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `-c` is optional. Without it a command uses the only cluster of the Region or, with more than one, the cluster
+  of the current kubeconfig context, and says which one on the standard error. A `delete` or an `uninstall`
+  goes ahead without `-c` only when the Region has one cluster ([page](docs/command-line.md#the-cluster-of-a-command)).
+- The YAML of `--dry-run` has colors on a terminal, and none in a pipe or a file. `--no-color`, `NO_COLOR` and
+  `TERM=dumb` turn them off ([page](docs/command-line.md#colors-in-a-dry-run)).
+- `eksdemo get subnet --show-prefix-count` counts the /28 blocks of each subnet that are free and the ones
+  assigned as prefixes, for clusters with prefix delegation. Checked against Amazon EC2 on a subnet with 57 free
+  addresses and no free block ([page](docs/command-line.md#the-28-blocks-of-a-subnet)).
+- `--internal` on every application with `--ingress-host`, `--nlb` and `--public`: the load balancer has
+  private addresses only ([tutorial](docs/install-game-2048.md#an-internal-load-balancer)). Argo CD now has the
+  annotations of the load balancer on its Service, which it lacked.
+- `eksdemo install vault --tls`: Vault answers over TLS only, with an authority and a certificate that the
+  install makes, also with `--replicas 3` ([README](pkg/application/vault/README.md#vault-over-tls)).
+- `--pod-identity` on `aws-lb-controller`, `external-dns`, `storage ebs-csi` and `karpenter`: the IAM role of
+  the application comes from an EKS Pod Identity association, with no OIDC provider and no annotation on the
+  service account ([tutorial](docs/pod-identity.md#an-application-of-the-catalog-with-eks-pod-identity)).
+- `--addon` and `--addon-config` on the eight applications that EKS has as a managed add-on: the install
+  creates the add-on, with the same IAM role, in the place of the chart
+  ([tutorial](docs/install-ebs-csi-driver.md#as-an-eks-add-on)).
+- `eksdemo create`, `get` and `delete amp-scraper`: the managed collector of Amazon Managed Service for
+  Prometheus, which reads the metrics of a cluster with nothing installed in it. `delete cluster` deletes the
+  collectors of the cluster first ([tutorial](docs/amp-scraper.md)).
+- `eksdemo install gitea`: a Git server in the cluster, in one Pod, for a GitOps demo with no account on a Git
+  host ([tutorial](docs/gitea.md)).
+- `eksdemo install argo events` and `example-argo-events`: an HTTP request that creates an object in the
+  cluster ([tutorial](docs/argo-events.md)).
+- `eksdemo install aws-privateca-issuer`, with `--ca-arn` or `--create-ca`: certificates of AWS Private CA
+  through cert-manager, shown with mutual TLS between two Pods ([tutorial](docs/aws-private-ca.md)).
+- `eksdemo install ack sqs-controller`, `ack eventbridge-controller` and `example-kro-event-queue`: one object
+  that becomes an SQS queue, an EventBridge rule and the policy between them
+  ([tutorial](docs/platform-demo-kro-ack.md#a-second-api-a-queue-that-receives-events)).
+- `eksdemo install example-nitro-sandbox --confidential`: a Pod in a confidential sandbox, with the policy that
+  mode asks for ([tutorial](docs/nitro-sandbox.md#a-confidential-sandbox)).
+
+- Five demos more in the list of the README, which the MCP server brings up and down: `gitea`, `argo-events`,
+  `kro-event-queue`, `managed-collector` and `private-ca-mtls`. Each was run on a cluster with a managed node
+  group and on one with EKS Auto Mode.
+
+### Changed
+
+- The uninstall of Vault deletes its volume claims.
+- A second install of an application that is there says so, and what to do. It ended with the sentence of Helm,
+  `cannot re-use a name that is still in use`.
+- The site marks an application as validated from the tables of two columns too, and with the date of its
+  newest run: seven applications had no mark, and nineteen had the date of an older run.
+
+### Fixed
+
+- An install in the seconds after an uninstall of the same application could end with no Ingress and no error:
+  Helm adopted the Ingress that the uninstall was still deleting. An install now waits for what an uninstall is
+  still deleting ([page](docs/command-line.md#an-install-right-after-an-uninstall)).
+- The help of `--warm-pool` of `example-nitro-sandbox` showed part of its description as the type of the value.
+  A test now refuses a backquote in the description of any flag.
+- The architecture that the MCP server describes for an install did not have an object that a Helm release adds
+  next to its chart.
+
 ## v0.31.1
 
 Released on 2027-01-02. A cluster can be created with a regional NAT gateway, so that no zone is the way out of

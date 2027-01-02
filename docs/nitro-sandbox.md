@@ -18,7 +18,8 @@ v1.0.15, with the same results. The results are in [VALIDATED-DEMOS.md](VALIDATE
 4. [A warm pool: a sandbox in about a second](#a-warm-pool-a-sandbox-in-about-a-second)
 5. [Any application in a sandbox](#any-application-in-a-sandbox)
 6. [Volumes, IAM roles and confidential mode](#volumes-iam-roles-and-confidential-mode)
-7. [Clean up](#clean-up)
+7. [A confidential sandbox](#a-confidential-sandbox)
+8. [Clean up](#clean-up)
 
 ## Prerequisites
 
@@ -190,7 +191,49 @@ Three things a real workload asks for, tried on 2026-12-23 with a Pod that has `
 |---|---|
 | A volume claim on the default StorageClass | Works. The Pod wrote a file to the volume, which is a disk of the sandbox (`/dev/vdd`) |
 | An IAM role through EKS Pod Identity | Works. `eksdemo install example-pod-identity`, with the runtime class added to its Deployment: the Pod in the sandbox got the role of the association |
-| `runtimeClassName: confidential-sandbox` | A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". The policy is not covered here: see the confidential blueprint of [aws-samples/sample-eks-nitro-sandbox](https://aws-samples.github.io/sample-eks-nitro-sandbox/) |
+| `runtimeClassName: confidential-sandbox` | A Pod with only that line does not start. The node answers "confidential-sandbox requires the sandbox.amazonaws.com/policy annotation; a policy is required in confidential mode (default-deny is enforced)". With its policy it starts: see [a confidential sandbox](#a-confidential-sandbox) |
+
+## A confidential sandbox
+
+The third runtime class, `confidential-sandbox`, is for a workload that the operator of the cluster should not
+be able to look into. The sandbox starts only what a policy lets in, and the policy travels with the Pod, in
+the annotation `sandbox.amazonaws.com/policy`. It names the image by its digest, the command, the arguments
+and what is mounted, and it denies `exec` and `stdin`.
+
+```bash
+eksdemo install example-nitro-sandbox -c demo --confidential
+```
+
+adds a fourth Pod, `confidential`, with its policy. The run of 2027-01-02 (us-east-2, Kubernetes 1.37):
+
+| Check | Result |
+|---|---|
+| The four Pods | Ready 51 and 88 seconds after the install, in two runs. `confidential` printed `c8a.enclave`, as the other sandboxed Pods do, with a kernel that had started 6 seconds before |
+| `kubectl exec sandboxed -- id` | `uid=0(root)`: an isolated sandbox takes a command |
+| `kubectl exec confidential -- id` | Refused by the sandbox: `policy denied Agent::Action::"Exec" on container "main"` |
+| `kubectl logs confidential` | Works. The policy lets the logs out |
+| The same Pod with one word of its command changed, and the same policy | The container never started: `PERMISSION_DENIED ... policy denied Agent::Action::"CreateContainer"`. The phase of the Pod still read `Running`, so look at the state of the container, not at the phase |
+| The same Pod, unchanged, in another namespace | Started. This policy does not name the namespace |
+
+The policy of the demo was made with `eks-nitro-sandbox-genpolicy`, the tool that AWS publishes in the runtime
+package of the sandboxes (version 0.1.4682.0 here; the confidential blueprint of
+[aws-samples/sample-eks-nitro-sandbox](https://aws-samples.github.io/sample-eks-nitro-sandbox/) shows where to
+get it), from the manifest of the Pod:
+
+```bash
+./eks-nitro-sandbox-genpolicy --profile confidential pod.yaml
+```
+
+It prints the value of the annotation and the measurement that an attestation of the sandbox reports for it.
+The tool is a Linux binary: the policy of the demo was generated in a Pod of the cluster. A test of `eksdemo`
+ties the policy to the Pod: when the image, the command or the text that the Pod prints changes, the test
+fails until the policy is generated again.
+
+Two things the Pod needs, which the policy cannot name: `enableServiceLinks: false`, so that Kubernetes adds no
+variable for each Service of the namespace, and `automountServiceAccountToken: false`.
+
+Not run: an attestation of the sandbox against the measurement, and a confidential Pod with a volume or an
+IAM role.
 
 ## Clean up
 

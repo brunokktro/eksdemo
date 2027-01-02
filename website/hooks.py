@@ -113,6 +113,13 @@ DEMO_LOGOS = {
     "An open LLM on a GPU node": ["vllm"],
     "Your own API with kro and ACK": ["kro", "ack"],
     "Your own API with Crossplane": ["crossplane"],
+    "A queue that receives events, from one object": ["kro", "ack"],
+    # docs/assets/logos has no icon of Gitea, of cert-manager or of AWS Private CA. The one of Argo is the other
+    # half of the Gitea demo, and the one of EKS says where the certificates are used.
+    "GitOps with a Git server in the cluster": ["argo"],
+    "An event that creates an object": ["argo"],
+    "Metrics with no agent in the cluster": ["prometheus"],
+    "Certificates of AWS Private CA and mutual TLS": ["eks"],
     "OpenTofu from Git": ["opentofu", "flux"],
     "Policy guardrails": ["kyverno"],
     "Backup and restore": ["velero"],

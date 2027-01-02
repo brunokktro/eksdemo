@@ -10,6 +10,7 @@
 ## Installation Arguments
 - `replicas` -> Configure Number of replicas (3 recommended)
   - 1 replica by default
+- `tls` -> Vault answers over TLS only, with a certificate that the install makes (see [Vault over TLS](#vault-over-tls))
 
 ## Installation Validation
 
@@ -104,3 +105,43 @@ Congratulations on a working Vault!
 ## Dependencies
 - The Helm install will include a PersistentVolume for Vault that must succeed, otherwise the vault.vault-0 Pod will not successfully schedule or launch; there is nothing particularly unique about the PV but its creation success will be fully depedent on a working storage layer.
   CSI management is out of the scope of this application.
+
+## Vault over TLS
+
+`eksdemo install vault --tls` makes a certificate authority and a certificate for the server, and installs Vault
+with its listener on TLS only. Nothing else is needed in the cluster: the authority and the certificate are
+made by the install (ECDSA P-256, good for one year) and kept in the Secret `vault-tls`, which is part
+of the Helm release and goes with the uninstall.
+
+```
+eksdemo install vault -c demo --tls
+eksdemo install vault -c demo --tls --replicas 3
+```
+
+The run of 2027-01-02 (us-east-2, Kubernetes 1.37, chart 0.35.0), after `vault operator init` and `unseal`:
+
+| Check | Result |
+|---|---|
+| `VAULT_ADDR` in the Pod | `https://127.0.0.1:8200`, with `VAULT_CACERT` set, so `vault status` works as before |
+| `curl --cacert ca.crt https://vault.vault.svc:8200/v1/sys/health` from another Pod | 200 |
+| The same without `--cacert` | curl exit 60: the certificate is not of a known authority |
+| `curl http://vault.vault.svc:8200/` | 400, `Client sent an HTTP request to an HTTPS server.` |
+| The certificate | `CN=vault.vault.svc`, issuer `CN=eksdemo Vault CA`, one year |
+| A secret written and read over TLS | read back |
+| `--replicas 3` | The three Pods joined by `retry_join` over TLS, with `vault-0` as the leader |
+
+The certificate of the authority, for a client outside the Pods of Vault:
+
+```
+kubectl -n vault get secret vault-tls -o jsonpath='{.data.ca\.crt}' | base64 -d > ca.crt
+```
+
+Good to know:
+
+* The certificate names the Services of the chart (`vault`, `vault-active`, `vault-standby`, `vault-internal`
+  and the Pods behind it), `localhost` and `127.0.0.1`. A host name of an Ingress is not in it.
+* With three replicas, ask the Service `vault-active` for the leader. The Service `vault` also reaches the
+  standbys, which answer 429 to a health check.
+* A new install makes a new authority. There is no renewal: the certificate is for a demo, and after a year the
+  fix is an uninstall and an install.
+* The uninstall deletes the volume claims of Vault too, with and without `--tls`.
