@@ -2,9 +2,7 @@ package irsa
 
 import (
 	"github.com/brunokktro/eksdemo/pkg/cmd"
-	"github.com/brunokktro/eksdemo/pkg/eksctl"
 	"github.com/brunokktro/eksdemo/pkg/resource"
-	"github.com/brunokktro/eksdemo/pkg/template"
 )
 
 func NewResource() *resource.Resource {
@@ -15,14 +13,7 @@ func NewResource() *resource.Resource {
 			Args:        []string{"SERVICEACCOUNT"},
 		},
 
-		Manager: &eksctl.ResourceManager{
-			Resource: "iamserviceaccount",
-			ConfigTemplate: &template.TextTemplate{
-				Template: eksctl.EksctlHeader + eksctlIamHeader + EksctlTemplate,
-			},
-			ApproveCreate: true,
-			ApproveDelete: true,
-		},
+		Manager: newManager(),
 	}
 	return addOptions(res)
 }

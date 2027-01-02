@@ -86,6 +86,17 @@ func (o *ApplicationOptions) NewClusterFlag(action Action) *cmd.StringFlag {
 	return flag
 }
 
+func (o *ApplicationOptions) NewPodIdentityFlag() *cmd.BoolFlag {
+	return &cmd.BoolFlag{
+		CommandFlag: cmd.CommandFlag{
+			Name: "pod-identity",
+			Description: "give the application its IAM role with EKS Pod Identity, in the place of an IAM role for " +
+				"service accounts (creates the eks-pod-identity-agent add-on if the cluster has none)",
+		},
+		Option: &o.PodIdentity,
+	}
+}
+
 func (o *ApplicationOptions) NewDeleteRoleFlag() *cmd.BoolFlag {
 	flag := &cmd.BoolFlag{
 		CommandFlag: cmd.CommandFlag{

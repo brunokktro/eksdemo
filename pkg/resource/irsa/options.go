@@ -20,6 +20,10 @@ type IrsaOptions struct {
 	// Used for flags
 	PolicyARNs        []string
 	PolicyDocTemplate template.Template
+
+	// PodIdentity makes the role one of EKS Pod Identity, with an association, in the place of an IAM role
+	// for service accounts.
+	PodIdentity bool
 }
 
 type PolicyType int
@@ -92,6 +96,25 @@ func (o *IrsaOptions) IsPolicyARN(t PolicyType) bool {
 
 func (o *IrsaOptions) RoleName() string {
 	return o.TruncateUnique(64, fmt.Sprintf("eksdemo.%s.%s.%s.%s", o.Region, o.ClusterName, o.Namespace, o.ServiceAccount))
+}
+
+const podIdentitySuffix = ".pod-id"
+
+// PodIdentityRoleName is the name of the role of EKS Pod Identity. It is not the name of the IAM role for
+// service accounts: a cluster can have that one already, and the two trust different principals.
+func (o *IrsaOptions) PodIdentityRoleName() string {
+	base := fmt.Sprintf("eksdemo.%s.%s.%s.%s", o.Region, o.ClusterName, o.Namespace, o.ServiceAccount)
+
+	// The suffix stays at the end of a name that is cut to the 64 characters of IAM: it is what tells the two
+	// roles apart for whoever reads the list of roles.
+	return o.TruncateUnique(64-len(podIdentitySuffix), base) + podIdentitySuffix
+}
+
+// PodIdentityAnnotation is what a service account gets in the place of the annotation with the role: a note
+// for whoever reads it. EKS Pod Identity needs no annotation, and the one of an IAM role for service accounts
+// must not be there, since the AWS SDKs try that role first.
+func (o *IrsaOptions) PodIdentityAnnotation() string {
+	return fmt.Sprintf("eksdemo.io/pod-identity-role: %s", o.PodIdentityRoleName())
 }
 
 func (o *IrsaOptions) SetName(name string) {

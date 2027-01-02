@@ -6,6 +6,7 @@ import (
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
+	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 )
 
 func TestAutoModeConflict(t *testing.T) {
@@ -114,5 +115,33 @@ func TestLockedVersionFlag(t *testing.T) {
 	o.Version = "v9.9.9"
 	if err := flag.Validate(nil, nil); err == nil {
 		t.Error("with the flag: a locked version was changed")
+	}
+}
+
+func TestPodIdentityAnnotationAndDependency(t *testing.T) {
+	o := &ApplicationOptions{Account: "123456789012", ClusterName: "blue", Namespace: "awslb", Partition: "aws",
+		Region: "us-east-2", ServiceAccount: "controller"}
+	dependency := irsa.NewResourceWithOptions(&irsa.IrsaOptions{})
+
+	if got := o.IrsaAnnotation(); !strings.HasPrefix(got, "eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/") {
+		t.Errorf("default annotation = %q", got)
+	}
+	o.AssignCommonResourceOptions(dependency)
+	if dependency.Options.(*irsa.IrsaOptions).PodIdentity {
+		t.Error("the dependency is of Pod Identity without the flag")
+	}
+
+	o.PodIdentity = true
+	for _, got := range []string{o.IrsaAnnotation(), o.IrsaAnnotationFor("other")} {
+		if strings.Contains(got, "role-arn") || !strings.HasPrefix(got, "eksdemo.io/pod-identity-role: ") {
+			t.Errorf("annotation with Pod Identity = %q", got)
+		}
+	}
+	if o.IrsaAnnotation() == o.IrsaAnnotationFor("other") {
+		t.Error("two service accounts got the note of one role")
+	}
+	o.AssignCommonResourceOptions(dependency)
+	if !dependency.Options.(*irsa.IrsaOptions).PodIdentity {
+		t.Error("the flag did not reach the dependency")
 	}
 }

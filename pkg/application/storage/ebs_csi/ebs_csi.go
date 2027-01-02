@@ -34,6 +34,12 @@ func NewApp() *application.Application {
 			}),
 		},
 
+		// With --addon: the add-on has one StorageClass of its own to offer, the default one. The classes "gp3"
+		// and "gp3-encrypted" of the chart are not created.
+		AddonConfigTemplate: &template.TextTemplate{
+			Template: addonConfigTemplate,
+		},
+
 		Installer: &installer.HelmInstaller{
 			ChartName:     "aws-ebs-csi-driver",
 			ReleaseName:   releaseName,
@@ -79,4 +85,11 @@ storageClasses:
     type: gp3
   volumeBindingMode: WaitForFirstConsumer
 {{- end }}
+`
+
+// https://docs.aws.amazon.com/eks/latest/userguide/ebs-csi.html
+const addonConfigTemplate = `
+{{- if not .NoStorageClasses -}}
+{"defaultStorageClass":{"enabled":true}}
+{{- end -}}
 `

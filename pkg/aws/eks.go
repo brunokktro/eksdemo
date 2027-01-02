@@ -304,3 +304,48 @@ func (c *EKSClient) ListPodIdentityAssociations(clusterName, namespace, serviceA
 
 	return associations, nil
 }
+
+// Creates an Amazon EKS add-on from a full request: version, IAM role and configuration values.
+func (c *EKSClient) CreateAddonWithInput(input *eks.CreateAddonInput) error {
+	_, err := c.Client.CreateAddon(context.Background(), input)
+
+	return err
+}
+
+// Deletes an Amazon EKS add-on. With preserve false, EKS also removes the Kubernetes objects of the add-on.
+func (c *EKSClient) DeleteAddon(clusterName, addonName string, preserve bool) error {
+	_, err := c.Client.DeleteAddon(context.Background(), &eks.DeleteAddonInput{
+		AddonName:   aws.String(addonName),
+		ClusterName: aws.String(clusterName),
+		Preserve:    preserve,
+	})
+
+	return err
+}
+
+// Turns on the private endpoint of the API server of a cluster, and leaves the public one as it is. Returns
+// the id of the update.
+func (c *EKSClient) EnablePrivateEndpoint(clusterName string) (string, error) {
+	out, err := c.UpdateClusterConfig(context.Background(), &eks.UpdateClusterConfigInput{
+		Name:               aws.String(clusterName),
+		ResourcesVpcConfig: &types.VpcConfigRequest{EndpointPrivateAccess: aws.Bool(true)},
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return aws.ToString(out.Update.Id), nil
+}
+
+// Returns an update of the configuration of a cluster.
+func (c *EKSClient) DescribeClusterUpdate(clusterName, updateID string) (*types.Update, error) {
+	out, err := c.DescribeUpdate(context.Background(), &eks.DescribeUpdateInput{
+		Name:     aws.String(clusterName),
+		UpdateId: aws.String(updateID),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Update, nil
+}

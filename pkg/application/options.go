@@ -37,12 +37,21 @@ type ApplicationOptions struct {
 	ExposeIngressAndLoadBalancer bool
 	ExposeIngressOnly            bool
 	LockVersionFlag              bool
-	SetValues                    []string
-	UsePrevious                  bool
+	// PodIdentitySupported gives the install the --pod-identity flag. It is set for an application that was
+	// run with EKS Pod Identity on a real cluster, and not before: see docs/pod-identity.md.
+	PodIdentitySupported bool
+	// PodIdentity is the --pod-identity flag: the IAM roles of the application are of EKS Pod Identity.
+	PodIdentity bool
+	SetValues   []string
+	UsePrevious bool
 
 	// EksAddonName is the name of the EKS managed add-on that provides the same software as this application.
 	// When the cluster already runs that add-on, the install stops before it creates anything.
 	EksAddonName string
+	// Addon is the --addon flag: install the EKS managed add-on of EksAddonName, and not the chart.
+	Addon bool
+	// AddonConfig is the --addon-config flag: the configuration values of the add-on.
+	AddonConfig string
 
 	// BuiltIntoAutoMode is set on an application whose job EKS Auto Mode does as part of the cluster. It says what
 	// to use instead, and it is shown when the install stops on an Auto Mode cluster.
@@ -83,6 +92,14 @@ func (o *ApplicationOptions) AddInstallFlags(cobraCmd *cobra.Command, flags cmd.
 	if o.ExposeIngressAndLoadBalancer || o.ExposeIngressOnly {
 		o.IngressOptions = NewIngressOptions(o.ExposeIngressOnly)
 		flags = append(flags, o.NewIngressFlags()...)
+	}
+
+	if o.PodIdentitySupported {
+		flags = append(flags, o.NewPodIdentityFlag())
+	}
+
+	if o.EksAddonName != "" {
+		flags = append(flags, o.newAddonFlags()...)
 	}
 
 	if it == HelmInstaller {
@@ -135,6 +152,10 @@ func (o *ApplicationOptions) AssignCommonResourceOptions(res *resource.Resource)
 	if r.ServiceAccount == "" {
 		r.ServiceAccount = o.ServiceAccount
 	}
+
+	if irsaOptions, ok := res.Options.(*irsa.IrsaOptions); ok {
+		irsaOptions.PodIdentity = o.PodIdentity
+	}
 }
 
 func (o *ApplicationOptions) Common() *ApplicationOptions {
@@ -152,6 +173,9 @@ func (o *ApplicationOptions) IrsaAnnotation() string {
 			ServiceAccount: o.ServiceAccount,
 		},
 	}
+	if o.PodIdentity {
+		return irsaOptions.PodIdentityAnnotation()
+	}
 	return irsaOptions.IrsaAnnotation()
 }
 
@@ -165,6 +189,9 @@ func (o *ApplicationOptions) IrsaAnnotationFor(serviceAccount string) string {
 			Region:         o.Region,
 			ServiceAccount: serviceAccount,
 		},
+	}
+	if o.PodIdentity {
+		return irsaOptions.PodIdentityAnnotation()
 	}
 	return irsaOptions.IrsaAnnotation()
 }
@@ -218,8 +245,8 @@ func autoModeConflict(insteadUse string, cluster *types.Cluster) error {
 func addonConflict(addonName, clusterName string, installed []string) error {
 	for _, a := range installed {
 		if a == addonName {
-			return fmt.Errorf("cluster %q already runs this application as the EKS managed add-on %q, nothing to install",
-				clusterName, addonName)
+			return fmt.Errorf("cluster %q already runs this application as the EKS managed add-on %q, nothing to install. "+
+				"To install it again, as the chart or as the add-on, uninstall it first", clusterName, addonName)
 		}
 	}
 

@@ -3,6 +3,7 @@ package application
 import (
 	"github.com/brunokktro/eksdemo/pkg/cmd"
 	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/template"
 	"github.com/spf13/cobra"
 )
 
@@ -14,6 +15,10 @@ type Application struct {
 	Dependencies []*resource.Resource
 	Installer
 	PostInstallResources []*resource.Resource
+
+	// AddonConfigTemplate renders the configuration values of the EKS add-on of the application, for an install
+	// with --addon, from the same options as the values of the chart. Nil when the add-on needs none.
+	AddonConfigTemplate template.Template
 }
 
 func (a *Application) NewInstallCmd() *cobra.Command {
@@ -49,7 +54,11 @@ func (a *Application) NewInstallCmd() *cobra.Command {
 				return err
 			}
 
-			if err := a.Install(a.Options); err != nil {
+			install := a.Install
+			if a.Common().Addon {
+				install = func(Options) error { return a.installAddon() }
+			}
+			if err := install(a.Options); err != nil {
 				return err
 			}
 
@@ -82,6 +91,16 @@ func (a *Application) NewUninstallCmd() *cobra.Command {
 				if err := a.DeleteDependencies(); err != nil {
 					return err
 				}
+			}
+
+			// An application cannot be in the cluster both ways: the install of the chart stops when the cluster
+			// has the add-on. So an add-on that is there is how the application was installed.
+			asAddon, err := a.installedAsAddon()
+			if err != nil {
+				return err
+			}
+			if asAddon {
+				return a.uninstallAddon()
 			}
 
 			return a.Uninstall(a.Options)

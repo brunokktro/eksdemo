@@ -7,12 +7,12 @@ import (
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/eks/types"
-	"github.com/brunokktro/eksdemo/pkg/application"
 	"github.com/brunokktro/eksdemo/pkg/aws"
+	"github.com/brunokktro/eksdemo/pkg/podidentity"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 )
 
-const agentAddon = "eks-pod-identity-agent"
+const agentAddon = podidentity.AgentAddon
 
 // agentManager makes sure the cluster has the EKS Pod Identity Agent, the DaemonSet that hands the credentials
 // of the IAM role to the Pods. EKS Auto Mode has it built in. The add-on is left in place on delete: other
@@ -31,47 +31,7 @@ func (m *agentManager) Create(options resource.Options) error {
 		return nil
 	}
 
-	if application.IsAutoMode(o.Cluster) {
-		fmt.Println("EKS Auto Mode has the Pod Identity Agent built in")
-		return nil
-	}
-
-	client := aws.NewEKSClient()
-
-	addon, err := client.DescribeAddon(o.ClusterName, agentAddon)
-	if err != nil {
-		var notFound *types.ResourceNotFoundException
-		if !errors.As(err, &notFound) {
-			return fmt.Errorf("failed to describe the EKS add-on %q: %w", agentAddon, err)
-		}
-
-		fmt.Printf("Creating the EKS add-on %q", agentAddon)
-		if err := client.CreateAddon(o.ClusterName, agentAddon); err != nil {
-			fmt.Println()
-			return fmt.Errorf("failed to create the EKS add-on %q: %w", agentAddon, err)
-		}
-	} else if addon.Status == types.AddonStatusActive {
-		fmt.Printf("EKS add-on %q is already active\n", agentAddon)
-		return nil
-	} else {
-		fmt.Printf("Waiting for the EKS add-on %q", agentAddon)
-	}
-
-	for deadline := time.Now().Add(5 * time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
-		fmt.Print(".")
-		addon, err := client.DescribeAddon(o.ClusterName, agentAddon)
-		if err == nil && addon.Status == types.AddonStatusActive {
-			fmt.Println("done")
-			return nil
-		}
-		if err == nil && (addon.Status == types.AddonStatusCreateFailed || addon.Status == types.AddonStatusDegraded) {
-			fmt.Println()
-			return fmt.Errorf("the EKS add-on %q is %s: look at it with `eksdemo get addon -c %s`", agentAddon, addon.Status, o.ClusterName)
-		}
-	}
-
-	fmt.Println()
-	return fmt.Errorf("the EKS add-on %q is not active after 5 minutes", agentAddon)
+	return podidentity.EnsureAgent(o.Cluster, o.ClusterName)
 }
 
 func (m *agentManager) Delete(_ resource.Options) error {

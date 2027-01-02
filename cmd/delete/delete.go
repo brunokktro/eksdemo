@@ -5,6 +5,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/acm_certificate"
 	"github.com/brunokktro/eksdemo/pkg/resource/addon"
 	"github.com/brunokktro/eksdemo/pkg/resource/amg_workspace"
+	"github.com/brunokktro/eksdemo/pkg/resource/amp_scraper"
 	"github.com/brunokktro/eksdemo/pkg/resource/amp_workspace"
 	"github.com/brunokktro/eksdemo/pkg/resource/cloudformation_stack"
 	"github.com/brunokktro/eksdemo/pkg/resource/cluster"
@@ -38,6 +39,7 @@ func NewDeleteCmd() *cobra.Command {
 	cmd.AddCommand(acm_certificate.NewResource().NewDeleteCmd())
 	cmd.AddCommand(addon.NewResource().NewDeleteCmd())
 	cmd.AddCommand(amg_workspace.NewResource().NewDeleteCmd())
+	cmd.AddCommand(amp_scraper.NewResource().NewDeleteCmd())
 	cmd.AddCommand(amp_workspace.NewResource().NewDeleteCmd())
 	cmd.AddCommand(cloudformation_stack.NewResource().NewDeleteCmd())
 	cmd.AddCommand(cluster.NewResource().NewDeleteCmd())

@@ -20,8 +20,9 @@ type Options struct {
 func newOptions() (options *Options, flags cmd.Flags) {
 	options = &Options{
 		ApplicationOptions: application.ApplicationOptions{
-			Namespace:      "awslb",
-			ServiceAccount: "aws-load-balancer-controller",
+			PodIdentitySupported: true,
+			Namespace:            "awslb",
+			ServiceAccount:       "aws-load-balancer-controller",
 			BuiltIntoAutoMode: "Auto Mode creates the load balancers itself. Use an IngressClass with controller " +
 				"\"eks.amazonaws.com/alb\", or a Service with loadBalancerClass \"eks.amazonaws.com/nlb\"",
 			DefaultVersion: &application.LatestPrevious{

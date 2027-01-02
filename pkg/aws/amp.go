@@ -136,3 +136,55 @@ func (c *AMPClient) ListWorkspaces(alias string) ([]types.WorkspaceSummary, erro
 
 	return workspaces, nil
 }
+
+// Creates a scraper, the managed collector of Amazon Managed Service for Prometheus that pulls metrics from an
+// Amazon EKS cluster into a workspace.
+func (c *AMPClient) CreateScraper(input *amp.CreateScraperInput) (*amp.CreateScraperOutput, error) {
+	return c.Client.CreateScraper(context.Background(), input)
+}
+
+// Deletes a scraper.
+func (c *AMPClient) DeleteScraper(id string) error {
+	_, err := c.Client.DeleteScraper(context.Background(), &amp.DeleteScraperInput{ScraperId: aws.String(id)})
+
+	return err
+}
+
+// Returns the details of one scraper.
+func (c *AMPClient) DescribeScraper(id string) (*types.ScraperDescription, error) {
+	out, err := c.Client.DescribeScraper(context.Background(), &amp.DescribeScraperInput{ScraperId: aws.String(id)})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Scraper, nil
+}
+
+// Returns the scrape configuration that the service offers as a default for an Amazon EKS cluster.
+func (c *AMPClient) GetDefaultScraperConfiguration() ([]byte, error) {
+	out, err := c.Client.GetDefaultScraperConfiguration(context.Background(), &amp.GetDefaultScraperConfigurationInput{})
+	if err != nil {
+		return nil, err
+	}
+
+	return out.Configuration, nil
+}
+
+// Lists every scraper of the Region.
+func (c *AMPClient) ListScrapers() ([]types.ScraperSummary, error) {
+	scrapers := []types.ScraperSummary{}
+	pageNum := 0
+
+	paginator := amp.NewListScrapersPaginator(c.Client, &amp.ListScrapersInput{})
+
+	for paginator.HasMorePages() && pageNum < maxPages {
+		out, err := paginator.NextPage(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		scrapers = append(scrapers, out.Scrapers...)
+		pageNum++
+	}
+
+	return scrapers, nil
+}

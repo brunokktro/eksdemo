@@ -29,9 +29,10 @@ const (
 func newOptions() (options *EbsCsiOptions, flags cmd.Flags) {
 	options = &EbsCsiOptions{
 		ApplicationOptions: application.ApplicationOptions{
-			Namespace:      "kube-system",
-			ServiceAccount: "ebs-csi-controller-sa",
-			EksAddonName:   "aws-ebs-csi-driver",
+			PodIdentitySupported: true,
+			Namespace:            "kube-system",
+			ServiceAccount:       "ebs-csi-controller-sa",
+			EksAddonName:         "aws-ebs-csi-driver",
 			BuiltIntoAutoMode: "Auto Mode creates the EBS volumes itself. Use a StorageClass with provisioner " +
 				"\"ebs.csi.eks.amazonaws.com\"",
 			DefaultVersion: &application.LatestPrevious{

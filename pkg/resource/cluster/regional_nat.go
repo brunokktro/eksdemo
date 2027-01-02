@@ -12,6 +12,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/brunokktro/eksdemo/pkg/aws"
 	"github.com/brunokktro/eksdemo/pkg/eksctl"
+	"github.com/brunokktro/eksdemo/pkg/highlight"
 	"github.com/brunokktro/eksdemo/pkg/resource"
 	"github.com/brunokktro/eksdemo/pkg/resource/cloudformation_stack"
 	"github.com/brunokktro/eksdemo/pkg/resource/nodegroup"
@@ -137,7 +138,8 @@ func (o *ClusterOptions) createRegionalNATStack() error {
 		if err != nil {
 			return err
 		}
-		fmt.Printf("\nRegional NAT Gateway Dry Run:\nStack name %q, created once eksctl has created the VPC. Template:\n%s\n", stackName, body)
+		fmt.Printf("\nRegional NAT Gateway Dry Run:\nStack name %q, created once eksctl has created the VPC. Template:\n%s\n",
+			stackName, highlight.YAML(body))
 
 		return nil
 	}
@@ -254,7 +256,7 @@ func (o *ClusterOptions) createNodegroupAfterNAT() error {
 	if o.DryRun {
 		fmt.Println("\nEksctl Resource Manager Dry Run, after the regional NAT gateway:")
 		fmt.Println("eksctl " + strings.Join(args, " "))
-		fmt.Println(config)
+		fmt.Println(highlight.YAML(config))
 
 		return nil
 	}

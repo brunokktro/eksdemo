@@ -23,6 +23,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/eksctl"
 	"github.com/brunokktro/eksdemo/pkg/kubernetes"
 	"github.com/brunokktro/eksdemo/pkg/resource"
+	"github.com/brunokktro/eksdemo/pkg/resource/amp_scraper"
 	"github.com/brunokktro/eksdemo/pkg/resource/cloudformation_stack"
 	"github.com/brunokktro/eksdemo/pkg/resource/irsa"
 	"github.com/brunokktro/eksdemo/pkg/resource/kms/key"
@@ -401,6 +402,14 @@ func (o *ClusterOptions) PreDelete() error {
 
 	if err := removeHybridAccessPolicy(o.ClusterName); err != nil {
 		return err
+	}
+
+	// A managed collector of Amazon Managed Service for Prometheus has network interfaces in the subnets of the
+	// cluster. It is deleted, and waited for, before the VPC goes. Its workspace stays.
+	if cluster != nil {
+		if err := amp_scraper.DeleteScrapersOfCluster(aws.NewAMPClient(), cluster, o.ClusterName); err != nil {
+			return err
+		}
 	}
 
 	cloudformationClient := aws.NewCloudformationClient()

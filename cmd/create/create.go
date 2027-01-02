@@ -5,6 +5,7 @@ import (
 	"github.com/brunokktro/eksdemo/pkg/resource/acm_certificate"
 	"github.com/brunokktro/eksdemo/pkg/resource/addon"
 	"github.com/brunokktro/eksdemo/pkg/resource/amg_workspace"
+	"github.com/brunokktro/eksdemo/pkg/resource/amp_scraper"
 	"github.com/brunokktro/eksdemo/pkg/resource/amp_workspace"
 	"github.com/brunokktro/eksdemo/pkg/resource/cluster"
 	"github.com/brunokktro/eksdemo/pkg/resource/dns_record"
@@ -36,6 +37,7 @@ func NewCreateCmd() *cobra.Command {
 	cmd.AddCommand(acm_certificate.NewResource().NewCreateCmd())
 	cmd.AddCommand(addon.NewResource().NewCreateCmd())
 	cmd.AddCommand(amg_workspace.NewResource().NewCreateCmd())
+	cmd.AddCommand(amp_scraper.NewResource().NewCreateCmd())
 	cmd.AddCommand(amp_workspace.NewResource().NewCreateCmd())
 	cmd.AddCommand(NewArgoCmd())
 	cmd.AddCommand(NewCreateAliasCmds(argoResources, "argo-")...)
