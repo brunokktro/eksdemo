@@ -33,6 +33,10 @@ func (a *Application) NewInstallCmd() *cobra.Command {
 				a.SetDryRun()
 			}
 
+			if err := a.Common().waitForPreviousUninstall(); err != nil {
+				return err
+			}
+
 			if err := a.PreDependencies(Install); err != nil {
 				return err
 			}

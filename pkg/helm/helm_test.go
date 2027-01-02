@@ -2,6 +2,7 @@ package helm
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -31,5 +32,22 @@ func TestIsECRPublicAuthError(t *testing.T) {
 		if got := h.isECRPublicAuthError(tt.err); got != tt.want {
 			t.Errorf("%s: got %v, want %v", tt.name, got, tt.want)
 		}
+	}
+}
+
+// A second install of an application says that it is installed and what to do, and keeps the sentence of Helm,
+// which the MCP server looks for.
+func TestInstallError(t *testing.T) {
+	err := installError(errors.New("cannot re-use a name that is still in use"), "kro", "kro")
+	for _, want := range []string{`"kro" is already installed in namespace "kro"`, "cannot re-use a name that is still in use",
+		"eksdemo uninstall"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the error %q does not have %q", err, want)
+		}
+	}
+
+	err = installError(errors.New("timed out waiting for the condition"), "kro", "kro")
+	if err.Error() != "helm install failed: timed out waiting for the condition" {
+		t.Errorf("another error changed: %q", err)
 	}
 }

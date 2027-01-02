@@ -166,7 +166,7 @@ func (h *Helm) Install(chart *chart.Chart, kubeContext string) error {
 	fmt.Println("Helm installing...")
 	rel, err := instAction.Run(chart, values)
 	if err != nil {
-		return fmt.Errorf("helm install failed: %s", err)
+		return installError(err, h.ReleaseName, h.Namespace)
 	}
 
 	fmt.Printf("Using chart version %q, installed %q version %q in namespace %q\n",
@@ -178,6 +178,19 @@ func (h *Helm) Install(chart *chart.Chart, kubeContext string) error {
 	}
 
 	return nil
+}
+
+// installError is the error of a failed install. A second install of an application stops at Helm with "cannot
+// re-use a name that is still in use", which does not say what to do. The sentence of Helm stays in the text:
+// the MCP server reads it to know that a step of a demo is already there.
+func installError(err error, release, namespace string) error {
+	if strings.Contains(err.Error(), "cannot re-use a name that is still in use") {
+		return fmt.Errorf("helm install failed: %q is already installed in namespace %q (%w). An install does not "+
+			"change an application that is there: uninstall it with eksdemo uninstall, then install it with the new flags",
+			release, namespace, err)
+	}
+
+	return fmt.Errorf("helm install failed: %w", err)
 }
 
 // isECRPublicAuthError is true when ECR Public refused a chart pull because of the login kept on the workstation.
