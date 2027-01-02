@@ -3,6 +3,38 @@
 All notable changes to this fork are listed here. Versions continue the upstream numbering:
 the last upstream release is v0.18.2.
 
+## v0.31.1
+
+Released on 2027-01-02. A cluster can be created with a regional NAT gateway, so that no zone is the way out of
+the others, and the CloudFormation template of the Kubecost tutorial is valid in the tag. See
+[docs/VALIDATED-DEMOS.md](docs/VALIDATED-DEMOS.md).
+
+### Added
+
+- `eksdemo create cluster --regional-nat` creates the VPC of the cluster with one regional NAT gateway and no
+  zonal one. `eksctl` has no regional mode, so the create is three steps: `eksctl` creates the VPC and the
+  control plane with no NAT gateway and no node group, `eksdemo` creates a CloudFormation stack with the gateway
+  and the default route of each private route table, and `eksctl` creates the node group. With `--auto-mode`
+  there is no third step. In the runs the stack took 124 and 109 seconds, a Pod in each of three zones and one
+  on Fargate reached the internet, and with one zone off the network for four minutes one node of three was
+  `NotReady` and the last call failed 65 seconds in ([tutorial](docs/create-cluster.md#a-regional-nat-gateway)).
+  The default is still the one zonal gateway: a regional one is billed for each zone it is active in.
+- `--regional-nat` is refused with `--private`, which has no NAT gateway, and with `--ipv6`, which it was never
+  run with.
+
+### Changed
+
+- `eksdemo delete cluster` waits until the stack of the regional NAT gateway is gone before `eksctl` deletes the
+  VPC.
+- The tutorial of the zone outage starts the regional case from the flag, with the run on a cluster created
+  with it next to the two runs of v0.31.0. The AWS CLI way stays, for a cluster that exists.
+
+### Fixed
+
+- `examples/kubecost/cur-athena-access.yaml` is valid YAML in the tag. In the tag v0.31.0 a description had a
+  colon and a space and CloudFormation refused the file. It was fixed on `main` on the day of that release,
+  deployed again from the file, and a test reads the template.
+
 ## v0.31.0
 
 Released on 2027-01-01. A Service answers across two clusters, Kubecost reads the bill of the account, and the
@@ -63,7 +95,8 @@ The site has 48 demos in ten categories. See [docs/VALIDATED-DEMOS.md](docs/VALI
 - After the release: `examples/kubecost/cur-athena-access.yaml` as it is in the tag v0.31.0 is not valid YAML,
   and CloudFormation refuses it. A description got a colon and a space after the stack of the run had been
   created, and the file was not deployed again before it was published. Fixed on `main` the same day, where the
-  tutorial links to, deployed again from that file, and a test now reads the template.
+  tutorial links to, deployed again from that file, and a test now reads the template. The tag v0.31.1 has the
+  fixed file.
 
 ## v0.30.0
 

@@ -189,6 +189,49 @@ On the cluster of the second run of chart versions, with the fix of
 | `install karpenter` again, then `helm uninstall karpenter` by hand, which leaves the EC2NodeClass with its finalizer and no controller, then `delete cluster` | `delete cluster` printed that the controller was not running, removed the finalizer, deleted the instance profile and went on, with no 5-minute wait. It returned in 721 seconds, and the check of the account found no stack, role, instance profile, instance, volume or VPC of the cluster |
 | On the cluster of the third run: `install karpenter`, a node of Karpenter running, then `helm uninstall karpenter` by hand, then `delete cluster` | It stopped after 2 seconds with `the Karpenter controller is not running and 1 NodeClaim(s) exist`, and marked nothing for deletion. After `eksdemo install karpenter` again, `delete cluster` went through |
 
+## Validated on 2027-01-02, v0.31.1: a cluster with a regional NAT gateway
+
+Two clusters in us-east-2 on Kubernetes 1.37, three zones each, created with `--regional-nat` by a binary built
+from the source of v0.31.1: one with a managed node group of three `m5.xlarge` and `--fargate`, one with
+`--auto-mode`.
+
+| What | Node group and Fargate | EKS Auto Mode |
+|---|---|---|
+| `create cluster --regional-nat` | 1245 seconds. The node group was created after the gateway, in 3 minutes | 931 seconds |
+| The stack of the gateway | 124 seconds: one NAT gateway and three routes | 109 seconds: one NAT gateway and three routes |
+| The VPC | One regional NAT gateway, no zonal one, no Elastic IP address of `eksctl`. The three private route tables had their default route to it, `active` | The same |
+| What `eksctl` created before there was a way out | The add-ons `vpc-cni`, `coredns`, `kube-proxy` and `metrics-server`, and the Fargate profile. Once the nodes were there, no Pod of `kube-system` was not running | The cluster, with no node group |
+| The nodes | 3 `Ready`, one in each zone | One for each zone that a Pod asked for |
+| A Pod in each zone asks which address it goes out as | All three answered. Two zones went out as the address of one of them, the third as its own: the gateway had an address in two zones, 5 minutes after it was created. It had one in the third zone when read again, 16 minutes after it was created | 12 of 12 calls answered, four from each zone, with the same two addresses for three zones |
+| A Pod on Fargate | Pulled its image and went out | Not run: Auto Mode has no Fargate profile here |
+| `get nat-gateway -c` | Lists it, as `eksdemo-<cluster>-regional` | The same |
+| `delete cluster` | The stack of the gateway deleted and waited for, `eksctl` started 80 seconds after the command, which returned in 1083 seconds: 129 for the Fargate profile and 792 for the node group and the rest, against 582 and 634 for the two node group clusters of 2027-01-01. The nodes lose their way to the API server when the gateway goes, before `eksctl` deletes them, which may be the difference: one run, not settled. Nothing of the cluster was left | The stack of the gateway deleted and waited for, `eksctl` started 79 seconds after the command, which returned in 215 seconds. Nothing of the cluster was left: no stack, VPC, network interface, security group, instance, volume, load balancer, role or log group |
+
+**The zone outage on the cluster created with the flag.** The node group cluster, zone us-east-2a off the
+network for four minutes with `example-zone-outage --duration 4m`. The install had no note about the zone of a
+NAT gateway.
+
+| What | Result |
+|---|---|
+| Nodes `NotReady` a minute in | 1 of 3, the one of the zone |
+| Pods of `web-spread` ready a minute in | 4 of 6 |
+| Calls to `web-spread` from the two zones that stayed up | 9 of 636 failed, from second 23 to second 65. In each of the four minutes: 8 of 70, 1 of 54, 0 of 55, 0 of 60 |
+| Calls to `web-onezone`, whose Pods are all in the zone, from the two zones that stayed up | 214 of 636 failed, from second 21 to second 265 |
+| After the experiment | `completed`, the network ACLs as before, 3 nodes `Ready` |
+
+It is the result of the regional gateway of 2027-01-01, whose routes were changed by hand: 1 of 3 nodes, 4 of 6
+Pods, the last call that failed 63 seconds in.
+
+**Not run, or refused.**
+
+| What | Result |
+|---|---|
+| `--regional-nat` with `--private`, and with `--ipv6` | Refused before anything is created, each with its reason |
+| A cluster with no flag | The configuration that `eksdemo` gives `eksctl` is the one of v0.31.0, in seven combinations of flags, but for the version tag |
+| An outage of the zone whose address another zone goes out as | Not run. In the outage above the two zones that stayed up had their own address |
+| `--regional-nat` with `--hybrid-gateway`, `--capacity-reservation-id` or `--enable-efa` | Not run |
+| A create that fails between the steps | Not run on a cluster. The error of the second step says that the cluster is up with no NAT gateway and how to delete it, the one of the third that the node group is missing and the command that creates it |
+
 ## Validated on 2027-01-01, v0.31.0: a Service across two clusters, the bill in Kubecost, a regional NAT gateway
 
 Three clusters in us-east-2 on Kubernetes 1.37, created with `eksdemo` 0.30.0: two with a managed node group

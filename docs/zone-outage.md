@@ -203,9 +203,41 @@ so Kubernetes has nothing to move, and `web-onezone` is down for as long as the 
 
 A [regional NAT gateway](https://repost.aws/articles/ARTxK2GTAdQZm5zpghxfwE9A/aws-regional-vs-zonal-nat-gateways-when-to-use-each)
 is one gateway for the VPC, with an address in every zone that uses it. No zone is the one that the others go out
-through. `eksctl`, which creates the VPC of the cluster, has no option for it (0.234.0 has `HighlyAvailable`,
-`Single` and `Disable`), so this part is four commands of the AWS CLI on a cluster that exists. The run used
-AWS CLI 2.36.11.
+through. A cluster is created with it by one flag, and has no zonal gateway at all: see
+[A regional NAT gateway](create-cluster.md#a-regional-nat-gateway).
+
+```
+eksdemo create cluster demo --regional-nat
+eksdemo install example-zone-outage -c demo --duration 4m
+eksdemo create fis-experiment zone-outage -c demo
+```
+
+The install reads the routes, so on this cluster it has no note about a zone that the others go out through,
+and any zone can be the one that goes down. Four minutes of one zone, with each gateway:
+
+| | One NAT gateway, in the zone that goes down | Regional NAT gateway, routes changed by hand | Cluster created with `--regional-nat` |
+|---|---|---|---|
+| The run | 2027-01-01, EKS Auto Mode | 2027-01-01, the same cluster | 2027-01-02, node group of 3 nodes |
+| Nodes `NotReady` a minute in | 3 of 3 | 1 of 3, the one of the zone | 1 of 3, the one of the zone |
+| Pods of `web-spread` ready a minute in | 0 of 6 | 4 of 6 | 4 of 6 |
+| Calls to `web-spread` that failed, from the two zones that stayed up, in each of the four minutes | 10 of 68, 13 of 30, 8 of 33, 12 of 31 | 6 of 62, 1 of 52, 0 of 60, 0 of 55 | 8 of 70, 1 of 54, 0 of 55, 0 of 60 |
+| The last call that failed | 262 seconds in, when the zone was back | 63 seconds in | 65 seconds in |
+
+With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
+losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
+what the applications are built for: `web-spread` lost 7 of 622 calls in the first run and 9 of 636 in the
+second, all in the first 65 seconds.
+
+One case was not run. Until a zone has its own address in the gateway it goes out through the address of
+another zone, which can last up to 60 minutes after the first node of that zone. An outage of the zone that
+lends the address, in that window, was not measured: in the run of 2027-01-02 the two zones that stayed up had
+their own.
+
+### On a cluster that exists
+
+`eksctl`, which creates the VPC of the cluster, has no option for a regional gateway (0.234.0 has
+`HighlyAvailable`, `Single` and `Disable`). On a cluster created without the flag it is four commands of the
+AWS CLI. The run used AWS CLI 2.36.11.
 
 ```
 VPC=$(aws eks describe-cluster --name demo --query cluster.resourcesVpcConfig.vpcId --output text)
@@ -234,29 +266,16 @@ One request from that third zone failed 20 seconds after the routes changed, and
 addresses are managed by the service and did not count for the quota of Elastic IP addresses: the Region had
 six with a quota of five.
 
-Install the example with the zone of the old gateway, so that the two outages are the same one:
+Install the example with the zone of the old gateway, so that the two outages are the same one. It is the
+first two columns of the table above:
 
 ```
 eksdemo install example-zone-outage -c demo --zone <zone of the zonal gateway> --duration 4m
 eksdemo create fis-experiment zone-outage -c demo
 ```
 
-The install reads the routes, so with the routes on the regional gateway it has no note about a zone that the
-others go out through. Four minutes of the same zone, on the same cluster, with each gateway:
-
-| | One NAT gateway, in the zone that goes down | Regional NAT gateway |
-|---|---|---|
-| Nodes `NotReady` a minute in | 3 of 3 | 1 of 3, the one of the zone |
-| Pods of `web-spread` ready a minute in | 0 of 6 | 4 of 6 |
-| Calls to `web-spread` that failed, from the two zones that stayed up, in each of the four minutes | 10 of 68, 13 of 30, 8 of 33, 12 of 31 | 6 of 62, 1 of 52, 0 of 60, 0 of 55 |
-| The last call that failed | 262 seconds in, when the zone was back | 63 seconds in |
-
-With one gateway the nodes of every zone lost their way to the API server, and the two zones that were up kept
-losing calls for as long as the third was down. With the regional gateway the outage was of one zone, which is
-what the applications are built for: `web-spread` lost 7 of 622 calls, all in the first 63 seconds.
-
-To go back, before the cluster is deleted: the regional gateway is not of the stack that `eksctl` made, and a
-VPC with a gateway in it cannot be deleted.
+To go back, before the cluster is deleted: a gateway created this way is not of a stack that `eksdemo delete
+cluster` knows, and a VPC with a gateway in it cannot be deleted.
 
 ```
 for table in $(aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
@@ -271,7 +290,7 @@ zone went out through the address of the first gateway again.
 
 A regional gateway is billed for each zone it is active in, at the hourly price of a NAT gateway, as the same
 article has it, so three zones are three times the one gateway of the demo cluster. While both exist the zonal
-one is billed too. See [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/).
+one is billed too, which a cluster created with `--regional-nat` never has. See [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/).
 
 ## What to point out during the demo
 
@@ -313,7 +332,8 @@ than a minute. The templates and the role cost nothing while no experiment runs.
   With `--zone` set to it, the outage is of another kind. In a run of four minutes on the node group cluster,
   whose API server has a public endpoint only, all three nodes were `NotReady` 132 seconds in, and `web-spread`
   kept losing calls until the zone was back: 49 of 641, 7.6%. A VPC made for more than a demo has a NAT gateway
-  in each zone, or a regional one: see [the same outage with a regional NAT gateway](#the-same-outage-with-a-regional-nat-gateway).
+  in each zone, or a regional one, which `eksdemo create cluster --regional-nat` makes: see
+  [the same outage with a regional NAT gateway](#the-same-outage-with-a-regional-nat-gateway).
 * The install is two steps. The probes come first, each one tied to its zone, and the install waits until
   they run. On EKS Auto Mode that is what brings a node to every zone. The two applications come after: the
   scheduler only spreads over the zones that have a node at that moment, so on a cluster with no node in the

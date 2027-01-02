@@ -11,6 +11,7 @@
 * Choose a supported EKS version with the `--version` flag or the shorthand `-v` like `-v 1.36`. The default is 1.37
 * Nodes run Amazon Linux 2023 by default. Using a different OS like Bottlerocket or Ubuntu is as easy as `--os bottlerocket` or `--os ubuntu2404`
 * To use IPv6 networking, set the `--ipv6` boolean flag
+* For a VPC where no zone is the way out of the others, set the `--regional-nat` boolean flag: see [A regional NAT gateway](#a-regional-nat-gateway)
 * If you need to further customize the config, add the `--dry-run` flag and it will output the eksctl YAML config file and you can copy/paste it into a file, make your edits and run `eksctl create cluster -f cluster.yaml`
 
 The outputs on this page are from a run on 2026-12-16 in us-east-2, with `eksdemo` 0.23.0.
@@ -53,6 +54,7 @@ Flags:
       --prefix-assignment                configure VPC CNI for prefix assignment
       --private                          private cluster (includes ECR, S3, and other VPC endpoints)
       --public-access-cidrs strings      CIDRs allowed to reach the public API endpoint, for example your own address with /32 (default is open to the internet). Also turns on private access for the nodes
+      --regional-nat                     one regional NAT gateway for the VPC and no zonal one: no zone is the way out of the others (billed for each zone it is active in)
       --timeout duration                 maximum waiting time for any long-running operation
   -v, --version string                   Kubernetes version (default "1.37")
       --volume-iops int                  IOPS for io1/io2 volumes
@@ -246,3 +248,103 @@ To view detail on the nodes, use the **`eksdemo get node`** command. Here we’l
 ```
 
 Congratulations, your EKS cluster with 3 Bottlerocket `t3.xlarge` nodes is now ready!  In the future if you want to see more detail from a get command you can use `-o yaml` or `-o json` and you will see the raw AWS API response in full. For example, you can try running **`eksdemo get cluster blue -o yaml`**. You can also run **`eksdemo get`** to see all the options available.
+
+## A regional NAT gateway
+
+By default the VPC of the cluster has one NAT gateway, in one zone, as `eksctl` makes it. It is the cheapest
+way out to the internet, and the nodes of every zone depend on that one zone. With `--regional-nat` the VPC has
+one [regional NAT gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html)
+instead, with an address in each zone that uses it, and no zonal gateway at all.
+
+```
+eksdemo create cluster blue --regional-nat
+```
+
+`eksctl` has no regional mode (0.234.0 has `HighlyAvailable`, `Single` and `Disable`), so the create is three
+steps, and `--dry-run` prints the three:
+
+1. `eksctl` creates the VPC and the control plane with `vpc.nat.gateway: Disable` and no node group. A node
+   cannot join from a private subnet that has no way out.
+2. `eksdemo` creates the CloudFormation stack `eksdemo-<cluster>-regional-nat`: the gateway and the default
+   route of each private route table.
+3. `eksctl create nodegroup` creates the node group, from the same settings as without the flag. With
+   `--auto-mode` there is no node group and no third step.
+
+```
+» eksdemo create cluster blue --regional-nat --dry-run
+<snip>
+vpc:
+  cidr: 192.168.0.0/16
+  hostnameType: resource-name
+  # No NAT gateway from eksctl, which has no regional one. eksdemo creates it once the VPC exists, and the
+  # node group after it.
+  nat:
+    gateway: Disable
+
+Regional NAT Gateway Dry Run:
+Stack name "eksdemo-blue-regional-nat", created once eksctl has created the VPC. Template:
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "eksdemo: the regional NAT gateway of cluster blue, and the default route of its private subnets"
+Resources:
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      VpcId: <the VPC of the cluster>
+      AvailabilityMode: regional
+      ConnectivityType: public
+      <snip>
+  Route0:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: <the route table of each private subnet>
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGateway
+<snip>
+
+Eksctl Resource Manager Dry Run, after the regional NAT gateway:
+eksctl create nodegroup -f -
+<snip>
+```
+
+Two runs on 2027-01-02 in us-east-2, with three zones:
+
+| | Node group of 3 nodes, with `--fargate` | `--auto-mode` |
+|---|---|---|
+| The whole create | 1245 seconds | 931 seconds |
+| The stack of the gateway | 124 seconds | 109 seconds |
+| NAT gateways of the VPC | 1 regional, 0 zonal | 1 regional, 0 zonal |
+| Private route tables with the default route to it | 3 of 3 | 3 of 3 |
+| Nodes | 3 `Ready`, one in each zone | created by Auto Mode as Pods asked |
+
+In both, a Pod in each zone reached the internet, and so did a Pod on Fargate. The add-ons and the Fargate
+profile are created in the first step, before there is a node or a way out, and that did no harm: their Pods
+waited for the nodes.
+
+```
+» eksdemo get nat-gateway -c blue
++-----------+-----------+-----------------------+-----------------------+
+|    Age    |   State   |          Id           |         Name          |
++-----------+-----------+-----------------------+-----------------------+
+| 5 minutes | available | nat-0123456789abcdef0 | eksdemo-blue-regional |
++-----------+-----------+-----------------------+-----------------------+
+```
+
+Good to know:
+
+* **A zone gets its address after the gateway is available.** Five minutes after it was created, the gateway
+  of the node group cluster had an address in two of the three zones, and the Pod of the third zone went out
+  through the address of another one. When it was read again, sixteen minutes after it was created, the third
+  zone had its own. The page above says a new zone can take up to 60 minutes.
+* **It is billed for each zone it is active in**, at the hourly price of a NAT gateway, so three zones are
+  three times the one gateway of the default. See [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/).
+  That is why it is a flag and not the default.
+* **The addresses are managed by the service.** The gateway allocates and releases them, and no Elastic IP
+  address of `eksctl` exists in the VPC.
+* **`--private` and `--ipv6` are refused with it.** A private cluster has no NAT gateway, and the flag was
+  never run with IPv6.
+* **`eksdemo delete cluster` deletes it.** The stack is deleted first, and the command waits until it is gone
+  before `eksctl` deletes the VPC. In the two runs `eksctl` started 79 and 80 seconds after the command, and nothing of
+  the cluster was left. The nodes of a node group have no way out while `eksctl` deletes them, and that delete
+  took about three minutes more than on a cluster with the default gateway, in one run. `eksctl delete cluster` knows nothing of that stack, so delete a cluster
+  created with the flag with `eksdemo`.
+* To see what the flag is for, take a zone down: [the same outage with a regional NAT gateway](zone-outage.md#the-same-outage-with-a-regional-nat-gateway).
